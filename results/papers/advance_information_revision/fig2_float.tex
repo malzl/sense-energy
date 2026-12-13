@@ -1,0 +1,12 @@
+\begin{figure}[p]
+\panelrow{\panel[0.96]{a}{fig2a_fan}}
+\panelrow{\panel{b}{fig2b_lead}\hfill\panel{c}{fig2c_history}}
+\panelrow{\panel{d}{fig2d_sites}\hfill\panel{e}{fig2e_reliability}}
+\caption{\textbf{Accuracy and calibration of half-hourly forecasts of electricity imports.}
+\textbf{a}, Observed imports, forecast medians and central 50\% and 80\% prediction intervals from Chronos-3 Large. Each forecast covers the day after issue. The example shows the inpatient site with a weighted interval score (WIS) closest to the median among the 37 inpatient sites. We selected the first complete week in October 2025 without a bank holiday at this site.
+\textbf{b}, Mean WIS for four forecasts at each lead. Scores are percentages of mean imports during model estimation. Lower values indicate more accurate forecasts.
+\textbf{c}, Mean WIS one day ahead by length of meter history. For the weekly analogue and LightGBM, the horizontal position represents the period over which the predictors were calculated. LightGBM also used data from other sites during estimation.
+\textbf{d}, Difference in WIS between Chronos-3 Large and LightGBM at each site. A negative value favours Chronos-3 Large. Bars denote 95\% confidence intervals from 3,999 paired resamples of 14-day blocks.
+\textbf{e}, Proportion of observations at or below each forecast quantile minus the corresponding probability, pooled over 1,199,016 half-hours. The dashed line indicates nominal coverage. Colours correspond to \textbf{b}. All panels show the LightGBM model with 52 weeks of predictors, which we fitted once. Table~\ref{tab:benchmark} also reports the model refitted every 28 days.}
+\label{fig:benchmark}
+\end{figure}

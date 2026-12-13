@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · SENSE energy</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<div class="wrap">
+<nav class="site">
+  <a href="index.html" class="current">SENSE energy: documentation</a>
+  <a href="clustering.html">Structure of the demand data: shape clusters of meters, sites and trusts</a>
+  <a href="data_dictionary.html">Data dictionary</a>
+  <a href="data_governance.html">Data governance</a>
+  <a href="data_manifest.html">Data manifest - processed demand datasets</a>
+  <a href="estates_analysis.html">Estates returns (ERIC 2023/24) and occupied beds (KH03) joined with the demand data</a>
+  <a href="external_activity_data.html">Public NHS activity data as covariates for the trusts and sites</a>
+  <a href="extreme_events.html">Heat waves and cold spells at the sites: the reaction, when, where, and what explains it</a>
+  <a href="findings_map.html">What we found so far: the findings map</a>
+  <a href="flexibility_and_design_winters.html">Flexibility, design winters, heat pumps in the field and the solar programme</a>
+  <a href="forecast_error_anatomy.html">Where the day-ahead error sits, and what can remove it</a>
+  <a href="heat_cold_wave_paper_check.html">Load forecasts under heat and cold waves: a check of Lu et al. (2026)</a>
+  <a href="methodology.html">Methodology</a>
+  <a href="poc_results.html">Proof of concept: day-ahead electricity demand at NHS sites</a>
+  <a href="project_brief.html">Project brief</a>
+  <a href="research_directions.html">Research directions for NHS site energy</a>
+  <a href="trust_transfer.html">Day-ahead electricity forecasts for a held-out NHS trust</a>
+  <a href="weather_and_cooling.html">Cooling need, extreme-weather events and the demand response</a>
+  <a href="weather_normalised_estate.html">The weather-normalised estate: savings, warming, heatwaves, solar and CHP dispatch</a>
+
+
+</nav>
+<main>
+<h1>SENSE energy: documentation</h1><p class="meta">Research threads, data and results of the NHS site energy project, with the result tables and figures embedded. <a href="../papers/hospital_forecasting/main.pdf">Read the hospital forecasting manuscript.</a></p><ul class="index"><li><a href="clustering.html">Structure of the demand data: shape clusters of meters, sites and trusts</a><span class="desc">sense-energy cluster-demand (module code/src/senseenergy/analysis/clustering.py), figures from
+code/scripts/clustering/ under results/experiments/figures/clustering/, tables under results/experiments/clustering/.
+15 Sept</span></li><li><a href="data_dictionary.html">Data dictionary</a><span class="desc">Energy Systems Catapult, NHS trust consumption. 454 MB, 21,315,603 rows,
+31 columns, 2021-03-01 → 2026-05-08, 284 sites. Written by DuckDB v1.4.3.</span></li><li><a href="data_governance.html">Data governance</a><span class="desc">> Confirm the specifics with the data owner and information governance lead before
+> any data is received. This file records what was agreed.</span></li><li><a href="data_manifest.html">Data manifest - processed demand datasets</a><span class="desc">Generated 2026-09-09T09:13:47+00:00 by sense-energy build-processed at commit 618da4f.
+Regenerate with make processed; this file and code/data/processed/manifest.json are written by the build and should not be edited by </span></li><li><a href="estates_analysis.html">Estates returns (ERIC 2023/24) and occupied beds (KH03) joined with the demand data</a><span class="desc">sense-energy estates-analysis (module code/src/senseenergy/analysis/estates.py, loaders
+data/eric.py and data/nhsbeds.py); figures from code/scripts/estates/ in
+results/experiments/figures/estates/, tables in results/exp</span></li><li><a href="external_activity_data.html">Public NHS activity data as covariates for the trusts and sites</a><span class="desc">Assessment of 15 September 2026 (what exists, at what resolution, for which of our 24 trusts, and what is
+already pulled). Loader: sense-energy fetch-nhs-activity (code/src/senseenergy/data/nhsactivity.py).</span></li><li><a href="extreme_events.html">Heat waves and cold spells at the sites: the reaction, when, where, and what explains it</a><span class="desc">Run on 15 November 2026, on CPU. Command: extreme-events. Module:
+code/src/senseenergy/analysis/extremeevents.py. Tables in results/experiments/extremeevents/,
+figures from code/scripts/extremeevents/. The kickoff deck (</span></li><li><a href="findings_map.html">What we found so far: the findings map</a><span class="desc">16 November 2026, updated 26 November 2026. This page puts every result of the project under one
+of five questions and gives each a grade. It is the entry point to the other pages, which were
+written thread by thread in </span></li><li><a href="flexibility_and_design_winters.html">Flexibility, design winters, heat pumps in the field and the solar programme</a><span class="desc">Four new pieces of modelling on data already in the project, 11 November 2026, all run on CPU.
+Commands: flexibility, fetch-era5-timeseries, build-era5-long, design-winter,
+heat-pump-field, solar-programme. Modules in co</span></li><li><a href="forecast_error_anatomy.html">Where the day-ahead error sits, and what can remove it</a><span class="desc">The test of the two hypotheses behind the forecast finding of the kickoff deck, 14 November
+2026, all on CPU. Commands: forecast-probes (new forecasts), forecast-anatomy (tables).
+Modules: code/src/senseenergy/analysis/f</span></li><li><a href="heat_cold_wave_paper_check.html">Load forecasts under heat and cold waves: a check of Lu et al. (2026)</a><span class="desc">A reading of "Electricity load forecasting under extreme heat and cold waves" (Lu, Qin, Zhou,
+Bai, Wen, Kang and Wang, Nature Communications 17, 10041, published 21 August 2026) and of its
+code, with an independent check</span></li><li><a href="methodology.html">Methodology</a><span class="desc">Site-level half-hourly demand forecasting. Each site is a time series; models may
+be fit per site (local) or across all sites with siteid as a feature
+(global). Global models generally win when per-site history is short,</span></li><li><a href="poc_results.html">Proof of concept: day-ahead electricity demand at NHS sites</a><span class="desc">Generated by sense-energy run-poc (config code/configs/experiments/poc.yaml);
+figures from code/scripts/poc/. Third pass, 4 October 2026 (adds TiRex-2 and T0-beta; otherwise the second pass of 15 September).</span></li><li><a href="project_brief.html">Project brief</a><span class="desc">> Fill this in at kick-off. It is the document you will re-read every time scope drifts.</span></li><li><a href="research_directions.html">Research directions for NHS site energy</a><span class="desc">The first two studies I would fund are a replay of battery decisions using the information a trust actually receives, and a comparison of staged heat-pump installations against their measured connection limits. One tests</span></li><li><a href="trust_transfer.html">Day-ahead electricity forecasts for a held-out NHS trust</a><span class="desc">Chronos-2 is the primary forecaster. T0-gamma and Timestral test whether the same amount of local history suffices with a different frozen model. The historical weekday ceiling is the operational baseline for the battery</span></li><li><a href="weather_and_cooling.html">Cooling need, extreme-weather events and the demand response</a><span class="desc">sense-energy build-weather-daily (table interim/weatherdaily.parquet, see the
+data dictionary(../../doc/datadictionary.md#daily-weather-table)), sense-energy cooling-analysis
+(analysis/cooling.py, tables in results/exper</span></li><li><a href="weather_normalised_estate.html">The weather-normalised estate: savings, warming, heatwaves, solar and CHP dispatch</a><span class="desc">Six questions answered with one engine, 9 November 2026. The engine is the site-level response
+to weather by hour of the day (analysis/hourlyresponse.py): for every local hour, the hour's
+demand regressed on site × (cold</span></li></ul>
+</main>
+</div>
+
+</body>
+</html>

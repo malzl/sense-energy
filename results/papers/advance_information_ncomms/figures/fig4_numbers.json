@@ -1,0 +1,292 @@
+{
+ "about": "Figure 4 numbers (does advance information travel, and does it change a decision?). Units: WIS in % of the site's training-period mean import; changes in percentage points. Signs: panel a calendar minus history only; panel b with visits minus without; panel d Chronos-3 Large with calendar minus model (negative favours the reference). Sources: results/experiments/hospital_forecast_v2/{advance, visits, warning} and results/papers/hospital_forecasting_audit/visit_*.csv.",
+ "panel_a_holiday_transfer": {
+  "definition": "Holiday cases of advance.py H4 (one site and weekday bank holiday, one-day lead, Chronos-3 Large with all history up to 32,768 half-hours). change = B - A (calendar minus history only, points); gain = A - B. For each trust, gain = b0 + b1 x contrast is fitted by least squares to the other 17 trusts' cases; constant = the other trusts' mean gain. mse = mean squared error over the held-out trust's cases (points^2), averaged over trusts with equal weight. Trust-mean values (panel a points): mean over the trust's cases of the observed change and of each prediction.",
+  "cases": 2140,
+  "sites": 77,
+  "trusts": 18,
+  "holiday_dates": 29,
+  "holiday_periods": 19,
+  "sites_per_trust_range": [
+   1,
+   16
+  ],
+  "cases_per_trust_range": [
+   21,
+   456
+  ],
+  "trusts_with_one_site": 6,
+  "loto_mse_modifier": 118.78,
+  "loto_mse_constant": 152.65,
+  "reproduces_advance_py": true,
+  "loto_mse_difference": -33.88,
+  "loto_mse_relative_change_pct": -22.2,
+  "loto_mse_difference_ci95_trust_bootstrap": [
+   -56.56,
+   -14.92
+  ],
+  "loto_mse_difference_ci95_period_bootstrap": [
+   -52.79,
+   -19.39
+  ],
+  "loto_mse_difference_leave_one_period_out": [
+   -39.28,
+   -30.55
+  ],
+  "trusts_better": 15,
+  "sign_test_p_one_sided": 0.004,
+  "sign_test_p_two_sided": 0.008,
+  "trusts_worse": [
+   {
+    "trust": 6,
+    "sites": 2,
+    "cases": 53
+   },
+   {
+    "trust": 11,
+    "sites": 2,
+    "cases": 56
+   },
+   {
+    "trust": 14,
+    "sites": 1,
+    "cases": 28
+   }
+  ],
+  "trust_mean_abs_error_modifier": 1.94,
+  "trust_mean_abs_error_constant": 3.56,
+  "trusts_mean_closer_with_modifier": 13,
+  "observed_trust_mean_change_range": [
+   -14.57,
+   0.92
+  ],
+  "predicted_modifier_range": [
+   -14.4,
+   2.98
+  ],
+  "predicted_constant_range": [
+   -6.86,
+   -5.77
+  ],
+  "loto_slope_gain_range": [
+   24.35,
+   30.15
+  ],
+  "loto_change_per_10_points_contrast_range": [
+   -3.01,
+   -2.43
+  ],
+  "trust_mean_contrast_pct_range": [
+   2.23,
+   66.58
+  ]
+ },
+ "panel_b_visit_transfer": {
+  "definition": "2024 visit cohort, 31 sites, 15 trusts, 1 Nov to 31 Dec 2024 (61 dates, 87,204 original half-hours), one-day lead. For each trust a pooled LightGBM quantile model is fitted on the other 14 trusts and scored at the held-out trust. change = arm minus baseline (meter + calendar + issued temperature) in WIS (% of the site's mean import over 1 Apr to 29 Sep 2024), site means averaged within trust, trusts weighted equally; positive = worse with visits. Arms: visits = log visits at D-2 and D-7; visits one week older = D-9 and D-14; visit deviations = each lag minus the median of its four preceding same weekdays.",
+  "trusts": 15,
+  "sites": 31,
+  "sites_per_trust_range": [
+   1,
+   5
+  ],
+  "baseline_wis_equal_trust": 8.448,
+  "baseline_wis_trust_range": [
+   2.08,
+   27.3
+  ],
+  "visits": {
+   "change": 0.08,
+   "ci95_trust_bootstrap": [
+    0.015,
+    0.152
+   ],
+   "relative_change_pct": 0.95,
+   "trusts_worse": 11,
+   "trusts": 15,
+   "median_trust_change": 0.061,
+   "trust_change_range": [
+    -0.167,
+    0.393
+   ],
+   "equal_site_change_audit": 0.112,
+   "omit_one_trust_range_audit": [
+    0.058,
+    0.098
+   ],
+   "block_bootstrap_audit": {
+    "7-day blocks": [
+     0.04,
+     0.12
+    ],
+    "14-day blocks": [
+     0.046,
+     0.114
+    ]
+   },
+   "delete_one_block_range_audit_14_day": [
+    0.059,
+    0.097
+   ]
+  },
+  "visits one week older": {
+   "change": 0.145,
+   "ci95_trust_bootstrap": [
+    0.033,
+    0.295
+   ],
+   "relative_change_pct": 1.72,
+   "trusts_worse": 11,
+   "trusts": 15,
+   "median_trust_change": 0.093,
+   "trust_change_range": [
+    -0.189,
+    0.962
+   ],
+   "equal_site_change_audit": 0.176,
+   "omit_one_trust_range_audit": [
+    0.087,
+    0.169
+   ]
+  },
+  "visit deviations": {
+   "change": 0.067,
+   "ci95_trust_bootstrap": [
+    0.03,
+    0.111
+   ],
+   "relative_change_pct": 0.8,
+   "trusts_worse": 12,
+   "trusts": 15,
+   "median_trust_change": 0.064,
+   "trust_change_range": [
+    -0.062,
+    0.283
+   ],
+   "equal_site_change_audit": 0.071,
+   "omit_one_trust_range_audit": [
+    0.052,
+    0.076
+   ]
+  },
+  "note": "Block intervals (audit visit_uncertainty.py: circular moving blocks of dates, jointly over trusts and both arms) exist for the visits arm only."
+ },
+ "panels_c_d_warning": {
+  "definition": "Event: a site's largest half-hour import on the target day exceeds the 90th percentile of its daily maxima over complete training days. Test year, one-day lead, target days with all 48 half-hours original. Warning when the forecast probability of the event (identical-rank daily maximum of the 13 quantiles) reaches a threshold (0.05 to 0.95 by 0.01; probabilities are confined to [0.05, 0.95]). Matched rate: each model warns on its top k = round(event rate x site-days) site-days (ties broken by the forecast median of the daily maximum / threshold), so missed share = false share. Differences: 14-day block bootstrap of target days, 3,999 draws.",
+  "site_days": 23467,
+  "events": 2260,
+  "event_rate_pct": 9.63,
+  "sites": 77,
+  "warnings_at_matched_rate": 2260,
+  "models_missing": [],
+  "models": {
+   "Climatology": {
+    "missed_at_matched_rate_pct": 74.6,
+    "false_warnings_at_matched_rate_pct": 74.6,
+    "brier": 0.0851,
+    "largest_warning_rate_below_all_days_pct": 18.12,
+    "reference_minus_model_pts": -40.6,
+    "reference_minus_model_ci95": [
+     -46.5,
+     -32.3
+    ],
+    "model_minus_reference_pts": 40.6,
+    "model_minus_reference_ci95": [
+     32.3,
+     46.5
+    ],
+    "events_missed_difference": 918
+   },
+   "Weekly analogue": {
+    "missed_at_matched_rate_pct": 47.5,
+    "false_warnings_at_matched_rate_pct": 47.5,
+    "brier": 0.063,
+    "largest_warning_rate_below_all_days_pct": 33.78,
+    "reference_minus_model_pts": -13.5,
+    "reference_minus_model_ci95": [
+     -20.3,
+     -6.4
+    ],
+    "model_minus_reference_pts": 13.5,
+    "model_minus_reference_ci95": [
+     6.4,
+     20.3
+    ],
+    "events_missed_difference": 306
+   },
+   "Kernel density, with holiday class": {
+    "missed_at_matched_rate_pct": 44.2,
+    "false_warnings_at_matched_rate_pct": 44.2,
+    "brier": 0.0586,
+    "largest_warning_rate_below_all_days_pct": 26.7,
+    "reference_minus_model_pts": -10.3,
+    "reference_minus_model_ci95": [
+     -13.2,
+     -7.1
+    ],
+    "model_minus_reference_pts": 10.3,
+    "model_minus_reference_ci95": [
+     7.1,
+     13.2
+    ],
+    "events_missed_difference": 233
+   },
+   "LightGBM, calendar features": {
+    "missed_at_matched_rate_pct": 37.7,
+    "false_warnings_at_matched_rate_pct": 37.7,
+    "brier": 0.0532,
+    "largest_warning_rate_below_all_days_pct": 20.91,
+    "reference_minus_model_pts": -3.8,
+    "reference_minus_model_ci95": [
+     -7.2,
+     0.2
+    ],
+    "model_minus_reference_pts": 3.8,
+    "model_minus_reference_ci95": [
+     -0.2,
+     7.2
+    ],
+    "events_missed_difference": 85
+   },
+   "LightGBM, long-history features": {
+    "missed_at_matched_rate_pct": 37.1,
+    "false_warnings_at_matched_rate_pct": 37.1,
+    "brier": 0.0556,
+    "largest_warning_rate_below_all_days_pct": 18.95,
+    "reference_minus_model_pts": -3.2,
+    "reference_minus_model_ci95": [
+     -5.8,
+     -0.2
+    ],
+    "model_minus_reference_pts": 3.2,
+    "model_minus_reference_ci95": [
+     0.2,
+     5.8
+    ],
+    "events_missed_difference": 72
+   },
+   "Chronos-3 Large, history only": {
+    "missed_at_matched_rate_pct": 34.1,
+    "false_warnings_at_matched_rate_pct": 34.1,
+    "brier": 0.0523,
+    "largest_warning_rate_below_all_days_pct": 18.7,
+    "reference_minus_model_pts": -0.1,
+    "reference_minus_model_ci95": [
+     -0.5,
+     0.3
+    ],
+    "model_minus_reference_pts": 0.1,
+    "model_minus_reference_ci95": [
+     -0.3,
+     0.5
+    ],
+    "events_missed_difference": 3
+   },
+   "Chronos-3 Large with calendar": {
+    "missed_at_matched_rate_pct": 33.9,
+    "false_warnings_at_matched_rate_pct": 33.9,
+    "brier": 0.0519,
+    "largest_warning_rate_below_all_days_pct": 19.58
+   }
+  }
+ }
+}

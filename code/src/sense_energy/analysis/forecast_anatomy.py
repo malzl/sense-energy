@@ -779,12 +779,14 @@ def mobility_forecasts_path():
     return done if done.exists() else OUT_DIR / "forecasts_mobility.partial.parquet"
 
 
-def mobility_scores(panel: poc.Panel) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def mobility_scores(
+    panel: poc.Panel, forecasts_path=None
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Scores of the footfall variants: by site set and kind of day, the paired differences from
     the base variant, and the site-day table."""
     from ..experiments.forecast_probe import MOBILITY_SITES
 
-    f = pd.read_parquet(mobility_forecasts_path())
+    f = pd.read_parquet(forecasts_path or mobility_forecasts_path())
     have = set(f["model"].unique())
     actual = actual_long(panel, list(MOBILITY_SITES))
     sd = quantile_scores(f, actual)
@@ -845,14 +847,14 @@ def mobility_scores(panel: poc.Panel) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 # --------------------------------------------------------------------------- #
 
 
-def dispatch_table(sd: pd.DataFrame) -> pd.DataFrame:
+def dispatch_table(sd: pd.DataFrame, plain="chronos2", weather="chronos2_ifs") -> pd.DataFrame:
     """Error of Chronos-2 without and with the known-ahead covariates (calendar, price, weather)
     at the CHP sites, by how the plant is dispatched (``chp_dispatch``): plants that follow the
     price or avoid the red band act on signals the covariates carry."""
     path = PROJECT_ROOT / "code" / "reports" / "chp_dispatch" / "classification.csv"
     c = pd.read_csv(path).set_index("site_code")
     signal = (c["price_following"] | c["red_band_avoiding"]).rename("signal")
-    x = sd[sd["model"].isin(["chronos2", "chronos2_ifs"]) & (sd["group"] == "on-site CHP")]
+    x = sd[sd["model"].isin([plain, weather]) & (sd["group"] == "on-site CHP")]
     x = x.merge(signal, left_on="site_code", right_index=True, how="inner")
     x["dispatch"] = np.where(x["signal"], "follows price or red band", "heat-led or no pattern")
     per = (
@@ -862,13 +864,13 @@ def dispatch_table(sd: pd.DataFrame) -> pd.DataFrame:
     )
     per["nmae"] = 100 * per["ae"] / per["a"]
     out = per.pivot_table(index=["dispatch", "site_code"], columns="model", values="nmae")
-    out["gain_pts"] = out["chronos2"] - out["chronos2_ifs"]
+    out["gain_pts"] = out[plain] - out[weather]
     return (
         out.groupby("dispatch")
         .agg(
             sites=("gain_pts", "size"),
-            nmae_plain_pct=("chronos2", "mean"),
-            nmae_covariates_pct=("chronos2_ifs", "mean"),
+            nmae_plain_pct=(plain, "mean"),
+            nmae_covariates_pct=(weather, "mean"),
             gain_pts=("gain_pts", "mean"),
         )
         .reset_index()
@@ -1014,15 +1016,24 @@ def _slots(m: pd.DataFrame, col: str, key: pd.DataFrame) -> np.ndarray:
     return a
 
 
-def issue_value(actual: pd.DataFrame, mean_kw: pd.Series, kinds: pd.DataFrame) -> pd.DataFrame:
+def issue_value(
+    actual: pd.DataFrame,
+    mean_kw: pd.Series,
+    kinds: pd.DataFrame,
+    late=None,
+    ahead=None,
+    family="chronos2",
+) -> pd.DataFrame:
     """The peak cut of a battery whose threshold is planned the day before and planned again on
     the day, at 00:00 or at 06:00, with the forecast issued then for the rest of the day.
 
     Until the new issue the battery defends the day-ahead threshold on the actual demand. The
     new threshold is the lowest that the battery can hold on the new forecast from its state of
     charge at that time, and never lower than the peak that the day has had already."""
-    late = pd.read_parquet(OUT_DIR / "forecasts_intraday.parquet")
-    ahead = load_stored("chronos2")
+    if late is None:
+        late = pd.read_parquet(OUT_DIR / "forecasts_intraday.parquet")
+    if ahead is None:
+        ahead = load_stored(family)
     a = actual.sort_values(["site_code", "day", "target"]).copy()
     a["slot"] = a.groupby(["site_code", "day"]).cumcount()
     a = a[a.groupby(["site_code", "day"])["slot"].transform("size") == 48]
@@ -1036,8 +1047,8 @@ def issue_value(actual: pd.DataFrame, mean_kw: pd.Series, kinds: pd.DataFrame) -
     p_kw = fx.BATTERY_SHARE * key["site_code"].map(mean_kw).to_numpy()
     plans = {"16:30 the day before": (0, da)}
     for model, label in (
-        ("chronos2_issue00", "00:00 on the day"),
-        ("chronos2_issue06", "06:00 on the day"),
+        (f"{family}_issue00", "00:00 on the day"),
+        (f"{family}_issue06", "06:00 on the day"),
     ):
         m = late[late["model"] == model].merge(grid, on=["site_code", "target"])
         fc = _slots(m, "point", key)
@@ -1075,12 +1086,17 @@ def issue_value(actual: pd.DataFrame, mean_kw: pd.Series, kinds: pd.DataFrame) -
     return pd.DataFrame(rows)
 
 
-def issue_time_table(actual: pd.DataFrame, kinds: pd.DataFrame) -> pd.DataFrame:
+def issue_time_table(
+    actual: pd.DataFrame, kinds: pd.DataFrame, late=None, ahead=None, family="chronos2"
+) -> pd.DataFrame:
     """Error of Chronos-2 by issue time (16:30 the day before, 00:00 and 06:00 on the day), on
     the periods that all three forecast: the target day from 06:30."""
-    late = pd.read_parquet(OUT_DIR / "forecasts_intraday.parquet")
-    common = late.loc[late["model"] == "chronos2_issue06", ["site_code", "target"]]
-    f = pd.concat([late, load_stored("chronos2").assign(model="chronos2_issue_day_before")])
+    if late is None:
+        late = pd.read_parquet(OUT_DIR / "forecasts_intraday.parquet")
+    common = late.loc[late["model"] == f"{family}_issue06", ["site_code", "target"]]
+    if ahead is None:
+        ahead = load_stored(family)
+    f = pd.concat([late, ahead.assign(model=f"{family}_issue_day_before")])
     f = f.merge(common, on=["site_code", "target"], how="inner")
     sd = site_day_scores(f, actual, 30).merge(kinds, on=["site_code", "day"], how="left")
     out = pd.concat(
@@ -1089,9 +1105,9 @@ def issue_time_table(actual: pd.DataFrame, kinds: pd.DataFrame) -> pd.DataFrame:
     )
     out["issue"] = out["model"].map(
         {
-            "chronos2_issue_day_before": "16:30 the day before",
-            "chronos2_issue00": "00:00 on the day",
-            "chronos2_issue06": "06:00 on the day",
+            f"{family}_issue_day_before": "16:30 the day before",
+            f"{family}_issue00": "00:00 on the day",
+            f"{family}_issue06": "06:00 on the day",
         }
     )
     return out

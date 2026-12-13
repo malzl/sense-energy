@@ -1,0 +1,148 @@
+\setcounter{table}{0}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\captionsetup[table]{name=Supplementary Table}
+\section{Supplementary Methods}
+
+\subsection{Meter selection and timing}
+
+We excluded readings that the supplier marked as estimated or interpolated. We also excluded a reading if it exceeded all three thresholds for its meter. These thresholds were the median plus ten robust standard deviations, five times the median and three times the 99.5th percentile. We estimated the robust standard deviation as the largest of the median absolute deviation, 5\% of the median and 0.1\,kWh, divided by 0.6745. We applied the rule only to meters with a positive median. The rule excluded 78 readings across candidate meters, six in the test period.
+
+The selection of meters, the check for duplicate series and the calculation of thresholds used the record up to 31 May 2025. This date follows the first forecast time at some leads and the dates of the earlier holidays. To quantify the sensitivity to this choice, we repeated the calculation for the 77 selected sites with data through 17 March 2025. The change affected one half-hour in the test period. A separate sensitivity analysis reinstated 16,116 site totals across the record for which all missing contributions were zeros that the supplier classified as actual readings. We changed the observations used to assess the forecasts and retained the original forecast inputs.
+
+The meter timestamps carried a UTC designation. However, the local hour from 01:00 to 02:00 contained no original readings at the selected sites on the four dates on which clocks moved forward. Each autumn date contained 48 half-hours. We therefore used the stored date and time for meter readings and converted local times to UTC to match temperature forecasts. We treated records from the repeated hour in autumn as supplied. We checked the procedure for missing inputs at 20 forecast times. Changes to all subsequent values in the cleaned series left the earlier inputs unchanged.
+
+\subsection{Reference forecasts and parameter selection}
+
+For the weighted mean of eight weeks, we chose the rate of decay on the validation period. The selected half-life was one week at leads of one, two and seven days, and half a week at a lead of 14 days. For each site, we fitted an autoregressive model of order one with a seasonal difference and a seasonal autoregressive term of order one by conditional least squares. The validation comparison favoured a weekly seasonal period at each lead. The weekly reference forecasts used the same filled history as the pretrained models. The historical means and seasonal models used data through 30 March 2025. At leads above one day, this period overlaps the first validation forecasts. When we ended estimation before the first validation forecast at each lead, the largest changes in test WIS were 0.041 points for the historical mean and 0.002 points for the seasonal model.
+
+For LEAR, the predictors included the observations on the day of issue up to 16:30, the two preceding days, the most recent complete day of the target weekday, indicators for weekdays and the bank holiday indicator. We averaged forecasts from the last 56, 84 and 364 eligible days and from all eligible days. We bounded each forecast between zero and the highest original reading at that half-hour in the estimation window. Where no window contained at least 28 observations, we used the corresponding reading from the previous week. For the point forecasts, we divided validation errors by mean imports over the preceding week at the time of forecast. We estimated the quantiles of these relative errors separately for each site and six-hour period. Where fewer than 64 errors were available, we pooled the errors across sites. We centred the error quantiles on the median. The mean import over the week before issue converted these quantiles back to kWh.
+
+For the conditional kernel density forecast, we used observations from the preceding 52 weeks at the target half-hour and its immediate neighbours within the same day. We divided each observation by mean imports over the week up to 16:30 on the preceding day and fitted a Gaussian kernel on the logarithmic scale. The mean for the week before the forecast converted the conditional quantiles back to kWh. We set a lower bound of 0.1\,kWh on the weekly means. We tested 180 combinations of weekly decay, relative weights for different types of day and adjacent half-hours, and bandwidth. We chose the combination with the lowest validation WIS at each lead. We extended the bandwidth range after the first comparison, by which time the initial score at a lead of one day was known. The selected parameters at that lead did not change.
+\clearpage
+
+\subsection{Estimation across sites}
+
+For LightGBM we scaled the targets and the corresponding import predictors by mean imports over the week before issue. The first model used the lead in half-hours, the latest reading, means over six and 24 hours, the logarithm of the weekly mean, and the most recent two daily and four weekly observations at the target half-hour. The calendar model added the time of day, weekday and holiday indicator. The third model also used medians and interquartile ranges for four, eight and 52 weeks, the ratio of the means over four and 52 weeks, imports 364 days earlier, the proportions of original readings in the previous day and week, and indicators for days adjacent to holidays. We also included the median ratio of imports on earlier holidays to imports at the same time one week earlier, by six-hour period. If the preceding week contained a holiday at that time, we used the previous week.
+
+We estimated a separate model for each of the seven quantiles with a learning rate of 0.05, 63 leaves, a minimum of 100 observations per leaf and a fraction of 0.9 of the predictors per tree. We stopped after 100 iterations without a decrease in validation loss, up to 3,000 iterations. The selected number of iterations ranged from 122 to 2,296. Each refit retained the number selected on the validation period. We sorted the quantiles, imposed a lower bound of zero and interpolated to 13 levels for CRPS.
+
+\subsection{Representation of bank holidays}
+
+We used version 3.0.0 of the Chronos software. The developers of Chronos-3 report that the data used to train the model ended on 15 January 2025~\cite{chronos3}. Eighteen of the 22 earlier holidays precede this date. The first release of the SENSE dataset was in January 2026. For Chronos-3 we disabled information exchange between forecasts, averaging over signs, trend differencing and interpolation of the meter history to a finer resolution. The principal forecasts used bfloat16 precision. We repeated the numerical comparisons in Supplementary Table~\ref{tab:encoding} with 32-bit precision on a CPU. We drew 12 sites without replacement on each of 16 dates with no previous holiday in the two weeks of history. The sample covered 73 distinct sites. With the original precision, the mean WIS on this sample was 15.95\% without the indicator and 43.89\% with the positive indicator. We held the meter readings, dates and model fixed.
+
+Chronos-3 centres each numerical input on its historical mean and divides by its historical standard deviation before it applies the inverse hyperbolic sine. For a constant series, the software substitutes $10^{-5}$ for the standard deviation. An indicator that changes from zero to one therefore enters the model as $\operatorname{asinh}(10^5)=12.21$. If 48 of the 672 historical values are one, the corresponding value is $\operatorname{asinh}(\sqrt{13})=1.99$. This calculation motivated the smaller absolute value of the indicator in Supplementary Table~\ref{tab:encoding}. The comparison extends previous work on the representation of calendar variables in time series models~\cite{kreuselcalendar2026}.
+
+\begin{table}[h!]
+\centering
+\caption{\textbf{Numerical representation of an upcoming bank holiday.} Each row uses the same 192 site-days and a two-week history with no previous bank holiday. The final two rows additionally mark one complete earlier day as an example. The comparison uses a Sunday from the preceding fortnight or the same weekday one week earlier. The model receives no change to the meter readings. Bias is the mean of the predicted median minus the observation. Both columns use the site mean during estimation as the denominator.}
+\label{tab:encoding}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+Calendar input & WIS (\%) & Bias (\%)\\
+\midrule
+Meter readings alone &16.00&18.74\\
+Holiday coded as $+1$ &44.01&52.99\\
+Holiday coded as $-1$ &15.60&16.53\\
+Holiday coded as $+10^{-5}\sqrt{13}$ &17.37&22.19\\
+Holiday coded as $-10^{-5}\sqrt{13}$ &15.36&17.75\\
+Holiday and previous weekday coded as $+1$ &16.18&18.88\\
+Holiday and previous Sunday coded as $+1$ &15.82&18.69\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{Additional information from earlier forecast errors}
+
+To assess whether an estimate of the size of the holiday reduction improved the calendar forecast, we calculated the median of observed imports minus the forecast median from 08:00 to 18:00 for each earlier holiday. We divided each difference by mean imports over the week before the corresponding forecast and used only observations available by the new forecast time. Let $n$ denote the number of earlier estimates at a site and $m$ the number of earlier holiday dates. We multiplied the pooled median by $m/(m+2)$. We then gave the median at the site a weight of $n/(n+3)$ and the adjusted pooled median the remaining weight. We retained the calendar forecast if fewer than three earlier dates were available or if the absolute adjustment was below 1\% of the weekly mean.
+
+We compared three ways to use the adjustment. First, we added the adjustment in kWh to all forecast quantiles during the specified hours. Second, we passed the time interval and signed adjustment as numerical inputs. Third, we supplied a structured text description of a temporary change in level. We expressed the size of the change as a fraction of the range of the meter history and specified the start and end relative to the forecast time. The text comparison used the same calendar and meter readings as the other two comparisons.
+
+\subsection{Visit counts}
+
+The Oxford Partnership supplied daily estimates of visits from mobile phone data. The counts describe the number of entries over a day. To infer occupancy in each half-hour would also require the time and duration of each visit. The 31 linked sites belonged to 15 trusts, and 23 sites also contributed to the main comparison. We estimated quantile models on data from 1 April to 29 September 2024, used October for validation and assessed the forecasts on 87,204 half-hours in November and December 2024. We excluded all sites of the trust under assessment from model estimation and validation. Each site contributed its recent import history at the time of forecast.
+
+The comparison model used meter readings, calendar variables and the temperature forecast, which included heating and cooling degree variables. We added the logarithm of one plus the visit count two days and seven days before the target date. The first count requires delivery by 16:30 on the next day. Delivery times and later revisions were unavailable. We also used counts one week older or departures from the median of the previous four corresponding weekdays. We first averaged scaled scores within each trust and then gave each trust equal weight.
+
+\subsection{Simultaneous imports at sites in the same trust}
+
+To examine how the forecast of a daily maximum depends on the joint distribution, we summed simultaneous imports across the participating sites of each of the 12 trusts with two or more sites~\cite{bentaieb2021}. We retained the same sites for each trust throughout the comparison and required complete readings at every site. Each forecast used the 28 most recent complete dates that ended before issue. These criteria retained 1,924 trust-days on 311 dates for 71 sites.
+
+For each earlier date, site and half-hour we divided the observation minus the forecast median by the width of the central 80\% prediction interval, with a minimum denominator of 1\% of mean imports during estimation. Within each site and half-hour, the ranks of the 28 errors determined the order of 28 evenly spaced forecast quantiles. Each earlier date thus supplied one possible sequence of simultaneous imports. We summed the imports across sites before we took the daily maximum for each sequence. As a comparison, we assigned the same quantile rank to all sites and half-hours. We divided each score by the sum of mean half-hourly imports at the participating sites during estimation and gave equal weight to trusts.
+
+\clearpage
+\section{Supplementary Results}
+
+\subsection{Sensitivity to the treatment of meter readings}
+
+The difference in WIS between Chronos-3 Large and the refitted trees at a lead of one day was 0.81 percentage points in favour of Chronos-3 Large. It remained 0.8 points to one decimal place when we included actual zero readings, restricted the comparison to the 48 sites within the ERIC range or required eligibility at all four leads. At the 11 acute hospitals, the difference was 1.5 points [1.2, 1.8]. When the latest meter reading ended at midnight before the day of issue, the mean WIS increased by 0.63 points for Chronos-3 Large and 0.54 points for the calendar trees on the 25,158 site-days that met both eligibility criteria. The delayed tree model used the shorter history during estimation. The original selection of estimation dates still assumed immediate receipt of readings.
+
+\subsection{Sensitivity of the calendar comparison}
+
+For the 22 earlier holidays, the improvement in WIS ranged from 6.15 to 7.51 percentage points when we omitted one holiday period at a time. When the denominator used only readings from the preceding 12 weeks, the mean improvement was 6.40 points [4.16, 8.37]. On the seven earlier holidays for which a full history of 32,768 half-hours was available at one or more sites, the improvement was 6.09 points across the 515 cases with that history.
+
+To hold the meter history fixed, we removed holiday labels more than two weeks before issue. Across the 29 holidays, the mean WIS increased by 22.96 points [18.51, 28.24] relative to the calendar forecast. The score increased on 28 dates and was unchanged on 2 January 2023, when no older label was present. A separate calculation used the baseline forecast whenever the available meter history contained no previous holiday. This change affected 32 sites on Good Friday 2023. It increased the mean improvement on the 22 earlier holidays from 6.56 to 7.25 points. This rule was chosen after inspection of the forecasts.
+
+Among the 24,690 site-days with a target date other than a bank holiday, 437 followed an issue on a bank holiday. In those cases the calendar identified the remaining 15 half-hours of that holiday. When we restricted the comparison to dates for which neither the issue date nor the target date was a holiday, the calendar increased the mean WIS by 0.022 percentage points [0.011, 0.032].
+
+\subsection{Forecast adjustments and visit counts}
+
+The adjustment for earlier forecast errors applied to 1,770 site-days on 26 holidays. Relative to the calendar forecast, mean WIS increased by 0.09 percentage points [$-0.13$, 0.28] for the direct adjustment, 0.44 points [0.02, 1.40] for the numerical inputs and 0.33 points [0.18, 0.53] for the text description. The text description reduced the mean daytime bias from 2.82\% to 0.01\% of mean imports on the 1,765 site-days with daytime observations. We excluded a separate comparison one week before each holiday because the adjustment depended on the later forecast date in 403 cases.
+
+In the separate comparison of visits, the mean WIS increased from 8.448\% to 8.528\% after the addition of counts from two and seven days before the target. Eleven of 15 trusts had higher scores with visit counts (Fig.~\ref{fig:transfer}b). The change was 0.080 percentage points [0.046, 0.114] when we resampled 14-day blocks across all trusts. The two months of observation, the assumed delivery time and the use of visits as a proxy for activity limit the interpretation of this comparison.
+
+\subsection{Temperature forecasts and prediction intervals}
+
+When we added the daily temperature forecasts to the calendar forecast, mean width of the central 80\% prediction interval fell from 24.51 to 19.50\,kWh and coverage fell from 85.5\% to 81.2\%. The improvement relative to typical temperatures was larger when the mean forecast temperature exceeded the mean over the preceding week by at least 3\,$^\circ$C. The reduction was 0.83 percentage points on 2,829 such site-days and 0.34 points on the remaining 22,377. This comparison uses forecast temperatures for both the target day and the preceding week.
+
+\clearpage
+\subsection{Selection of sites for review}
+
+Supplementary Table~\ref{tab:peaks} compares two ways to select sites for review. In the first comparison we used the total number of observed events to set the number of reviews for the entire period. The second comparison allocated seven reviews to each of 340 dates. We ranked all eligible sites before we checked the completeness of the observations. With the daily temperature forecasts, 144 of the 2,380 selected site-days lacked a complete record. An incomplete record contributed to the number of reviews but could not establish whether an event occurred.
+
+\begin{table}[h!]
+\centering
+\caption{\textbf{Daily peaks that the forecasts missed at two levels of review.} There were 2,260 observed events in 23,467 complete site-days. The first two columns give counts and percentages of these events for a single ranking over the full period. The next two columns use a separate ranking each day. The last column counts reviews without complete observations in the second comparison. Both temperature forecasts also use the bank holiday indicator.}
+\label{tab:peaks}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{2,260 reviews} & \multicolumn{2}{c}{7 reviews per day} & Incomplete\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Forecast & Missed & \% & Missed & \% & records \\
+\midrule
+Baseline &770&34.1&1,211&53.6&125\\
+Calendar &767&33.9&1,204&53.3&138\\
+Calendar and typical temperature &768&34.0&1,211&53.6&142\\
+Calendar and daily temperature &666&29.5&1,180&52.2&144\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The ranking score was bounded by 0.05 and 0.95. We resolved ties by the ratio of the predicted median peak to the threshold at each site. With daily temperatures, 82.7\% of complete site-days received one of the two bounds. When we inverted each marginal quantile function with constant tails before we applied a common rank, the mean estimated probability fell from 9.41\% to 5.35\%. The proportion of events missed at 2,260 reviews remained 29.5\%. The ranking therefore provides limited evidence about the accuracy of the probabilities.
+
+\subsection{Peak forecasts for participating sites in each trust}
+
+The accuracy of forecasts of daily peaks depended on how we represented the association between imports at different sites and times (Supplementary Table~\ref{tab:trust}). With daily temperature forecasts, the use of ranks from earlier forecast errors reduced the peak WIS by 1.90 percentage points [1.48, 2.32] relative to a common rank. The central 80\% interval then covered 73.3\% of observed peaks. When we held each daily sequence together but randomly paired the sites, peak WIS increased by only 0.06 points. This comparison suggests that the dependence between half-hours within a site matters for the daily peak. With historical ranks, the reduction in peak WIS from the addition of daily temperature forecasts to the calendar was 0.13 points [$-0.18$, 0.43].
+
+\begin{table}[h!]
+\centering
+\caption{\textbf{Weighted interval scores of simultaneous imports and daily maxima.} Each row uses the same 1,924 trust-days. Scores are percentages of mean half-hourly imports during estimation. Common ranks assign the same rank to every site and half-hour. Historical ranks preserve the order of errors on 28 earlier dates. The last column gives the observed coverage of the central 80\% interval for the peak forecast with historical ranks.}
+\label{tab:trust}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Half-hourly total} & \multicolumn{2}{c}{Daily maximum} & Coverage\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Forecast & Common&Historical&Common&Historical&\%\\
+\midrule
+Baseline &6.20&5.85&11.92&10.05&75.5\\
+Calendar &6.21&5.82&11.66&9.72&77.4\\
+Calendar and typical temperature &6.04&5.75&11.70&9.85&74.2\\
+Calendar and daily temperature &5.63&5.34&11.49&9.59&73.3\\
+Refitted LightGBM &6.89&6.67&12.74&11.03&71.3\\
+\bottomrule
+\end{tabular*}
+\end{table}

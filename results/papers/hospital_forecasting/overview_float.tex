@@ -1,0 +1,18 @@
+\clearpage
+\subsection*{A model's response to a known calendar change}
+
+On the 322 ordinary dates, the day-ahead site-normalised CRPS of load-only Chronos-2 was 9.84\%, compared with 10.16\% for calendar LightGBM. On the seven bank holidays, the corresponding values were 22.85\% and 14.87\%. The paired tree-minus-Chronos-2 change was $+0.32$ percentage points on ordinary dates (95\% interval $+0.17$ to $+0.49$) and $-7.98$ on bank holidays ($-11.83$ to $-5.26$). Within LightGBM on the 23,762 holiday site--half-hours eligible across all leads, adding the calendar reduced the day-ahead score from 24.70\% to 14.74\%. This within-model comparison isolates the value of the encoded calendar features in the fitted tree.
+
+\begin{center}
+\captionsetup{type=figure}
+\includegraphics[width=\linewidth]{figures/forecast_skill.pdf}
+\par\smallskip
+\caption{Forecast skill by lead time and changes around special days.
+(a) Site-normalised continuous ranked probability score (CRPS) for a fixed set of 239,703 observed site--half-hours at 77 sites on 69 target dates. Lower values indicate better forecasts. EMA denotes the seasonal exponential moving average. Chronos-2 and T0-gamma use load history. The combination averages corresponding quantiles of load-only Chronos-2 and calendar LightGBM.
+(b) Scores from the daily replay on 322 ordinary dates and seven bank holidays, using a common grid of 13 quantiles. Each score is scaled by observed import within site and day type before averaging across sites.
+(c) Metered import and the day-ahead Chronos-2 median on event dates minus their matched ordinary weekdays, as percentages of site training mean import. There were 13 matched date pairs before special days, seven on bank holidays and 13 afterwards. Points weight date pairs equally. Whiskers span the estimates obtained by leaving out one episode at a time.}
+\label{fig:calendar_scores}
+\end{center}
+
+\medskip\noindent
+The seven bank holidays belonged to four episodes. The measured holiday reduction was 22.9\% of site training mean import, versus 6.7\% in the forecast. The resulting 16.1-point excess bias ranged from 14.8 to 19.1 points when one episode was omitted. Over the one-to-three-day period after a special day, measured import was 0.9 points below matched ordinary dates, whereas the forecast remained 6.1 points below them. The weekday matches control for clock time and site, but weather, industrial action and operating schedules can differ across the matched dates.

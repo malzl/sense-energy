@@ -1,0 +1,539 @@
+{
+ "written_utc": "2026-12-13 16:30",
+ "panels": {
+  "d01": {
+   "cases": 25377,
+   "slots": 1199016,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d02": {
+   "cases": 25386,
+   "slots": 1198712,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d07": {
+   "cases": 25430,
+   "slots": 1197815,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d14": {
+   "cases": 25474,
+   "slots": 1197453,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  }
+ },
+ "files": {
+  "d01/last_reading": {
+   "mtime_ns": 1797149519884704123,
+   "modified_utc": "2026-12-13 08:11",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/climatology": {
+   "mtime_ns": 1797149521604639730,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/weekly_persistence": {
+   "mtime_ns": 1797149522960588966,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/weekly_analogue": {
+   "mtime_ns": 1797149524560529067,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/sarima": {
+   "mtime_ns": 1797149525980475907,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/lear": {
+   "mtime_ns": 1797162267329643786,
+   "modified_utc": "2026-12-13 11:44",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/kde": {
+   "mtime_ns": 1797163284091833722,
+   "modified_utc": "2026-12-13 12:01",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/kde_holiday": {
+   "mtime_ns": 1797163284263826549,
+   "modified_utc": "2026-12-13 12:01",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/lgb_meter": {
+   "mtime_ns": 1797154377362586211,
+   "modified_utc": "2026-12-13 09:32",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/lgb_calendar": {
+   "mtime_ns": 1797157218197276397,
+   "modified_utc": "2026-12-13 10:20",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/lgb_long": {
+   "mtime_ns": 1797152291183414637,
+   "modified_utc": "2026-12-13 08:58",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/lgb_long_refit": {
+   "mtime_ns": 1797156325738433194,
+   "modified_utc": "2026-12-13 10:05",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/chronos2_c672_none": {
+   "mtime_ns": 1797156033469239026,
+   "modified_utc": "2026-12-13 10:00",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/chronos2_c8192_none": {
+   "mtime_ns": 1797157298754254509,
+   "modified_utc": "2026-12-13 10:21",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/base_c32768_none": {
+   "mtime_ns": 1797159002286896691,
+   "modified_utc": "2026-12-13 10:50",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/large_c672_none": {
+   "mtime_ns": 1797157103257598714,
+   "modified_utc": "2026-12-13 10:18",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/large_c8192_none": {
+   "mtime_ns": 1797154016311896565,
+   "modified_utc": "2026-12-13 09:26",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d01/large_c32768_none": {
+   "mtime_ns": 1797151914537211616,
+   "modified_utc": "2026-12-13 08:51",
+   "bytes": 63341120,
+   "cases": 25377
+  },
+  "d02/last_reading": {
+   "mtime_ns": 1797149527420421999,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/climatology": {
+   "mtime_ns": 1797149528784370938,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/weekly_persistence": {
+   "mtime_ns": 1797149530104321523,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/weekly_analogue": {
+   "mtime_ns": 1797149531688262227,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/sarima": {
+   "mtime_ns": 1797149533144207723,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/lear": {
+   "mtime_ns": 1797162269377570259,
+   "modified_utc": "2026-12-13 11:44",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/kde": {
+   "mtime_ns": 1797164247762067439,
+   "modified_utc": "2026-12-13 12:17",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/kde_holiday": {
+   "mtime_ns": 1797164247942060631,
+   "modified_utc": "2026-12-13 12:17",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/lgb_meter": {
+   "mtime_ns": 1797152415262856690,
+   "modified_utc": "2026-12-13 09:00",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/lgb_calendar": {
+   "mtime_ns": 1797154303933293354,
+   "modified_utc": "2026-12-13 09:31",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/lgb_long": {
+   "mtime_ns": 1797151767082588793,
+   "modified_utc": "2026-12-13 08:49",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/lgb_long_refit": {
+   "mtime_ns": 1797158111183969235,
+   "modified_utc": "2026-12-13 10:35",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/chronos2_c672_none": {
+   "mtime_ns": 1797179256200233192,
+   "modified_utc": "2026-12-13 16:27",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/chronos2_c8192_none": {
+   "mtime_ns": 1797178752546440398,
+   "modified_utc": "2026-12-13 16:19",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/base_c32768_none": {
+   "mtime_ns": 1797178091961981460,
+   "modified_utc": "2026-12-13 16:08",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/large_c672_none": {
+   "mtime_ns": 1797178658585821263,
+   "modified_utc": "2026-12-13 16:17",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/large_c8192_none": {
+   "mtime_ns": 1797178955423120379,
+   "modified_utc": "2026-12-13 16:22",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d02/large_c32768_none": {
+   "mtime_ns": 1797154675147607230,
+   "modified_utc": "2026-12-13 09:37",
+   "bytes": 63363584,
+   "cases": 25386
+  },
+  "d07/last_reading": {
+   "mtime_ns": 1797149534548155166,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/climatology": {
+   "mtime_ns": 1797149535896104706,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/weekly_persistence": {
+   "mtime_ns": 1797149537196056043,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/weekly_analogue": {
+   "mtime_ns": 1797149538763997349,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/sarima": {
+   "mtime_ns": 1797149540383936709,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/lear": {
+   "mtime_ns": 1797162271397497734,
+   "modified_utc": "2026-12-13 11:44",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/kde": {
+   "mtime_ns": 1797165136664769079,
+   "modified_utc": "2026-12-13 12:32",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/kde_holiday": {
+   "mtime_ns": 1797165136844762374,
+   "modified_utc": "2026-12-13 12:32",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/lgb_meter": {
+   "mtime_ns": 1797151877186575324,
+   "modified_utc": "2026-12-13 08:51",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/lgb_calendar": {
+   "mtime_ns": 1797152744514744139,
+   "modified_utc": "2026-12-13 09:05",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/lgb_long": {
+   "mtime_ns": 1797151408779553889,
+   "modified_utc": "2026-12-13 08:43",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/lgb_long_refit": {
+   "mtime_ns": 1797159056188936698,
+   "modified_utc": "2026-12-13 10:50",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/chronos2_c672_none": {
+   "mtime_ns": 1797179269003769092,
+   "modified_utc": "2026-12-13 16:27",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/chronos2_c8192_none": {
+   "mtime_ns": 1797178783401328751,
+   "modified_utc": "2026-12-13 16:19",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/base_c32768_none": {
+   "mtime_ns": 1797178360364493697,
+   "modified_utc": "2026-12-13 16:12",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/large_c672_none": {
+   "mtime_ns": 1797178687192792676,
+   "modified_utc": "2026-12-13 16:18",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/large_c8192_none": {
+   "mtime_ns": 1797179096806006848,
+   "modified_utc": "2026-12-13 16:24",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d07/large_c32768_none": {
+   "mtime_ns": 1797157553592725301,
+   "modified_utc": "2026-12-13 10:25",
+   "bytes": 63473408,
+   "cases": 25430
+  },
+  "d14/last_reading": {
+   "mtime_ns": 1797149541787884155,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/climatology": {
+   "mtime_ns": 1797149543135833698,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/weekly_persistence": {
+   "mtime_ns": 1797149544427785337,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/weekly_analogue": {
+   "mtime_ns": 1797149545959727994,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/sarima": {
+   "mtime_ns": 1797149547803658973,
+   "modified_utc": "2026-12-13 08:12",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/lear": {
+   "mtime_ns": 1797162273385426354,
+   "modified_utc": "2026-12-13 11:44",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/kde": {
+   "mtime_ns": 1797162664651326470,
+   "modified_utc": "2026-12-13 11:51",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/kde_holiday": {
+   "mtime_ns": 1797162664875318376,
+   "modified_utc": "2026-12-13 11:51",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/lgb_meter": {
+   "mtime_ns": 1797151871278790927,
+   "modified_utc": "2026-12-13 08:51",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/lgb_calendar": {
+   "mtime_ns": 1797152469356868240,
+   "modified_utc": "2026-12-13 09:01",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/lgb_long": {
+   "mtime_ns": 1797151355537462973,
+   "modified_utc": "2026-12-13 08:42",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/lgb_long_refit": {
+   "mtime_ns": 1797159792882087197,
+   "modified_utc": "2026-12-13 11:03",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/chronos2_c672_none": {
+   "mtime_ns": 1797179282207290449,
+   "modified_utc": "2026-12-13 16:28",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/chronos2_c8192_none": {
+   "mtime_ns": 1797178814872194253,
+   "modified_utc": "2026-12-13 16:20",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/base_c32768_none": {
+   "mtime_ns": 1797178630242839666,
+   "modified_utc": "2026-12-13 16:17",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/large_c672_none": {
+   "mtime_ns": 1797178723007503997,
+   "modified_utc": "2026-12-13 16:18",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/large_c8192_none": {
+   "mtime_ns": 1797179242856716819,
+   "modified_utc": "2026-12-13 16:27",
+   "bytes": 63583232,
+   "cases": 25474
+  },
+  "d14/large_c32768_none": {
+   "mtime_ns": 1797160322410613746,
+   "modified_utc": "2026-12-13 11:12",
+   "bytes": 63583232,
+   "cases": 25474
+  }
+ },
+ "missing": {
+  "d01": [],
+  "d02": [],
+  "d07": [],
+  "d14": []
+ },
+ "skipped_wrong_length": [],
+ "files_not_used": {
+  "d01": [
+   "chronos2_c672_flag",
+   "chronos2_c8192_flag",
+   "large_c32768_flag",
+   "large_c32768_temp",
+   "large_c32768_tempclim",
+   "large_c672_flag",
+   "large_c8192_flag",
+   "lgb_long_temp",
+   "lgb_long_temp_refit",
+   "lgb_long_tempclim",
+   "lgb_long_tempclim_refit"
+  ],
+  "d02": [
+   "large_c32768_flag"
+  ],
+  "d07": [
+   "large_c32768_flag"
+  ],
+  "d14": [
+   "large_c32768_flag"
+  ]
+ },
+ "check_against_scores_csv": {
+  "source": "results/experiments/hospital_forecast_v2/scores/scores.csv",
+  "rows_compared": 57,
+  "max_abs_difference": {
+   "wis": 3.552713678800501e-15,
+   "crps": 3.552713678800501e-15,
+   "ae": 3.552713678800501e-15,
+   "bias": 8.881784197001252e-16,
+   "cover80": 7.105427357601002e-15,
+   "width80_kwh": 7.105427357601002e-15,
+   "wis_kwh": 1.7763568394002505e-15,
+   "slots": 0.0
+  },
+  "identical": true,
+  "not_in_scores_csv": [
+   "d02/chronos2_c672_none",
+   "d02/chronos2_c8192_none",
+   "d02/base_c32768_none",
+   "d02/large_c672_none",
+   "d02/large_c8192_none",
+   "d07/chronos2_c672_none",
+   "d07/chronos2_c8192_none",
+   "d07/base_c32768_none",
+   "d07/large_c672_none",
+   "d07/large_c8192_none",
+   "d14/chronos2_c672_none",
+   "d14/chronos2_c8192_none",
+   "d14/base_c32768_none",
+   "d14/large_c672_none",
+   "d14/large_c8192_none"
+  ],
+  "scores_csv_modified_utc": "2026-12-13 12:34"
+ }
+}

@@ -28,7 +28,7 @@ Extensions, same fixed effects:
   (T_mean < 10), solar irradiation, on top of the bins.
 
 Site groups: ``on-site CHP`` (fossil-fuel CHP; meters record grid import, see
-doc/estates_analysis.md), and the other sites split into ``inpatient`` (sites with beds:
+results/reports/estates_analysis.md), and the other sites split into ``inpatient`` (sites with beds:
 acute, community and mental-health hospitals) and ``outpatient`` (clinics, offices,
 support buildings).
 

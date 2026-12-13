@@ -78,9 +78,20 @@ def calendar_features(panel: Panel) -> np.ndarray:
     ).astype("float32")
 
 
-def _filled(y: pd.DataFrame) -> np.ndarray:
-    f = y.ffill().bfill()
-    return f.fillna(f.median()).fillna(0.0).to_numpy(dtype="float32")
+def _filled(y: pd.DataFrame, train_end: str | pd.Timestamp | None = None) -> np.ndarray:
+    """Strictly causal forward fill (never .bfill() across future readings), with leading gaps
+    before a site's first reading filled by training-period medians only."""
+    f = y.ffill()
+    if train_end is not None and isinstance(y.index, pd.DatetimeIndex):
+        cut = (
+            pd.Timestamp(train_end, tz="UTC")
+            if pd.Timestamp(train_end).tz is None
+            else pd.Timestamp(train_end)
+        )
+        ref = y.loc[y.index <= cut].median()
+    else:
+        ref = y.median()
+    return f.fillna(ref).fillna(0.0).to_numpy(dtype="float32")
 
 
 # --------------------------------------------------------------------------- #
@@ -217,7 +228,10 @@ class TaskData:
             )
         )
         sites = panel.sites
-        self.y_ctx = torch.tensor(_filled(panel.y_imp[sites]), device=device)  # T x S
+        # Use raw strictly-observed series with causal forward fill (not two-sided KNN y_imp)
+        self.y_ctx = torch.tensor(
+            _filled(panel.y_raw[sites], train_end=config.get("train_end")), device=device
+        )  # T x S
         self.y_obs = torch.tensor(panel.y_raw[sites].to_numpy(dtype="float32"), device=device)
         self.covariates = covariates
         if covariates:

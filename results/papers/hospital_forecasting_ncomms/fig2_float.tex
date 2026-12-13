@@ -1,0 +1,37 @@
+% Figure 2: the covariates. Panels: figures/fig2a ... fig2g (one script each).
+\begin{figure}[p]
+\centering
+\panelrow{\panel[0.96]{a}{fig2a_coverage}}
+\panelrow{\panel[0.32]{b}{fig2b_calendar_profile}\hfill
+          \panel[0.32]{c}{fig2c_ensemble_run}\hfill
+          \panel[0.32]{d}{fig2d_spread_error}}
+\panelrow{\panel[0.32]{e}{fig2e_rank_histogram}\hfill
+          \panel[0.32]{f}{fig2f_visits_weekday}\hfill
+          \panel[0.32]{g}{fig2g_traffic_delay}}
+\caption{\textbf{Information beyond the meter differs in period, sites and time step, and most of
+it is known only with a delay.}
+\textbf{a},~Period covered by each source (time step in brackets); bars at an axis edge continue
+beyond it. Colour: how the source is known when a forecast is issued at 16:30. Shading: training,
+validation and test dates of the main study (77 sites); dashed lines: test dates of the 2024 visit
+study (31 sites). Control forecast (TIGGE archive): temperature input of the tree-based model;
+ensemble forecast (ECMWF open data): as in \textbf{c}--\textbf{e}.
+\textbf{b},~Half-hourly grid import by kind of day in the training period, in \% of the site's
+mean on ordinary weekdays: median of the 77 sites, local time.
+\textbf{c},~One ensemble forecast of 2-m temperature at one site (51 members, run of
+10 June 2025) and the hourly ERA5 value (points: forecast steps); steps 24 to 48\,h cover the
+target day of a forecast issued on the day of the run.
+\textbf{d},~Standard deviation of the members (spread) and root mean square error of their mean
+against ERA5, raw and, for steps 24 to 48\,h, after calibration by ensemble model output
+statistics (EMOS) and ensemble copula coupling (ECC): means over 77 sites and 342 test days.
+\textbf{e},~Rank of the ERA5 value among the members at steps 24 to 48\,h (129,283 cases); dashed
+line: equal shares.
+\textbf{f},~Site visits and grid import by day of the week on ordinary days of 2024, in \% of
+the site's mean over the seven days: median and quartiles of the 31 sites.
+\textbf{g},~Daily vehicle count at one road counter before a target day (6 November 2024); the
+traffic input is the median of the same weekday 10 to 17 weeks earlier (shading).
+This product contains data provided by The Oxford Partnership. Other than providing certain data
+sets, The Oxford Partnership has not been involved in the development of this product and accepts
+no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor
+for any advice contained within it or for the use or reliance any reader may give to it.}
+\label{fig:covariates}
+\end{figure}

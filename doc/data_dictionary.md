@@ -222,6 +222,8 @@ the nearest grid point to the postcode centroid.
 mixes instantaneous and accumulated variables, even with
 `download_format: unarchived`. `weather.open_download` merges them.
 
+<a id="daily-weather-table"></a>
+
 ### Daily: `interim/weather_daily.parquet`
 
 Built by `sense-energy build-weather-daily` (`data/weather_daily.py`) from
@@ -253,12 +255,12 @@ Accumulated fields are dated by the hour they accumulate over.
 ERA5's 0.25° grid smooths urban heat islands, afternoon peaks, convective rain
 and gusts: the hottest site-day here is 34.2 °C against 35.1 °C observed at Kew
 on 26 May 2026. Read the hot, wet and windy tails as lower bounds. Uses:
-[weather_and_cooling.md](weather_and_cooling.md).
+[weather_and_cooling.md](../results/reports/weather_and_cooling.md).
 
 ## Site thermometers: ERA5-Land and NOAA ISD stations
 
 Two independent measurements of the temperature at each site, for the measurement-error
-question in [weather_and_cooling.md](weather_and_cooling.md#5-quasi-experimental-estimates).
+question in [weather_and_cooling.md](../results/reports/weather_and_cooling.md#5-quasi-experimental-estimates).
 
 ### ERA5-Land: `code/data/external/weather/era5_land/land/` → `interim/weather_land.parquet` → `interim/weather_daily_land.parquet`
 
@@ -294,7 +296,7 @@ record's 41 months, every summer included. `sense-energy build-isd` writes:
 Against the stations ERA5's daily mean has a bias of +0.06 °C and an RMSE of 0.79 °C, its daily
 maximum an RMSE of 1.18 °C, and on the stations' 30+ °C days it reads 1.3 °C too cool.
 
-## Weather-effect heterogeneity: `code/reports/weather_heterogeneity/`
+## Weather-effect heterogeneity: `results/experiments/weather_heterogeneity/`
 
 `sense-energy weather-heterogeneity` (`analysis/weather_heterogeneity.py`), on the sites without
 CHP with the doses and specification B of `weather_causal`.
@@ -310,7 +312,7 @@ CHP with the doses and specification B of `weather_causal`.
 Site-dose slopes whose clustered variance is undefined (three in the current run) are dropped
 from the shrinkage and listed in the log.
 
-## What moves heat: `code/reports/heat_drivers/`
+## What moves heat: `results/experiments/heat_drivers/`
 
 `sense-energy heat-drivers` (`analysis/heat_drivers.py`), on the sites without CHP and without a
 `meter_gaps` coverage flag (see `site_coverage_flags.parquet`), specification B of `weather_causal`.
@@ -559,6 +561,8 @@ profiles. Built by `sense-energy build-mobility` from
 | `mobility_visits_daily` | `id, site_code, date, visits` | RH802 carries one extra day (2025-01-01) as delivered |
 | `mobility_visitor_profiles` | `id, site_code, profile, category, pct, id_corrected` | profiles: `age_band`, `household_income_quintile`, `consumer_style` (MBI Consumer Styles A–J), `travel_distance_m`. In the styles and travel-distance files the fourth row was labelled `RH801` a second time where the other files say `university`; it is relabelled and flagged `id_corrected` |
 
+**Annual visitor origins.** The separate licensed delivery `mobility2.zip`, *Aggregate origin (LSOA) data for visitation to UK campus*, supplies calendar 2024 counts with fields `id`, `LSOA of origin` and `visits`. It covers the same four destinations. Each row is an annual destination–origin total. The file gives no within-year dates, visitor type or delivery timestamp. The declared small-area field includes codes outside England and Wales and a pooled `other` value. Two hospital origin profiles are exactly duplicated, and the definition needed to reconcile these counts to daily footfall is undocumented. Analysis scripts read the ZIP locally and write destination-level summaries to `results/experiments/mobility2/`. [Visitor-origin experiments and coverage](../results/reports/forecast_error_anatomy.md#visitor-origins-at-one-south-west-trust)
+
 **Licence** (EULA ESC3888-3.0, Schedule 1): research purposes only; no
 attempt to identify any person, premise or site; access-controlled storage;
 delete all copies on expiry; Schedule 3's secure-environment option is not
@@ -623,7 +627,7 @@ Pulled by `sense-energy fetch-nhs-activity` from the NHS England statistics site
 
 ## ERIC 2023/24 and KH03 occupied beds (`interim/eric_*`, `interim/kh03_*`)
 
-Source archives (ESC extracts) unpacked in `external/eric/` and `external/nhs_beds/`; built by `sense-energy estates-analysis` (loaders `data/eric.py`, `data/nhs_beds.py`). Analysis and figures: `doc/estates_analysis.md`.
+Source archives (ESC extracts) unpacked in `external/eric/` and `external/nhs_beds/`; built by `sense-energy estates-analysis` (loaders `data/eric.py`, `data/nhs_beds.py`). Analysis and figures: `results/reports/estates_analysis.md`.
 
 | File | Key | Content |
 |---|---|---|
@@ -670,7 +674,7 @@ Matching is by the site's full postcode, so buildings of a hospital that carry a
 are missed and a shared postcode can bring in a neighbour's buildings; `heat_drivers` reports
 `dec_coverage`, the DEC floor area over the ERIC gross internal area, as the check.
 
-## Next-step analyses: `code/reports/estates/eric_changes*`, `forecast_heat_days/`, `heat_causal_ml/`
+## Next-step analyses: `results/experiments/estates/eric_changes*`, `forecast_heat_days/`, `heat_causal_ml/`
 
 | File | Grain | Contents |
 |---|---|---|
@@ -681,7 +685,7 @@ are missed and a shared postcode can bring in a neighbour's buildings; `heat_dri
 | `heat_causal_ml/importance_*.csv` | covariate | causal-forest feature importance per covariate set |
 | `heat_causal_ml/summary.json` | — | agreement of the learned effects with the regression slopes (correlation, calibration slope, share of true variance recovered), placebo with shuffled covariates, calendar modifier effects |
 
-## JEPA site embeddings: `code/reports/jepa/`
+## JEPA site embeddings: `results/experiments/jepa/`
 
 `sense-energy train-jepa` (`experiments/jepa.py`) and `sense-energy jepa-probe` (`analysis/jepa_probe.py`).
 A joint-embedding predictive architecture trained on the half-hourly panel: 28-day windows of one
@@ -701,7 +705,7 @@ smooth-L1 loss in embedding space plus a VICReg variance term.
 | `clusters.csv` | representation | k-means (k = 4) on each representation: adjusted Rand index against the demand-shape clusters and the share of heat-slope variance cluster membership explains |
 | `jepa.pt`, `train_log.csv`, `summary.json`, `probe_summary.json` | — | weights and configuration, training curve (loss, embedding SD), headline numbers |
 
-`code/reports/jepa_weather/` holds the same files for the weather-conditioned model
+`results/experiments/jepa_weather/` holds the same files for the weather-conditioned model
 (`sense-energy train-jepa --weather`: the day tokens and the predictor's target tokens carry the
 day's `t_mean`, `t_max`, `t_min`, `solar_kwh_m2`, `wind_mean`, `precip_mm`, standardised over the
 panel), plus in `site_embeddings.parquet` the counterfactual **response embeddings**: `h0..h{d-1}`
@@ -709,7 +713,7 @@ and `h_norm`, the mean change in the predicted embedding of the last seven days 
 window when their temperatures are raised by 5 °C; `s0..` and `s_norm` the same for +2 kWh/m² of
 solar radiation; `windows` averaged.
 
-## Latent PFN: `code/reports/latent_pfn/`
+## Latent PFN: `results/experiments/latent_pfn/`
 
 `sense-energy train-latent-pfn` (`experiments/latent_pfn.py`), the LaT-PFN route on the
 weather-conditioned JEPA: a decoder (embedding → scaled 48-slot profile, MLP) and an in-context
@@ -725,7 +729,7 @@ period before June 2025.
 
 ## The weather-normalised estate: hourly response, savings, warming, heatwaves, solar, CHP dispatch
 
-Write-up: `doc/weather_normalised_estate.md` (HTML page `doc/html/weather_normalised_estate.html`).
+Write-up: `results/reports/weather_normalised_estate.md` (HTML page `results/site/weather_normalised_estate.html`).
 
 | File | Grain | Contents |
 |---|---|---|
@@ -763,9 +767,9 @@ The two records agree exactly on their overlap (December 2022, 4,371 site-days, 
 
 ## Flexibility, design winters, heat pumps in the field, solar programme
 
-Write-up: [flexibility_and_design_winters.md](flexibility_and_design_winters.md).
+Write-up: [flexibility_and_design_winters.md](../results/reports/flexibility_and_design_winters.md).
 
-| Folder (`code/reports/`) | Files |
+| Folder (`results/experiments/`) | Files |
 |---|---|
 | `flexibility/` | `bill_anatomy.csv` (site × financial year: energy, wholesale cost, price paid, shape premium, red-band share), `battery_unit_daily.csv` and `battery_unit_annual.csv` (value of a 1 kW, 2 h battery per price case), `battery_sites.csv`, `solar_sites.csv` and `solar_summary.csv` (array size × site: self-consumption, demand covered, value), `forecast_value.csv` (model × planning quantile: share of the achievable peak cut captured), `forecast_value_site_days.parquet`, `summary.json` |
 | `design_winter/` | `site_years.parquet` (site × weather year 1960/61 – 2025/26: annual electricity ratio, peaks today and with heat pumps, hours above capacity, store power and energy, days extrapolated), `years.csv`, `design_sites.csv` (reference year, one-in-twenty and worst winter per site, storage class), `summary.json` |
@@ -783,14 +787,14 @@ periods and must not be averaged or joined in.
 
 ## Forecast error anatomy
 
-Write-up: [forecast_error_anatomy.md](forecast_error_anatomy.md).
+Write-up: [forecast_error_anatomy.md](../results/reports/forecast_error_anatomy.md).
 
 `data.strikes.strike_days()`: the calendar days of the national strikes by junior (resident)
 doctors and consultants inside the record, one row per day: `date`, `junior`, `consultant`,
 `round` (first day of the round). 19 rounds, 70 days; sources and one corrected date in the
 module's docstring.
 
-New forecasts in `code/reports/forecast_anatomy/`, in the proof of concept's long format
+New forecasts in `results/experiments/forecast_anatomy/`, in the proof of concept's long format
 (`model`, `site_code`, `origin`, `target`, `lead_hours`, `point`, `q10` … `q90`, kWh per
 half-hour), all Chronos-2 with no training:
 
@@ -816,8 +820,8 @@ half-hour), all Chronos-2 with no training:
 
 ## Heat waves and cold spells at the sites
 
-Write-up: [extreme_events.md](extreme_events.md). Command `extreme-events`; tables in
-`code/reports/extreme_events/`. Reactions are in per cent (100 x log of summed demand over the
+Write-up: [extreme_events.md](../results/reports/extreme_events.md). Command `extreme-events`; tables in
+`results/experiments/extreme_events/`. Reactions are in per cent (100 x log of summed demand over the
 summed reference of the same days); `degrees` is the size of the event at the site (daily
 maximum above the reference days in a heat wave, daily mean below them in a cold spell).
 
@@ -836,9 +840,9 @@ maximum above the reference days in a heat wave, daily mean below them in a cold
 
 ## Audit of the event findings and the forecast on the whole record
 
-Write-up: [findings_map.md](findings_map.md), sections 6 and 7.
+Write-up: [findings_map.md](../results/reports/findings_map.md), sections 6 and 7.
 
-`code/reports/event_audit/` (command `event-audit`):
+`results/experiments/event_audit/` (command `event-audit`):
 
 | Table | Content |
 |---|---|
@@ -849,11 +853,11 @@ Write-up: [findings_map.md](findings_map.md), sections 6 and 7.
 | `lag_models.csv` | daily reaction on the temperature of the day and the three days before (`d_t_mean_k`, `d_hot_k` = daily maximum above 24 degC, `d_warm_night_k` = daily minimum above 12 degC, lag k), with and without the terms `in_event` and `late` (third day on of an event) |
 | `plant_decomposition.csv`, `plant_decomposition_sites.csv` | sites with a plant: reaction of the import, the reaction expected with the plant unchanged under two assumptions for the demand, the implied change in plant output |
 
-`code/reports/forecast_anatomy/forecasts_record_none.parquet`, `forecasts_record_ifs.parquet`
+`results/experiments/forecast_anatomy/forecasts_record_none.parquet`, `forecasts_record_ifs.parquet`
 (`forecast-probes --which record`): Chronos-2 for every day from 18 January 2023 to 8 May 2026
 at the 91 forecast sites; `point` and five quantiles in kWh per half-hour.
 
-`code/reports/forecast_record/` (command `forecast-record`):
+`results/experiments/forecast_record/` (command `forecast-record`):
 
 | Table | Content |
 |---|---|
@@ -865,25 +869,51 @@ at the 91 forecast sites; `point` and five quantiles in kWh per half-hour.
 
 ## Special days, sensitivity bounds and the SENSE data pack
 
-Write-up: [findings_map.md](findings_map.md), sections 6 and 7.
+Write-up: [findings_map.md](../results/reports/findings_map.md), sections 6 and 7.
 
 | Location | Content |
 |---|---|
-| `code/reports/special_days/` (`special-days`) | `special_site_days.csv`: site x special day with its kind, name, corresponding past day and the errors of the forecast, the rule and the most recent Sunday; `scores.csv`, `scores_by_name.csv`, `overall.csv` |
-| `code/reports/special_days/day_classes.csv` | the rule scored on all, normal, special and proximity days (and bank holidays and the Christmas period) under three policies: error of the forecast and with the rule, the difference with its interval, shares of days and of error |
-| `code/reports/forecast_record/forecasts_intraday_correction.parquet` (`forecast-extension-runs --which correction`; not in git) | every third day, every two hours, four half-hours ahead: `y`, `day_ahead`, `corrected` (day-ahead plus a zero-shot forecast of its error), `error_carried`, `value_carried`, `direct` (zero-shot on the demand), kWh per half-hour |
-| `code/reports/forecast_record/forecasts_split_weather*.parquet` (`--which split-weather`; not in git) | day-ahead forecasts on every third day with the weather inputs given as two channels (`chronos2_ifs_split`) or as the forecast only (`chronos2_ifs_fc_only`) |
-| `code/reports/forecast_record/forecasts_lightgbm_rolling.parquet` (`--which retrain`; not in git) | LightGBM median forecasts for 2024 to May 2026, trained once on 2023 (`lightgbm_once`) and trained again each quarter (`lightgbm_quarterly`) |
-| `code/reports/forecast_extensions/` (`forecast-extensions`) | `retrain_errors.csv`, `retrain_quarters.csv`, `retrain_differences.csv`; `correction_errors.csv`, `correction_differences.csv`, `correction_steps.csv`; `split_errors.csv`, `split_differences.csv`: error by group and model with intervals from resampling sites, paired differences with intervals from resampling weeks |
-| `code/reports/forecast_range/` (`forecast-range`) | `coverage.csv`: shares below, inside and above the 80 % range, its width and quantile loss by method and group; `reliability.csv`; `season_hour.csv`; `by_site.csv`; `over_time.csv`; `spread.csv`; `learning_rates.csv` |
-| `code/reports/causal_sensitivity/` (`causal-sensitivity`) | `bounds.csv`: bounds on the mean event effect by `gamma` with intervals; `bounds_sites.csv`: the same per site; `benchmarks.csv`: odds ratios of observed calendar factors; `observed_adjustment.csv`: the effect without and with those factors |
-| `code/reports/event_audit/traffic_moderator.csv` | site reaction on the road traffic near the site |
+| `results/experiments/special_days/` (`special-days`) | `special_site_days.csv`: site x special day with its kind, name, corresponding past day and the errors of the forecast, the rule and the most recent Sunday; `scores.csv`, `scores_by_name.csv`, `overall.csv` |
+| `results/experiments/special_days/day_classes.csv` | the rule scored on all, normal, special and proximity days (and bank holidays and the Christmas period) under three policies: error of the forecast and with the rule, the difference with its interval, shares of days and of error |
+| `results/experiments/forecast_record/forecasts_intraday_correction.parquet` (`forecast-extension-runs --which correction`; not in git) | every third day, every two hours, four half-hours ahead: `y`, `day_ahead`, `corrected` (day-ahead plus a zero-shot forecast of its error), `error_carried`, `value_carried`, `direct` (zero-shot on the demand), kWh per half-hour |
+| `results/experiments/forecast_record/forecasts_split_weather*.parquet` (`--which split-weather`; not in git) | day-ahead forecasts on every third day with the weather inputs given as two channels (`chronos2_ifs_split`) or as the forecast only (`chronos2_ifs_fc_only`) |
+| `results/experiments/forecast_record/forecasts_lightgbm_rolling.parquet` (`--which retrain`; not in git) | LightGBM median forecasts for 2024 to May 2026, trained once on 2023 (`lightgbm_once`) and trained again each quarter (`lightgbm_quarterly`) |
+| `results/experiments/forecast_extensions/` (`forecast-extensions`) | `retrain_errors.csv`, `retrain_quarters.csv`, `retrain_differences.csv`; `correction_errors.csv`, `correction_differences.csv`, `correction_steps.csv`; `split_errors.csv`, `split_differences.csv`: error by group and model with intervals from resampling sites, paired differences with intervals from resampling weeks |
+| `results/experiments/forecast_range/` (`forecast-range`) | `coverage.csv`: shares below, inside and above the 80 % range, its width and quantile loss by method and group; `reliability.csv`; `season_hour.csv`; `by_site.csv`; `over_time.csv`; `spread.csv`; `learning_rates.csv` |
+| `results/experiments/causal_sensitivity/` (`causal-sensitivity`) | `bounds.csv`: bounds on the mean event effect by `gamma` with intervals; `bounds_sites.csv`: the same per site; `benchmarks.csv`: odds ratios of observed calendar factors; `observed_adjustment.csv`: the effect without and with those factors |
+| `results/experiments/event_audit/traffic_moderator.csv` | site reaction on the road traffic near the site |
 | `code/data/external/sense_del/` (not in git) | the SENSE data pack of 22 November 2026: `traffic/` (Department for Transport count points, raw counts and annual average daily flows, 2000 to 2024), `mobility/` (the visitor counts of calendar 2024 for three sites and a campus, with the end user licence agreement), `dissertation/`, and four papers |
 | `code/data/external/papers_sensitivity/paper.pdf` (not in git) | Frauen, Melnychuk and Feuerriegel (NeurIPS 2023) |
 
+## Road traffic and collision matches
+
+The joins use the archived site electricity forecast with prior-day IFS weather (`chronos2_ifs`). Timestamps ending in `_utc` are timezone-aware. A `day` or `local_day` is a Europe/London calendar date. Site-level tables are local Parquet files in `code/data/interim/`. Aggregate results are in `results/experiments/traffic_forecasts/`. [Findings and coverage](../results/reports/findings_map.md#road-traffic-injury-collisions-and-electricity-forecasts)
+
+| Interim file | Unique key | Contents |
+|---|---|---|
+| `traffic_collision_forecast_panel.parquet` | `site_code, target_utc` | Archived forecast and metered import (kWh in the half-hour), nominal `issue_utc`, benchmark eligibility, source coverage, and counts in the target interval and the preceding two hours. Spatial groups are ≤500 m, ≤1 km, serious/fatal ≤1 km, and 3–5 km. |
+| `traffic_count_forecast_hours.parquet` | `site_code, day, hour` | Hour starting at 07 through 18 local time, count point and distance (m), two-direction motor-vehicle count, historical traffic references, and forecast/observed kWh. 6,648 hour rows over 554 surveyed site-days at up to 2 km, 2023–2025. |
+| `traffic_webtris_forecast_days.parquet` | `site_code, day` | Archived forecast and actual daily import (kWh), count-station ID, distance (km), quality, reported daily vehicle count, quality-filtered `vehicles` and the historical same-weekday expectation. Left join retains unmatched forecast rows. Energy totals require a full regular day. |
+| `traffic_webtris_calibrated_predictions.parquet` | `site_code, day` | Matched archived and traffic-adjusted daily forecasts with observed kWh and a flag for sites meeting the primary evaluation coverage requirement. |
+
+In the collision panel the target window is `[target_utc, target_utc + 30 minutes)`. The preceding window is `(target_utc − 2 hours, target_utc]`. Coverage and `forecast_eligible` are separate. A zero denotes no qualifying *recorded* event within the specified window under an available release. An unavailable period has a null count. Occurrence time is distinct from issue time, public release, hospital arrival and the end of a disruption.
+
+With the existing forecast archives and SENSE traffic pack in place, run from the project root:
+
+```bash
+.venv/bin/python code/scripts/research_scope/traffic_collisions_data.py
+.venv/bin/python code/scripts/research_scope/traffic_collision_forecasts.py
+.venv/bin/python code/scripts/research_scope/traffic_count_forecasts.py
+.venv/bin/python code/scripts/research_scope/traffic_webtris.py
+.venv/bin/python code/scripts/research_scope/traffic_webtris_signal.py
+.venv/bin/python code/scripts/research_scope/plot_traffic_collision_error.py
+```
+
+The collision loader records source file hashes and final/provisional release status in `code/data/external/dft/stats19/manifest.json`. The manual-count loader pins the 2000–2025 DfT raw-count download, and the WebTRIS loader caches its public responses under `code/data/external/dft/webtris/`. [DfT road safety data](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data) · [DfT traffic counts](https://roadtraffic.dft.gov.uk/downloads) · [National Highways WebTRIS](https://webtris.nationalhighways.co.uk/api/swagger/ui/index)
+
 ## Check of Lu et al. (2026), heat and cold waves
 
-Write-up: [heat_cold_wave_paper_check.md](heat_cold_wave_paper_check.md).
+Write-up: [heat_cold_wave_paper_check.md](../results/reports/heat_cold_wave_paper_check.md).
 
 `code/data/external/esdf/`: the public part of the paper's repository
 (github.com/hkuedl/Heat-Cold_Wave_Load_Forecasting, MIT licence, commit 0036608 of 14 October
@@ -892,10 +922,24 @@ Write-up: [heat_cold_wave_paper_check.md](heat_cold_wave_paper_check.md).
 paper's saved forecasts, `true` and `forecasted` in units of the training range),
 `main_results.xlsx` (reported errors), `code/` (the paper's Python files, read only).
 
-| Table (`code/reports/esdf_check/`) | Content |
+| Table (`results/experiments/esdf_check/`) | Content |
 |---|---|
 | `scores.csv` | region × series × model × set of days (`paper window`, `all test days`, `hot and cold days`, `other days`): `mae` and `rmse` in units of the training load range, `nmae_mean_pct` over the mean load of the scored days |
 | `summary.csv`, `table_europe.csv`, `table_pjm.csv` | means over the series, and the number of series in which a model is below ESDF (LSTM) |
 | `daily_errors.csv` | every model's error on every test day of every series, with the wave flags and the scored window |
 | `samples_check.csv`, `reproduction.csv`, `published_window_errors.csv` | the rebuilt samples against the paper's saved values; reported against recomputed window errors |
 | `table_holidays_europe.csv` | error on public holidays against the other days |
+
+## Multi-station observations and issued thermal exposures
+
+The shared thermal tables use NHS site code and a Europe/London civil date. The half-hour tables use UTC interval starts. Forecast studies can join the issued table using `sense_energy.features.thermal.join_daily(frame, "issued")`. For retrospective analysis pass `"observed"`. The source-specific prefixes stay attached in downstream panels. [Methods, coverage and forecast comparisons](../results/experiments/thermal_weather/study.html)
+
+| Local product under `code/data/` | Contents |
+|---|---|
+| `external/ghcnh/manifest.csv`, `native/` in the same directory | NOAA object keys and ETags for 419 station-years, plus native report timestamps, air temperature in °C, source, report type and QC flag |
+| `interim/thermal/station_cadence.csv`, `site_station_links.csv` | Reporting frequency, contributing station IDs, distances in km and supported half-hours |
+| `interim/thermal/observed_daily.parquet` | `obs_hdd12`, `obs_hdd15_5`, `obs_cdd18`, `obs_cdd22` in °C-days. Also outdoor and free-running temperature in °C, daily observation coverage, mean station count, distance and the fraction of half-hours with at least two stations |
+| `interim/thermal/issued_daily.parquet` | `issued_` control-path and `issued_ens_` member-mean degree-days. Also control-path free-running temperature, issue-run timestamp, grid and valid member count |
+| `interim/thermal/*_YYYY.parquet` | Half-hourly site columns for observed air temperature and number of stations, issued control-path temperature, and both modeled free-running temperatures |
+
+Degree-days integrate the threshold excess or shortfall over elapsed hours and divide by 24. A positive cooling degree-day can therefore occur on a day whose average temperature is below the cooling base. Daily station exposures require complete half-hour coverage. Free-running temperature is an uncalibrated building scenario. Its geometry and physical assumptions are documented in the study. [NOAA GHCNh archive](https://registry.opendata.aws/noaa-ghcnh/) · [NHS England estates returns](https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/england-2022-23)

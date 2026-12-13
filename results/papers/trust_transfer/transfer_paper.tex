@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=22mm,right=22mm,top=21mm,bottom=21mm,headheight=13pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[scale=.92]{tgheros}
+\usepackage{microtype,graphicx,booktabs,array,caption,enumitem,titlesec,fancyhdr,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{20333D}
+\definecolor{teal}{HTML}{126380}
+\definecolor{quiet}{HTML}{536974}
+\definecolor{rulegray}{HTML}{CBD6DA}
+\definecolor{warm}{HTML}{A65330}
+\hypersetup{pdftitle={Forecasting NHS electricity peaks with limited local meter history},pdfauthor={SENSE energy research project},pdfsubject={Electricity forecasting, transfer across NHS trusts and simulated battery peak reduction}}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{5pt plus .5pt}
+\setlength{\textfloatsep}{7pt}
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{5.4pt}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\color{rulegray}\hrule width\headwidth height\headrulewidth}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{quiet}SENSE energy}
+\fancyhead[R]{\sffamily\small\color{quiet}Electricity forecasting in NHS estates}
+\fancyfoot[L]{\sffamily\footnotesize\color{quiet}Research manuscript \enspace$\cdot$\enspace 26 November 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{quiet}\thepage}
+\titleformat{\section}{\sffamily\bfseries\fontsize{18}{21}\selectfont\color{teal}}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{11.7}{14}\selectfont\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{4pt}{6pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\captionsetup{font={small,sf},labelfont={bf,color=teal},labelsep=period,justification=raggedright,singlelinecheck=false,skip=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,parsep=0pt,topsep=3pt}
+\setcounter{secnumdepth}{0}
+\raggedbottom
+\title{Forecasting NHS electricity peaks with limited local meter history}
+\author{SENSE energy research project}
+\date{26 November 2026}
+\makeatletter
+\newcommand{\subtitle}[1]{\def\@subtitle{#1}}
+\subtitle{A retrospective study of 121 sites across 23 English NHS trusts}
+\renewcommand{\maketitle}{%
+  {\sffamily\bfseries\fontsize{27}{30}\selectfont\color{ink}\@title\par}%
+  \vspace{3pt}{\sffamily\large\color{teal}\@subtitle\par}%
+  \vspace{5pt}{\sffamily\small\color{quiet}\@author\ \enspace$\cdot$\enspace \@date\par}\vspace{7pt}}
+\makeatother
+\begin{document}
+\maketitle
+
+\subsection*{Abstract}
+An NHS estates team with a short metering record must decide whether a forecast improves on a simple rule for managing electricity peaks. We replayed day-ahead forecasts with two, six or twelve weeks of local readings. Each trust was held out of supervised fitting, model selection within the study, and interval calibration. Across 10,724 complete site-days, a battery using six-week Chronos-2 forecasts captured 47.44\% of the peak reduction attainable with perfect foresight. A rule based on previous matching weekdays captured 36.82\%. The paired gain was 10.62 percentage points (95\% trust-bootstrap interval 8.27 to 12.49). Relative to uncontrolled site peaks, the cuts were 4.18\% and 3.25\%. Six weeks also improved site forecast accuracy over two. Among the frozen comparators, T0-gamma captured 47.58\% and Timestral 46.42\% at six weeks. All three captured approximately 47.6\% at twelve weeks. These estimates describe historical meter records and a simulated controller. Live meter latency and battery operation remain to be tested.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/decision_value.pdf}
+\caption{Day-ahead battery decisions on the same 121 sites and 99 target dates. Capture is the realised cut divided by the cut achievable with advance knowledge of the day's demand. The paired differences use 2,000 bootstrap samples of entire trusts.}
+\end{figure}
+
+\subsection*{Why the comparison matters}
+Previous studies have tested forecasts on unseen buildings, varied the amount of data available to storage controllers, and compared forecast rankings with operational value [1--3]. For a newly participating NHS trust, the practical question is what can be achieved during the first weeks of metering. We compare two ways of setting the same import ceiling, then ask whether the findings travel to sites and organisations absent from an earlier NHS forecast benchmark.
+
+\clearpage
+\section{Study design and operating assumptions}
+
+\subsection{Enrolment and the information available at issue}
+The Energy Systems Catapult NHS trust consumption extract provided the half-hourly readings. The electricity sampling frame contained 134 sites across 24 English NHS trusts. We froze the roster on 31 December 2024 using the preceding fortnight. A meter needed a positive original electricity reading in at least 10\% of its intervals. A site needed simultaneous readings from every active meter in at least 85\% of its intervals. This enrolled 121 sites in 23 trusts. We analysed imported electricity at those supplies. At sites with on-site generation, grid import can change even when building demand is steady.
+
+Every fifth day from 1 January 2025 to 6 May 2026 was a target, yielding 99 dates covering all weekdays. At 16:30 local time on the previous day, the forecast could use readings through the half-hour ending at 16:30. Each of the two-, six- and twelve-week windows needed at least 80\% observed intervals to qualify. The main comparison uses the intersection across windows and methods. All selected target days contained 48 half-hours. Positive type-1 meter readings supplied the outcomes. If any enrolled meter was missing, the site's import was missing for that interval.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}p{.32\linewidth}rp{.39\linewidth}@{}}
+\toprule
+\textbf{Evaluation unit} & \textbf{Count} & \textbf{Use in the analysis} \\
+\midrule
+Scheduled site-days & 11,979 & 121 sites across 99 dates \\
+Site-days eligible at all histories & 11,303 & Matched forecast availability \\
+Observed site half-hours & 537,889 & Site demand error \\
+Complete site-days & 10,724 & Battery simulation \\
+Complete trust-days & 1,363 & Coincident peak size and timing \\
+Complete multi-site trust-days & 983 of 1,782 & Coverage across 18 multi-site trusts \\
+\bottomrule
+\end{tabular}
+\caption{Observation requirements for each outcome. Site error can use a partially observed day. A trust peak requires every enrolled site to be observed throughout the day.}
+\end{table}
+
+\subsection{Forecasts and the battery rule}
+The local profile uses median demand at the same weekday and half-hour. Pooled LightGBM uses calendar information, local profiles, recent levels and demand lags. In each of the 23 folds, it learned from the other 22 trusts through June 2024. July--September donor data selected the tree count. Our primary forecaster, frozen Chronos-2 [5], processed each site's metered history and missing-value mask independently. A fourth model forecast peak size and time directly from historical trust peaks, variability, season and weekday. It adapts the point magnitude and discrete time-to-peak components of Gilbert et al. [4] and used donor outcomes through September 2024.
+
+Each site had a simulated two-hour battery rated at 20\% of its mean import during enrolment, with 85\% round-trip efficiency and a full charge at the start of each sampled day. One policy set the lowest feasible ceiling for the forecast load trajectory. The historical rule took the median of the ceilings that would have been feasible on complete previous occurrences of the same weekday within the permitted window. It used all complete historical days if necessary, then the 95th percentile of observed half-hours if none were complete. At six weeks those fallbacks applied on 17 site-days and one site-day, respectively. During the target day, both policies used the same controller to charge or discharge against measured load.
+
+\clearpage
+\section{How much history improved the forecasts?}
+Site error is the sum of absolute half-hour errors divided by observed import at each site, averaged equally across sites. Frozen Chronos-2 scored 13.47\% with two weeks, 12.92\% with six and 12.88\% with twelve. From two to six weeks, the improvement was 0.55 percentage points (paired 95\% trust interval 0.35 to 0.70). Battery capture improved by 2.80 points (1.96 to 3.83). From six to twelve weeks the site error change was $-0.04$ points ($-0.22$ to $+0.19$) and the battery capture change was $+0.14$ points ($-0.23$ to $+0.60$). Formal equivalence would require a minimum useful difference specified in advance.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/history_peaks.pdf}
+\caption{Site error across three history windows (A) and trust peak size and timing errors at six weeks (B, C). For a summed forecast, we add site forecasts in each half-hour before finding the daily maximum. Whiskers show marginal 95\% intervals from resampling trusts.}
+\end{figure}
+
+\subsection{Peak magnitude and timing answer different questions}
+For peak size, we divided each trust's total absolute peak error by its total observed daily peaks, then averaged across trusts. For timing, we measured hours to the nearest observed maximum, allowing ties. At six weeks, summing Chronos-2 forecasts gave a peak size error of 11.99\%, compared with 15.99\% for the direct model. The paired size difference was 4.00 points (2.41 to 5.73). The direct model's timing advantage was 0.05 hours, with an interval ranging from 0.23 hours closer to 0.13 hours farther away. A trust's simultaneous portfolio peak can span several physical connections.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Six-week method} & \textbf{Site error} & \textbf{Peak size error} & \textbf{Timing error} & \textbf{Battery capture} \\
+\midrule
+Chronos-2 & 12.92\% & 11.99\% & 2.10 h & 47.44\% \\
+Pooled LightGBM & 14.95\% & 13.19\% & 2.32 h & 41.33\% \\
+Local weekday profile & 19.07\% & 16.45\% & 2.38 h & 37.13\% \\
+Direct trust peak & --- & 15.99\% & 2.05 h & --- \\
+\bottomrule
+\end{tabular}
+\caption{The peak-only forecast supplies two daily quantities. Battery planning needs a site load trajectory or an explicit ceiling. The local weekday profile forecasts half-hourly load. The historical ceiling in Figure 1 acts directly on previous feasible ceilings.}
+\end{table}
+
+\clearpage
+\section{How far did the results travel?}
+The earlier forecast benchmark comprised 91 sites. Of these, 86 qualified under the new enrolment rule. A further 35 enrolled sites came from 11 trusts. Within those 35, 23 sites belonged to four trusts with no sites in the earlier benchmark. Six-week Chronos-2 error was 12.60\% across the 35 additional sites and 14.37\% across the four wholly additional trusts. The latter interval is wide because there are only four organisations.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\linewidth]{figures/cohort_transfer.pdf}
+\caption{Cohort membership and six-week site error. The four-trust group is nested within the additional sites. Seven trusts contributed both retained and additional sites. The whiskers are marginal 95\% trust-bootstrap intervals for each group.}
+\end{figure}
+
+Across the four wholly additional trusts, six-week battery capture was 41.47\% and peak timing error was 2.49 hours, compared with 47.44\% and 2.10 hours overall. Within the full cohort, the forecast ceiling improved capture over the historical ceiling in 22 of 23 trusts. The median trust improvement was 7.55 points. The pooled gain, weighted by attainable kW cut, was 10.62 points. Ten sites accounted for 54.6\% of the total attainable cut.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\linewidth]{figures/trust_variation.pdf}
+\caption{Variation in six-week battery value. Each trust contributes one observation to panel A. Panel B ranks sites by total peak cut achievable with perfect foresight across their scored days. The diagonal shows the share if all sites contributed equally.}
+\end{figure}
+
+\clearpage
+\section{Replication across forecasting models}
+We used T0-gamma and Timestral-209M as comparators to test whether the value of additional history depended on the forecaster. They received the same eligible site histories as Chronos-2. We froze both checkpoints, used each model's median to plan the battery and scored every method on the same test observations. Both checkpoints were released in October 2026, after the final evaluation issue. Their scores describe a retrospective replay. Exposure to related series during pretraining is unknown.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.95\linewidth]{../../experiments/foundation_comparison/transfer_models.pdf}
+\caption{Site error, coincident peak error, battery value and trust-paired comparisons across three frozen models. Error and battery capture use different denominators. The final two panels report differences from Chronos-2 with 95\% trust-bootstrap intervals.}
+\end{figure}
+
+At two weeks, site nMAE was 14.51\% for Timestral and 13.28\% for T0-gamma. At six weeks it was 12.85\% and 12.74\%, and at twelve weeks 12.65\% and 12.63\%. The additional six weeks increased attainable peak-cut capture by 1.18 percentage points for Timestral (95\% interval 0.22 to 1.88) and 0.05 points for T0-gamma ($-0.51$ to 0.68). At six weeks both improved on the historical ceiling in 21 of 23 trusts. Across the four wholly additional trusts, capture was 42.13\% for Timestral and 42.08\% for T0-gamma. These results support the value of six weeks of local data across models. The marginal value of more history depends on the model and the decision.
+
+We also forecast each held-out trust's complete aggregate demand curve directly. This comparison required at least 80\% observed aggregate history and retained 1,353 common trust-days. At six weeks, direct forecasts gave peak-size error of 11.84\% for Timestral and 11.39\% for T0-gamma, compared with 11.96\% and 11.55\% when summing site forecasts. Mean timing error moved from 2.04 to 2.12 hours for Timestral and from 2.02 to 2.08 hours for T0-gamma. These small differences are descriptive.
+
+\clearpage
+\section{Interpretation and limits}
+\subsection{Robustness to the choice of trusts and dates}
+The primary 95\% intervals resample entire trusts, using identical draws for both policies. Resampling six consecutive forecast dates at a time (about 30 calendar days) gave an interval of 7.86 to 13.37 points for the six-week battery gain over the historical ceiling. For site error, independently resampling trusts and date blocks gave a six-week Chronos-2 advantage over LightGBM of 2.03 points (1.36 to 2.93). In a separate check, prediction intervals calibrated on 17 earlier donor dates achieved 77.96\% equal-site coverage on the six-week arm's eligible half-hours, against an 80\% target for Chronos-2.
+
+\subsection{What an estates team can infer}
+Six weeks gave a useful starting point under this controller. Increasing the history to twelve weeks scarcely changed Chronos-2 capture, while the historical rule's capture fell. The comparison concerns physical reductions in daily peak import. Bills depend on the contract, billing-period maximum, and charging costs. A local battery controller with live load feedback also has different information from a controller that must commit its power settings in advance.
+
+Meter availability limits transfer. History eligibility and a fully observed target coincided on 55.2\% of scheduled multi-site trust-days. Eight enrolled sites had additional registered meters outside the active roster. The study covered all seven English regions, but 39.7\% of enrolled sites were in the East of England, compared with 9.7\% of sites in the \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/summary-page-and-dataset-for-eric-2023-24}{2023/24 English Estates Returns Information Collection}. Site mix matters too. Six-week Chronos-2 error was 16.88\% at 20 sites reporting combined heat and power, and 11.44\% at 74 reporting none. Changes in on-site generation offer one explanation that these import meters alone cannot resolve.
+
+This is a retrospective simulation of onboarding. At every site, the first recorded actual reading preceded the first test issue by at least 234 days. Earlier research on this estate informed the model choice. The records give consumption periods and final readings, with no reliable timestamp for arrival or revision. Fifty-nine of the 99 target dates preceded the public announcement of Chronos-2 [5]. Across the 40 later dates, six-week errors were 13.08\% for Chronos-2 and 15.48\% for LightGBM. A prospective test at a newly participating trust should freeze the policies, record actual arrivals, carry charge and reserve across consecutive days, and compare achieved kW cut with the site's existing policy. The estates team can specify the minimum worthwhile improvement before observations begin.
+
+\subsection{Data and reproducibility}
+The write-up uses aggregate results. The underlying site-level records are commercially sensitive and the project governance record leaves several sharing terms pending. The accompanying project source includes the trust-transfer experiment, historical-ceiling replay, paired uncertainty analysis and scripts for all four figures.
+
+\subsection{References}
+\begin{enumerate}\small
+\item Emami P, Sahu A, Graf P. BuildingsBench: A Large-Scale Dataset of 900K Buildings and Benchmark for Short-Term Load Forecasting. \emph{NeurIPS}, 2023. \href{https://arxiv.org/abs/2307.00142}{Open paper.}
+\item Langtry M, Wichitwechkarn V, Ward R, et al. Impact of data for forecasting on performance of model predictive control in buildings with smart energy storage. \emph{Energy and Buildings}, 2024, 320, 114605. \href{https://doi.org/10.1016/j.enbuild.2024.114605}{Article.}
+\item Jeon B, Kim M-H, Kim J-K. Beyond RMSE: Do the most accurate building load forecasts deliver the most operational value? \emph{Energy and Buildings}, 2026, 118339. \href{https://doi.org/10.1016/j.enbuild.2026.118339}{Article.}
+\item Gilbert C, Browell J, Stephen B. Probabilistic load forecasting for the low voltage network: forecast fusion and daily peaks. \emph{Sustainable Energy, Grids and Networks}, 2023, 34, 100998. \href{https://doi.org/10.1016/j.segan.2023.100998}{Article.}
+\item Ansari AF, Shchur O, K\"uken J, et al. Chronos-2: From Univariate to Universal Forecasting. 2025. \href{https://arxiv.org/abs/2510.15821}{arXiv:2510.15821.} \href{https://www.amazon.science/blog/introducing-chronos-2-from-univariate-to-universal-forecasting}{Public announcement, 20 October 2025.}
+\end{enumerate}
+
+\clearpage
+\section{Supplement: evidence from the wider programme}
+Three related experiments illustrate why meter delivery, weather exposure and changes in plant matter to an estates team. Each had its own sites, observation period and outcome.
+
+\subsection{When can a newer forecast change the battery decision?}
+An earlier replay covered 24,987 complete site-days at 90 sites. The battery responded locally to measured load. A fixed day-ahead ceiling captured 51.79\% of the attainable daily peak cut. Replanning every two hours using the state of charge, peak so far and original forecast increased capture to 57.91\%. Refreshing the next two hours with Chronos-2 raised it to 60.99\%. The incremental contribution of fresher forecasts was 3.08 percentage points (paired 95\% site interval 2.46 to 3.69). In a separate fixed-setpoint simulation, the refreshed policy captured only 6.04\%. The dispatch interface therefore belongs in the specification of a field trial.
+
+\subsection{Which days deserve a separate test?}
+In the full-record weather analysis, sites without on-site generation showed about 9\% higher import on heatwave days from 16:00 to 22:00, compared with about 1\% from 08:00 to 12:00. On cold-spell days the uplift was 9--13\% throughout the day. A separate forecast replay found lower battery capture on heatwave days than on comparison days from the same site and calendar month (about 27\% versus 45\%). Whole-site import cannot identify individual cooling loads. The transfer study included just four distinct scored dates with a site heatwave flag, all in summer 2025. Testing new summers and leaving out whole events would give a more informative check on the timing finding.
+
+\subsection{How does adding electric heat change the decision?}
+Adding new plant changes the load a connection must carry. A separate 31-site scenario converted a fixed fraction of each interval's modelled gas-supplied heat to heat-pump electricity and added it to existing import. With a quarter of heat replaced, four sites exceeded their connection limit. With full replacement the count rose to thirteen. These estimates assume half-hourly heat allocation, temperature-dependent heat-pump performance and a power factor of 0.95.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Heat replaced in every interval} & \textbf{0\%} & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{75\%} & \textbf{100\%} \\
+\midrule
+Sites over their limit, out of 31 & 0 & 1 & 4 & 6 & 10 & 13 \\
+\bottomrule
+\end{tabular}
+\caption{Screening for connection constraints under staged heat electrification. The denominator is the assessed 31-site scenario cohort. The counts are modelled exceedances.}
+\end{table}
+
+A commissioning study could test this curve against each site's winter electrical demand in kVA, contractual connection limit, delivered heat and observed heat-pump and backup-boiler operation. That would connect the screening estimates to a real investment decision.
+\end{document}

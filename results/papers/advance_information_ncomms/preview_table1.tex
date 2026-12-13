@@ -1,0 +1,18 @@
+% Preview of Table 1 (figures/table1.py writes table1.tex). Build from the paper folder:
+%   pdflatex -interaction=nonstopmode preview_table1.tex   (or run figures/fig2_build.py)
+% The caption below is a draft for the author; main.tex and results.tex are not changed.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=15mm,right=15mm,top=20mm,bottom=21mm]{geometry} % as main.tex
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{booktabs,array,caption,xcolor}
+\captionsetup{font={footnotesize},labelfont=bf,labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\begin{document}
+\begin{table}[t]
+\caption{\textbf{Forecast scores of every model at each lead.} Site-scaled weighted interval score (WIS; mean over the scored half-hours in \% of the site's mean import over the training period, sites weighted equally) at leads of 1, 2, 7 and 14 days on every eligible test site-day from 1 June 2025 to 8 May 2026 (77 sites, 340 dates; 25,200 to 25,206 scored site-days per lead), and at a one-day lead the CRPS (13 quantile levels, scaled as WIS), the share of scored half-hours inside the central 80\% interval and its mean width (kWh per half-hour, pooled over half-hours). Pretrained models read the stated history in half-hours; no model receives covariates. Last block: Chronos-3 Large (32,768 half-hours) minus the trained and the statistical model with the lowest one-day WIS, in percentage points (negative favours Chronos-3 Large), equal-site means on identical half-hours with 95\% intervals from a paired bootstrap of 14-day blocks of target days (3,999 draws). --, forecast not available.}
+\label{tab:benchmark}
+\small
+\input{table1}
+\end{table}
+\end{document}

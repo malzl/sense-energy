@@ -1,0 +1,13 @@
+% Figure 3: when is advance information useful? Panels are drawn by figures/fig3[a-d]_*.py from the
+% advance-information tests (results/experiments/hospital_forecast_v2/advance); numbers quoted in
+% the text: figures/fig3_numbers.json (written by figures/fig3_numbers.py).
+\begin{figure}[p]
+\panelrow{\panel[0.455]{a}{fig3a_holiday_dates}\hfill\panel[0.455]{b}{fig3b_contrasts}}
+\panelrow{\panel[0.455]{c}{fig3c_labelled_examples}\hfill\panel[0.455]{d}{fig3d_working_week}}
+\caption{\textbf{A bank-holiday calendar helps Chronos-3 Large on holidays only when its history already holds an earlier labelled holiday.}
+\textbf{a}, Site-scaled weighted interval score (WIS; \% of the site's mean import over the training period, sites weighted equally) of one-day-ahead forecasts by Chronos-3 Large with history only (grey) and with the bank-holiday indicator as a past and future input (blue), history up to 32,768 half-hours, on the 29 weekday bank holidays from 2 January 2023 to 4 May 2026 (44 to 77 sites per date). Filled, the 22 confirmatory holidays; open, the 7 test-year holidays (development).
+\textbf{b}, Change in WIS from adding the calendar (calendar minus history only; negative favours the calendar) on holidays, on the first working day after and on the same weekday a week before (placebo), for confirmatory (filled) and test-year dates (open); and over the test year on ordinary days and for using the calendar on holidays only. Event rows: means over dates of equal-site means with 95\% intervals from a bootstrap over holiday periods; test-year rows: 14-day block bootstrap (intervals narrower than the points); 3,999 draws.
+\textbf{c}, Change in WIS on the 29 holidays by whether no earlier holiday (orange) or at least one (black) lay inside the history the model read: Chronos-3 Large with 672, 8,192 and 32,768 half-hours, with 32,768 half-hours but labels kept only for the last 672 (older labels removed), and Chronos-2 with 672 and 8,192. Cells with fewer than three dates are not drawn (one date, Good Friday 2023: $+34.7$ points for Chronos-3 Large, $+3.2$ for Chronos-2). Intervals as in \textbf{b}; cells compare different dates.
+\textbf{d}, Mean change in WIS at each site (77 sites, 21 to 29 holidays) against its weekday--weekend daytime contrast over the 12 weeks before the issue (one minus the ratio of weekend to weekday mean import from 08:00 to 18:00, holidays excluded); vermillion, the 37 sites with inpatient beds; black, the 40 others. Blue line, the pre-specified linear model fitted to 2,140 holiday site-days ($-2.7$ points per 10 points of contrast, $-3.4$ to $-2.0$). Dashed lines, no change.}
+\label{fig:advance}
+\end{figure}

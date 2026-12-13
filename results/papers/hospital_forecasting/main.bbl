@@ -1,0 +1,167 @@
+\begin{thebibliography}{21}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Morgenstern et~al.(2016)Morgenstern, Li, Raslan, Ruyssevelt, and
+  Wright]{morgenstern}
+Paula Morgenstern, Maria Li, Rokia Raslan, Paul Ruyssevelt, and Andrew Wright.
+\newblock Small power and lighting load time series data for 27 departments
+  across 8 {UK} hospitals.
+\newblock \emph{Data Brief}, 7:\penalty0 1070--1072, 2016.
+\newblock \doi{10.1016/j.dib.2016.03.076}.
+
+\bibitem[Fern{\'a}ndez-Mart{\'i}nez and Jaramillo-Mor{\'a}n(2022)]{hospital}
+Daniel Fern{\'a}ndez-Mart{\'i}nez and Miguel~A. Jaramillo-Mor{\'a}n.
+\newblock Multi-step hourly power consumption forecasting in a healthcare
+  building with recurrent neural networks and empirical mode decomposition.
+\newblock \emph{Sensors}, 22:\penalty0 3664, 2022.
+\newblock \doi{10.3390/s22103664}.
+
+\bibitem[Hong et~al.(2015)Hong, Wang, and White]{hongweather}
+Tao Hong, Pu~Wang, and Laura White.
+\newblock Weather station selection for electric load forecasting.
+\newblock \emph{Int. J. Forecast.}, 31:\penalty0 286--295, 2015.
+\newblock \doi{10.1016/j.ijforecast.2014.07.001}.
+
+\bibitem[Ansari et~al.(2025)Ansari, Shchur, K{\"u}ken, Auer, Han, Mercado,
+  Rangapuram, Shen, Stella, Zhang, Goswami, Kapoor, Maddix, Guerron, Hu, Yin,
+  Erickson, Desai, Wang, Rangwala, Karypis, Wang, and
+  Bohlke-Schneider]{chronos2}
+Abdul~Fatir Ansari, Oleksandr Shchur, Jaris K{\"u}ken, Andreas Auer, Boran Han,
+  Pedro Mercado, Syama~Sundar Rangapuram, Huibin Shen, Lorenzo Stella, Xiyuan
+  Zhang, Mononito Goswami, Shubham Kapoor, Danielle~C. Maddix, Pablo Guerron,
+  Tony Hu, Junming Yin, Nick Erickson, Prateek~Mutalik Desai, Hao Wang, Huzefa
+  Rangwala, George Karypis, Yuyang Wang, and Michael Bohlke-Schneider.
+\newblock {Chronos-2}: from univariate to universal forecasting.
+\newblock \emph{arXiv}, page 2510.15821, 2025.
+\newblock \doi{10.48550/arXiv.2510.15821}.
+
+\bibitem[Gneiting and Raftery(2007)]{gneiting2007}
+Tilmann Gneiting and Adrian~E. Raftery.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{J. Am. Stat. Assoc.}, 102:\penalty0 359--378, 2007.
+\newblock \doi{10.1198/016214506000001437}.
+
+\bibitem[{UK Health Security Agency}(2026)]{ukhsa}
+{UK Health Security Agency}.
+\newblock Weekly national flu reports.
+\newblock
+  \href{https://www.gov.uk/government/collections/weekly-national-flu-reports}{UK
+  Government statistical collections}, 2026.
+
+\bibitem[{NHS England}(2024)]{eric}
+{NHS England}.
+\newblock Estates returns information collection. summary page and dataset for
+  {ERIC} 2023/24.
+\newblock
+  \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/summary-page-and-dataset-for-eric-2023-24}{NHS
+  England Digital}, 2024.
+
+\bibitem[{Ministry of Housing, Communities and Local
+  Government}(2026)]{decdata}
+{Ministry of Housing, Communities and Local Government}.
+\newblock Energy performance of buildings data. display energy certificates for
+  public buildings.
+\newblock \href{https://get-energy-performance-data.communities.gov.uk/}{Energy
+  performance of buildings register}, 2026.
+
+\bibitem[{NHS England}(2025)]{eric2425}
+{NHS England}.
+\newblock Estates returns information collection. summary page and dataset for
+  {ERIC} 2024/25.
+\newblock
+  \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/summary-page-and-dataset-for-eric-2024-25}{NHS
+  England Digital}, 2025.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and
+  Liu]{lightgbm}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei
+  Ye, and Tie-Yan Liu.
+\newblock {LightGBM}: a highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, pages 3146--3154, 2017.
+
+\bibitem[{European Centre for Medium-Range Weather Forecasts}(2024)]{ecopen}
+{European Centre for Medium-Range Weather Forecasts}.
+\newblock {ECMWF} open data. real-time forecasts from the {Integrated
+  Forecasting System}.
+\newblock \href{https://www.ecmwf.int/en/forecasts/datasets/open-data}{ECMWF
+  Open Data}, 2024.
+\newblock \doi{10.21957/open-data}.
+
+\bibitem[{European Centre for Medium-Range Weather Forecasts}(2026)]{tigge}
+{European Centre for Medium-Range Weather Forecasts}.
+\newblock {TIGGE} global medium-range ensemble forecasts from multiple {NWP}
+  centres since 2006.
+\newblock ECMWF Data Store, 2026.
+\newblock \doi{10.21957/8511726f}.
+
+\bibitem[Wang et~al.(2024)Wang, Wu, Dong, Qin, Zhang, Liu, Qiu, Wang, and
+  Long]{timexer}
+Yuxuan Wang, Haixu Wu, Jiaxiang Dong, Guo Qin, Haoran Zhang, Yong Liu, Yunzhong
+  Qiu, Jianmin Wang, and Mingsheng Long.
+\newblock {TimeXer}: empowering transformers for time series forecasting with
+  exogenous variables.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, pages 469--498, 2024.
+\newblock \doi{10.52202/079017-0015}.
+
+\bibitem[{The Forecasting Company}(2026)]{t0gamma}
+{The Forecasting Company}.
+\newblock {t0-gamma} model card.
+\newblock \href{https://huggingface.co/theforecastingcompany/t0-gamma}{Hugging
+  Face model repository}, 2026.
+
+\bibitem[{Mistral AI}(2026)]{timestral}
+{Mistral AI}.
+\newblock {Timestral-209M} model card.
+\newblock \href{https://huggingface.co/mistralai/Timestral-209M}{Hugging Face
+  model repository}, 2026.
+
+\bibitem[Lichtendahl et~al.(2013)Lichtendahl, Grushka-Cockayne, and
+  Winkler]{quantilecomb}
+Kenneth~C. Lichtendahl, Jr., Yael Grushka-Cockayne, and Robert~L. Winkler.
+\newblock Is it better to average probabilities or quantiles?
+\newblock \emph{Manag. Sci.}, 59:\penalty0 1594--1611, 2013.
+\newblock \doi{10.1287/mnsc.1120.1667}.
+
+\bibitem[Gneiting et~al.(2005)Gneiting, Raftery, Westveld, and Goldman]{emos}
+Tilmann Gneiting, Adrian~E. Raftery, Anton~H. Westveld, III, and Tom Goldman.
+\newblock Calibrated probabilistic forecasting using ensemble model output
+  statistics and minimum {CRPS} estimation.
+\newblock \emph{Mon. Weather Rev.}, 133:\penalty0 1098--1118, 2005.
+\newblock \doi{10.1175/MWR2904.1}.
+
+\bibitem[Clark et~al.(2004)Clark, Gangopadhyay, Hay, Rajagopalan, and
+  Wilby]{schaake}
+Martyn Clark, Subhrendu Gangopadhyay, Lauren Hay, Balaji Rajagopalan, and
+  Robert Wilby.
+\newblock The {Schaake} shuffle: a method for reconstructing space--time
+  variability in forecasted precipitation and temperature fields.
+\newblock \emph{J. Hydrometeorol.}, 5:\penalty0 243--262, 2004.
+
+\bibitem[Arora and Taylor(2013)]{arora2013}
+Siddharth Arora and James~W. Taylor.
+\newblock Short-term forecasting of anomalous load using rule-based triple
+  seasonal methods.
+\newblock \emph{IEEE Trans. Power Syst.}, 28:\penalty0 3235--3242, 2013.
+\newblock \doi{10.1109/TPWRS.2013.2252929}.
+
+\bibitem[{Energy Systems Catapult}(2026)]{sense}
+{Energy Systems Catapult}.
+\newblock Energy consumption profiles for hospital sites.
+\newblock
+  \href{https://data.sdr-sense.org.uk/datasets/nhs_energy_consumption}{SENSE
+  data catalogue (safeguarded dataset)}, 2026.
+
+\bibitem[Lundberg et~al.(2020)Lundberg, Erion, Chen, et~al.]{treeshap}
+Scott~M. Lundberg, Gabriel Erion, Hugh Chen, et~al.
+\newblock From local explanations to global understanding with explainable {AI}
+  for trees.
+\newblock \emph{Nat. Mach. Intell.}, 2:\penalty0 56--67, 2020.
+\newblock \doi{10.1038/s42256-019-0138-9}.
+
+\end{thebibliography}

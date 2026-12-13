@@ -1,0 +1,741 @@
+{
+ "source": "results/experiments/hospital_forecast_v2 (panel.npz, roster.csv, ledger.json)",
+ "pretest_years": [
+  "2023-06-01",
+  "2025-05-31"
+ ],
+ "record": [
+  "2022-12-07",
+  "2026-05-08"
+ ],
+ "splits": {
+  "training": [
+   "2023-06-01",
+   "2025-03-30"
+  ],
+  "validation": [
+   "2025-04-01",
+   "2025-05-30"
+  ],
+  "test": [
+   "2025-06-01",
+   "2026-05-08"
+  ]
+ },
+ "visit_2024_window": [
+  "2024-04-01",
+  "2024-12-31"
+ ],
+ "panel": {
+  "sites": 77,
+  "member_meters": 84,
+  "duplicate_meters_dropped": 1,
+  "outlier_readings_screened_pretest_thresholds": 78,
+  "outlier_readings_in_test": 6,
+  "zero_readings_treated_as_missing": 16116,
+  "sites_by_use_class": {
+   "acute": 11,
+   "community inpatient": 4,
+   "mental health": 19,
+   "other inpatient": 3,
+   "non-inpatient": 40
+  },
+  "acute": 11,
+  "inpatient": 37,
+  "on_site_chp": 11,
+  "on_site_chp_acute": 8,
+  "on_site_chp_inpatient": 10,
+  "sites_with_several_meters": 5
+ },
+ "a_coverage": {
+  "definition": "share of each site-day's 48 local half-hours with an original reading (present at every member meter, not estimated, interpolated, zero or screened out)",
+  "by_period": {
+   "before training (7 Dec 2022 to 31 May 2023)": {
+    "days": 176,
+    "mean_share_pct": 84.0,
+    "site_days_complete_pct": 81.8,
+    "site_days_empty_pct": 15.6
+   },
+   "pre-test years": {
+    "days": 731,
+    "mean_share_pct": 98.6,
+    "site_days_complete_pct": 94.2,
+    "site_days_empty_pct": 0.7
+   },
+   "training": {
+    "days": 669,
+    "mean_share_pct": 99.0,
+    "site_days_complete_pct": 95.1,
+    "site_days_empty_pct": 0.5
+   },
+   "validation": {
+    "days": 60,
+    "mean_share_pct": 94.9,
+    "site_days_complete_pct": 84.3,
+    "site_days_empty_pct": 2.7
+   },
+   "test": {
+    "days": 342,
+    "mean_share_pct": 96.7,
+    "site_days_complete_pct": 89.7,
+    "site_days_empty_pct": 1.7
+   },
+   "2024 visit window": {
+    "days": 275,
+    "mean_share_pct": 99.0,
+    "site_days_complete_pct": 94.5,
+    "site_days_empty_pct": 0.3
+   },
+   "whole record": {
+    "days": 1249,
+    "mean_share_pct": 96.1,
+    "site_days_complete_pct": 91.2,
+    "site_days_empty_pct": 3.0
+   }
+  },
+  "sites_reporting_on_first_day": 44,
+  "last_first_reading_date": "2023-03-28",
+  "spring_clock_change_days_mean_share_pct": {
+   "2023-03-26": 0.0,
+   "2024-03-31": 34.5,
+   "2025-03-30": 91.9,
+   "2026-03-29": 92.0
+  }
+ },
+ "b_size": {
+  "definition": "mean grid import over the pre-test years in kW (2 x mean kWh per half-hour over the half-hours with an original reading)",
+  "all_sites": {
+   "n": 77,
+   "median": 20.2,
+   "p25": 8.1,
+   "p75": 60.7,
+   "min": 0.3,
+   "max": 1507.5,
+   "max_over_min": 4970.1
+  },
+  "sum_of_site_means_mw": 8.12,
+  "by_use_class": {
+   "acute": {
+    "n_chp": 8,
+    "n": 11,
+    "median": 407.3,
+    "p25": 351.2,
+    "p75": 575.2,
+    "min": 25.0,
+    "max": 1507.5
+   },
+   "community inpatient": {
+    "n_chp": 1,
+    "n": 4,
+    "median": 18.1,
+    "p25": 14.3,
+    "p75": 43.8,
+    "min": 11.4,
+    "max": 112.2
+   },
+   "mental health": {
+    "n_chp": 1,
+    "n": 19,
+    "median": 16.5,
+    "p25": 8.8,
+    "p75": 30.1,
+    "min": 0.3,
+    "max": 199.1
+   },
+   "other inpatient": {
+    "n_chp": 0,
+    "n": 3,
+    "median": 29.9,
+    "p25": 19.6,
+    "p75": 129.5,
+    "min": 9.3,
+    "max": 229.1
+   },
+   "non-inpatient": {
+    "n_chp": 1,
+    "n": 40,
+    "median": 11.3,
+    "p25": 5.5,
+    "p75": 38.5,
+    "min": 1.6,
+    "max": 193.3
+   }
+  },
+  "acute_minus_other_median_kw": {
+   "estimate": 391.9,
+   "ci95": [
+    309.6,
+    660.8
+   ]
+  },
+  "n_chp": 11
+ },
+ "c_profiles": {
+  "definition": "mean import per local half-hour over the pre-test days of a kind, % of the site's weekday mean (mean of its weekday profile); summaries are over sites; daytime 08:00-18:00, night 00:00-05:00; clock-change days left out",
+  "days_per_kind": {
+   "weekday": 506,
+   "Saturday": 105,
+   "Sunday": 100,
+   "bank holiday": 16
+  },
+  "fewest_days_with_a_reading_in_any_slot_at_any_site": {
+   "weekday": 306,
+   "Saturday": 48,
+   "Sunday": 49,
+   "bank holiday": 7
+  },
+  "clock_change_days_left_out": 4,
+  "groups": {
+   "inpatient": {
+    "n_sites": 37,
+    "weekday": {
+     "daytime_08_18_pct": {
+      "n": 37,
+      "median": 118.4,
+      "p25": 112.8,
+      "p75": 135.9,
+      "min": 71.7,
+      "max": 177.4
+     },
+     "night_00_05_pct": {
+      "n": 37,
+      "median": 79.9,
+      "p25": 69.7,
+      "p75": 86.1,
+      "min": 32.0,
+      "max": 178.6
+     },
+     "median_curve_peak_pct": 126.4,
+     "median_curve_peak_slot_start": "10:30",
+     "median_curve_min_pct": 78.4
+    },
+    "Saturday": {
+     "daytime_08_18_pct": {
+      "n": 37,
+      "median": 89.7,
+      "p25": 71.0,
+      "p75": 97.9,
+      "min": 39.9,
+      "max": 122.9
+     },
+     "night_00_05_pct": {
+      "n": 37,
+      "median": 78.5,
+      "p25": 66.5,
+      "p75": 85.3,
+      "min": 30.0,
+      "max": 179.1
+     },
+     "median_curve_peak_pct": 94.4,
+     "median_curve_peak_slot_start": "16:00",
+     "median_curve_min_pct": 77.1
+    },
+    "Sunday": {
+     "daytime_08_18_pct": {
+      "n": 37,
+      "median": 89.7,
+      "p25": 66.5,
+      "p75": 98.9,
+      "min": 39.4,
+      "max": 119.1
+     },
+     "night_00_05_pct": {
+      "n": 37,
+      "median": 79.0,
+      "p25": 67.5,
+      "p75": 85.3,
+      "min": 24.3,
+      "max": 178.2
+     },
+     "median_curve_peak_pct": 95.0,
+     "median_curve_peak_slot_start": "15:30",
+     "median_curve_min_pct": 78.0
+    },
+    "bank holiday": {
+     "daytime_08_18_pct": {
+      "n": 37,
+      "median": 92.1,
+      "p25": 73.9,
+      "p75": 102.7,
+      "min": 45.5,
+      "max": 122.7
+     },
+     "night_00_05_pct": {
+      "n": 37,
+      "median": 79.2,
+      "p25": 64.6,
+      "p75": 83.5,
+      "min": 10.1,
+      "max": 173.5
+     },
+     "median_curve_peak_pct": 94.4,
+     "median_curve_peak_slot_start": "10:00",
+     "median_curve_min_pct": 78.5
+    },
+    "Saturday daytime reduction vs weekday (pct)": {
+     "n": 37,
+     "median": 22.5,
+     "p25": 12.4,
+     "p75": 40.7,
+     "min": 0.2,
+     "max": 75.3
+    },
+    "Sunday daytime reduction vs weekday (pct)": {
+     "n": 37,
+     "median": 21.2,
+     "p25": 11.9,
+     "p75": 42.1,
+     "min": 0.3,
+     "max": 75.6
+    },
+    "bank holiday daytime reduction vs weekday (pct)": {
+     "n": 37,
+     "median": 22.1,
+     "p25": 8.5,
+     "p75": 41.4,
+     "min": -5.6,
+     "max": 74.3
+    }
+   },
+   "non-inpatient": {
+    "n_sites": 40,
+    "weekday": {
+     "daytime_08_18_pct": {
+      "n": 40,
+      "median": 129.0,
+      "p25": 120.7,
+      "p75": 144.6,
+      "min": 77.9,
+      "max": 193.0
+     },
+     "night_00_05_pct": {
+      "n": 40,
+      "median": 72.7,
+      "p25": 58.4,
+      "p75": 82.3,
+      "min": 26.8,
+      "max": 101.3
+     },
+     "median_curve_peak_pct": 142.2,
+     "median_curve_peak_slot_start": "12:30",
+     "median_curve_min_pct": 71.9
+    },
+    "Saturday": {
+     "daytime_08_18_pct": {
+      "n": 40,
+      "median": 74.1,
+      "p25": 59.7,
+      "p75": 92.7,
+      "min": 32.1,
+      "max": 133.9
+     },
+     "night_00_05_pct": {
+      "n": 40,
+      "median": 66.0,
+      "p25": 56.6,
+      "p75": 79.8,
+      "min": 25.9,
+      "max": 101.7
+     },
+     "median_curve_peak_pct": 77.3,
+     "median_curve_peak_slot_start": "16:00",
+     "median_curve_min_pct": 65.9
+    },
+    "Sunday": {
+     "daytime_08_18_pct": {
+      "n": 40,
+      "median": 70.6,
+      "p25": 57.4,
+      "p75": 84.7,
+      "min": 26.9,
+      "max": 129.3
+     },
+     "night_00_05_pct": {
+      "n": 40,
+      "median": 67.6,
+      "p25": 56.9,
+      "p75": 80.9,
+      "min": 25.9,
+      "max": 99.2
+     },
+     "median_curve_peak_pct": 72.2,
+     "median_curve_peak_slot_start": "16:00",
+     "median_curve_min_pct": 66.9
+    },
+    "bank holiday": {
+     "daytime_08_18_pct": {
+      "n": 40,
+      "median": 76.0,
+      "p25": 60.5,
+      "p75": 95.4,
+      "min": 25.3,
+      "max": 121.5
+     },
+     "night_00_05_pct": {
+      "n": 40,
+      "median": 67.3,
+      "p25": 51.3,
+      "p75": 80.1,
+      "min": 24.8,
+      "max": 96.1
+     },
+     "median_curve_peak_pct": 78.7,
+     "median_curve_peak_slot_start": "16:00",
+     "median_curve_min_pct": 65.1
+    },
+    "Saturday daytime reduction vs weekday (pct)": {
+     "n": 40,
+     "median": 41.4,
+     "p25": 23.0,
+     "p75": 56.5,
+     "min": 4.0,
+     "max": 83.4
+    },
+    "Sunday daytime reduction vs weekday (pct)": {
+     "n": 40,
+     "median": 47.5,
+     "p25": 27.9,
+     "p75": 60.6,
+     "min": -0.3,
+     "max": 86.1
+    },
+    "bank holiday daytime reduction vs weekday (pct)": {
+     "n": 40,
+     "median": 37.6,
+     "p25": 25.3,
+     "p75": 58.7,
+     "min": -8.4,
+     "max": 86.9
+    }
+   }
+  }
+ },
+ "d_rhythm": {
+  "definition": {
+   "weekend_reduction_pct": "100 x (1 - weekend / weekday mean import over 08:00-18:00); weekend pools Saturdays and Sundays; weekdays exclude bank holidays",
+   "night_floor_pct": "weekday mean import over 00:00-05:00, % of the weekday mean"
+  },
+  "weekend_reduction_pct": {
+   "all": {
+    "n": 77,
+    "median": 34.1,
+    "p25": 16.8,
+    "p75": 51.7,
+    "min": 0.3,
+    "max": 84.7
+   },
+   "inpatient": {
+    "n": 37,
+    "median": 21.7,
+    "p25": 12.1,
+    "p75": 41.2,
+    "min": 0.3,
+    "max": 75.5
+   },
+   "non-inpatient": {
+    "n": 40,
+    "median": 43.6,
+    "p25": 27.3,
+    "p75": 56.8,
+    "min": 2.5,
+    "max": 84.7
+   },
+   "inpatient_minus_noninpatient_median": {
+    "estimate": -21.9,
+    "ci95": [
+     -31.8,
+     -9.4
+    ]
+   },
+   "mann_whitney_p_inpatient_vs_noninpatient": 0.00397,
+   "by_use_class": {
+    "acute": {
+     "n": 11,
+     "median": 22.9,
+     "p25": 19.6,
+     "p75": 43.2,
+     "min": 13.5,
+     "max": 62.0
+    },
+    "community inpatient": {
+     "n": 4,
+     "median": 14.0,
+     "p25": 10.2,
+     "p75": 18.9,
+     "min": 9.6,
+     "max": 22.7
+    },
+    "mental health": {
+     "n": 19,
+     "median": 21.7,
+     "p25": 5.6,
+     "p75": 53.9,
+     "min": 0.3,
+     "max": 75.5
+    },
+    "other inpatient": {
+     "n": 3,
+     "median": 17.7,
+     "p25": 16.3,
+     "p75": 24.2,
+     "min": 15.0,
+     "max": 30.7
+    },
+    "non-inpatient": {
+     "n": 40,
+     "median": 43.6,
+     "p25": 27.3,
+     "p75": 56.8,
+     "min": 2.5,
+     "max": 84.7
+    }
+   },
+   "recorded_null_acute_vs_other": {
+    "note": "the first split of panels c and d; it does not separate the sites",
+    "acute": {
+     "n": 11,
+     "median": 22.9,
+     "p25": 19.6,
+     "p75": 43.2,
+     "min": 13.5,
+     "max": 62.0
+    },
+    "other sites": {
+     "n": 66,
+     "median": 34.2,
+     "p25": 14.8,
+     "p75": 55.2,
+     "min": 0.3,
+     "max": 84.7
+    },
+    "acute_minus_other_median": {
+     "estimate": -11.3,
+     "ci95": [
+      -22.6,
+      13.1
+     ]
+    },
+    "mann_whitney_p_acute_vs_other": 0.743
+   }
+  },
+  "night_floor_pct": {
+   "all": {
+    "n": 77,
+    "median": 75.4,
+    "p25": 64.8,
+    "p75": 82.9,
+    "min": 26.8,
+    "max": 178.6
+   },
+   "inpatient": {
+    "n": 37,
+    "median": 79.9,
+    "p25": 69.7,
+    "p75": 86.1,
+    "min": 32.0,
+    "max": 178.6
+   },
+   "non-inpatient": {
+    "n": 40,
+    "median": 72.7,
+    "p25": 58.4,
+    "p75": 82.3,
+    "min": 26.8,
+    "max": 101.3
+   },
+   "inpatient_minus_noninpatient_median": {
+    "estimate": 7.2,
+    "ci95": [
+     -2.3,
+     15.4
+    ]
+   },
+   "mann_whitney_p_inpatient_vs_noninpatient": 0.102,
+   "by_use_class": {
+    "acute": {
+     "n": 11,
+     "median": 72.8,
+     "p25": 60.8,
+     "p75": 82.7,
+     "min": 32.0,
+     "max": 98.3
+    },
+    "community inpatient": {
+     "n": 4,
+     "median": 89.7,
+     "p25": 82.0,
+     "p75": 97.4,
+     "min": 81.9,
+     "max": 97.4
+    },
+    "mental health": {
+     "n": 19,
+     "median": 75.8,
+     "p25": 67.6,
+     "p75": 84.2,
+     "min": 40.0,
+     "max": 178.6
+    },
+    "other inpatient": {
+     "n": 3,
+     "median": 81.9,
+     "p25": 80.0,
+     "p75": 87.6,
+     "min": 78.1,
+     "max": 93.2
+    },
+    "non-inpatient": {
+     "n": 40,
+     "median": 72.7,
+     "p25": 58.4,
+     "p75": 82.3,
+     "min": 26.8,
+     "max": 101.3
+    }
+   },
+   "recorded_null_acute_vs_other": {
+    "note": "the first split of panels c and d; it does not separate the sites",
+    "acute": {
+     "n": 11,
+     "median": 72.8,
+     "p25": 60.8,
+     "p75": 82.7,
+     "min": 32.0,
+     "max": 98.3
+    },
+    "other sites": {
+     "n": 66,
+     "median": 75.5,
+     "p25": 65.0,
+     "p75": 82.8,
+     "min": 26.8,
+     "max": 178.6
+    },
+    "acute_minus_other_median": {
+     "estimate": -2.6,
+     "ci95": [
+      -17.3,
+      11.5
+     ]
+    },
+    "mann_whitney_p_acute_vs_other": 0.71
+   }
+  },
+  "spearman_night_floor_vs_weekend_reduction": {
+   "all sites": {
+    "rho": -0.725,
+    "ci95": [
+     -0.824,
+     -0.58
+    ],
+    "p": 9.45e-14,
+    "n": 77
+   },
+   "without on-site CHP": {
+    "rho": -0.722,
+    "ci95": [
+     -0.837,
+     -0.548
+    ],
+    "p": 7.58e-12,
+    "n": 66
+   },
+   "inpatient": {
+    "rho": -0.678,
+    "ci95": [
+     -0.834,
+     -0.396
+    ],
+    "p": 4.01e-06,
+    "n": 37
+   },
+   "non-inpatient": {
+    "rho": -0.723,
+    "ci95": [
+     -0.855,
+     -0.513
+    ],
+    "p": 1.38e-07,
+    "n": 40
+   },
+   "acute (recorded with the null split)": {
+    "rho": -0.773,
+    "ci95": [
+     -0.981,
+     -0.255
+    ],
+    "p": 0.0053,
+    "n": 11
+   },
+   "other sites (recorded with the null split)": {
+    "rho": -0.723,
+    "ci95": [
+     -0.833,
+     -0.56
+    ],
+    "p": 7.4e-12,
+    "n": 66
+   }
+  },
+  "second_confirmation_by_pretest_year": {
+   "years": {
+    "year 1": [
+     "2023-06-01",
+     "2024-05-31"
+    ],
+    "year 2": [
+     "2024-06-01",
+     "2025-05-31"
+    ]
+   },
+   "spearman_within_year": {
+    "year 1": {
+     "rho": -0.73,
+     "ci95": [
+      -0.825,
+      -0.589
+     ],
+     "p": 5.01e-14,
+     "n": 77
+    },
+    "year 2": {
+     "rho": -0.699,
+     "ci95": [
+      -0.808,
+      -0.544
+     ],
+     "p": 1.6e-12,
+     "n": 77
+    }
+   },
+   "year_to_year_spearman_weekend_reduction": 0.969,
+   "year_to_year_spearman_night_floor": 0.928,
+   "weekend_reduction_year1_vs_year2": {
+    "definition": "Spearman rank correlation over sites between the weekend daytime reduction computed on pre-test year 1 and on pre-test year 2 alone",
+    "rho": 0.969,
+    "ci95": [
+     0.94,
+     0.981
+    ],
+    "p": 3.95e-47,
+    "n": 77
+   },
+   "night_floor_year1_vs_year2": {
+    "rho": 0.928,
+    "ci95": [
+     0.866,
+     0.962
+    ],
+    "p": 8.49e-34,
+    "n": 77
+   }
+  },
+  "largest_night_floor_site": {
+   "use": "mental health",
+   "chp": true,
+   "night_floor_pct": 178.6,
+   "weekend_reduction_pct": 31.8
+  },
+  "sites_with_night_floor_over_100_pct": 3
+ }
+}

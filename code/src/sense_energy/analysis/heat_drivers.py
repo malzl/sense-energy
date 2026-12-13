@@ -415,6 +415,41 @@ def group_decomposition(df: pd.DataFrame, groups: pd.Series) -> pd.DataFrame:
     return out
 
 
+def split_group_decomposition(
+    df: pd.DataFrame, split_date: str = "2025-01-01"
+) -> tuple[pd.DataFrame, dict]:
+    """Post-selection-free group decomposition: select site sign groups strictly on pre-split
+    data (e.g. 2023-2024) and re-estimate group thermal slopes out-of-sample on post-split data
+    (e.g. 2025-2026) to eliminate Winner's Curse / regression-to-the-mean bias."""
+    cut = pd.Timestamp(split_date)
+    pre = df[df["date"] < cut].copy()
+    post = df[df["date"] >= cut].copy()
+    t_pre = site_terms(pre)
+    heat_pre = t_pre[t_pre["term"] == "cdd20"].set_index("site_code")
+    f_pre = pd.DataFrame(
+        {"heat": heat_pre["slope"], "heat_se": heat_pre["se"]}, index=heat_pre.index
+    )
+    groups_pre = sign_groups(f_pre)
+    oos = group_decomposition(post, groups_pre)
+
+    t_post = site_terms(post)
+    heat_post = t_post[t_post["term"] == "cdd20"].set_index("site_code")
+    f_post = pd.DataFrame(
+        {"heat": heat_post["slope"], "heat_se": heat_post["se"]}, index=heat_post.index
+    )
+    groups_post = sign_groups(f_post).reindex(groups_pre.index)
+    both = pd.concat([groups_pre.rename("pre"), groups_post.rename("post")], axis=1).dropna()
+    retention = {
+        g: {
+            "selected_pre": int((both["pre"] == g).sum()),
+            "retained_post": int(((both["pre"] == g) & (both["post"] == g)).sum()),
+            "reverted_to_neither": int(((both["pre"] == g) & (both["post"] == "neither")).sum()),
+        }
+        for g in ("rises with heat", "falls with heat", "neither")
+    }
+    return oos, retention
+
+
 # --------------------------------------------------------------------------- #
 # Features and typology
 # --------------------------------------------------------------------------- #
@@ -840,8 +875,12 @@ def run() -> dict:
         f.to_csv(OUT_DIR / "site_features.csv")
         logger.info("features done")
         groups = group_decomposition(df, f["sign"])
-        groups.to_csv(OUT_DIR / "group_decomposition.csv", index=False)
-        logger.info("group decomposition done")
+        groups.to_csv(OUT_DIR / "group_decomposition_insample.csv", index=False)
+        groups_oos, oos_retention = split_group_decomposition(df, split_date="2025-01-01")
+        groups_oos.to_csv(OUT_DIR / "group_decomposition_oos.csv", index=False)
+        # Primary group_decomposition.csv uses out-of-sample split selection to avoid Winner's Curse
+        groups_oos.to_csv(OUT_DIR / "group_decomposition.csv", index=False)
+        logger.info("group decomposition (in-sample + split-sample OOS) done")
         excluded_sites(sub_all=subset(df, clean=False), kept=f.index).to_csv(
             OUT_DIR / "excluded_sites.csv"
         )
@@ -898,8 +937,16 @@ def run() -> dict:
                 round(r["coef_pct"], 2),
                 round(r["se_pct"], 2),
             ]
+            for _, r in groups_oos.iterrows()
+        },
+        "group_decomposition_insample_pct": {
+            f"{r['model']} | {r['sign']} | {r['term']}": [
+                round(r["coef_pct"], 2),
+                round(r["se_pct"], 2),
+            ]
             for _, r in groups.iterrows()
         },
+        "split_sample_sign_retention": oos_retention,
         "corr_heat_sun": round(float(f[["heat", "sun"]].corr().iloc[0, 1]), 3),
         "corr_heat_plain_vs_adjusted": round(float(f[["heat_plain", "heat"]].corr().iloc[0, 1]), 3),
         "types": types,

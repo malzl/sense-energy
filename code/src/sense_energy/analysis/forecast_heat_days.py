@@ -79,8 +79,10 @@ def load_forecasts(models=MODELS) -> pd.DataFrame:
     frames = []
     for m in models:
         p = POC / f"forecasts_{m}.parquet"
+        if not p.exists() and m in {"seasonal_naive", "profile_quantiles"}:
+            p = POC / "forecasts_baselines.parquet"
         if p.exists():
-            f = pd.read_parquet(p)
+            f = pd.read_parquet(p, filters=[("model", "==", m)])
             f["model"] = m
             frames.append(f)
     out = pd.concat(frames, ignore_index=True)

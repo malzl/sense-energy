@@ -552,13 +552,17 @@ EUROPE_CODES = {
 }
 
 
-def holiday_table() -> pd.DataFrame:
+def holiday_table(daily=None) -> pd.DataFrame:
     """Error of every model on the public holidays of the European test period against its
     other days. No model of the paper gets the calendar; the references here do not get it
     either, so the table shows what the missing input costs."""
     import holidays
 
-    d = pd.read_csv(OUT_DIR / "daily_errors.csv", parse_dates=["target_day"])
+    d = (
+        daily
+        if daily is not None
+        else pd.read_csv(OUT_DIR / "daily_errors.csv", parse_dates=["target_day"])
+    )
     d = d[d["region"] == "europe"].copy()
     flags = {
         name: set(holidays.country_holidays(code, years=[2018]).keys())

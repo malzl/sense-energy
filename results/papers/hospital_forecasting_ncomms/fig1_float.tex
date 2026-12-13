@@ -1,0 +1,16 @@
+% Figure 1: the hospital electricity data. Panels are drawn by figures/fig1[a-g]_*.py.
+\begin{figure}[p]
+\panelrow{\panel[0.23]{a}{fig1a_map}\hfill\panel[0.365]{b}{fig1b_site_size}\hfill\panel[0.365]{c}{fig1c_weekly_profile}}
+\panelrow{\panel[0.96]{d}{fig1d_record_raster}}
+\panelrow{\panel[0.32]{e}{fig1e_year_by_time}\hfill\panel[0.32]{f}{fig1f_rhythm_scatter}\hfill\panel[0.32]{g}{fig1g_temperature}}
+\caption{\textbf{Half-hourly grid electricity import at 77 English NHS clinical sites.}
+\textbf{a}, Locations of the sites, rounded to a 10~km grid; sites that share a grid point form one circle whose area gives their number.
+\textbf{b}, Mean import of each site in the training period (1 June 2023 to 30 March 2025) by site use ($n=11$, 4, 19, 28 and 15 sites, top to bottom). Open symbols mark sites with on-site combined heat and power (CHP, $n=11$), where import is demand minus own generation. Vertical offsets only separate the points. One site whose meter is recorded twice is shown at half its recorded level.
+\textbf{c}, Mean week. For each site, the mean import in each half-hour from Monday to Sunday over the 85 training weeks without a bank holiday, in \% of the site's mean (dashed line); lines are medians over the sites of each use.
+\textbf{d}, Records from 7 December 2022 to 8 May 2026: share of each day's 48 half-hours with an original reading (not estimated or interpolated); sites in order of mean import. Dashed lines mark the last day of training (30 March 2025) and of validation (30 May 2025); the test period follows.
+\textbf{e}, Median over the sites of the import in each half-hour of each day of the 12 months with the most complete records, in \% of each site's mean over these months. Light grey: readings at fewer than 39 sites.
+\textbf{f}, Night import (02:00 to 04:00, all days) and weekend daytime import (10:00 to 16:00) of each site in the training period, in \% of its import from 10:00 to 16:00 on weekdays that are not bank holidays (dashed lines at 100\%). One mental health site with CHP lies outside the range (night import 253\%, weekend daytime import 61\%).
+\textbf{g}, Daily import on weekdays that are not bank holidays against the daily mean temperature at the site (ERA5) in 2~$^{\circ}$C bins, in \% of the site's mean daily import at 14 to 16~$^{\circ}$C (dashed line); training period. Lines are medians over the sites without ($n=66$) and with ($n=11$) CHP; bands span the 25th to 75th percentile of the sites. A bin needs three days at a site and half of the sites of a group.
+Times are local. Map outline: Office for National Statistics; contains OS data \textcopyright\ Crown copyright and database right 2024.}
+\label{fig:data}
+\end{figure}

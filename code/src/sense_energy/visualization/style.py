@@ -127,6 +127,7 @@ METHOD_NAMES = {
     "lightgbm_ifs": "LightGBM + IFS ENS",
     "lightgbm_ifs_noid": "LightGBM + IFS ENS, no site ID",
     "lightgbm_ifs_eric": "LightGBM + IFS ENS + ERIC",
+    "lightgbm_ifs_heat": "LightGBM + IFS ENS + heat features",
     "chronos2": "Chronos-2",
     "chronos2_era5": "Chronos-2 + ERA5",
     "chronos2_ifs": "Chronos-2 + IFS ENS",
@@ -144,6 +145,16 @@ METHOD_NAMES = {
     "t0beta": "T0-beta",
     "t0beta_era5": "T0-beta + ERA5",
     "t0beta_ifs": "T0-beta + IFS ENS",
+    "timestral": "Timestral",
+    "timestral_era5": "Timestral + ERA5",
+    "timestral_ifs": "Timestral + IFS ENS",
+    "timestral_ifs_ctrl": "Timestral + IFS control",
+    "timestral_ifs_members": "Timestral + IFS members",
+    "t0gamma": "T0-gamma",
+    "t0gamma_era5": "T0-gamma + ERA5",
+    "t0gamma_ifs": "T0-gamma + IFS ENS",
+    "t0gamma_ifs_ctrl": "T0-gamma + IFS control",
+    "t0gamma_ifs_members": "T0-gamma + IFS members",
     "tnp": "TNP",
     "tnp_era5": "TNP + ERA5",
     "tnp_ifs": "TNP + IFS ENS",
@@ -179,6 +190,8 @@ FAMILY_ROLES = {
     "TabPFN-TS": "pfn",
     "TiRex-2": "foundation_model",
     "T0-beta": "foundation_model",
+    "Timestral": "foundation_model",
+    "T0-gamma": "foundation_model",
     "TNP": "pfn",  # meta-learned in-context regressors, like prior-fitted networks
     "PT-TNP": "pfn",
     "Gridded TNP": "pfn",
@@ -200,6 +213,8 @@ FAMILY_COLORS = {
     "TimesFM 3.0": "#CC79A7",
     "TabPFN-TS": "#D55E00",
     "TiRex-2": "#E69F00",  # the orange slot is free in this project
+    "Timestral": "#B04B20",
+    "T0-gamma": "#006E73",
     "T0-beta": "#000000",  # last free slot; never plot it next to an observed series
     # Okabe-Ito is exhausted: the neural-process family takes Paul Tol's colour-blind-safe
     # "muted" wine, purple and teal (exception recorded here, not in the scripts)
@@ -216,6 +231,7 @@ VARIANT_MARKERS = {
     "IFS members": "D",
     "IFS ENS, no site ID": "X",
     "IFS ENS + ERIC": "P",
+    "IFS ENS + heat features": "h",
 }
 VARIANT_LINESTYLES = {
     "none": "-",
@@ -225,6 +241,7 @@ VARIANT_LINESTYLES = {
     "IFS members": ":",
     "IFS ENS, no site ID": "-.",
     "IFS ENS + ERIC": "-.",
+    "IFS ENS + heat features": "--",
 }
 METHOD_MARKERS = {m: VARIANT_MARKERS[method_variant(m)] for m in METHOD_ORDER}
 METHOD_LINESTYLES = {m: VARIANT_LINESTYLES[method_variant(m)] for m in METHOD_ORDER}
@@ -281,7 +298,7 @@ def cluster_color(i: int) -> str:
     return CLUSTER_COLORS[int(i) % len(CLUSTER_COLORS)]
 
 
-#: Meter-coverage check against ERIC 2023/24 (doc/estates_analysis.md); fixed names and colours.
+#: Meter-coverage check against ERIC 2023/24 (results/reports/estates_analysis.md); fixed names and colours.
 COVERAGE_FLAG_NAMES = {
     "ok": "whole site metered",
     "partial_supply": "partial supply",
@@ -990,3 +1007,19 @@ SEASON_COLORS = {
     "autumn": "#E69F00",
 }
 SEASON_LINESTYLES = {"winter": "-", "spring": "--", "summer": "-.", "autumn": ":"}
+
+# Held-out NHS trusts: full-profile methods also supply a bottom-up trust
+# peak. The peak-only direct comparator has a separate colour and dashed line.
+TRANSFER_METHODS = {
+    "profile": ("Historical profile", ROLE_COLORS["simple_baseline"], "D", "-"),
+    "pooled_gbm": ("Pooled LightGBM", FAMILY_COLORS["LightGBM"], "s", "-"),
+    "chronos": (METHOD_NAMES["chronos2"], FAMILY_COLORS["Chronos-2"], "o", "-"),
+    "chronos_ifs": (METHOD_NAMES["chronos2_ifs"], COLORS["sky_blue"], "^", "--"),
+    "direct_peak": ("Direct trust peak", COLORS["vermillion"], "^", "--"),
+}
+TRANSFER_METRICS = {
+    "site_nmae_pct": "Site demand nMAE (%)",
+    "battery_captured_pct": "Achievable site peak cut captured (%)",
+    "peak_nmae_pct": "Trust peak magnitude nMAE (%)",
+    "timing_mae_hours": "Trust peak timing MAE (hours)",
+}

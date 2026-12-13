@@ -387,6 +387,72 @@ def event_att(st: pd.DataFrame, y: str) -> pd.DataFrame:
     return _tidy(fit)
 
 
+def twfe_effective_weights(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Effective site and regional variance weights under Specification B (Callaway, Goodman-Bacon
+    & Sant'Anna 2024), plus ERIC-reweighted national slope estimates correcting regional skew."""
+    import pyfixest as pf
+
+    sub = df[df["group"].isin(GROUPS["no CHP"])].copy()
+    fe = SPECS["B"]["fe"]
+    rows = []
+    for dose_col in DOSE:
+        r = pf.feols(f"{dose_col} ~ 1 | {' + '.join(fe)}", data=sub).resid()
+        sub_w = (
+            pd.DataFrame(
+                {
+                    "site_code": sub["site_code"].to_numpy(),
+                    "region_ons": sub["region_ons"].fillna("unknown").to_numpy(),
+                    "resid_sq": r**2,
+                }
+            )
+            .groupby(["site_code", "region_ons"], as_index=False)["resid_sq"]
+            .sum()
+        )
+        total = sub_w["resid_sq"].sum()
+        sub_w["dose"] = dose_col
+        sub_w["twfe_weight"] = sub_w["resid_sq"] / total if total > 0 else np.nan
+        rows.append(sub_w)
+    weights = pd.concat(rows, ignore_index=True)
+
+    # Regional TWFE weight summary + ERIC 2023/24 population comparison
+    reg_summary = {}
+    for dose_col in DOSE:
+        w_d = weights[weights["dose"] == dose_col].groupby("region_ons")["twfe_weight"].sum()
+        reg_summary[dose_col] = {
+            k: round(100 * float(v), 2) for k, v in w_d.sort_values(ascending=False).items()
+        }
+
+    # ERIC national regional shares (from eric_2023_24_site + sites mapping where available)
+    eric_reweighted = {}
+    slopes_path = PROJECT_ROOT / "code" / "reports" / "weather_heterogeneity" / "site_slopes.csv"
+    eric_path = INTERIM_DIR / "eric_2023_24_site.parquet"
+    if slopes_path.exists() and eric_path.exists():
+        sl = pd.read_csv(slopes_path)
+        eric = pd.read_parquet(eric_path)
+        # Map trust/postcode region via sites table or regional site counts in sample vs ERIC
+        if "commissioning_region" in eric.columns:
+            eric_counts = eric["commissioning_region"].dropna().value_counts(normalize=True)
+            eric_reweighted["eric_commissioning_region_shares_pct"] = {
+                str(k): round(100 * float(v), 2) for k, v in eric_counts.items()
+            }
+        # Inverse-probability region-balanced mean across ONS regions (equal or population-proportional)
+        site_reg = sub.drop_duplicates("site_code").set_index("site_code")["region_ons"]
+        sl["region_ons"] = sl["site_code"].map(site_reg)
+        for dose_col in DOSE:
+            d_sl = sl[(sl["dose"] == dose_col) & sl["region_ons"].notna()]
+            if not d_sl.empty:
+                unweighted = float(d_sl["slope_pct"].mean())
+                reg_means = d_sl.groupby("region_ons")["slope_pct"].mean()
+                eric_reweighted[dose_col] = {
+                    "unweighted_site_mean_pct": round(unweighted, 2),
+                    "equal_region_mean_pct": round(float(reg_means.mean()), 2),
+                }
+    return weights, {
+        "regional_twfe_weights_pct": reg_summary,
+        "estimand_comparison": eric_reweighted,
+    }
+
+
 def event_designs(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[dict], pd.DataFrame]:
     dyn, att, meta, logs = [], [], [], []
     for kind in ("heatwave", "cold spell"):
@@ -395,10 +461,22 @@ def event_designs(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[di
             logs.append(log.assign(group=g))
             if st.empty:
                 continue
+            att_pair = {}
             for y, label in (("log_kw", "demand"), ("t_mean", "temperature")):
                 t, w, p = event_study(st, y)
                 dyn.append(t.assign(type=kind, group=g, outcome=label, wald_leads=w, p_leads=p))
-                att.append(event_att(st, y).assign(type=kind, group=g, outcome=label))
+                att_pair[label] = event_att(st, y).assign(type=kind, group=g, outcome=label)
+            # Exact two-way CRV1 covariance between demand and temperature ATT via polarisation:
+            # Var(b_dem + b_tmp) = Var(b_dem) + Var(b_tmp) + 2 Cov(b_dem, b_tmp)
+            st_sum = st.assign(_y_sum=st["log_kw"] + st["t_mean"])
+            att_sum = event_att(st_sum, "_y_sum").set_index("term")
+            dem_se = att_pair["demand"].set_index("term")["se"]
+            tmp_se = att_pair["temperature"].set_index("term")["se"]
+            cov_series = 0.5 * (att_sum["se"] ** 2 - dem_se**2 - tmp_se**2)
+            for label in ("demand", "temperature"):
+                df_a = att_pair[label].copy()
+                df_a["cov_dem_tmp"] = df_a["term"].map(cov_series).to_numpy()
+                att.append(df_a)
             n = st.groupby("treated")["site_code"].nunique()
             meta.append(
                 {
@@ -421,25 +499,35 @@ def event_designs(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[di
 
 def per_degree(att: pd.DataFrame) -> pd.DataFrame:
     """Demand ATT over temperature ATT on event days: % demand per degC of excess temperature
-    (delta-method SE ignoring the covariance between the two regressions)."""
+    (bivariate delta-method SE incorporating two-way clustered covariance when present)."""
     rows = []
     ev = att[att["term"] == "d_event"]
     for (kind, g), d in ev.groupby(["type", "group"]):
         dem, tmp = d[d["outcome"] == "demand"].iloc[0], d[d["outcome"] == "temperature"].iloc[0]
-        ratio = 100 * np.expm1(dem["coef"]) / tmp["coef"]
-        se = (
-            100
-            * abs(ratio / 100)
-            * np.sqrt((dem["se"] / dem["coef"]) ** 2 + (tmp["se"] / tmp["coef"]) ** 2)
+        g_dem = 100 * np.expm1(dem["coef"])
+        gp_dem = 100 * np.exp(dem["coef"])
+        t_val = tmp["coef"]
+        ratio = g_dem / t_val
+        cov = (
+            float(dem["cov_dem_tmp"])
+            if "cov_dem_tmp" in dem.index and pd.notna(dem["cov_dem_tmp"])
+            else 0.0
         )
+        var_ratio = (
+            (gp_dem / t_val) ** 2 * (dem["se"] ** 2)
+            + (g_dem / (t_val**2)) ** 2 * (tmp["se"] ** 2)
+            - 2.0 * (gp_dem * g_dem / (t_val**3)) * cov
+        )
+        se = float(np.sqrt(max(0.0, var_ratio)))
         rows.append(
             {
                 "type": kind,
                 "group": g,
-                "demand_att_pct": 100 * np.expm1(dem["coef"]),
+                "demand_att_pct": g_dem,
                 "demand_att_lo": 100 * np.expm1(dem["lo"]),
                 "demand_att_hi": 100 * np.expm1(dem["hi"]),
-                "temperature_att_c": tmp["coef"],
+                "temperature_att_c": t_val,
+                "cov_dem_tmp": cov,
                 "pct_per_c": ratio,
                 "pct_per_c_se": se,
             }
@@ -735,6 +823,8 @@ def run(n_perm: int = N_PERM) -> dict:
     df = panel()
     specs = twfe_specs(df)
     specs.to_csv(OUT_DIR / "twfe_specs.csv", index=False)
+    twfe_w, w_meta = twfe_effective_weights(df)
+    twfe_w.to_csv(OUT_DIR / "twfe_weights.csv", index=False)
     ident = identifying_variation(df)
     ident.to_csv(OUT_DIR / "identifying_variation.csv", index=False)
     extreme = twfe_extreme(df)
@@ -774,6 +864,7 @@ def run(n_perm: int = N_PERM) -> dict:
             ]
             for r in specs.itertuples()
         },
+        "twfe_effective_weights": w_meta,
         "identifying_within_sd": {
             f"{r.group} | {r.spec} | {r.dose}": round(r.within_sd, 3)
             for r in ident.itertuples()

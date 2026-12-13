@@ -1,0 +1,18 @@
+% Source: main/horizons/site_scores.csv (scheduled) and main/engineering/stack_scores.csv (fixed_pair).
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{One day ahead} & \multicolumn{2}{c}{Fourteen days ahead} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-8}
+Model & nMAE (\%) & nCRPS (\%) & CRPS & Coverage (\%) & Width & nCRPS (\%) & Coverage (\%) \\
+\midrule
+Weekly persistence & 19.17 & 15.34 & 12.73 & 80.0 & 56.5 & 16.70 & 75.3 \\
+Seasonal exponential average & 17.19 & 13.57 & 11.35 & 78.8 & 52.9 & 15.51 & 75.1 \\
+Seasonal ARIMA & 18.87 & 15.05 & 11.81 & 80.4 & 54.4 & 16.71 & 75.0 \\
+LightGBM, load & 14.36 & 10.60 & 6.98 & 79.9 & 26.6 & 13.35 & 79.7 \\
+LightGBM, calendar & 13.86 & 10.20 & 6.67 & 79.5 & 24.8 & 13.18 & 79.0 \\
+Chronos-2, load & 13.45 & 9.85 & 6.01 & 76.9 & 23.8 & 13.84 & 81.9 \\
+T0-gamma, load & 13.29 & 9.73 & 6.09 & 80.5 & 23.9 & 13.37 & 81.9 \\
+Timestral, load & 14.36 & 10.56 & 6.31 & 81.8 & 27.9 & 14.52 & 84.3 \\
+Equal-weight combination & 13.05 & 9.55 & 6.00 & 81.3 & 24.3 & 12.99 & 83.2 \\
+\bottomrule
+\end{tabular}

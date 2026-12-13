@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,left=15mm,right=15mm,top=20mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array}
+\usepackage{caption,titlesec,placeins,lineno}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={When advance information improves electricity forecasts across NHS sites},
+  pdfsubject={Draft manuscript, SENSE paper one (v2)},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 1pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
+\captionsetup{font={footnotesize},labelfont=bf,labelsep=space,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt plus .2pt}
+\setlength{\bibsep}{2pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.75}
+\renewcommand{\bibfont}{\small}
+\linespread{1.08}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\input{figures/panels}
+% A value or statement that still needs a check stays visible in the draft.
+\newcommand{\pend}[1]{{\color{red!70!black}[#1]}}
+\newcommand{\degC}{\,$^{\circ}$C}
+
+\begin{document}
+\linenumbers
+
+{\noindent\raggedright\LARGE\bfseries
+When advance information improves electricity forecasts across NHS sites\par}
+\vspace{6pt}
+{\noindent\raggedright\normalsize Nicolas Malz, Siddharth Arora and co-authors \pend{byline, affiliations and correspondence to confirm}\par}
+\vspace{10pt}
+
+\section{Abstract}
+\noindent\pend{To be written once the Results are agreed (at most 200 words).}
+
+\section{Introduction}
+\noindent
+Clinical buildings share a calendar but differ in how much of their electricity use continues through the night and at weekends. A forecast built from a site's meter history can learn its regular working week. It has little warning, however, that tomorrow will depart from that pattern, as it does on a bank holiday, during a heat wave or when on-site generation stops. For the estates teams of a health system the practical question is therefore which information about tomorrow improves a forecast enough to justify collecting and maintaining it. The question matters because the NHS in England has committed to net zero for the emissions it controls by 2040~\cite{nhsnetzero}, its estate causes most of those emissions~\cite{nhsenergy}, and the 9,554 sites of that estate used 2.8\,TWh of electricity in 2024/25~\cite{eric}; on-site generation, storage and electrified heating will make the timing of that use matter more.
+
+The forecasting of electricity demand for power systems and households offers established methods and a clear view of which inputs matter~\cite{taylor2003,taylor2006,taylor2010,hong2016,haben2021}. Special days have their own models~\cite{arora2013,arora2018}, weather enters through ensemble predictions~\cite{taylorbuizza2003,ludwig2023}, conditional densities describe individual meters~\cite{arora2016}, and probabilistic forecasts are judged by proper scores and calibration~\cite{gneiting2007,gneiting2007b,bracher2021}. Hospitals have been studied one at a time and mostly with point forecasts~\cite{bagnasco2015,gordillo2018,taha2023,perna2026}. Studies that add hospital activity to such forecasts disagree: daily patient and operating counts reduced the error at single hospitals, but the counts came from the forecast day or were not shown to be available in advance, and the test days were drawn at random~\cite{ruiz2017,cao2020}, whereas monthly counts did not help a chronological test~\cite{liu2022}. To our knowledge, no study has asked whether information that is actually available when a forecast is issued improves a predictive distribution across many hospitals, or whether such a gain holds at hospitals that did not contribute to fitting the model. Pretrained time-series models now accept known future inputs and even written descriptions of coming events~\cite{chronos2,chronos3}, and day-type inputs improved such a model at a single research campus~\cite{buonanno2026}; how well these models use advance information on real estates, and how that depends on the history they read, is open.
+
+Here we examine half-hourly electricity import at 77 selected NHS clinical sites across 18 trusts in England, including 11 acute hospitals, from December 2022 to May 2026. On a corrected issue clock we compare reference rules, statistical models, models trained across the sites and pretrained models, from one to fourteen days ahead. We then test, in matched comparisons that hold the model and the history fixed, when advance information adds to a long meter history: a calendar of bank holidays, issued weather forecasts and, in a separately linked cohort, past visit counts from mobile-phone data at trusts excluded from model fitting. We confirm the main result on 22 earlier bank holidays that played no part in model development, and we ask whether the size of the gain at a site can be predicted from its working week before the event.
+
+A reliable next-day forecast could help an estates team decide which sites warrant review before an unusually demanding day, or plan purchases and the dispatch of on-site plant. The relevant evidence is the accuracy of the forecast distribution and of the warnings derived from it. Changes in electricity use, cost or emissions would require evidence on how teams act on such forecasts, which this study does not provide.
+
+\input{results}
+\FloatBarrier
+
+\section{Discussion}
+\noindent\pend{Left open in this draft.}
+
+\input{methods}
+
+\section{Data availability}
+\noindent
+The hospital meter data were provided by NHS trusts through SENSE, the Smart Energy Data Service operated by Energy Systems Catapult~\cite{sense}, under safeguarded access; access is subject to the approval of the data owners and cannot be granted by the authors. Aggregate visit counts are licensed by The Oxford Partnership. NHS England publishes the estates returns~\cite{eric}. ECMWF supplies the forecast archives~\cite{tigge,ecopen}. Source data for the figures are provided with this paper \pend{to assemble; each panel has a data file}.
+
+\section{Code availability}
+\noindent
+The programs that build the panel, the forecasts, the scores and the figures are in the study repository \pend{public release and identifier to confirm}. Reproducing the forecasts requires access to the meter data.
+
+\section{Acknowledgements}
+\noindent
+Data used in the preparation of this work was provided by NHS Trusts via SENSE, the Smart Energy Data Service, a platform operated by Energy Systems Catapult. We thank the participating NHS trusts and NHS England. TIGGE forecasts are copyright \textcopyright{} European Centre for Medium-Range Weather Forecasts (ECMWF) and used under CC BY-NC 4.0. This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it. \pend{funding, author contributions and competing interests to add}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,268 @@
+% Hospital forecasting: 20-slide summary of the briefing in ../hospital_forecasting_deck.
+% Same template as the full deck. Compile twice with pdfLaTeX. Figures and value files come
+% from this folder first, then from the full deck's folder (build.py packs both into the zip).
+% Language reference: ASD-STE100 Issue 9. Each title states the finding of its slide; the
+% titles alone tell the story.
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}                 % Helvetica (TeX Gyre Heros) for text
+\usepackage[tracking=true]{microtype}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{array}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0mm,text margin right=0mm}
+
+% value files and figures: this folder first, then the full deck
+\makeatletter
+\def\input@path{{./}{../hospital_forecasting_deck/}}
+\makeatother
+
+% ---- fonts: Charter for titles, Helvetica for text ------------------------------------------
+\newcommand{\titlefont}{\fontfamily{bch}\selectfont}
+
+% ---- colours of the template ----------------------------------------------------------------
+\definecolor{oxblue}{HTML}{002147}
+\definecolor{shell}{HTML}{F1EEE9}
+\definecolor{charcoal}{HTML}{211D1C}
+\definecolor{ash}{HTML}{61615F}
+\definecolor{stone}{HTML}{D9D8D6}
+\definecolor{textorange}{HTML}{B93F07}
+\setbeamercolor{normal text}{fg=charcoal,bg=white}
+
+% ---- placement: millimetres from the top-left corner of the slide ----------------------------
+\newcommand{\at}[3]{\node[anchor=north west,inner sep=0pt,outer sep=0pt] at ([xshift=#1mm,yshift=-#2mm]current page.north west) {#3};}
+\newcommand{\atr}[3]{\node[anchor=north east,inner sep=0pt,outer sep=0pt] at ([xshift=#1mm,yshift=-#2mm]current page.north west) {#3};}
+\newcommand{\fig}[3]{\at{#1}{#2}{\IfFileExists{figures/#3.pdf}{\includegraphics{figures/#3.pdf}}{\IfFileExists{../hospital_forecasting_deck/figures/#3.pdf}{\includegraphics{../hospital_forecasting_deck/figures/#3.pdf}}{\fbox{\parbox{140mm}{\centering missing figure \detokenize{#3}}}}}}}
+\newcommand{\lab}[1]{{\bfseries\fontsize{5.4}{7}\selectfont\color{oxblue}\textls[90]{\MakeUppercase{#1}}}}
+\newcommand{\slidehead}[3]{%
+  \at{7.2}{6.4}{\lab{#1}}
+  \at{7.2}{9.7}{\parbox[t]{146mm}{\raggedright\titlefont\fontsize{14.6}{17}\selectfont\color{oxblue}#2}}
+  \at{7.2}{17.9}{\parbox[t]{146mm}{\raggedright\fontsize{7.2}{9.4}\selectfont\color{ash}#3}}}
+\newcommand{\slidefoot}[1]{%
+  \at{7.2}{80.6}{\parbox[t]{93mm}{\raggedright\fontsize{4.6}{5.9}\selectfont\color{ash}#1}}
+  \atr{148.4}{84.3}{{\fontsize{4.6}{6}\selectfont\color{ash}Saïd Business School, University of Oxford \enspace·\enspace SENSE}}
+  \atr{152.8}{84.0}{{\bfseries\fontsize{5.4}{6}\selectfont\color{oxblue}\insertframenumber}}}
+
+\title{Forecasting electricity\texorpdfstring{\\}{ }demand at NHS hospitals}
+\hypersetup{
+  pdfsubject={English NHS hospital forecasting, summary. Contains OS data, Crown copyright and database right, Open Government Licence v3.0. Contains ECMWF open data. This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.},
+  pdfdisplaydoctitle=true
+}
+
+\newcommand{\nextrow}[3]{%
+  \draw[stone,line width=0.35pt] ([xshift=7.2mm,yshift=-#1mm+1.6mm]current page.north west) -- ++(145.6mm,0);
+  \at{7.2}{#1}{\parbox[t]{65mm}{\raggedright\fontsize{8.0}{10.1}\selectfont\color{charcoal}#2}}
+  \at{79.0}{#1}{\parbox[t]{72mm}{\raggedright\fontsize{8.0}{10.1}\selectfont\color{charcoal}#3}}}
+\newcommand{\conrow}[3]{%
+  \draw[stone,line width=0.35pt] ([xshift=7.2mm,yshift=-#1mm+1.6mm]current page.north west) -- ++(145.6mm,0);
+  \at{7.2}{#1}{\parbox[t]{65mm}{\raggedright\fontsize{7.6}{9.4}\selectfont\color{charcoal}#2}}
+  \at{79.0}{#1}{\parbox[t]{72mm}{\raggedright\fontsize{7.0}{8.8}\selectfont\color{ash}#3}}}
+
+% values: the summary's own, then those of the full deck
+\input{summary_values.tex}
+\input{verification_values.tex}
+\input{coherent_values.tex}
+\input{methods_values.tex}
+\InputIfFileExists{benchmark_explain_values.tex}{}{}
+\InputIfFileExists{national_values.tex}{}{}
+\InputIfFileExists{weather_values.tex}{}{}
+\InputIfFileExists{inputs_values.tex}{}{}
+\InputIfFileExists{story_values.tex}{}{}
+\InputIfFileExists{main_inputs_values.tex}{}{}
+\InputIfFileExists{weather_extremes_values.tex}{}{}
+\InputIfFileExists{calibration_values.tex}{}{}
+\InputIfFileExists{covariate_response_values.tex}{}{}
+\InputIfFileExists{attribution_values.tex}{}{}
+\InputIfFileExists{weather_maps_values.tex}{}{}
+
+\begin{document}
+
+% ---- 1. cover ---------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \fill[oxblue] ([xshift=98.4mm]current page.north west) rectangle (current page.south east);
+  \fig{101.2}{5.5}{cover_sites}
+  \at{104}{79.2}{\parbox[t]{50mm}{\raggedright\fontsize{5.2}{6.8}\selectfont\color{white}77 sites in 18 NHS trusts in England.\\ Larger circles show groups with more sites.}}
+  \at{7.2}{8.6}{\lab{Smart Energy Data Service (SENSE) \enspace·\enspace Healthcare \enspace·\enspace Summary}}
+  \at{7.2}{27}{\parbox[t]{88mm}{\raggedright\titlefont\fontsize{19.5}{24}\selectfont\color{oxblue}\inserttitle}}
+  \at{7.2}{47.5}{\parbox[t]{84mm}{\raggedright\fontsize{9}{12.2}\selectfont\color{ash}The main results in 20 slides: which models forecast half-hourly grid import best, which inputs help, and how site forecasts add up.}}
+  \at{7.2}{67}{{\bfseries\fontsize{8.4}{10}\selectfont\color{oxblue}Saïd Business School, University of Oxford}}
+  \at{7.2}{73}{{\fontsize{6.4}{8}\selectfont\color{ash}December 2026}}
+\end{tikzpicture}\end{frame}
+
+% ---- 2. data and task -------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Data and task}{Grid import at 77 NHS sites peaks on weekday daytimes}
+    {Every 30 minutes, a meter records the electricity that a site takes from the grid (grid import). At 16:30, each model forecasts the 48 half-hours of a day 1, 2, 3, 7 or 14 days later.}
+  \fig{7.2}{24.1}{data}
+  \slidefoot{The Oxford Partnership supplied 2024 visit counts for 31 sites in 15 trusts. SENSE, NHS England, ECMWF and National Highways supplied the other data. The ONS map contains OS data \textcopyright{} Crown copyright and database right.}
+\end{tikzpicture}\end{frame}
+
+% ---- 3. scoring --------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Scoring}{We score the whole forecast distribution on 239,703 readings}
+    {All models forecast the same half-hours at 77 sites on 69 test dates, after training and validation end. The CRPS rewards forecasts that are both narrow and correct. Lower is better.}
+  \fig{7.2}{24.1}{sharpness}
+  \slidefoot{CRPS integrates the squared gap between the forecast and the observed curve. We divide each site's CRPS by its mean import on the scored readings and give each site equal weight (site-scaled CRPS, in \%). Paired 95\% intervals in this summary come from 999 resamples of 14-day date blocks.}
+\end{tikzpicture}\end{frame}
+
+% ---- 4. the ladder of models -------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{All models}{Error falls from simple rules to trained to foundation models}
+    {One day ahead, the Chronos-3 Large foundation model scored \ExCrpsLargeOne\%, the tree-based model \ExCrpsTreeOne\% and the best simple rule \ExCrpsEmaOne\%. The order holds at 14 days.}
+  \fig{7.2}{24.1}{ladder}
+  \slidefoot{Trained models: a lasso regression for each half-hour (LEAR model) and LightGBM quantile regression (tree-based model), fitted to our sites. Chronos-3 Base minus Large: +\ExGapBaseOne{} points (\ExGapBaseOneLo{} to \ExGapBaseOneHi) at one day, +\ExGapBaseFourteen{} (\ExGapBaseFourteenLo{} to \ExGapBaseFourteenHi) at 14 days. Last reading: \ExCrpsLastOne\%, not shown.}
+\end{tikzpicture}\end{frame}
+
+% ---- 5. what a foundation model does -----------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Foundation models}{Chronos-3 needs only the site's past readings, no training}
+    {A foundation model is pre-trained on many other time series. At issue, Chronos-3 reads up to \SxContextDays{} days of the site's readings and gives \SxLargeLevels{} quantiles for each half-hour. It gets no calendar or weather input.}
+  \fig{7.2}{24.1}{pretrained_explain}
+  \slidefoot{Example site and day: Chronos-3 Large one day ahead, MAE \SxLargeDayMae\% of the site mean. Left: daily means of the 32,768 half-hours that it read. The Chronos-3 training data end on 15 January 2025, before our test period.}
+\end{tikzpicture}\end{frame}
+
+% ---- 6. history ------------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Foundation models}{Long meter history helped Chronos-3 more than a larger model}
+    {With 32,768 instead of 672 past half-hours, the 14-day score of Chronos-3 Large fell from \ShortLargeFortnight\% to \FullLargeFortnight\%. With the same history, Chronos-3 Base and Large did not differ clearly.}
+  \fig{7.2}{24.1}{large}
+  \slidefoot{Gain from the longer history at 14 days: \HistGain{} points (95\% interval \HistLow{} to \HistHigh). Chronos-3 Base minus Large at 14 days with 32,768 half-hours: \SizeDiff{} points (\SizeLo{} to \SizeHi). 672 half-hours are 14 days; 32,768 are 683 days.}
+\end{tikzpicture}\end{frame}
+
+% ---- 7. calibration: the problem -----------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Calibration}{Chronos-3 intervals are too wide: the 80\% interval holds 85\%}
+    {A well-calibrated 80\% interval holds 8 of 10 readings. The Chronos-3 Large interval held \ExCoverLargeOne\% at one day and more than 80\% at \CxSitesAboveOne{} of \CxSites{} sites. Its outer percentiles are the most too wide.}
+  \fig{7.2}{24.1}{calibration_diagnosis}
+  \slidefoot{Left: share of readings below each of the 103 forecast percentiles, minus the percentile. Middle: readings outside each central interval, in \% of the target number; the 98\% interval missed \CxOutsidePerThousandNinetyEightOne{} in 1,000 instead of 20. The tree-based model held \ExCoverTreeOne\% at one day. All 239,703 readings.}
+\end{tikzpicture}\end{frame}
+
+% ---- 8. calibration: the fix ---------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Calibration}{Recalibration fixed the coverage but cut CRPS by less than 1\%}
+    {Relabelled percentiles, learned from earlier test days, brought the one-day 80\% interval from \CxRawCoverOne\% to \CxRelabelCoverOne\%. Scaled CRPS fell by \CxRelabelCutMax\%. Near the right width, CRPS changes little; further gains must come from the median.}
+  \fig{7.2}{24.1}{calibration_results}
+  \slidefoot{Relabelling: the issued value below which 10\% of readings fell on earlier days becomes the new 10th percentile. One day: \CxRelabelChangeOne{} points (95\% interval \CxRelabelLoOne{} to \CxRelabelHiOne). A copula links half-hours and sites; it sets the spread of sums and peaks, not the width at one site.}
+\end{tikzpicture}\end{frame}
+
+% ---- 9. what the models use ---------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Model inputs}{Past weeks drive the tree-based model, recent days the others}
+    {SHAP values split each forecast into the push of each input. The same weekday in past weeks gave \AxTreeWeekOne\% of it for the tree-based model. The last three days gave \AxLearLastThreeOne\% for the LEAR model and \AxChronosLastThreeOne\% for Chronos-3.}
+  \fig{7.2}{24.1}{attribution_models}
+  \slidefoot{SHAP: Shapley additive explanations; the push of all inputs adds up to the forecast. Tree-based models: TreeSHAP on \AxReadings{} test half-hours. LEAR model: exact SHAP of its linear models on \AxOrigins{} origins. Chronos-3 Base: change of the median when one block of input is missing (occlusion), same origins; not SHAP.}
+\end{tikzpicture}\end{frame}
+
+% ---- 10. inputs ------------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Inputs}{Of five inputs, only the calendar clearly improved forecasts}
+    {Adding the calendar changed the score of the tree-based model by \InCalOne{} points one day ahead. Temperature helped a little at two days. Visits, traffic and nearby meters gave no clear change.}
+  \fig{7.2}{24.1}{inputs_summary}
+  \slidefoot{Main test: 77 sites, 69 dates. Visits and traffic: 86,632 half-hours at 31 sites in November and December 2024, the only period with visit counts. Kriging: each nearby site's weight comes from a correlation over distance fitted on training data; closer sites weigh more. Paired 95\% intervals, 14-day date blocks.}
+\end{tikzpicture}\end{frame}
+
+% ---- 11. weather maps ---------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Weather maps}{On a hot day, forecasts fell short most at the hottest sites}
+    {On 1 July 2025, import at the hotter half of sites was \GxHotRiseHotHalf\% above usual, and the tree-based model with temperature was \GxHotErrWtreeHotHalf\% too low. On a very cold day, 7 January 2026, the errors showed no such pattern.}
+  \fig{7.2}{24.1}{weather_map_days}
+  \slidefoot{Error: reading minus median forecast, in \% of the site's import that day. Hotter minus cooler half of sites: error \GxHotGapWtree{} points (95\% interval \GxHotGapWtreeLo{} to \GxHotGapWtreeHi), from 3,999 draws of trusts. The pattern was weaker on \GxOtherHotDates{} other hot days. Sites at 10-km grid points.}
+\end{tikzpicture}\end{frame}
+
+% ---- 12. hot and cold days -----------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Weather extremes}{Cold days raised import by \WxColdRiseRound\%; Chronos-3 still forecast best}
+    {On days of 5\,$^{\circ}$C or less, the median site took \WxColdRise\% more than usual, and most forecasts were too low. Chronos-3 Large, with no weather input, still had the lowest score. On hot days, the rise was not clear.}
+  \fig{7.2}{24.1}{extremes}
+  \slidefoot{Classes from the issued daily mean temperature at each site: \WxColdSiteDays{} cold and \WxHotSiteDays{} hot site-days on \WxColdDates{} and \WxHotDates{} dates. Usual import: the same half-hour and weekday 1 to 3 weeks before and after, on days of 5 to 18\,$^{\circ}$C. Lines: paired 95\% intervals, 14-day date blocks.}
+\end{tikzpicture}\end{frame}
+
+% ---- 13. effect of temperature (Gamma) ------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Weather effect}{Very cold days raised import by \MxColdPoint\%, even with hidden bias}
+    {Temperature is measured well, but cold days also bring winter illness, dark hours and other plant schedules. $\Gamma$ sets how strongly such hidden factors could bias the comparison with mild days. Both rises stay above zero up to $\Gamma=1.5$.}
+  \fig{7.2}{24.1}{gamma}
+  \slidefoot{Cold days: below $-2$\,$^{\circ}$C. Hot days: 24\,$^{\circ}$C or more, \MxHotPoint\% at $\Gamma=1$. Reference: 14--16\,$^{\circ}$C on a day of the same month. At $\Gamma=2$, the hot-day range includes zero. The ranges exclude sampling uncertainty.}
+\end{tikzpicture}\end{frame}
+
+% ---- 14. reaction to visits ---------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Visits}{Models barely react when visits fall to half the usual level}
+    {After visits fell to half or less, each model changed its forecast by less than 1\% of usual import, not always downwards. In 2024, demand fell \VxDemandDropAbs\% after such drops; on the test days, forecasts were not clearly too high.}
+  \fig{7.2}{24.1}{covariate_response}
+  \slidefoot{\VxDropRowsOne{} of \VxRowsOne{} test site-days, November and December 2024. Usual: median of the same weekday 1 to 4 weeks before. Tree-based model: actual minus usual visit inputs; foundation models: with minus without past visits. Traffic enters as a median from 10 to 17 weeks before. 95\% intervals: 999 bootstrap samples of whole sites.}
+\end{tikzpicture}\end{frame}
+
+% ---- 15. nearby sites ---------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Nearby sites}{Nearby sites share some high demand, but not enough to help}
+    {When one site exceeded its 90th percentile, a site with similar past changes did so in 19.3\% of cases and a site at a similar distance in 15.5\%. Nearby readings changed the day-ahead score by less than 0.01 points.}
+  \fig{7.2}{24.1}{spatial}
+  \slidefoot{302 sets of three sites. We matched the two comparison sites by distance, inpatient status and trust. Kriging combined the recent changes at the eight nearest sites, with more weight for closer sites. Lines: 95\% intervals from 14-day date blocks.}
+\end{tikzpicture}\end{frame}
+
+% ---- 16. event forecasts ----------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{High demand}{Chronos-3 gave the best probability forecasts of high demand}
+    {For each half-hour, the models give the probability that import is above the site's training 90th percentile. Chronos-3 Large had a Brier skill score of \BxBssLargeOne\% at one day, the tree-based model \BxBssTreeOne\%, the LEAR model \BxBssLearOne\%.}
+  \fig{7.2}{24.1}{brier}
+  \slidefoot{Brier skill: the gain against always issuing the base rate. Chronos-3 Large minus tree-based model: +\BxBssGainTreeOne{} points (95\% interval \BxBssGainTreeOneLo{} to \BxBssGainTreeOneHi) at one day, +\BxBssGainTreeFourteen{} (\BxBssGainTreeFourteenLo{} to \BxBssGainTreeFourteenHi) at 14 days; 14-day date blocks.}
+\end{tikzpicture}\end{frame}
+
+% ---- 17. peaks of a trust ------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Trust peaks}{Linking sites by a shared past day fixed the trust peak range}
+    {Site forecasts drawn independently give too narrow a range for the trust's daily peak: the 80\% interval held \IidPeakCov\% of peaks. With the same past day for all sites of a trust, it held \SharedPeakCov\%.}
+  \fig{7.2}{24.1}{peaks}
+  \slidefoot{Chronos-3 Large, one day ahead. A scenario pairs the site forecast values in the order of the errors of one past day before the test (empirical copula). A shared past day keeps the links between sites. Each trust has equal weight.}
+\end{tikzpicture}\end{frame}
+
+% ---- 18. totals ----------------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Totals}{Summed site scenarios beat the direct trust forecast}
+    {Summed meter scenarios scored \CohSiteTrust\% at trust level, the direct trust forecast \CohDirectTrust\%. For the national daily peak, the direct forecast was better: summed scenarios put the peak too high.}
+  \fig{7.2}{24.1}{coherent}
+  \slidefoot{Chronos-3 Large, one day ahead, 433 trust-days, 512 scenarios for each meter and half-hour. Gain over the direct trust forecast: \CohSiteGain{} points (95\% interval \CohSiteGainLo{} to \CohSiteGainHi). National peak: direct CRPS \NatPeakGain~kWh lower (\NatPeakGainLo{} to \NatPeakGainHi).}
+\end{tikzpicture}\end{frame}
+
+% ---- 19. conclusion -------------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Conclusion}{Chronos-3 forecasts best; extra inputs and fixes add little}
+    {The results come from the same 239,703 readings at 77 sites, five leads and paired 95\% intervals from 14-day date blocks.}
+  \at{7.2}{25.0}{\lab{Result}}
+  \at{79.0}{25.0}{\lab{Evidence}}
+  \conrow{30.5}{The Chronos-3 foundation models forecast best at every lead, with no training on our data.}
+    {Scaled CRPS \ExCrpsLargeOne\% at one day, \ExCrpsLargeFourteen\% at 14 days. Next best, Timestral: +\ExGapTimestralOne{} points (\ExGapTimestralOneLo{} to \ExGapTimestralOneHi).}
+  \conrow{38.5}{Long meter history matters more than model size.}
+    {+\HistGain{} points at 14 days with 683 instead of 14 days of history. Base minus Large: \SizeDiff{} (\SizeLo{} to \SizeHi).}
+  \conrow{46.5}{Chronos-3 intervals are too wide; recalibration fixes coverage, not the score.}
+    {80\% interval: \CxRawCoverOne\% $\rightarrow$ \CxRelabelCoverOne\% at one day. CRPS \CxRelabelChangeOne{} points (\CxRelabelLoOne{} to \CxRelabelHiOne).}
+  \conrow{54.5}{Only the calendar helped clearly; temperature helped on hot days.}
+    {Calendar \InCalOne{} points at one day; temperature \WxHotFixCrpsOne{} on hot days. Visits, traffic, nearby meters: no clear change.}
+  \conrow{62.5}{Cold days raise import by \WxColdRiseRound\%, and most forecasts are then too low.}
+    {+\WxColdRise\% (\WxColdRiseLo{} to \WxColdRiseHi) at the median site on days of 5\,$^{\circ}$C or less, mostly 07:00 to 10:00.}
+  \conrow{70.5}{For trust totals and peaks, add scenarios linked by a shared past day.}
+    {Trust peak coverage: \IidPeakCov\% with independent draws, \SharedPeakCov\% with a shared past day.}
+  \slidefoot{Scaled CRPS: each site's CRPS divided by its import on the scored readings, then the mean over the sites. Lower is better.}
+\end{tikzpicture}\end{frame}
+
+% ---- 20. discussion -------------------------------------------------------------------------------------
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Discussion}{Use Chronos-3 now; the open questions are costs and cold days}
+    {The study covers 77 English sites with good meter records. Trust and national totals cover the sites that we could measure at the same time.}
+  \at{7.2}{26.0}{\lab{Practical implications}}
+  \at{79.0}{26.0}{\lab{Open questions}}
+  \nextrow{33.0}{Use Chronos-3 with the full meter history of each site. It needs no training.}
+    {What does a missed high-demand half-hour cost compared with a false alarm?}
+  \nextrow{44.5}{Relabel its percentiles on recent days to get honest 80\% intervals.}
+    {Further gains must come from the median: which signal can improve it?}
+  \nextrow{56.0}{Give trained models the calendar. Check the forecast on cold mornings.}
+    {Why is import high on cold mornings: heating, admissions or plant schedules?}
+  \nextrow{67.5}{Add scenarios with a shared past day for trust totals and peaks.}
+    {Do recalibrated percentiles inside the shared-day scenarios improve trust peaks?}
+  \slidefoot{The full briefing (83 slides) gives the method and evidence for each result. Forecast verification examples follow Pierre Pinson's DTU course 31761.}
+\end{tikzpicture}\end{frame}
+
+\end{document}

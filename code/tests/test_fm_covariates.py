@@ -71,3 +71,20 @@ def test_windows_clip_at_the_panel_edges():
     o = poc.make_origins(panel, CFG, "2025-01-02", "2025-01-02", 1)[0]
     past, _ = _windows(panel, "era5").window(o, 0, "S1", 48 * 5, 63)
     assert past["t2m"].shape == (240,) and past["t2m"][0] == 0  # left edge held
+
+
+def test_degree_hours_follow_the_same_issued_temperature_window(monkeypatch):
+    panel = _panel(days=20)
+    o = poc.make_origins(panel, CFG, "2025-01-10", "2025-01-10", 1)[0]
+    cw = _windows(panel, "ifs")
+    monkeypatch.setattr(fmc, "CovariateWindows", lambda *_: cw)
+    keys = [(o, "S1")]
+    windows, names = fmc.covariate_inputs(
+        panel, keys, {"covariates": {"degree_hours": True}}, "ifs", 30, 60
+    )
+    assert names[-2:] == ["hdh15_5", "cdh18"]
+    for w in windows[0]:
+        np.testing.assert_allclose(w["hdh15_5"], 0.5 * np.maximum(15.5 - w["t2m"], 0))
+        np.testing.assert_allclose(w["cdh18"], 0.5 * np.maximum(w["t2m"] - 18, 0))
+    _, original = fmc.covariate_inputs(panel, keys, {}, "ifs", 30, 60)
+    assert "hdh15_5" not in original

@@ -1,0 +1,19 @@
+% Figure 2: how predictable are sites from their meter history alone? Panels are drawn by
+% figures/fig2[a-e]_*.py from figures/fig2_scores (written by figures/fig2_scores.py with the v2
+% scorer); numbers quoted in the text: figures/fig2_numbers.json; rebuild everything with
+% figures/fig2_build.py. The \pend sentence at the end of the caption is a draft marker: remove it
+% once every forecast of Table 1 exists (fig2_numbers.json, key "missing", is then empty).
+\begin{figure}[p]
+\panelrow{\panel[0.96]{a}{fig2a_fan}}
+\panelrow{\panel[0.455]{b}{fig2b_lead}\hfill\panel[0.455]{c}{fig2c_history}}
+\panelrow{\panel[0.455]{d}{fig2d_sites}\hfill\panel[0.455]{e}{fig2e_reliability}}
+\caption{\textbf{Probabilistic forecasts of half-hourly grid import from the meter history alone: an example, error by lead and by length of history, the difference at each site and calibration.}
+Forecasts are issued at 16:30 local time 1, 2, 7 or 14 days before the target day, use no covariates and are scored on every eligible test site-day from 1 June 2025 to 8 May 2026 (77 sites, 340 dates; at a one-day lead 25,206 site-days and 1,199,016 half-hours with an original reading; clock-change days are not scored). WIS, weighted interval score of seven quantiles from 0.05 to 0.95 (twice their mean pinball loss); a site's WIS is its mean over scored half-hours in \% of its mean import over the training period (1 June 2023 to 30 March 2025); sites are weighted equally.
+\textbf{a}, One-day-ahead forecasts of Chronos-3 Large (history up to 32,768 half-hours) at an inpatient site, 6 to 12 October 2025: observed import (black), median (blue), central 50\% and 80\% intervals (bands); each day is a separate forecast. Site and week were chosen by rule: the inpatient site whose test-year WIS is closest to the median of the 37 inpatient sites (6.5\%) and its first Monday-to-Sunday week of October 2025 without a bank holiday or a missing reading.
+\textbf{b}, WIS against lead for one model of each kind: reference rule, statistical, trained across sites and pretrained (no training on these data); Table~1 gives every model.
+\textbf{c}, WIS at a one-day lead against the history read at the issue; the weekly analogue and the long-history LightGBM are placed at the history their inputs span (8 and 52 weeks; the LightGBM is also fitted on all sites' training data).
+\textbf{d}, Chronos-3 Large minus the long-history LightGBM in WIS at each site, one-day lead (negative favours Chronos-3 Large); vermillion, the 37 sites with inpatient beds; black, the 40 others; bars, 95\% intervals from a bootstrap of 14-day blocks of target days (3,999 draws) at each site.
+\textbf{e}, Share of scored half-hours whose outcome lies at or below each of the 13 forecast quantiles minus the quantile level, one-day lead, pooled over half-hours (positive, quantile too high; 95\% block-bootstrap intervals $\pm0.2$ to $\pm3.4$ points, not drawn); models as in \textbf{b}. Dashed lines, no difference (\textbf{d}) and nominal (\textbf{e}).
+\pend{Draft: forecasts not yet produced are not drawn (figures/fig2\_numbers.json lists them).}}
+\label{fig:benchmark}
+\end{figure}

@@ -1,0 +1,22 @@
+\ifdefined\JournalOrder
+\section{Introduction}
+\else
+\section{Main}
+\fi
+
+\noindent\textit{Provisional outline}
+
+\begin{itemize}
+\setlength{\itemsep}{0.55em}
+\item As part of the transition to net zero, National Health Service (NHS) trusts in England need to assess when demand for electric heating could coincide with existing peaks in electricity imports~\cite{greenplan,nhsnetzero}. The Estates Returns Information Collection (ERIC) reports annual electricity consumption at each site~\cite{eric,eric24,eric25}. These totals cannot establish when demand peaks.
+
+\item Electricity use varies across clinical services~\cite{morgensterndata,morgenstern2016}. Hospital wards provide care throughout the week, whereas many clinics concentrate appointments on weekdays. At sites that generate electricity, grid imports cover only part of total electricity use.
+
+\item The Smart Energy Data Service (SENSE) has made meter records from 25 NHS trusts available for research~\cite{sense,senseaccess}. We analyse 4.43 million half-hourly observations from 84 meters at 77 clinical sites in 18 of these trusts across six regions of England (Fig.~\ref{fig:framework}).
+
+\item We compare daily, weekly and seasonal patterns at 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites. At 23 sites with estimates of visits, we examine how closely electricity imports follow the weekly pattern of visits.
+
+\item Previous studies have examined daily and weekly patterns in electricity demand~\cite{taylor2006,arora2016,haben2021}, public holidays~\cite{arora2013,arora2018} and temperature forecasts~\cite{taylorbuizza2003,ziel2016,ludwig2023}. We extend comparisons at individual hospitals~\cite{bagnasco2015,taha2023,liu2022,li2025} to assess where a bank holiday calendar and local temperature forecasts improve on forecasts from meter readings alone.
+
+\item To forecast daily peaks, we examine how forecast errors vary together across successive half-hours~\cite{gilbert2023}. For trusts with several sites, we also assess how often high imports coincide across sites and how accurately we can forecast the combined peak~\cite{bentaieb2021}.
+\end{itemize}

@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.93]{helvet}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array,caption,titlesec,placeins}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={When advance information improves electricity forecasts across NHS sites},pdfsubject={Results and Methods}}
+\urlstyle{same}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{3pt}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\setlength{\bibsep}{0.8pt}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\topfraction}{.96}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.7}
+\renewcommand{\bibfont}{\small}
+\linespread{1.04}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\input{figures/panels}
+\begin{document}
+{\noindent\raggedright\LARGE\bfseries When advance information improves electricity forecasts across NHS sites\par}
+\input{results}
+\FloatBarrier
+\input{methods}
+\vfill
+\begingroup\footnotesize\noindent\textbf{Data sources and attribution}\par
+\noindent Data used in the preparation of this work was provided by NHS Trusts via SENSE, the Smart Energy Data Service, a platform operated by Energy Systems Catapult. TIGGE forecasts are copyright \textcopyright{} European Centre for Medium-Range Weather Forecasts (ECMWF) and used under CC BY-NC 4.0.\par
+\noindent This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.\par\endgroup
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\clearpage
+\small
+\input{supplement}
+\end{document}

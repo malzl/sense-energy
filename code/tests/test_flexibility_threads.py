@@ -52,6 +52,14 @@ def test_battery_day_buys_low_and_sells_high():
     assert net[:24].sum() < 0 < net[24:].sum()
     flat, _ = fx.battery_day(np.full(48, 10.0))
     assert flat == pytest.approx(0.0, abs=1e-9)  # no spread, no value
+    # Negative prices must NEVER trigger simultaneous full charge + discharge in a single slot
+    neg_val, neg_net = fx.battery_day(np.r_[np.full(4, -20.0), np.full(44, 10.0)])
+    assert np.all(np.abs(neg_net) <= 1.0 + 1e-9)
+    # On a single isolated negative-price half-hour starting empty, battery can only charge (net == -1),
+    # whereas unconstrained LP previously charged 1 kW AND discharged 1 kW simultaneously (net == 0)!
+    one_val, one_net = fx.battery_day(np.array([-20.0]))
+    assert one_net[0] == pytest.approx(-1.0)
+    assert one_val == pytest.approx(20.0 * 0.5 / 100.0)
 
 
 def test_threshold_plan_and_real_time_control():

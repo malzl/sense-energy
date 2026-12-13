@@ -3,7 +3,7 @@
 The deck has its own look: Oxford blue, Helvetica for charts, the template's chart palette in
 its fixed order. Figures are drawn at the size they have on the 160 x 90 mm slide, so the font sizes
 are true. Each script writes ``<name>.pdf`` (vector, for LaTeX), ``<name>.png`` and
-``<name>_data.csv`` to ``doc/kickoff_deck/figures/``. No titles and no text inside the plots
+``<name>_data.csv`` to ``results/briefings/kickoff_deck/figures/``. No titles and no text inside the plots
 beyond axis labels and a legend.
 """
 
@@ -16,11 +16,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
 
-from sense_energy.config import PROJECT_ROOT
+from sense_energy.config import PROJECT_ROOT, REPORTS_DIR
 
-DECK = PROJECT_ROOT / "doc" / "kickoff_deck"
+DECK = PROJECT_ROOT / "results" / "briefings/kickoff_deck"
 OUT = DECK / "figures"
-REPORTS = PROJECT_ROOT / "code" / "reports"
+REPORTS = REPORTS_DIR
 
 OXFORD_BLUE = "#002147"
 SHELL = "#F1EEE9"

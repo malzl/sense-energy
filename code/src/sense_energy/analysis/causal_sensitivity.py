@@ -102,52 +102,116 @@ def effect_bounds(y1: np.ndarray, y0: np.ndarray, pi: float, gamma: float) -> tu
 # --------------------------------------------------------------------------- #
 
 
+def _causal_pre_reference(x: pd.DataFrame) -> pd.Series:
+    """Causal pre-event-only baseline (same site and weekday over trailing 1..4 non-event weeks)
+    so post-event thermal lag carryover in future weeks (+1..+3) cannot contaminate ref_kw."""
+    out = pd.Series(np.nan, index=x.index, dtype=float)
+    for _, g in x.groupby("site_code", sort=False):
+        g_sorted = g.sort_values("date")
+        clean_kw = g_sorted["kw"].where(g_sorted["type"] == "none")
+        by_day = clean_kw.set_axis(g_sorted["date"])
+        lags = [
+            by_day.reindex(g_sorted["date"] - pd.Timedelta(days=7 * w)).to_numpy()
+            for w in (1, 2, 3, 4)
+        ]
+        with np.errstate(all="ignore"):
+            med = np.nanmedian(np.vstack(lags), axis=0)
+        # Fall back to delivered ref_kw only at the very start of a site's record
+        fallback = g_sorted["ref_kw"].to_numpy()
+        out.loc[g_sorted.index] = np.where(np.isfinite(med) & (med > 0), med, fallback)
+    return out
+
+
 def site_samples(r: pd.DataFrame, sites: pd.DataFrame, kind: str) -> dict[str, dict]:
     """Per site without on-site generation: the reactions of its ordinary days of the season
-    (A = 0), a sample for its event days (A = 1) and its propensity."""
+    (A = 0), a sample for its event days (A = 1) using empirical event-day dispersion and
+    causal pre-event baselines, and its propensity."""
     keep = set(sites.loc[sites["clean"] & (sites["chp"] == ea.PLAIN), "site_code"])
     x = r[r["site_code"].isin(keep) & r["date"].dt.month.isin(SEASONS[kind])].copy()
     x = x[x["kw"].notna() & x["ref_kw"].notna()]
+    x["ref_causal"] = _causal_pre_reference(x)
     with np.errstate(all="ignore"):
-        x["y"] = 100 * np.log(x["kw"] / x["ref_kw"])
+        x["y"] = 100 * np.log(x["kw"] / x["ref_causal"])
     x = x[np.isfinite(x["y"])]
     ordinary = {s: g["y"].to_numpy() for s, g in x[x["type"] == "none"].groupby("site_code")}
-    event = {s: g["y"].to_numpy() for s, g in x[x["type"] == kind].groupby("site_code")}
+    event_df = x[x["type"] == kind]
+    event = {s: g["y"].to_numpy() for s, g in event_df.groupby("site_code")}
+    # Track event year-month blocks so bounds_table can resample both sites and shared episodes
+    blocks_all = sorted(event_df["date"].dt.to_period("M").astype(str).unique())
     units, z = {}, []
     for s, y1 in event.items():
         y0 = ordinary.get(s)
         if y0 is None or len(y0) < MIN_ORDINARY or len(y1) < MIN_EVENT:
             continue
         sd0 = float(np.std(y0, ddof=1))
-        z.append((y1 - y1.mean()) / sd0 * np.sqrt(len(y1) / (len(y1) - 1)))
-        units[s] = {"y0": y0, "mean1": float(y1.mean()), "sd0": sd0, "n1": len(y1)}
-        units[s]["pi"] = len(y1) / (len(y1) + len(y0))
+        sd1_own = float(np.std(y1, ddof=1)) if len(y1) > 1 else sd0
+        # Standardise within site by sd0, then rescale by empirical pooled event-to-ordinary ratio
+        z.append((y1 - y1.mean()) / max(sd0, 1e-6) * np.sqrt(len(y1) / (len(y1) - 1)))
+        ev_s = event_df[event_df["site_code"] == s]
+        by_block = (
+            ev_s.groupby(ev_s["date"].dt.to_period("M").astype(str))["y"]
+            .agg(["sum", "count"])
+            .reindex(blocks_all, fill_value=0.0)
+        )
+        units[s] = {
+            "y0": y0,
+            "mean1": float(y1.mean()),
+            "sd0": sd0,
+            "sd1_own": sd1_own,
+            "n1": len(y1),
+            "pi": len(y1) / (len(y1) + len(y0)),
+            "block_sum": by_block["sum"].to_numpy(dtype=float),
+            "block_cnt": by_block["count"].to_numpy(dtype=float),
+        }
     pooled = np.concatenate(z) if z else np.array([])
+    # Note: ``pooled`` already carries the empirical variance ratio Var(event)/Var(ordinary)
+    # because each site's centered event residuals were divided by ``sd0`` (not normalised to unit SD).
     for u in units.values():
         u["y1"] = u["mean1"] + u["sd0"] * pooled
     return units
 
 
 def bounds_table(units: dict[str, dict], gammas=GAMMAS, seed: int = 0) -> pd.DataFrame:
-    """Bounds on the mean effect over sites for each Gamma, with the 95 % interval of each
-    bound from resampling sites and the share of sites whose own lower bound is above zero."""
+    """Bounds on the mean effect over sites for each Gamma, with two-way (site + shared national
+    episode block) 95 % bootstrap intervals and the share of sites with lower bound > 0."""
     names = list(units)
     rng = np.random.default_rng(seed)
-    pick = rng.integers(0, len(names), (N_BOOT, len(names)))
+    pick_sites = rng.integers(0, len(names), (N_BOOT, len(names)))
+    has_blocks = (
+        bool(names) and "block_cnt" in units[names[0]] and len(units[names[0]]["block_cnt"]) >= 2
+    )
+    if has_blocks:
+        n_blocks = len(units[names[0]]["block_cnt"])
+        bsum = np.stack([units[s]["block_sum"] for s in names])  # S x K
+        bcnt = np.stack([units[s]["block_cnt"] for s in names])  # S x K
+        mean1_vec = np.array([units[s]["mean1"] for s in names])
+        pick_blocks = rng.integers(0, n_blocks, (N_BOOT, n_blocks))
+        # Episode perturbation of each site's event mean around its full-sample mean1
+        num = bsum[:, pick_blocks].sum(axis=2)  # S x N_BOOT
+        den = bcnt[:, pick_blocks].sum(axis=2)  # S x N_BOOT
+        mean1_boot = np.where(
+            den > 0, num / np.maximum(den, 1.0), mean1_vec[:, None]
+        ).T  # N_BOOT x S
+        ep_shift = mean1_boot - mean1_vec[None, :]
+    else:
+        ep_shift = np.zeros((N_BOOT, len(names)))
+
     rows = []
     for g in gammas:
         b = np.array(
             [effect_bounds(units[s]["y1"], units[s]["y0"], units[s]["pi"], g) for s in names]
         )
         lo, hi = b[:, 0], b[:, 1]
+        lo_draws = np.take_along_axis(lo[None, :] + ep_shift, pick_sites, axis=1).mean(axis=1)
+        hi_draws = np.take_along_axis(hi[None, :] + ep_shift, pick_sites, axis=1).mean(axis=1)
         rows.append(
             {
                 "gamma": g,
                 "sites": len(names),
                 "effect_lo": float(lo.mean()),
                 "effect_hi": float(hi.mean()),
-                "ci_lo": float(np.quantile(lo[pick].mean(axis=1), 0.025)),
-                "ci_hi": float(np.quantile(hi[pick].mean(axis=1), 0.975)),
+                "ci_lo": float(np.quantile(lo_draws, 0.025)),
+                "ci_hi": float(np.quantile(hi_draws, 0.975)),
                 "sites_with_lower_bound_above_zero": float((lo > 0).mean()),
             }
         )

@@ -1,23 +1,18 @@
-# Documentation
+# Project documentation
 
-| Document | Purpose |
+The [results index](../results/README.md) leads to papers, briefings, study reports and their experiment outputs. The [research website](../results/site/index.html) brings written findings together with their tables and figures.
+
+| Reference | Contents |
 |---|---|
-| [project_brief.md](project_brief.md) | Problem, scope, stakeholders, success criteria |
-| [data_dictionary.md](data_dictionary.md) | Every field in every source, with units and provenance |
-| [methodology.md](methodology.md) | Modelling approach, validation strategy, metrics |
-| [data_governance.md](data_governance.md) | Information governance, sharing, retention |
-| [adr/](adr/) | Architecture decision records — one file per significant decision |
-| [figures/](figures/) | Diagrams used in these documents |
-| [references/](references/) | Papers, standards, external reports |
+| [Project brief](project_brief.md) | Scope, stakeholders and success criteria |
+| [Methodology](methodology.md) | Modelling, validation and metrics |
+| [Data dictionary](data_dictionary.md) | Fields, units and provenance |
+| [Data manifest](data_manifest.md) | Processed demand datasets |
+| [Data governance](data_governance.md) | Information governance, sharing and retention |
+| [External activity data](external_activity_data.md) | Public NHS activity covariates |
+| [Architecture decisions](adr/) | Recorded implementation decisions |
+| [Reference material](references/) | Papers, standards and external reports |
 
-Documentation here is for humans reasoning about the project. API-level detail
-belongs in docstrings in `code/src/sense_energy/`.
+## Building the research website
 
-## HTML pages
-
-The write-ups are published as HTML pages in `doc/html/` with the result tables, figures and
-interactive charts embedded next to the prose (`sense-energy build-docs`, `code/src/sense_energy/docs/build.py`).
-Open `doc/html/index.html`. The markdown files in this folder are the page sources; they carry
-shortcodes for tables (`{{table: path.csv | cols=... | round=2}}`), charts (`{{chart: path.csv | kind=bar | x=... | y=... | color=...}}`)
-and figures (`{{figure: name | caption=...}}`), and any heading or `## Figures` list that names
-figures in backticks gets them embedded. Rebuild the pages after an analysis run.
+Edit reference pages here and written studies in [results/reports](../results/reports/). Run `sense-energy build-docs` from the project environment to refresh [results/site](../results/site/index.html). The builder embeds tables and charts from repository-relative CSV paths and looks up named figures in the experiment outputs. The editable sources contain examples of `{{table: ...}}`, `{{chart: ...}}` and `{{figure: ...}}`.

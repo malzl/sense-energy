@@ -37,8 +37,6 @@ code/data/**
 # ---- Models & artifacts ----
 code/models/*
 !code/models/.gitkeep
-code/reports/figures/*
-!code/reports/figures/.gitkeep
 mlruns/
 *.joblib
 *.pkl
@@ -81,7 +79,34 @@ Thumbs.db
 .idea/
 .vscode/
 
-# model weights and run logs under reports are build products
-code/reports/poc/tnp_models/
-code/reports/**/*.log
-code/reports/**/*.pt
+# Per-run arrays, predictions, logs and other experiment artifacts stay local.
+# Keep study indexes and the small snapshots already versioned by the project.
+/results/experiments/**
+!/results/experiments/**/
+!/results/experiments/**/README.md
+!/results/experiments/figures/.gitkeep
+!/results/experiments/*/summary.json
+!/results/experiments/estates/eric_changes_summary.json
+!/results/experiments/jepa/probe_summary.json
+!/results/experiments/poc/results_table.md
+!/results/experiments/clustering/elec_meter_ward_linkage.npy
+!/results/experiments/clustering/elec_site_ward_linkage.npy
+!/results/experiments/clustering/elec_trust_ward_linkage.npy
+!/results/experiments/clustering/gas_meter_ward_linkage.npy
+!/results/experiments/clustering/gas_site_ward_linkage.npy
+!/results/experiments/latent_pfn/decoder.pt
+
+# These are authored readouts and handovers. Their supporting site files and
+# the manifest containing site-coded filenames remain in the local archive.
+!/results/experiments/updated_mobility/readout.md
+!/results/experiments/updated_mobility/spatial_readout.md
+!/results/experiments/updated_mobility/weather_mobility_traffic_demand.md
+!/results/experiments/updated_mobility/traffic_demand_handover.md
+!/results/experiments/updated_mobility/run_log.md
+
+# Figure previews, safety backups and LaTeX build files of the papers stay local.
+/results/papers/clinical_forecasting/focused/figure_code/preview/
+/results/papers/clinical_forecasting/focused/figure_code/backup_before_*/
+/results/papers/clinical_forecasting/focused/figure_code/_old/
+/results/papers/**/*.aux
+/results/papers/**/*.log

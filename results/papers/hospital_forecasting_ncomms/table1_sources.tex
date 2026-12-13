@@ -1,0 +1,54 @@
+% Table 1: the information sources. Needs booktabs and array (both in the preamble of main.tex)
+% and \pend{...} for an entry that still needs a check. Every entry is taken from the data files,
+% the study protocols or the project notes; figures/fig2a_coverage_data.csv holds the dates.
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Sources of information for a forecast of hospital electricity demand.} Period:
+dates held in the study archive. Sites: of the 77 sites of the main study, or of the 31 sites of
+the 2024 visit study (23 of them are among the 77). At issue: how the source is known when a
+forecast is issued at 16:30 local time. ECMWF: European Centre for Medium-Range Weather Forecasts;
+TIGGE: its archive of global ensemble forecasts.}
+\label{tab:sources}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{25mm}%
+>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{12mm}%
+>{\raggedright\arraybackslash}p{23mm}>{\raggedright\arraybackslash}p{13mm}%
+>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{17mm}@{}}
+\toprule
+Source (provider) & Variable used & Spatial unit & Time step & Period & Sites & At issue & Access \\
+\midrule
+Meters (Energy Systems Catapult) & Grid electricity import & Site & 30 min &
+7~Dec 2022 to 8~May 2026 & 77; 31 & Past values, to 16:30 on the issue day & Safeguarded \\
+\addlinespace
+Calendar (public calendar) & Time of day, weekday, bank holiday & England & 30 min & Any date &
+77; 31 & Known & Open \\
+\addlinespace
+ERA5 reanalysis (Copernicus) & 2-m temperature, as the reference & Point of a 0.25$^{\circ}$ grid &
+1 h & 1~Dec 2022 to 31~May 2026 & 77 & Past values, about 5 days later & Open \\
+\addlinespace
+ECMWF forecasts: control (TIGGE archive); 51-member ensemble (open data) &
+2-m temperature, 00:00 UTC run & Grid point; control grid \pend{to confirm} & 6 h &
+Control from 1~Dec 2022, ensemble from 18~Jan 2023, to May 2026 & 77 &
+Forecast; control covers targets 1 and 2 days ahead, ensemble 1 day & Open; control for
+research \\
+\addlinespace
+Site visits (The Oxford Partnership) & Daily visits, from mobile-phone data & Site outline &
+1 day & 1~Jan to 31~Dec 2024 & 31 & Past values; release time unknown & Licensed \\
+\addlinespace
+Road traffic (National Highways) & Daily vehicle count & Counter within 5\,km & 1 day &
+1~Sep 2023 to 8~May 2026 & 21 of the 31 & Past values, 10 to 17 weeks old & Open \\
+\addlinespace
+Estates returns (NHS England) & Site use, plant, gas use, build year & Site & 1 year &
+April 2023 to March 2026 & 58 to 62 of the 77 & Past values, published 6.5 months after the
+year & Open \\
+\addlinespace
+Energy certificates (government register) & Energy rating band & Buildings at the site
+postcode & 1 year & Valid on 31~Dec 2024 & 46 of the 77 & Past values, renewed each year &
+Open \\
+\addlinespace
+Hospital activity returns (NHS England) & Beds occupied, attendances, imaging tests & Trust &
+1 month; 1 day in winter & Dec 2022 to May 2026 & 6 to 13 of the 18 trusts &
+Past values; publication delay \pend{to confirm} & Open \\
+\bottomrule
+\end{tabular}
+\end{table}

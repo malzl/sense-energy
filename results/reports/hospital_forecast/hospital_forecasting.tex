@@ -1,0 +1,138 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{booktabs,graphicx,tabularx,xcolor,hyperref,parskip}
+\usepackage[T1]{fontenc}
+\definecolor{blue}{HTML}{20536B}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdftitle={Day-ahead electricity demand at English NHS clinical sites}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\sectiontitle}[1]{\vspace{2pt}{\Large\bfseries\color{blue} #1}\par}
+\newcommand{\subt}[1]{\medskip{\large\bfseries #1}\par}
+\newcommand{\captiontext}[1]{{\small\itshape #1}\par}
+\begin{document}
+{\small NHS ESTATE ELECTRICITY STUDY \hfill 3 December 2026}\par
+{\huge\bfseries Day-ahead electricity demand at English NHS clinical sites}\par
+{\large Half-hourly forecasting from seasonal baselines to foundation models}\par
+
+
+\subt{Question and study population}
+How accurately can an NHS site forecast its next day of metered electricity import at 16:30, and what does temperature, calendar or visitation information add to its own load history? The main cohort comprises 77 clinical sites operated by 18 organisations, including 37 inpatient hospitals and 40 outpatient or other clinical sites. The target is half-hourly imported electricity in kWh. At sites with on-site generation this can differ substantially from total building consumption.
+\subt{Accuracy on the scheduled forecast dates}
+The primary metric gives each site equal weight. For each site we divide total absolute half-hour error by total original metered import, then average the percentages. The main comparison uses the same 243,141 observed targets on 69 dates for every model. Lower values are better.
+
+\begin{center}\small\begin{tabular}{lr}
+\toprule
+Seasonal baseline & Equal-site error (\%) \\
+\midrule
+Same half-hour last week & 19.29 \\
+Seasonal EMA & 17.54 \\
+Level-adjusted seasonal EMA & 18.56 \\
+Seasonal ARIMA & 18.93 \\
+Harmonic SARIMA & 21.27 \\
+\bottomrule\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabular}{lrrrr}
+\toprule
+Model & Load only & + temperature & + calendar & + both \\
+\midrule
+LightGBM & 14.42 & 14.22 & 13.75 & 13.75 \\
+Small TimeXer-style & 14.53 & 14.55 & 14.17 & 14.28 \\
+Chronos-2 & 13.45 & 13.73 & 14.42 & 14.01 \\
+T0-gamma & 13.30 & 13.23 & 13.64 & 13.41 \\
+Timestral & 14.37 & 14.44 & 13.95 & 14.16 \\
+\bottomrule\end{tabular}\end{center}
+
+Each augmented column starts from load history. The temperature column uses a day-ahead forecast. LightGBM receives the temperature and its heating and cooling transforms. The other models receive the temperature path. All three foundation models use frozen checkpoints with no fitting on this cohort.
+
+Load-only Chronos-2 improved on the seasonal EMA at 74 of 77 sites. Its average improvement was 4.09 percentage points (paired 95\% block interval 3.17 to 5.31). The T0-gamma minus Chronos-2 load-only difference was -0.15 points (-0.36 to +0.09).
+
+\newpage\sectiontitle{What changes when inputs change?}
+The same fitted or frozen model family is compared on identical target rows. Each entry is an equal-site change in percentage points with a 95\% paired date-block interval. A negative change denotes improvement. Calendar and temperature can interact, so we compare temperature both with and without calendar inputs.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+Model & Temperature vs load & Both vs calendar & Both vs load \\
+\midrule
+LightGBM & -0.20 [-0.37, -0.04] & -0.00 [-0.10, +0.08] & -0.67 [-1.18, -0.33] \\
+Small TimeXer-style & +0.02 [-0.07, +0.11] & +0.10 [-0.05, +0.27] & -0.25 [-0.57, -0.03] \\
+Chronos-2 & +0.27 [+0.06, +0.50] & -0.41 [-0.64, -0.18] & +0.56 [+0.34, +0.79] \\
+T0-gamma & -0.07 [-0.22, +0.08] & -0.23 [-0.39, -0.07] & +0.10 [-0.03, +0.23] \\
+Timestral & +0.07 [-0.27, +0.43] & +0.21 [-0.11, +0.52] & -0.21 [-0.54, +0.17] \\
+\bottomrule\end{tabular}\end{center}
+
+\subt{A separate matched test of footfall and road traffic}
+Hospital visitation is available for 2024. We trained locally fitted models on April--September, validated in October and forecast every day in November--December. Each arm uses the same 86,632 original half-hours at 31 clinical sites in 15 organisations. Features include log visits from two and seven days earlier. Roads add typical historical vehicle flow and a count lagged by two days. The combined road-and-visit comparisons below use 15 sites with both road variables available at issue. Daily counts are assigned to a hospital polygon or a nearby road. Their historical release times could not be verified.
+
+\begin{center}\small\begin{tabular}{lrrrr}
+\toprule
+Model & Weather + calendar & Add visits & Visits change, all sites & Add roads, matched sites \\
+\midrule
+LightGBM & 11.76 & 11.72 & -0.04 [-0.23, +0.16] & +0.44 [+0.12, +0.68] \\
+Small TimeXer-style & 14.21 & 14.36 & +0.15 [-0.36, +0.51] & -0.36 [-1.07, +0.22] \\
+Chronos-2 & 11.28 & 11.53 & +0.25 [+0.15, +0.38] & +0.51 [-0.08, +1.40] \\
+T0-gamma & 11.18 & 11.14 & -0.03 [-0.09, +0.06] & +0.03 [-0.13, +0.22] \\
+Timestral & 12.14 & 12.17 & +0.03 [-0.02, +0.08] & +0.08 [-0.05, +0.33] \\
+\bottomrule\end{tabular}\end{center}
+
+For Chronos-2 on the main cohort, including temperature and calendar together increased typical-site error. Within its calendar-equipped variant temperature improved accuracy. Locally trained LightGBM gained chiefly from calendar. Visit counts gave no consistent gain across model families. The 2024 evaluation spans only five 14-day blocks, limiting precision for small differences.
+
+On dates at or above each site's training-period 90th percentile of recorded visits, the Chronos calendar-and-weather error was 10.61\% across 30 sites. Other recorded footfall days averaged 11.64\%. Actual target-day visits define this retrospective subgroup only.
+
+\newpage\sectiontitle{Where the forecasts miss}
+\includegraphics[width=\linewidth]{forecast_diagnostics.pdf}
+\captiontext{The left panel uses only the regular schedule. A single issue time ties lead time to local time of day. The right panel includes all seven bank holidays, 19 heatwave dates and eight cold-spell dates in the test window. National event windows also cover sites with milder local conditions. Positive bias indicates overprediction.}
+\subt{Forecast bias and heating equipment}
+The groups below use the 2023/24 ERIC return. Sites reporting both technologies have their own row. Positive gas use with zero reported CHP and heat pumps is a proxy for gas-based operation. It does not establish a building's primary heating fuel. An unknown group retains incomplete returns.
+
+\begin{center}\small\begin{tabular}{lrrrr}
+\toprule
+Recorded plant & Sites & Chronos load error & Chronos load bias & LightGBM, both error \\
+\midrule
+Gas use, no reported CHP or heat pump & 37 & 12.34 & -1.35 & 12.40 \\
+CHP & 4 & 19.90 & -3.45 & 21.59 \\
+Heat pump & 5 & 4.60 & -0.20 & 4.29 \\
+CHP + heat pump & 7 & 17.18 & -3.49 & 18.83 \\
+No recorded gas or plant & 4 & 16.33 & -2.94 & 16.39 \\
+Unknown & 20 & 14.56 & -2.46 & 14.74 \\
+\bottomrule\end{tabular}\end{center}
+
+Small equipment groups make the differences descriptive. Site-level values, seasonal and inpatient comparisons, and all models for each equipment and horizon group are supplied in the workbook. On bank holidays the load-only Chronos model overpredicted by 19.64\% on average across sites. LightGBM with calendar features had 3.47\% positive bias. For Chronos, adding weather and calendar reduced the magnitude of underprediction during both heatwaves and cold spells.
+
+\newpage\sectiontitle{Interpretation and robustness}
+\includegraphics[width=\linewidth]{tree_attributions.pdf}
+\captiontext{Exact additive TreeSHAP contributions for the fitted LightGBM models. Each panel uses a fixed random sample of 6,000 observed scheduled test rows. Contributions are in units of site load divided by its trailing-week mean. The last available daily slot uses the two-day lag if yesterday's equivalent slot had not finished at issue.}
+The seven-day lag ranks first in the main model, followed by the last available daily slot. Daily and weekly lags also lead in the footfall cohort. Forecast temperature, degree transforms, visit counts and traffic each receive smaller shares of the fitted predictions. Correlated inputs can share attribution. The held-out feature comparisons on page 2 quantify actual predictive gains.
+\subt{Sensitivity to the population and weighting}
+
+
+\begin{center}\small\begin{tabular}{lrrrrr}
+\toprule
+Model & Equal site & Median site & Pooled by import & Inpatients only & Complete weather \\
+\midrule
+LightGBM & 13.75 & 12.44 & 15.19 & 14.64 & 13.58 \\
+Small TimeXer-style & 14.28 & 12.95 & 16.16 & 15.41 & 14.09 \\
+Chronos-2 & 13.45 & 12.41 & 13.82 & 13.98 & 13.25 \\
+T0-gamma & 13.30 & 12.15 & 14.45 & 13.94 & 13.10 \\
+Timestral & 14.37 & 12.94 & 14.61 & 14.64 & 14.20 \\
+\bottomrule\end{tabular}\end{center}
+
+The table uses load-only forecasts for the three foundation models and calendar plus temperature for the two locally trained models. The complete-weather column retains site-days with all target temperature forecasts available. Weather coverage was 98.2\% across scheduled site-days. Missing issued values used the latest available issued temperature. A second check omits each trust from the scoring population in turn.
+
+Removing one trust at a time left the Chronos load-only improvement over the seasonal EMA between 3.71 and 4.42 percentage points. This measures the influence of large trusts on the result. A new trust with no meter history is a different forecasting task.
+
+\subt{Scope of the finding}
+A pretrained checkpoint can produce competitive forecasts of private NHS meter series with no local fine-tuning. The complete upstream training corpora have not been independently audited. Established clinical sites with good original-meter coverage are the population studied here. These are retrospective forecasts using currently available checkpoints. The project had previously examined this test period. A later season would provide independent replication. Transfer beyond England, newly commissioned sites and whole-estate consumption require separate data.
+
+\newpage\sectiontitle{Study protocol and reproduction}
+\subt{Chronology and sampling}
+Main fitting target dates run from 1 June 2023 to 30 March 2025 on a two-day stride. Validation starts 1 April and runs through 30 May on the same stride. Test targets run from 1 June 2025 to 8 May 2026, every fifth day (last scheduled date 7 May). The event supplement adds all holidays and project-defined heatwave and cold-spell dates in the window, producing 97 distinct test dates. Primary scores exclude the 28 additional dates. A one-day gap ensures training or validation labels have completed before the following period's first forecast issue.
+For the mobility study, fitting uses 1 April--29 September 2024, validation uses 1--30 October and testing uses 1 November--31 December, daily. The eligibility rule additionally requires 60 prior days with a linked lagged visitation feature. Only site-issues with both visit lags enter its matched comparison. Traffic uses previously matched strategic-road detectors. Same-day observed temperature and visits are used only to label evaluation regimes.
+\subt{Cohort and issue time}
+Clinical-use sites with at least 85\% original nonnegative readings and a positive median in the fitting period enter the cohort. Named administrative, nonclinical support and unoccupied sites and missing site-use labels are excluded. Meter membership follows the archive's processed site mapping. Any half-hour with an estimated, interpolated or missing constituent reading is excluded from scoring. At each issue at least 80\% of the preceding week's intervals must be original, including at least one in the last 24 hours. Demand history ends with the half-hour beginning at 16:00 local on the preceding day. Input gaps take the previous reading for up to two intervals, then the previous week's value if available and then a past reading. Civil-day targets preserve daylight-saving changes. The modelled meter availability assumes readings through the last completed interval have arrived.
+\subt{Model specifications}
+Seasonal persistence uses the 336-half-hour lag. The seasonal EMA averages the eight preceding weeks using a half-life selected on validation. A second EMA also adjusts for the recent change in daily load. Site-fitted seasonal ARIMA uses $(1,0,0)(0,1,0)_m$ with validation choosing $m$ of 48 or 336. The second SARIMA uses weekly Fourier regression, a log transform and $(1,0,1)(0,1,1)_{48}$ errors fitted by conditional sum of squares. Parameters are fixed at test. Both update their state from available load.
+Pooled LightGBM predicts each lead directly, with L1 loss on demand normalized by the trailing week's mean, 31 leaves and validation early stopping. Its weather inputs include the issued half-hour path and daily mean, plus positive-part heating and cooling features with bases 15.5 and 18 degrees C. The frozen models use two weeks of local half-hourly history. The small TimeXer-style network uses two 32-dimensional blocks, 24-half-hour patches, a global token, exogenous cross-attention and a weekly skip connection. Each input variant is trained from scratch, with checkpoints chosen by validation error. The first pass reached the 25-epoch ceiling on validation. The final fits used an 80-epoch ceiling and patience six. Models have roughly 79,000--112,000 trainable parameters. SHAP is computed only for LightGBM.
+\subt{Uncertainty, source data and files}
+Intervals resample 14-calendar-day blocks jointly across all sites 2,000 times. They describe paired uncertainty over dates for this cohort. Subgroup comparisons are exploratory. The workbook contains all site and trust scores. Each study's forecasts.parquet contains aligned test predictions and observed targets. Reproduce locally with the project Python and code/scripts/hospital\_forecast/run.py. The main cohort spans six English commissioning regions, with 35 of 77 sites in the East of England. Model references include the \href{https://huggingface.co/amazon/chronos-2}{Chronos-2 model card} and the \href{https://papers.nips.cc/paper_files/paper/2024/hash/0113ef4642264adc2e6924a3cbbdf532-Abstract-Conference.html}{TimeXer paper}.
+{\footnotesize This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.}
+\end{document}

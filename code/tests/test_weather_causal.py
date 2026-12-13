@@ -161,9 +161,13 @@ def test_per_degree_divides_demand_att_by_temperature_att():
             "se": [0.01, 0.25],
         }
     )
-    p = wc.per_degree(att).iloc[0]
-    assert p["pct_per_c"] == pytest.approx(2.0)
-    assert p["demand_att_pct"] == pytest.approx(6.0)
+    p0 = wc.per_degree(att).iloc[0]
+    assert p0["pct_per_c"] == pytest.approx(2.0)
+    assert p0["demand_att_pct"] == pytest.approx(6.0)
+    # Positive covariance between numerator and denominator reduces ratio variance
+    att_pos = att.assign(cov_dem_tmp=0.0015)
+    p_pos = wc.per_degree(att_pos).iloc[0]
+    assert p_pos["pct_per_c_se"] < p0["pct_per_c_se"]
 
 
 def test_extreme_flags_split_at_28_and_30():

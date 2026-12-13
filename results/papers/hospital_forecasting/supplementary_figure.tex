@@ -1,0 +1,10 @@
+\clearpage
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\includegraphics[width=\linewidth]{figures/residual_calibration.pdf}
+\par
+\caption{Distribution of signed forecast errors and empirical prediction interval coverage.
+(a, b) Each curve gives the 1st through 99th empirical percentiles of the error in the forecast median, expressed as a percentage of the site's mean observed training import. The horizontal axis uses normal-score spacing to expand the tails. All methods and leads use the same 239,703 observed site--half-hours from 77 sites on 69 scheduled dates. Each observed half-hour receives equal weight. For Chronos-2, the 1st percentile moved from $-100.6$\% at one day to $-144.8$\% at fourteen days, while the median moved from $+0.1$\% to $-1.0$\%. Negative values denote underprediction.
+(c) Shading shows the percentage of observations inside the stated central interval minus its nominal coverage. Line samples beside the model names identify the curves in panels (a) and (b). EMA denotes the seasonal exponential moving average. At one day, the Chronos-2 central 50\% interval covered 46.1\% of observations. At fourteen days it covered 51.4\%. The combination averages corresponding Chronos-2 and calendar LightGBM quantiles with equal weights.}
+\label{fig:error_distribution}
+\end{minipage}

@@ -37,11 +37,19 @@ GEO_DIR = DATA_DIR / "geo"
 
 CONFIG_DIR = CODE_DIR / "configs"
 MODELS_DIR = CODE_DIR / "models"
-REPORTS_DIR = CODE_DIR / "reports"
+RESULTS_DIR = PROJECT_ROOT / "results"
+REPORTS_DIR = RESULTS_DIR / "experiments"
 FIGURES_DIR = REPORTS_DIR / "figures"
 
 #: Everything is stored tz-aware UTC; this is for display and for holiday lookups.
 LOCAL_TZ = "Europe/London"
+
+
+def study_report_dir(study: str) -> Path:
+    """Return the directory for a study's reader-facing reports."""
+    directory = RESULTS_DIR / "reports" / study
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
 
 
 def load_config(path: str | Path) -> dict[str, Any]:

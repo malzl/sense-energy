@@ -1,0 +1,44 @@
+% Figure 5: special days, hierarchy and space. Panels: figures/fig5a ... fig5h (one script each).
+\begin{figure}[p]
+\centering
+\panelrow{\panel[0.32]{a}{fig5a_holiday_profile}\hfill
+          \panel[0.32]{b}{fig5b_calendar_scores}\hfill
+          \panel[0.32]{c}{fig5c_holiday_changes}}
+\panelrow{\panel[0.32]{d}{fig5d_trust_coherent}\hfill
+          \panel[0.32]{e}{fig5e_peak_coverage}\hfill
+          \panel[0.32]{f}{fig5f_peak_crps}}
+\panelrow{\panel[0.32]{g}{fig5g_nearby_meters}\hfill
+          \panel[0.32]{h}{fig5h_levels_leads}\hfill
+          \makebox[0.32\textwidth]{}}
+\caption{\textbf{Special days, the hierarchy from meters to trusts, and nearby meters: three
+extensions of the forecast benchmark.}
+\textbf{a}, Mean grid import on bank holidays (black) and median one-day-ahead forecast of
+Chronos-3 Large from the meter history alone (solid) and with a known bank-holiday flag
+(dashed), by local time: means over 210 site-days (30 sites drawn on each of 7 bank holidays),
+each scaled by the mean of its readings on that day. In summer time the forecast day begins at
+23:00 on the eve.
+\textbf{b}, Site-scaled CRPS one day ahead on the 7 bank holidays (210 site-days), the 3 working
+days after one (90), 7 days of the Christmas period (210) and ordinary days (100 site-days on 89
+days). Chronos-2 read 672 past half-hours. Not shown: a prior from the last six Sundays, 12.9\%
+on bank holidays and 20.5\% to 26.1\% on the other days.
+\textbf{c}, Change in site-scaled CRPS on the bank holidays against Chronos-3 Large from the
+meter history alone; the average is the mean of its quantiles and those of the six-Sunday prior.
+\textbf{d}, Trust-level CRPS of coherent forecasts minus that of the direct forecast of the trust
+total (6.42\% of trust demand), one day ahead, 12 trusts and 433 trust-days. The sums add 512
+meter scenarios, paired at random, by a past day for each site, or by one past day for all sites;
+MinT-shrink reconciles draws of the direct forecasts of meters, sites and trust.
+\textbf{e}, Share of trust-days on which the 80\% interval for the daily peak of the trust held
+the observed peak (dashed line, 80\%). The direct forecast of the peak is the daily-maximum
+output of Chronos-3 Large for the trust total.
+\textbf{f}, CRPS of the daily peak of the trust, in \% of the summed mean half-hourly import of
+its sites in the training period. In \textbf{e} and \textbf{f}, trusts have equal weight.
+\textbf{g}, Change in site-scaled CRPS when the kriged recent departures of nearby sites from
+their usual level are added to a correction of the Chronos-2 forecast from the site's own
+departures (239,703 readings, 77 sites, 69 dates).
+\textbf{h}, Scaled CRPS of the direct Chronos-3 Large forecast for 79 meters, 71 sites, 12 trusts
+and the total of the trusts complete on each date (dashed; 2 to 11 trusts, scaled day by day).
+Lines in \textbf{c} to \textbf{g}: 95\% intervals from bootstrap draws of whole days (\textbf{c},
+3,999 draws) or of 14-day date blocks (\textbf{d} and \textbf{g}, 999; \textbf{e} and \textbf{f},
+3,999).}
+\label{fig:structure}
+\end{figure}

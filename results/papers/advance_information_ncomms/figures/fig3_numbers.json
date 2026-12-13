@@ -1,0 +1,1411 @@
+{
+ "about": "Figure 3 numbers. Units: site-scaled WIS in % of the site's mean import over the training period; changes in percentage points. Sign: B - A (negative = holiday calendar helps) unless a key says gain (A - B). Sources: results/experiments/hospital_forecast_v2/advance.",
+ "H1_holiday_information": {
+  "definition": "Chronos-3 Large, all available history up to 32,768 half-hours, one-day lead: arm B (bank-holiday indicator as past and future input) minus arm A (meter history only). change = mean over dates of the equal-site mean of B - A in site-scaled WIS (points); wis_with / wis_without = mean site-scaled WIS of B / A (%); bias = mean of median minus outcome (% of training-period mean import, positive = forecast too high). Groups: holiday = weekday bank holiday; after = first weekday after a holiday that is not itself a holiday; placebo = same weekday one week before (skipped if a holiday). Splits: confirm = holidays 2 Jan 2023 to 26 May 2025 (22); dev = the 7 test-year holidays; all = both (29); after/placebo take the split of their holiday.",
+  "holiday_confirm": {
+   "change": -6.56,
+   "ci95": [
+    -8.61,
+    -4.16
+   ],
+   "leave_one_period_out": [
+    -7.51,
+    -6.15
+   ],
+   "dates": 22,
+   "periods": 15,
+   "dates_better": 21,
+   "cases": 1625,
+   "wis_with": 7.06,
+   "wis_without": 13.62,
+   "bias_with": 3.08,
+   "bias_without": 15.91,
+   "relative_change_pct": -48.2
+  },
+  "holiday_dev": {
+   "change": -4.15,
+   "ci95": [
+    -7.16,
+    -2.01
+   ],
+   "leave_one_period_out": [
+    -5.41,
+    -2.55
+   ],
+   "dates": 7,
+   "periods": 4,
+   "dates_better": 7,
+   "cases": 516,
+   "wis_with": 6.35,
+   "wis_without": 10.49,
+   "bias_with": -1.96,
+   "bias_without": 8.65,
+   "relative_change_pct": -39.5
+  },
+  "holiday_all": {
+   "change": -5.98,
+   "ci95": [
+    -7.78,
+    -4.07
+   ],
+   "leave_one_period_out": [
+    -6.64,
+    -5.61
+   ],
+   "dates": 29,
+   "periods": 19,
+   "dates_better": 28,
+   "cases": 2141,
+   "wis_with": 6.88,
+   "wis_without": 12.86,
+   "bias_with": 1.86,
+   "bias_without": 14.15,
+   "relative_change_pct": -46.5
+  },
+  "after_confirm": {
+   "change": -0.78,
+   "ci95": [
+    -0.97,
+    -0.57
+   ],
+   "leave_one_period_out": [
+    -0.82,
+    -0.72
+   ],
+   "dates": 17,
+   "periods": 15,
+   "dates_better": 17,
+   "cases": 1245,
+   "wis_with": 8.3,
+   "wis_without": 9.08,
+   "bias_with": -5.74,
+   "bias_without": -8.12
+  },
+  "after_dev": {
+   "change": -0.62,
+   "ci95": [
+    -0.8,
+    -0.34
+   ],
+   "leave_one_period_out": [
+    -0.73,
+    -0.48
+   ],
+   "dates": 5,
+   "periods": 4,
+   "dates_better": 5,
+   "cases": 364,
+   "wis_with": 7.84,
+   "wis_without": 8.47,
+   "bias_with": -4.81,
+   "bias_without": -6.28
+  },
+  "after_all": {
+   "change": -0.74,
+   "ci95": [
+    -0.91,
+    -0.57
+   ],
+   "leave_one_period_out": [
+    -0.78,
+    -0.7
+   ],
+   "dates": 22,
+   "periods": 19,
+   "dates_better": 22,
+   "cases": 1609,
+   "wis_with": 8.2,
+   "wis_without": 8.94,
+   "bias_with": -5.53,
+   "bias_without": -7.7
+  },
+  "placebo_confirm": {
+   "change": -0.18,
+   "ci95": [
+    -0.57,
+    0.01
+   ],
+   "leave_one_period_out": [
+    -0.21,
+    -0.02
+   ],
+   "dates": 18,
+   "periods": 13,
+   "dates_better": 9,
+   "cases": 1347,
+   "wis_with": 6.92,
+   "wis_without": 7.1,
+   "bias_with": -1.73,
+   "bias_without": -2.42
+  },
+  "placebo_dev": {
+   "change": 0.04,
+   "ci95": [
+    0.0,
+    0.08
+   ],
+   "leave_one_period_out": [
+    0.03,
+    0.07
+   ],
+   "dates": 6,
+   "periods": 4,
+   "dates_better": 1,
+   "cases": 437,
+   "wis_with": 7.91,
+   "wis_without": 7.87,
+   "bias_with": -1.54,
+   "bias_without": -1.68
+  },
+  "placebo_all": {
+   "change": -0.13,
+   "ci95": [
+    -0.42,
+    0.02
+   ],
+   "leave_one_period_out": [
+    -0.15,
+    -0.01
+   ],
+   "dates": 24,
+   "periods": 17,
+   "dates_better": 10,
+   "cases": 1784,
+   "wis_with": 7.17,
+   "wis_without": 7.29,
+   "bias_with": -1.68,
+   "bias_without": -2.24
+  },
+  "sites_with_holiday_cases": 77
+ },
+ "panel_a_dates": {
+  "definition": "Per weekday bank holiday: equal-site mean site-scaled WIS of arm A (history only) and arm B (with holiday calendar); change = B - A (points).",
+  "n_dates": 29,
+  "confirm": {
+   "dates": 22,
+   "dates_better": 21,
+   "wis_without_range": [
+    7.72,
+    20.1
+   ],
+   "wis_with_range": [
+    4.28,
+    29.48
+   ],
+   "change_range": [
+    -11.58,
+    11.93
+   ],
+   "change_median": -7.31
+  },
+  "dev": {
+   "dates": 7,
+   "dates_better": 7,
+   "wis_without_range": [
+    7.24,
+    15.1
+   ],
+   "wis_with_range": [
+    5.02,
+    8.82
+   ],
+   "change_range": [
+    -9.16,
+    -1.33
+   ],
+   "change_median": -3.76
+  },
+  "all": {
+   "dates": 29,
+   "dates_better": 28,
+   "wis_without_range": [
+    7.24,
+    20.1
+   ],
+   "wis_with_range": [
+    4.28,
+    29.48
+   ],
+   "change_range": [
+    -11.58,
+    11.93
+   ],
+   "change_median": -6.02
+  },
+  "eligible_sites_per_date": {
+   "min": 44,
+   "median": 76.0,
+   "max": 77,
+   "note": "eligible holiday cases before scoring; 3 cases hold no scored half-hour"
+  },
+  "dates_where_calendar_worse": [
+   {
+    "day": "2023-04-07",
+    "wis_without": 17.56,
+    "wis_with": 29.48,
+    "change": 11.93
+   }
+  ]
+ },
+ "H2_ordinary_days": {
+  "definition": "Dense test year (1 June 2025 to 8 May 2026), one-day lead, every eligible site-day. Subsets: ordinary = non-holiday test days; holiday = the 7 test-year weekday bank holidays; all = every test day. flag_minus_history = B - A; switch = B on bank holidays and A otherwise; change = equal-site mean of site mean (difference / training-period mean import), points; interval: 14-day block bootstrap, 3,999 draws; sites_better = sites whose mean difference is negative. history / flag / switch = site-scaled WIS (%) of A, B and the switch.",
+  "scored_cases": {
+   "ordinary": {
+    "site_days": 24710,
+    "dates": 333,
+    "sites": 77
+   },
+   "holiday": {
+    "site_days": 516,
+    "dates": 7,
+    "sites": 77
+   },
+   "all": {
+    "site_days": 25226,
+    "dates": 340,
+    "sites": 77
+   }
+  },
+  "ordinary": {
+   "flag_minus_history": {
+    "change": 0.014,
+    "ci95": [
+     -0.003,
+     0.028
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 21,
+    "sites": 77
+   },
+   "switch_minus_history": {
+    "change": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 0,
+    "sites": 77
+   },
+   "switch_minus_flag": {
+    "change": -0.014,
+    "ci95": [
+     -0.028,
+     0.003
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 56,
+    "sites": 77
+   },
+   "wis_history": 7.06,
+   "wis_flag": 7.08,
+   "wis_switch": 7.06
+  },
+  "holiday": {
+   "flag_minus_history": {
+    "change": -4.0,
+    "ci95": [
+     -6.095,
+     -2.134
+    ],
+    "blocks": 6,
+    "draws": 2631,
+    "sites_better": 70,
+    "sites": 77
+   },
+   "switch_minus_history": {
+    "change": -4.0,
+    "ci95": [
+     -6.095,
+     -2.134
+    ],
+    "blocks": 6,
+    "draws": 2631,
+    "sites_better": 70,
+    "sites": 77
+   },
+   "switch_minus_flag": {
+    "change": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "blocks": 6,
+    "draws": 2631,
+    "sites_better": 0,
+    "sites": 77
+   },
+   "wis_history": 10.37,
+   "wis_flag": 6.37,
+   "wis_switch": 6.37
+  },
+  "all": {
+   "flag_minus_history": {
+    "change": -0.069,
+    "ci95": [
+     -0.152,
+     0.002
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 52,
+    "sites": 77
+   },
+   "switch_minus_history": {
+    "change": -0.082,
+    "ci95": [
+     -0.158,
+     -0.021
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 70,
+    "sites": 77
+   },
+   "switch_minus_flag": {
+    "change": -0.014,
+    "ci95": [
+     -0.028,
+     0.003
+    ],
+    "blocks": 25,
+    "draws": 3999,
+    "sites_better": 56,
+    "sites": 77
+   },
+   "wis_history": 7.13,
+   "wis_flag": 7.06,
+   "wis_switch": 7.05
+  }
+ },
+ "H3_history": {
+  "definition": "History tests on weekday bank holidays. 'flag at N' = B - A of Chronos-3 Large with N half-hours of history, on holiday cases with at least 32,768 half-hours of history (14 dates); 'interaction' = (B - A at 32,768) minus (B - A at N) on the same cases; 'older labels removed' = B with the indicator kept only for holidays inside the last 672 half-hours minus B (full history), on the full-history cases and on all 29 holidays; Chronos-2 and Chronos-3 Base: B - A on all 29 holidays.",
+  "flag at 672": {
+   "change": 11.67,
+   "ci95": [
+    7.54,
+    17.24
+   ],
+   "leave_one_period_out": [
+    10.59,
+    12.92
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 7,
+   "cases": 1031,
+   "wis_with": 25.39,
+   "wis_without": 13.72,
+   "bias_with": 28.0,
+   "bias_without": 14.19
+  },
+  "flag at 8192": {
+   "change": -7.45,
+   "ci95": [
+    -8.8,
+    -6.7
+   ],
+   "leave_one_period_out": [
+    -7.77,
+    -7.19
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 14,
+   "cases": 1031,
+   "wis_with": 8.15,
+   "wis_without": 15.61,
+   "bias_with": 4.61,
+   "bias_without": 16.56
+  },
+  "flag at 32768": {
+   "change": -5.12,
+   "ci95": [
+    -7.29,
+    -3.29
+   ],
+   "leave_one_period_out": [
+    -5.84,
+    -4.39
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 14,
+   "cases": 1031,
+   "wis_with": 5.91,
+   "wis_without": 11.03,
+   "bias_with": -1.6,
+   "bias_without": 10.46
+  },
+  "interaction 32768 vs 672": {
+   "change": -16.78,
+   "ci95": [
+    -22.57,
+    -12.25
+   ],
+   "leave_one_period_out": [
+    -18.76,
+    -15.83
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 12,
+   "cases": 1031
+  },
+  "interaction 32768 vs 8192": {
+   "change": 2.34,
+   "ci95": [
+    0.43,
+    4.31
+   ],
+   "leave_one_period_out": [
+    1.93,
+    3.06
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 4,
+   "cases": 1031
+  },
+  "older labels removed (full-history cases)": {
+   "change": 20.94,
+   "ci95": [
+    15.6,
+    28.33
+   ],
+   "leave_one_period_out": [
+    19.72,
+    23.15
+   ],
+   "dates": 14,
+   "periods": 8,
+   "dates_better": 0,
+   "cases": 1031,
+   "wis_with": 26.85,
+   "wis_without": 5.91,
+   "bias_with": 29.33,
+   "bias_without": -1.6
+  },
+  "older labels removed (all holidays)": {
+   "change": 22.96,
+   "ci95": [
+    18.51,
+    28.24
+   ],
+   "leave_one_period_out": [
+    22.23,
+    24.13
+   ],
+   "dates": 29,
+   "periods": 19,
+   "dates_better": 0,
+   "cases": 2141,
+   "wis_with": 29.84,
+   "wis_without": 6.88,
+   "bias_with": 33.92,
+   "bias_without": 1.86
+  },
+  "Chronos-2 flag at 672": {
+   "change": 0.52,
+   "ci95": [
+    -0.28,
+    1.45
+   ],
+   "leave_one_period_out": [
+    0.39,
+    0.77
+   ],
+   "dates": 29,
+   "periods": 19,
+   "dates_better": 13,
+   "cases": 2141,
+   "wis_with": 12.86,
+   "wis_without": 12.34,
+   "bias_with": 8.48,
+   "bias_without": 12.04
+  },
+  "Chronos-2 flag at 8192": {
+   "change": -5.55,
+   "ci95": [
+    -7.08,
+    -4.29
+   ],
+   "leave_one_period_out": [
+    -5.99,
+    -5.3
+   ],
+   "dates": 29,
+   "periods": 19,
+   "dates_better": 25,
+   "cases": 2141,
+   "wis_with": 9.56,
+   "wis_without": 15.11,
+   "bias_with": 0.99,
+   "bias_without": 15.91
+  },
+  "Base flag": {
+   "change": -6.21,
+   "ci95": [
+    -8.15,
+    -4.1
+   ],
+   "leave_one_period_out": [
+    -6.95,
+    -5.73
+   ],
+   "dates": 29,
+   "periods": 19,
+   "dates_better": 28,
+   "cases": 2141,
+   "wis_with": 6.79,
+   "wis_without": 13.0,
+   "bias_with": 1.7,
+   "bias_without": 14.42
+  }
+ },
+ "panel_c_labelled_examples": {
+  "definition": "Calendar gain B - A of the same model and history (points) on weekday bank holidays, by the number of earlier weekday bank holidays wholly inside the arm's history window at the issue (window = later of the context limit and the site's first original reading; for 'older labels removed' only the last 672 half-hours count). Cells with fewer than 3 dates are not drawn in panel c.",
+  "pooled": {
+   "Chronos-3 Large, 672 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 22.94,
+     "ci95": [
+      20.09,
+      26.26
+     ],
+     "leave_one_period_out": [
+      22.56,
+      24.02
+     ],
+     "dates": 19,
+     "periods": 16,
+     "dates_better": 3,
+     "cases": 1429,
+     "drawn_in_panel_c": true
+    },
+    "at least one in view": {
+     "change": -3.63,
+     "ci95": [
+      -4.51,
+      -2.83
+     ],
+     "leave_one_period_out": [
+      -3.83,
+      -3.35
+     ],
+     "dates": 10,
+     "periods": 10,
+     "dates_better": 10,
+     "cases": 712,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-3 Large, 8,192 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 34.73,
+     "ci95": [
+      34.73,
+      34.73
+     ],
+     "leave_one_period_out": [
+      null,
+      null
+     ],
+     "dates": 1,
+     "periods": 1,
+     "dates_better": 0,
+     "cases": 32,
+     "drawn_in_panel_c": false
+    },
+    "at least one in view": {
+     "change": -8.03,
+     "ci95": [
+      -9.06,
+      -7.18
+     ],
+     "leave_one_period_out": [
+      -8.23,
+      -7.9
+     ],
+     "dates": 29,
+     "periods": 19,
+     "dates_better": 29,
+     "cases": 2109,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-3 Large, 32,768 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 34.73,
+     "ci95": [
+      34.73,
+      34.73
+     ],
+     "leave_one_period_out": [
+      null,
+      null
+     ],
+     "dates": 1,
+     "periods": 1,
+     "dates_better": 0,
+     "cases": 32,
+     "drawn_in_panel_c": false
+    },
+    "at least one in view": {
+     "change": -6.58,
+     "ci95": [
+      -7.99,
+      -5.19
+     ],
+     "leave_one_period_out": [
+      -7.05,
+      -6.28
+     ],
+     "dates": 29,
+     "periods": 19,
+     "dates_better": 29,
+     "cases": 2109,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-3 Large, 32,768 half-hours, with holiday calendar, older labels removed": {
+    "no earlier holiday in view": {
+     "change": 26.66,
+     "ci95": [
+      22.93,
+      31.2
+     ],
+     "leave_one_period_out": [
+      26.28,
+      27.99
+     ],
+     "dates": 19,
+     "periods": 16,
+     "dates_better": 3,
+     "cases": 1429,
+     "drawn_in_panel_c": true
+    },
+    "at least one in view": {
+     "change": -1.41,
+     "ci95": [
+      -2.31,
+      -0.51
+     ],
+     "leave_one_period_out": [
+      -1.63,
+      -1.08
+     ],
+     "dates": 10,
+     "periods": 10,
+     "dates_better": 7,
+     "cases": 712,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-2, 672 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 2.42,
+     "ci95": [
+      1.66,
+      3.26
+     ],
+     "leave_one_period_out": [
+      2.28,
+      2.73
+     ],
+     "dates": 19,
+     "periods": 16,
+     "dates_better": 3,
+     "cases": 1429,
+     "drawn_in_panel_c": true
+    },
+    "at least one in view": {
+     "change": -3.1,
+     "ci95": [
+      -4.31,
+      -2.06
+     ],
+     "leave_one_period_out": [
+      -3.36,
+      -2.64
+     ],
+     "dates": 10,
+     "periods": 10,
+     "dates_better": 10,
+     "cases": 712,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-2, 8,192 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 3.18,
+     "ci95": [
+      3.18,
+      3.18
+     ],
+     "leave_one_period_out": [
+      null,
+      null
+     ],
+     "dates": 1,
+     "periods": 1,
+     "dates_better": 0,
+     "cases": 32,
+     "drawn_in_panel_c": false
+    },
+    "at least one in view": {
+     "change": -5.66,
+     "ci95": [
+      -7.22,
+      -4.41
+     ],
+     "leave_one_period_out": [
+      -6.12,
+      -5.43
+     ],
+     "dates": 29,
+     "periods": 19,
+     "dates_better": 25,
+     "cases": 2109,
+     "drawn_in_panel_c": true
+    }
+   },
+   "Chronos-3 Base, 32,768 half-hours, with holiday calendar": {
+    "no earlier holiday in view": {
+     "change": 44.62,
+     "ci95": [
+      44.62,
+      44.62
+     ],
+     "leave_one_period_out": [
+      null,
+      null
+     ],
+     "dates": 1,
+     "periods": 1,
+     "dates_better": 0,
+     "cases": 32,
+     "drawn_in_panel_c": false
+    },
+    "at least one in view": {
+     "change": -6.98,
+     "ci95": [
+      -8.43,
+      -5.49
+     ],
+     "leave_one_period_out": [
+      -7.48,
+      -6.59
+     ],
+     "dates": 29,
+     "periods": 19,
+     "dates_better": 29,
+     "cases": 2109,
+     "drawn_in_panel_c": true
+    }
+   }
+  },
+  "by_count": {
+   "Chronos-3 Large, 672 half-hours, with holiday calendar": {
+    "0": {
+     "change": 22.94,
+     "ci95": [
+      20.09,
+      26.26
+     ],
+     "dates": 19,
+     "cases": 1429
+    },
+    "1": {
+     "change": -3.08,
+     "ci95": [
+      -3.48,
+      -2.72
+     ],
+     "dates": 6,
+     "cases": 439
+    },
+    "2": {
+     "change": -4.46,
+     "ci95": [
+      -6.18,
+      -2.74
+     ],
+     "dates": 4,
+     "cases": 273
+    }
+   },
+   "Chronos-3 Large, 8,192 half-hours, with holiday calendar": {
+    "0": {
+     "change": 34.73,
+     "ci95": [
+      34.73,
+      34.73
+     ],
+     "dates": 1,
+     "cases": 32
+    },
+    "1": {
+     "change": -5.71,
+     "ci95": [
+      -6.94,
+      -4.78
+     ],
+     "dates": 7,
+     "cases": 488
+    },
+    "2": {
+     "change": -7.3,
+     "ci95": [
+      -12.35,
+      -2.26
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "3": {
+     "change": -9.06,
+     "ci95": [
+      -11.27,
+      -7.27
+     ],
+     "dates": 8,
+     "cases": 528
+    },
+    "4": {
+     "change": -8.34,
+     "ci95": [
+      -10.64,
+      -6.36
+     ],
+     "dates": 7,
+     "cases": 447
+    },
+    "5": {
+     "change": -10.36,
+     "ci95": [
+      -10.88,
+      -9.84
+     ],
+     "dates": 5,
+     "cases": 332
+    },
+    "6": {
+     "change": -9.85,
+     "ci95": [
+      -10.91,
+      -8.69
+     ],
+     "dates": 3,
+     "cases": 193
+    },
+    "7": {
+     "change": -8.28,
+     "ci95": [
+      -8.28,
+      -8.28
+     ],
+     "dates": 1,
+     "cases": 44
+    }
+   },
+   "Chronos-3 Large, 32,768 half-hours, with holiday calendar": {
+    "0": {
+     "change": 34.73,
+     "ci95": [
+      34.73,
+      34.73
+     ],
+     "dates": 1,
+     "cases": 32
+    },
+    "1": {
+     "change": -7.87,
+     "ci95": [
+      -7.87,
+      -7.87
+     ],
+     "dates": 1,
+     "cases": 30
+    },
+    "2": {
+     "change": -7.3,
+     "ci95": [
+      -12.35,
+      -2.26
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "3": {
+     "change": -10.5,
+     "ci95": [
+      -15.56,
+      -5.45
+     ],
+     "dates": 2,
+     "cases": 74
+    },
+    "4": {
+     "change": -9.56,
+     "ci95": [
+      -14.43,
+      -4.7
+     ],
+     "dates": 2,
+     "cases": 72
+    },
+    "5": {
+     "change": -11.94,
+     "ci95": [
+      -14.33,
+      -9.56
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "6": {
+     "change": -15.58,
+     "ci95": [
+      -19.02,
+      -8.69
+     ],
+     "dates": 3,
+     "cases": 110
+    },
+    "7": {
+     "change": -8.29,
+     "ci95": [
+      -8.29,
+      -8.29
+     ],
+     "dates": 1,
+     "cases": 44
+    },
+    "8": {
+     "change": -12.87,
+     "ci95": [
+      -17.92,
+      -7.82
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "9": {
+     "change": -6.33,
+     "ci95": [
+      -15.31,
+      -1.85
+     ],
+     "dates": 3,
+     "cases": 120
+    },
+    "10": {
+     "change": -6.62,
+     "ci95": [
+      -6.62,
+      -6.62
+     ],
+     "dates": 1,
+     "cases": 30
+    },
+    "11": {
+     "change": -7.04,
+     "ci95": [
+      -11.53,
+      -2.54
+     ],
+     "dates": 2,
+     "cases": 76
+    },
+    "12 or more": {
+     "change": -5.22,
+     "ci95": [
+      -6.74,
+      -3.77
+     ],
+     "dates": 19,
+     "cases": 1322
+    }
+   },
+   "Chronos-3 Large, 32,768 half-hours, with holiday calendar, older labels removed": {
+    "0": {
+     "change": 26.66,
+     "ci95": [
+      22.93,
+      31.2
+     ],
+     "dates": 19,
+     "cases": 1429
+    },
+    "1": {
+     "change": -1.57,
+     "ci95": [
+      -2.81,
+      -0.32
+     ],
+     "dates": 6,
+     "cases": 439
+    },
+    "2": {
+     "change": -1.18,
+     "ci95": [
+      -2.06,
+      -0.2
+     ],
+     "dates": 4,
+     "cases": 273
+    }
+   },
+   "Chronos-2, 672 half-hours, with holiday calendar": {
+    "0": {
+     "change": 2.42,
+     "ci95": [
+      1.66,
+      3.26
+     ],
+     "dates": 19,
+     "cases": 1429
+    },
+    "1": {
+     "change": -2.62,
+     "ci95": [
+      -2.95,
+      -2.26
+     ],
+     "dates": 6,
+     "cases": 439
+    },
+    "2": {
+     "change": -3.81,
+     "ci95": [
+      -6.44,
+      -1.19
+     ],
+     "dates": 4,
+     "cases": 273
+    }
+   },
+   "Chronos-2, 8,192 half-hours, with holiday calendar": {
+    "0": {
+     "change": 3.18,
+     "ci95": [
+      3.18,
+      3.18
+     ],
+     "dates": 1,
+     "cases": 32
+    },
+    "1": {
+     "change": -1.3,
+     "ci95": [
+      -7.8,
+      1.43
+     ],
+     "dates": 7,
+     "cases": 488
+    },
+    "2": {
+     "change": -10.06,
+     "ci95": [
+      -17.63,
+      -2.5
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "3": {
+     "change": -7.28,
+     "ci95": [
+      -9.59,
+      -4.63
+     ],
+     "dates": 8,
+     "cases": 528
+    },
+    "4": {
+     "change": -6.77,
+     "ci95": [
+      -8.18,
+      -5.38
+     ],
+     "dates": 7,
+     "cases": 447
+    },
+    "5": {
+     "change": -8.43,
+     "ci95": [
+      -9.71,
+      -7.65
+     ],
+     "dates": 5,
+     "cases": 332
+    },
+    "6": {
+     "change": -7.45,
+     "ci95": [
+      -8.8,
+      -5.41
+     ],
+     "dates": 3,
+     "cases": 193
+    },
+    "7": {
+     "change": -4.5,
+     "ci95": [
+      -4.5,
+      -4.5
+     ],
+     "dates": 1,
+     "cases": 44
+    }
+   },
+   "Chronos-3 Base, 32,768 half-hours, with holiday calendar": {
+    "0": {
+     "change": 44.62,
+     "ci95": [
+      44.62,
+      44.62
+     ],
+     "dates": 1,
+     "cases": 32
+    },
+    "1": {
+     "change": -10.32,
+     "ci95": [
+      -10.32,
+      -10.32
+     ],
+     "dates": 1,
+     "cases": 30
+    },
+    "2": {
+     "change": -10.26,
+     "ci95": [
+      -18.15,
+      -2.36
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "3": {
+     "change": -11.09,
+     "ci95": [
+      -15.07,
+      -7.12
+     ],
+     "dates": 2,
+     "cases": 74
+    },
+    "4": {
+     "change": -10.34,
+     "ci95": [
+      -15.2,
+      -5.48
+     ],
+     "dates": 2,
+     "cases": 72
+    },
+    "5": {
+     "change": -12.59,
+     "ci95": [
+      -15.26,
+      -9.93
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "6": {
+     "change": -15.92,
+     "ci95": [
+      -19.43,
+      -8.92
+     ],
+     "dates": 3,
+     "cases": 110
+    },
+    "7": {
+     "change": -7.3,
+     "ci95": [
+      -7.3,
+      -7.3
+     ],
+     "dates": 1,
+     "cases": 44
+    },
+    "8": {
+     "change": -13.21,
+     "ci95": [
+      -18.28,
+      -8.14
+     ],
+     "dates": 2,
+     "cases": 77
+    },
+    "9": {
+     "change": -7.01,
+     "ci95": [
+      -15.24,
+      -2.89
+     ],
+     "dates": 3,
+     "cases": 120
+    },
+    "10": {
+     "change": -7.78,
+     "ci95": [
+      -7.78,
+      -7.78
+     ],
+     "dates": 1,
+     "cases": 30
+    },
+    "11": {
+     "change": -6.57,
+     "ci95": [
+      -7.55,
+      -5.59
+     ],
+     "dates": 2,
+     "cases": 76
+    },
+    "12 or more": {
+     "change": -5.38,
+     "ci95": [
+      -6.7,
+      -3.99
+     ],
+     "dates": 19,
+     "cases": 1322
+    }
+   }
+  },
+  "drawn_range_0": {
+   "all_drawn_arms": [
+    2.42,
+    26.66
+   ],
+   "chronos3_large_only": [
+    22.94,
+    26.66
+   ]
+  },
+  "drawn_range_>=1": {
+   "all_drawn_arms": [
+    -8.03,
+    -1.41
+   ],
+   "chronos3_large_only": [
+    -8.03,
+    -1.41
+   ]
+  },
+  "dropped_cells": [
+   {
+    "arm": "Chronos-3 Large, 8,192 half-hours, with holiday calendar",
+    "cell": "no earlier holiday in view",
+    "dates": 1,
+    "cases": 32,
+    "change": 34.73
+   },
+   {
+    "arm": "Chronos-3 Large, 32,768 half-hours, with holiday calendar",
+    "cell": "no earlier holiday in view",
+    "dates": 1,
+    "cases": 32,
+    "change": 34.73
+   },
+   {
+    "arm": "Chronos-2, 8,192 half-hours, with holiday calendar",
+    "cell": "no earlier holiday in view",
+    "dates": 1,
+    "cases": 32,
+    "change": 3.18
+   },
+   {
+    "arm": "Chronos-3 Base, 32,768 half-hours, with holiday calendar",
+    "cell": "no earlier holiday in view",
+    "dates": 1,
+    "cases": 32,
+    "change": 44.62
+   }
+  ]
+ },
+ "H4_working_week": {
+  "definition": "Per holiday case: gain = A - B (points) and contrast = 1 - weekend/weekday mean import over 08:00 to 18:00 in the 12 weeks before the issue, bank holidays excluded (fraction; x 100 = %). Least-squares line gain = intercept + slope x contrast over the cases; slope interval: holiday-period bootstrap of the case regression, 3,999 draws; leave-one-trust-out: fit without each trust, mean squared prediction error of the omitted trust's cases (points^2) against the constant gain of the other trusts.",
+  "slope_gain_per_unit_contrast": 26.79,
+  "slope_ci95": [
+   19.506,
+   34.02
+  ],
+  "gain_per_10_points_of_contrast": 2.68,
+  "gain_per_10_points_ci95": [
+   1.95,
+   3.4
+  ],
+  "intercept_gain": -3.509,
+  "figure_sign_line": "change (B - A) = -intercept - slope x contrast",
+  "cases": 2140,
+  "sites": 77,
+  "trusts": 18,
+  "loto_mse_modifier": 118.78,
+  "loto_mse_constant": 152.65,
+  "loto_trusts_better": 15,
+  "site_spearman_gain_vs_contrast": 0.866,
+  "cases_per_site_range": [
+   21,
+   29
+  ],
+  "site_contrast_pct": {
+   "median": 35.03,
+   "range": [
+    1.66,
+    84.73
+   ]
+  },
+  "site_change": {
+   "median": -3.6,
+   "range": [
+    -37.25,
+    1.79
+   ],
+   "sites_negative": 69
+  },
+  "by_group_median": {
+   "inpatient": {
+    "sites": 37,
+    "contrast_pct": 23.04,
+    "change": -1.67
+   },
+   "non-inpatient": {
+    "sites": 40,
+    "contrast_pct": 43.73,
+    "change": -5.39
+   }
+  }
+ },
+ "test_year_holiday_wis_other_models": {
+  "definition": "Site-scaled WIS (%) of every one-day forecast file on the 7 test-year holidays (keys are forecast file names, for lookup only).",
+  "chronos2_c672_flag": 13.62,
+  "chronos2_c672_none": 13.06,
+  "chronos2_c8192_flag": 10.52,
+  "climatology": 26.07,
+  "kde": 17.04,
+  "kde_holiday": 10.07,
+  "large_c32768_flag": 6.37,
+  "large_c32768_none": 10.37,
+  "large_c672_flag": 27.23,
+  "large_c8192_flag": 8.65,
+  "large_c8192_none": 15.41,
+  "last_reading": 22.52,
+  "lgb_long": 8.21,
+  "lgb_long_refit": 8.08,
+  "lgb_meter": 14.43,
+  "sarima": 19.16,
+  "weekly_analogue": 20.3,
+  "weekly_persistence": 19.41
+ }
+}

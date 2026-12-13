@@ -121,8 +121,10 @@ def score_scale(score: np.ndarray, days: int = SCALE_DAYS) -> np.ndarray:
         warnings.simplefilter("ignore", RuntimeWarning)
         daily = np.nanpercentile(np.abs(score), 95, axis=2)
     b = pd.DataFrame(daily).rolling(days, min_periods=1).mean().shift(1)
-    b = b.ffill().bfill()
-    return b.fillna(b.stack().median() if b.notna().any().any() else 1.0).to_numpy()
+    # Strictly causal forward fill; leading day-0 NaN uses pre-warmup median
+    b = b.ffill()
+    early_med = b.iloc[:WARM_UP].stack().median() if b.iloc[:WARM_UP].notna().any().any() else 1.0
+    return b.fillna(early_med).to_numpy()
 
 
 def _delayed(early: np.ndarray, late: np.ndarray) -> np.ndarray:
@@ -199,7 +201,9 @@ def bounds(c: dict, method: str, learning_rate: float = LEARNING_RATE) -> tuple:
         else:
             kw = {"learning_rate": learning_rate, "integrator": method == INTEGRATED}
             off_lo, off_hi = track(s_lo, **kw), track(s_hi, **kw)
-        cache[key] = (c["q10"] - off_lo * scale, c["q90"] + off_hi * scale)
+        lo_raw = np.maximum(0.0, c["q10"] - off_lo * scale)
+        hi_raw = np.maximum(0.0, c["q90"] + off_hi * scale)
+        cache[key] = (np.minimum(lo_raw, hi_raw), np.maximum(lo_raw, hi_raw))
     return cache[key]
 
 

@@ -1,4 +1,4 @@
-"""Render every findings-deck figure (doc/findings_deck/figures)."""
+"""Render every findings-deck figure (results/briefings/findings_deck/figures)."""
 
 import subprocess
 import sys

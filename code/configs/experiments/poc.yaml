@@ -47,6 +47,12 @@ models:
   - t0beta
   - t0beta_era5
   - t0beta_ifs
+  - timestral
+  - timestral_ifs
+  - timestral_era5
+  - t0gamma
+  - t0gamma_ifs
+  - t0gamma_era5
   - lightgbm
   - lightgbm_era5
   - lightgbm_ifs
@@ -107,7 +113,15 @@ tnp:                         # transformer neural processes (vendored gridded-tn
   min_noise: 0.001
   seed: 0
 
-external_models:             # zero-shot models that live in their own Python 3.11 environments
+external_models:             # zero-shot models that run in isolated Python environments
+  timestral:
+    python: /home/malzn/energy-pfn/.venv_tsfm/bin/python
+    python_env: SENSE_TSFM_PYTHON
+    batch_size: 16
+  t0gamma:
+    python: /home/malzn/energy-pfn/.venv_tsfm/bin/python
+    python_env: SENSE_TSFM_PYTHON
+    batch_size: 16
   tirex2:
     python: /home/malzn/fm-playground/code/envs/tirex2/bin/python
     batch_size: 256             # ~20 contexts/s on an A100; bf16 brings nothing for the sLSTM kernel
@@ -142,4 +156,4 @@ weather:
   ifs_run_time: "00"          # run of D-1 used for the forecast-weather variant
   ifs_members_for_mean: all   # ensemble mean/std features from all 51
 
-outputs_dir: code/reports/poc
+outputs_dir: results/experiments/poc

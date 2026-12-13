@@ -30,6 +30,7 @@ Outputs in ``code/reports/flexibility/``.
 from __future__ import annotations
 
 import json
+import warnings
 
 import holidays
 import numpy as np
@@ -179,24 +180,32 @@ def bill_anatomy(w: pd.DataFrame, cal: pd.DataFrame, price: pd.Series) -> pd.Dat
 
 
 def _lp_matrices(n: int) -> tuple[np.ndarray, np.ndarray]:
-    """State-of-charge bounds for a 1 kW battery over n half-hours: variables [charge, discharge]."""
+    """State-of-charge and binary mode-exclusivity bounds for a 1 kW battery over n half-hours:
+    variables [charge (n), discharge (n), is_charging_binary (n)]. Enforces charge_t <= z_t and
+    discharge_t <= 1 - z_t so simultaneous charging and discharging in the same half-hour is
+    physically impossible even during negative-price intervals."""
     low = np.tril(np.ones((n, n))) * 0.5
-    soc = np.hstack([low * ROUND_TRIP, -low])  # kWh stored after each half-hour
-    a_ub = np.vstack([soc, -soc])
-    b_ub = np.r_[np.full(n, DURATION_H), np.zeros(n)]
+    z_zero = np.zeros((n, n))
+    soc = np.hstack([low * ROUND_TRIP, -low, z_zero])  # kWh stored after each half-hour
+    eye = np.eye(n)
+    mode_c = np.hstack([eye, z_zero, -eye])  # charge_t - z_t <= 0
+    mode_d = np.hstack([z_zero, eye, eye])  # discharge_t + z_t <= 1
+    a_ub = np.vstack([soc, -soc, mode_c, mode_d])
+    b_ub = np.r_[np.full(n, DURATION_H), np.zeros(n), np.zeros(n), np.ones(n)]
     return a_ub, b_ub
 
 
 def battery_day(price: np.ndarray) -> tuple[float, np.ndarray]:
     """Best cycle of a 1 kW, ``DURATION_H`` h battery over one day of prices (p/kWh), starting
-    and ending empty: value in GBP per kW and the net discharge per half-hour (kW per kW)."""
+    empty with mutually exclusive charge/discharge modes: value in GBP per kW and net discharge."""
     n = len(price)
     a_ub, b_ub = _lp_matrices(n)
-    c = np.r_[price, -price] * 0.5 / 100.0
-    r = linprog(c, A_ub=a_ub, b_ub=b_ub, bounds=(0.0, 1.0), method="highs")
+    c = np.r_[price * 0.5 / 100.0, -price * 0.5 / 100.0, np.zeros(n)]
+    integrality = np.r_[np.zeros(2 * n, dtype=int), np.ones(n, dtype=int)]
+    r = linprog(c, A_ub=a_ub, b_ub=b_ub, bounds=(0.0, 1.0), integrality=integrality, method="highs")
     if r.status != 0:
         return 0.0, np.zeros(n)
-    return float(-r.fun), r.x[n:] - r.x[:n]
+    return float(-r.fun), r.x[n : 2 * n] - r.x[:n]
 
 
 def battery_unit(prices: pd.DataFrame, cal: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -383,8 +392,8 @@ def realised_peak(theta, load, p_kw, e_kwh, soc0=None, return_soc: bool = False)
     return (peak, soc) if return_soc else peak
 
 
-def load_forecasts(name: str) -> pd.DataFrame:
-    file, model = FORECAST_MODELS[name]
+def load_forecasts(name: str, models=FORECAST_MODELS) -> pd.DataFrame:
+    file, model = models[name]
     f = pd.read_parquet(POC / file)
     if model is not None:
         f = f[f["model"] == model]
@@ -393,13 +402,13 @@ def load_forecasts(name: str) -> pd.DataFrame:
     return f
 
 
-def forecast_value(w: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def forecast_value(w: pd.DataFrame, models=FORECAST_MODELS) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Peak cut achieved with a forecast-set threshold against the cut under perfect foresight,
     per model and planning quantile, on the proof-of-concept site-days."""
     actual = w.stack().rename("actual").rename_axis(["target", "site_code"]).reset_index()  # kW
     site_rows, rows = [], []
-    for name in FORECAST_MODELS:
-        f = load_forecasts(name).merge(actual, on=["target", "site_code"], how="left")
+    for name in models:
+        f = load_forecasts(name, models).merge(actual, on=["target", "site_code"], how="left")
         f = f.sort_values(["site_code", "origin", "target"])
         f["slot"] = f.groupby(["site_code", "origin"]).cumcount()
         n_slots = int(f["slot"].max()) + 1
@@ -468,6 +477,272 @@ def forecast_value(w: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 # --------------------------------------------------------------------------- #
 
 
+def _site_reactive_ratio(sites: list[str]) -> tuple[pd.Series, int]:
+    """Empirical peak-hour |Q|/P ratio from paired active (type 1) and reactive (types 8, 10)
+    meter registers across 2024/25-2025/26 where available, defaulting to tan(arccos(0.95)) = 0.3287
+    elsewhere. Returns (tan_phi_series, n_measured_sites)."""
+    import pyarrow.parquet as pq
+
+    from ..data.loaders import find_source_file
+
+    default_tan = float(np.tan(np.arccos(0.95)))
+    out = pd.Series(default_tan, index=sites, dtype="float64")
+    measured = 0
+    try:
+        meters = pd.read_parquet(PROCESSED_DIR / "elec" / "meter" / "series_index.parquet")
+        meters = meters[meters["site_code"].isin(sites) & meters["coverage_in_grid"].ge(0.1)]
+        singles = meters[~meters["site_code"].duplicated(keep=False)]
+        if singles.empty:
+            return out, 0
+        rows = (
+            pq.read_table(
+                find_source_file(),
+                columns=["site_code", "mpxn", "datetime", "reading_type", "consumption"],
+                filters=[
+                    ("mpxn", "in", singles["series_id"].tolist()),
+                    ("energy_type", "=", "elec"),
+                    ("datetime", ">=", pd.Timestamp("2024-04-01", tz="UTC")),
+                    ("datetime", "<", pd.Timestamp("2026-04-01", tz="UTC")),
+                    ("reading_type", "in", ["1", "8", "10"]),
+                ],
+            )
+            .to_pandas()
+            .drop_duplicates(["mpxn", "datetime", "reading_type"])
+        )
+        if rows.empty:
+            return out, 0
+        rows["reading_type"] = rows["reading_type"].astype(str)
+        piv = rows.pivot(
+            index=["site_code", "datetime"], columns="reading_type", values="consumption"
+        )
+        piv = piv.reindex(columns=["1", "8", "10"]).fillna(0.0)
+        piv = piv[piv["1"] > 0]
+        q_arr = np.maximum(
+            np.abs(piv["8"].to_numpy() - piv["10"].to_numpy()),
+            piv[["8", "10"]].max(axis=1).to_numpy(),
+        )
+        piv = piv.assign(q_net=q_arr)
+        for sc, g in piv.groupby(level="site_code"):
+            p_vals = g["1"].to_numpy(dtype="float64")
+            q_vals = g["q_net"].to_numpy(dtype="float64")
+            if len(p_vals) >= 1000 and float((q_vals > 0).mean()) > 0.05:
+                # Top-decile active load periods determine monthly billing kVA
+                top = p_vals >= np.quantile(p_vals, 0.9)
+                ratio = float(np.median(q_vals[top] / p_vals[top]))
+                out.loc[sc] = float(np.clip(ratio, 0.0, 1.0))
+                measured += 1
+    except Exception as exc:
+        logger.warning("Reactive ratio fallback to PF=0.95: %s", exc)
+    return out, measured
+
+
+def monthly_billing_value() -> tuple[pd.DataFrame, dict]:
+    """Evaluate continuous carried-SoC (including 16:30->00:00 lead-gap SoC forecasting) and
+    monthly billing-period maximum demand reduction (active kW and reactive-adjusted kVA) across
+    the 2024-01 to 2026-04 whole-record Chronos-2 + IFS forecast replay."""
+    from . import forecast_anatomy as fa
+    from . import forecast_record as fr
+
+    rec_path = (
+        PROJECT_ROOT / "code" / "reports" / "forecast_anatomy" / "forecasts_record_ifs.parquet"
+    )
+    if not rec_path.exists():
+        return pd.DataFrame(), {}
+    _, panel = fa.poc_panel()
+    f = pd.read_parquet(rec_path, columns=["site_code", "target", "q50", "q70"])
+    actual = fa.actual_long(panel)
+    m = (
+        f.merge(actual, on=["target", "site_code"], how="inner")
+        .dropna(subset=["y", "q50"])
+        .sort_values(["site_code", "day", "target"])
+    )
+    m["slot"] = m.groupby(["site_code", "day"]).cumcount()
+    m = m[m.groupby(["site_code", "day"])["slot"].transform("size") == 48]
+    m = m.merge(fr.context_ok(panel), on=["day", "site_code"], how="left")
+    m = m[m["context_ok"].fillna(False).astype(bool)]
+
+    days = pd.date_range(m["day"].min(), m["day"].max(), freq="D")
+    sites = sorted(m["site_code"].unique())
+    di, si = days.get_indexer(m["day"]), pd.Index(sites).get_indexer(m["site_code"])
+    Y = np.full((len(days), len(sites), 48), np.nan, "float64")
+    F50 = np.full((len(days), len(sites), 48), np.nan, "float64")
+    F70 = np.full((len(days), len(sites), 48), np.nan, "float64")
+    Y[di, si, m["slot"].to_numpy()] = m["y"].to_numpy() * 2.0
+    F50[di, si, m["slot"].to_numpy()] = m["q50"].to_numpy() * 2.0
+    F70[di, si, m["slot"].to_numpy()] = m["q70"].to_numpy() * 2.0
+
+    # Size hardware strictly on pre-2024 demand to prevent future sizing leakage
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        mean_kw = np.nanmean(Y[days.year == 2023], axis=(0, 2))
+    valid = np.isfinite(mean_kw) & (mean_kw > 0)
+    ev = (days >= "2024-01-01") & (days <= "2026-04-30")
+    days_ev = days[ev]
+    sites_ev = [s for s, ok in zip(sites, valid, strict=True) if ok]
+    Y_ev, F50_ev, F70_ev = Y[ev][:, valid], F50[ev][:, valid], F70[ev][:, valid]
+    p_kw = BATTERY_SHARE * mean_kw[valid]
+    e_kwh = DURATION_H * p_kw
+    tan_series, n_measured_pf = _site_reactive_ratio(sites_ev)
+    tan_phi = tan_series.to_numpy()
+    pf_measured_median = float(np.median(1.0 / np.hypot(1.0, tan_phi)))
+
+    D, S, _ = Y_ev.shape
+    ok_all = np.isfinite(Y_ev).all(axis=2) & np.isfinite(F50_ev).all(axis=2)
+    raw_pk = np.where(ok_all, np.nanmax(Y_ev, axis=2), np.nan)
+    perf_daily = np.full((D, S), np.nan)
+    res50_pk = np.full((D, S), np.nan)
+    car50_pk = np.full((D, S), np.nan)
+    car70_pk = np.full((D, S), np.nan)
+    end_soc50 = np.full((D, S), np.nan)
+
+    # Track actual SoC at midnight AND 16:30 D-1 forecasted midnight SoC (slots 33..47 of D-1)
+    soc50_true, soc70_true = e_kwh.copy(), e_kwh.copy()
+    soc50_hat, soc70_hat = e_kwh.copy(), e_kwh.copy()
+
+    for d in range(D):
+        ok = ok_all[d]
+        if ok.any():
+            perf_daily[d, ok] = plan_threshold(Y_ev[d, ok], p_kw[ok], e_kwh[ok])
+            th_r50 = plan_threshold(np.maximum(F50_ev[d, ok], 0), p_kw[ok], e_kwh[ok])
+            res50_pk[d, ok] = realised_peak(th_r50, Y_ev[d, ok], p_kw[ok], e_kwh[ok])
+
+            # Plan D's ceiling at 16:30 D-1 using forecasted midnight SoC (soc50_hat), then execute on true soc50_true
+            th_c50 = plan_threshold(
+                np.maximum(F50_ev[d, ok], 0), p_kw[ok], e_kwh[ok], soc0=soc50_hat[ok]
+            )
+            pk50, new50 = realised_peak(
+                th_c50, Y_ev[d, ok], p_kw[ok], e_kwh[ok], soc0=soc50_true[ok], return_soc=True
+            )
+            car50_pk[d, ok] = pk50
+            end_soc50[d, ok] = new50 / e_kwh[ok]
+            # At 16:30 on day d (slot 33), actual SoC through slot 32 is observed; slots 33..47 are forecasted
+            _, soc_33 = realised_peak(
+                th_c50, Y_ev[d, ok, :33], p_kw[ok], e_kwh[ok], soc0=soc50_true[ok], return_soc=True
+            )
+            _, next_hat50 = realised_peak(
+                th_c50,
+                np.maximum(F50_ev[d, ok, 33:], 0),
+                p_kw[ok],
+                e_kwh[ok],
+                soc0=soc_33,
+                return_soc=True,
+            )
+            soc50_true[ok] = new50
+            soc50_hat[ok] = next_hat50
+
+            th_c70 = plan_threshold(
+                np.maximum(F70_ev[d, ok], 0), p_kw[ok], e_kwh[ok], soc0=soc70_hat[ok]
+            )
+            pk70, new70 = realised_peak(
+                th_c70, Y_ev[d, ok], p_kw[ok], e_kwh[ok], soc0=soc70_true[ok], return_soc=True
+            )
+            car70_pk[d, ok] = pk70
+            _, soc70_33 = realised_peak(
+                th_c70, Y_ev[d, ok, :33], p_kw[ok], e_kwh[ok], soc0=soc70_true[ok], return_soc=True
+            )
+            _, next_hat70 = realised_peak(
+                th_c70,
+                np.maximum(F70_ev[d, ok, 33:], 0),
+                p_kw[ok],
+                e_kwh[ok],
+                soc0=soc70_33,
+                return_soc=True,
+            )
+            soc70_true[ok] = new70
+            soc70_hat[ok] = next_hat70
+        soc50_true[~ok] = e_kwh[~ok]
+        soc50_hat[~ok] = e_kwh[~ok]
+        soc70_true[~ok] = e_kwh[~ok]
+        soc70_hat[~ok] = e_kwh[~ok]
+
+    ym = days_ev.to_period("M")
+    m_rows = []
+    for per in ym.unique():
+        idx = np.flatnonzero(ym == per)
+        keep_s = np.flatnonzero(ok_all[idx].sum(axis=0) >= 25)
+        if not len(keep_s):
+            continue
+        L_m = (
+            np.where(ok_all[idx][:, keep_s, None], Y_ev[idx][:, keep_s, :], 0.0)
+            .transpose(1, 0, 2)
+            .reshape(len(keep_s), -1)
+        )
+        p_m = plan_threshold(L_m, p_kw[keep_s], e_kwh[keep_s])
+        r_m = np.nanmax(raw_pk[idx][:, keep_s], axis=0)
+        res50_m = np.nanmax(res50_pk[idx][:, keep_s], axis=0)
+        car50_m = np.nanmax(car50_pk[idx][:, keep_s], axis=0)
+        car70_m = np.nanmax(car70_pk[idx][:, keep_s], axis=0)
+        # Apparent power kVA with unchanged reactive load Q = raw_peak * tan_phi (unity-PF battery)
+        q_kvar = r_m * tan_phi[keep_s]
+        raw_kva = np.hypot(r_m, q_kvar)
+        perf_kva = np.hypot(p_m, q_kvar)
+        car50_kva = np.hypot(car50_m, q_kvar)
+        car70_kva = np.hypot(car70_m, q_kvar)
+        for loc_i, j in enumerate(keep_s):
+            m_rows.append(
+                {
+                    "month": str(per),
+                    "site_code": sites_ev[j],
+                    "raw_peak_kw": r_m[loc_i],
+                    "perfect_cut_kw": r_m[loc_i] - p_m[loc_i],
+                    "reset_q50_cut_kw": r_m[loc_i] - res50_m[loc_i],
+                    "carried_q50_cut_kw": r_m[loc_i] - car50_m[loc_i],
+                    "carried_q70_cut_kw": r_m[loc_i] - car70_m[loc_i],
+                    "raw_peak_kva": raw_kva[loc_i],
+                    "perfect_cut_kva": raw_kva[loc_i] - perf_kva[loc_i],
+                    "carried_q50_cut_kva": raw_kva[loc_i] - car50_kva[loc_i],
+                    "carried_q70_cut_kva": raw_kva[loc_i] - car70_kva[loc_i],
+                }
+            )
+    mdf = pd.DataFrame(m_rows)
+    daily_perf = (raw_pk - perf_daily)[ok_all].sum()
+    summ = {
+        "site_days": int(ok_all.sum()),
+        "site_months": int(len(mdf)),
+        "sites_measured_reactive_pf": int(n_measured_pf),
+        "sites_total_eval": int(len(sites_ev)),
+        "median_peak_power_factor": round(pf_measured_median, 3),
+        "daily_reset_q50_capture_pct": round(
+            float(100 * (raw_pk - res50_pk)[ok_all].sum() / daily_perf), 2
+        ),
+        "daily_carried_leadgap_q50_capture_pct": round(
+            float(100 * (raw_pk - car50_pk)[ok_all].sum() / daily_perf), 2
+        ),
+        "daily_carried_leadgap_q70_capture_pct": round(
+            float(100 * (raw_pk - car70_pk)[ok_all].sum() / daily_perf), 2
+        ),
+        "days_ending_soc_below_50pct": round(float(100 * np.nanmean(end_soc50 < 0.5)), 2),
+        "monthly_kw_reset_q50_capture_pct": round(
+            float(100 * mdf["reset_q50_cut_kw"].sum() / mdf["perfect_cut_kw"].sum()), 2
+        ),
+        "monthly_kw_carried_q50_capture_pct": round(
+            float(100 * mdf["carried_q50_cut_kw"].sum() / mdf["perfect_cut_kw"].sum()), 2
+        ),
+        "monthly_kw_carried_q70_capture_pct": round(
+            float(100 * mdf["carried_q70_cut_kw"].sum() / mdf["perfect_cut_kw"].sum()), 2
+        ),
+        "monthly_kva_carried_q50_capture_pct": round(
+            float(100 * mdf["carried_q50_cut_kva"].sum() / mdf["perfect_cut_kva"].sum()), 2
+        ),
+        "monthly_kva_carried_q70_capture_pct": round(
+            float(100 * mdf["carried_q70_cut_kva"].sum() / mdf["perfect_cut_kva"].sum()), 2
+        ),
+        "monthly_kva_raw_peak_reduction_q50_pct": round(
+            float(100 * mdf["carried_q50_cut_kva"].sum() / mdf["raw_peak_kva"].sum()), 2
+        ),
+        "monthly_kva_raw_peak_reduction_q70_pct": round(
+            float(100 * mdf["carried_q70_cut_kva"].sum() / mdf["raw_peak_kva"].sum()), 2
+        ),
+        "site_months_zero_cut_q50_pct": round(
+            float(100 * (mdf["carried_q50_cut_kw"] <= 0.01 * mdf["perfect_cut_kw"]).mean()), 2
+        ),
+        "site_months_zero_cut_q70_pct": round(
+            float(100 * (mdf["carried_q70_cut_kw"] <= 0.01 * mdf["perfect_cut_kw"]).mean()), 2
+        ),
+    }
+    return mdf, summ
+
+
 def run() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     w = demand()
@@ -476,7 +751,7 @@ def run() -> dict:
     sites = site_table(w)
 
     bill = bill_anatomy(w, cal, prices["wholesale"]).merge(
-        sites[["group", "site_name"]], left_on="site_code", right_index=True
+        sites[["group"]], left_on="site_code", right_index=True
     )
     bill.to_csv(OUT_DIR / "bill_anatomy.csv", index=False)
 
@@ -503,6 +778,9 @@ def run() -> dict:
     fv, fv_days = forecast_value(w)
     fv.to_csv(OUT_DIR / "forecast_value.csv", index=False)
     fv_days.to_parquet(OUT_DIR / "forecast_value_site_days.parquet", index=False)
+    mdf, msumm = monthly_billing_value()
+    if not mdf.empty:
+        mdf.to_csv(OUT_DIR / "monthly_billing_peaks.csv", index=False)
 
     b = bill[bill["fy"] == "2024/25"]
     ann = annual[annual["fy"] == "2024/25"].set_index("case")
@@ -557,6 +835,7 @@ def run() -> dict:
             "median_value_gbp_kwp_year": round(float(one["value_gbp_kwp_year"].median()), 1),
         },
         "forecast_value": fv.round(3).to_dict(orient="records"),
+        "monthly_billing_peak_2024_26": msumm,
     }
     (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2, default=float) + "\n")
     logger.info("flexibility: %s", json.dumps(summary["battery_gbp_per_kwh_year_2024_25"]))

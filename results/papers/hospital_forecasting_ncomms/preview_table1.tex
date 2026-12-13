@@ -1,0 +1,13 @@
+% Preview of Table 1 with the page geometry and fonts of main.tex (11 pt, Charter, 180 mm).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,left=15mm,right=15mm,top=20mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage{microtype,graphicx,booktabs,xcolor,array,caption}
+\captionsetup{font={footnotesize},labelfont=bf,labelsep=space,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\providecommand{\pend}[1]{{\color{red!70!black}[#1]}}
+\begin{document}
+\input{table1_sources}
+\end{document}

@@ -1,4 +1,4 @@
-"""Shared style for the findings-deck figures (doc/findings_deck).
+"""Shared style for the findings-deck figures (results/briefings/findings_deck).
 
 The deck follows the kickoff deck: the same slide template, palette and fonts
 (``code/scripts/deck/_deck.py``), figures drawn at their exact size on the 160 x 90 mm slide.
@@ -41,7 +41,7 @@ from _deck import (  # noqa: E402, F401
 
 from sense_energy.config import PROJECT_ROOT  # noqa: E402
 
-OUT = PROJECT_ROOT / "doc" / "findings_deck" / "figures"
+OUT = PROJECT_ROOT / "results" / "briefings/findings_deck" / "figures"
 #: full width of the content area and the height of a figure below a one-line subtitle (mm)
 WIDTH, HEIGHT = 145.6, 55.5
 COLD, HEAT = BLUE, ORANGE

@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,left=15mm,right=15mm,top=20mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array}
+\usepackage{caption,titlesec,placeins,lineno}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Probabilistic forecasting of half-hourly electricity demand at English NHS hospitals},
+  pdfsubject={Draft manuscript},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 1pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
+\captionsetup{font={footnotesize},labelfont=bf,labelsep=space,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt plus .2pt}
+\setlength{\bibsep}{2pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.75}
+\renewcommand{\bibfont}{\small}
+\linespread{1.08}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\input{figures/panels}
+% A value or statement that still needs a check before submission stays visible in the draft.
+\newcommand{\pend}[1]{{\color{red!70!black}[#1]}}
+% Units and repeated terms.
+\newcommand{\degC}{\,$^{\circ}$C}
+\newcommand{\crps}{CRPS}
+
+\begin{document}
+\input{notes}
+\clearpage
+\linenumbers
+
+{\noindent\raggedright\LARGE\bfseries
+Probabilistic forecasting of half-hourly electricity demand at English NHS hospitals\par}
+\vspace{6pt}
+{\noindent\raggedright\normalsize Nicolas Malz, Siddharth Arora and co-authors \pend{byline, affiliations and correspondence to confirm}\par}
+\vspace{10pt}
+
+\section{Abstract}
+\noindent
+Hospitals run around the clock and are among the most energy-intensive public buildings, yet their electricity demand has rarely been observed across many sites. Here we analyse half-hourly grid electricity import at 77 clinical sites of the National Health Service in England over more than three years and benchmark probabilistic forecasts from one to fourteen days ahead. Demand follows the working week: weekends and bank holidays lower daily import by about a fifth, almost all of it in the daytime, and sites differ most in how much demand continues through the night. On 239,703 held-out readings, pretrained time-series foundation models that read only the meter history of a site outperform simple reference rules and models trained on these sites. One day ahead, the largest model lowers the site-scaled continuous ranked probability score from 10.2\% for a gradient-boosted tree model with calendar inputs to 8.6\%. Temperature forecasts, site visits, road traffic and neighbouring meters add little. A known bank-holiday input removes the holiday error of the foundation model, whereas stops of on-site generation are missed for their first two days. These results set a reference for the forecasting of hospital energy demand and show which data are worth collecting.
+
+\section{Introduction}
+% PROVISIONAL: the three paragraphs below follow the agreed outline (why it matters; what we do;
+% why it matters for policy). They are to be revised once the positioning is settled.
+\noindent
+Health care caused 4.4\% of global greenhouse-gas emissions in 2015~\cite{lenzen2020}, and hospitals are its most energy-intensive buildings: they are occupied day and night, ventilate and light large floor areas continuously, and house energy-dense equipment~\cite{morgenstern2016}. The National Health Service (NHS) in England has committed to net zero by 2040 for the emissions that it controls directly and by 2045 for those it can influence~\cite{nhsnetzero,tennison2021}, and its estate causes about two-thirds of the emissions it controls directly~\cite{nhsenergy}. That estate comprises 9,554 sites, among them 226 general acute hospitals, which used 11.3\,TWh of energy in 2024/25, 2.8\,TWh of it electricity~\cite{eric}. Reaching net zero changes how hospitals use electricity. Public funding moves heating from gas to heat pumps~\cite{psds}, on-site generation and storage change what a site takes from the grid, and a grid with more wind and solar power rewards demand that is known in advance and can move in time. All three developments require an understanding of when hospitals use electricity, what drives that use and how well it can be anticipated.
+
+That understanding has rested on little data. Audits and sub-metering studies describe the end uses of electricity in a small number of hospitals~\cite{morgenstern2016,morgensterndata}, and forecasting studies have dealt with one hospital at a time, with point forecasts at steps from 15 minutes to one hour~\cite{bagnasco2015,gordillo2018,taha2023,hospitalrnn}. Studies of many hospitals have modelled peak demand or annual energy intensity, not the course of demand over the day~\cite{portfolio_a,portfolio_b}, and quantile forecasts exist for a few health-care buildings~\cite{perna2026}. By contrast, the forecasting of electricity demand for national systems and for households is a mature field with established reference methods, probabilistic evaluation and a clear view of which inputs matter~\cite{taylor2006,taylor2010,hong2016,arora2016,haben2021}. It has shown how to treat special days~\cite{arora2013,arora2018} and how to use weather ensemble predictions~\cite{taylorbuizza2003,ludwig2023}. Recently, time-series foundation models pretrained on large collections of series have promised accurate forecasts without any training on the series at hand~\cite{chronos,chronos2}. Whether these results carry over to hospitals, whose demand combines continuous clinical services with the rhythm of an office building, has not been tested across an estate.
+
+Here we study half-hourly grid electricity import at 77 clinical sites in 18 NHS trusts in England between December 2022 and May 2026. To our knowledge, this is the first analysis of hospital electricity demand at this time resolution across many sites of a health system, and the first probabilistic forecast benchmark for it. We first describe the data: how demand varies over the day, the week and the year, how sites differ, and which calendar, weather, activity and plant factors are associated with these patterns. We then pose a forecasting problem that matches the operation of a site, a probabilistic forecast of each half-hour of a day issued one to fourteen days ahead, and build a benchmark in the order of increasing complexity: simple reference rules, statistical and machine-learning models trained on these sites, and pretrained foundation models. We measure the value of each additional source of information in controlled comparisons, from the calendar and probabilistic weather forecasts to site visits from mobile-phone data and road traffic counts, and we test three kinds of structure: special days, the hierarchy from meters to trusts, and spatial dependence between sites.
+
+For those who run and fund the health estate, the results answer two practical questions. The first is how accurate a forecast of site demand can be today and what it takes to produce it: a long meter history proves more valuable than any external data source that we could obtain. The second is where additional data would pay off: a calendar of special days and information on the state of on-site plant address the largest remaining errors, whereas weather, visit and traffic data do not. The same descriptive results give a baseline for the changes in demand that electrified heat will bring, which we treat in separate work.
+
+\input{results}
+\FloatBarrier
+
+\section{Discussion}
+\noindent\pend{Left open in this draft, as agreed. Points to cover: what the benchmark means for the operation of a site; why a long history replaces most covariates; the limits (retrospective evaluation, selected and well-metered sites, 69 scored dates, summer clock offset in the present forecast days); what the forecasts do not imply about efficiency or interventions; the questions for the second paper.}
+
+\input{methods}
+
+\section{Data availability}
+\noindent
+The hospital meter data were provided by NHS trusts through SENSE, the Smart Energy Data Service operated by Energy Systems Catapult~\cite{sense}, under safeguarded access; access is subject to the approval of the data owners and cannot be granted by the authors. Aggregate visit counts are licensed by The Oxford Partnership. NHS England publishes the estates returns and the activity returns~\cite{eric}. ECMWF supplies the forecast archives and the Copernicus Climate Change Service the ERA5 reanalysis~\cite{tigge,ecopen,era5}. Source data for the figures are provided with this paper \pend{to assemble; each panel already has a data file}.
+
+\section{Code availability}
+\noindent
+The programs that produce the forecasts, the scores and the figures are in the study repository \pend{public release and identifier to confirm}. Reproducing the forecasts requires access to the meter data.
+
+\section{Acknowledgements}
+\noindent
+Data used in the preparation of this work was provided by NHS Trusts via SENSE, the Smart Energy Data Service, a platform operated by Energy Systems Catapult. We thank the participating NHS trusts and NHS England, and National Highways for the traffic counts. The maps use Office for National Statistics boundary data and contain OS data \textcopyright{} Crown copyright and database right, licensed under the Open Government Licence v3.0. TIGGE forecasts are copyright \textcopyright{} European Centre for Medium-Range Weather Forecasts (ECMWF) and used under CC BY-NC 4.0; ECMWF open data are used under CC BY 4.0. This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it. \pend{funding, author contributions and competing interests to add}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

@@ -397,11 +397,11 @@ MODEL_PAIRS = (
 )
 
 
-def model_differences(panel) -> pd.DataFrame:
+def model_differences(panel, pairs=MODEL_PAIRS) -> pd.DataFrame:
     """Paired differences in error between stored models of the proof of concept (the 69 test
     days), with 95 % intervals from resampling weeks (``forecast_anatomy.paired_bootstrap``)."""
     actual = fa.actual_long(panel)
-    names = sorted({m for a, b, _ in MODEL_PAIRS for m in (a, b)})
+    names = sorted({m for a, b, _ in pairs for m in (a, b)})
     frames = []
     for name in names:
         if name == "seasonal_naive":
@@ -419,7 +419,7 @@ def model_differences(panel) -> pd.DataFrame:
     sd = pd.concat(frames, ignore_index=True)
     sd = sd[sd["n"] >= fa.MIN_PERIODS]
     rows = []
-    for a, b, label in MODEL_PAIRS:
+    for a, b, label in pairs:
         if {a, b} <= set(sd["model"]):
             x = sd[sd["model"].isin([a, b])]
             both = x.groupby(["site_code", "day"])["model"].transform("nunique") == 2

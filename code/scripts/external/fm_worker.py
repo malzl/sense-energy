@@ -1,5 +1,4 @@
-"""Run TiRex-2 or T0-beta on a batch of contexts. Plain numpy + torch + the model package,
-so it runs inside the model's own environment (Python 3.11 venvs outside this project).
+"""Run a foundation model on a batch of contexts in its own Python environment.
 
 Input npz: contexts (N, L) float32, horizon, quantiles (Q,), optional covariates (N, F, L + H).
 Output npz: quantiles (N, H, K) and levels (K,).
@@ -100,9 +99,81 @@ def run_t0beta(
     return np.concatenate(out), np.asarray(levels, dtype=float)
 
 
+def load_new_model(name):
+    import torch
+
+    if name not in ("timestral", "t0gamma"):
+        raise ValueError(f"Unknown checkpoint {name}")
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if name == "timestral":
+        from timestral import TimestralForecaster
+
+        model = TimestralForecaster.from_pretrained(
+            "mistralai/Timestral-209M",
+            device=device,
+            revision="9874d252ab0aae16f7f7c999f98f98d6ad7d8365",
+        )
+    else:
+        from t0 import T0Forecaster
+
+        model = (
+            T0Forecaster.from_pretrained(
+                "theforecastingcompany/t0-gamma",
+                revision="fef67abad3eed4f227c7b536a6e8ee4e9ab1080d",
+            )
+            .eval()
+            .to(device)
+        )
+    return model
+
+
+def run_new_model(name, ctx, horizon, cov, batch_size, levels, model=None, past_cov=None):
+    import torch
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if model is None:
+        model = load_new_model(name)
+    levels = [round(float(q), 6) for q in levels]
+    outputs = []
+    with (
+        torch.inference_mode(),
+        torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"),
+    ):
+        for start in range(0, len(ctx), batch_size):
+            batch = slice(start, start + batch_size)
+            x = torch.as_tensor(ctx[batch], device=device)
+            c = None if cov is None else torch.as_tensor(cov[batch], device=device)
+            past = None if past_cov is None else torch.as_tensor(past_cov[batch], device=device)
+            if name == "timestral":
+                pred = model.forecast(
+                    x, prediction_length=horizon, known_covariates=c, past_covariates=past
+                )
+                q = torch.stack([pred.quantile(v)[:, 0] for v in levels], dim=-1)
+            elif past is not None:
+                from t0.data import TimeSeries, VariateType
+
+                padded = torch.nn.functional.pad(past, (0, horizon), value=float("nan"))
+                combined = padded if c is None else torch.cat([c, padded], dim=1)
+                series = TimeSeries.from_array(x, future_covariates=combined)
+                roles = series.variate_type[len(x) :].reshape(len(x), combined.shape[1], -1)
+                roles[:, -past.shape[1] :] = VariateType.HISTORICAL
+                q = model.predict(
+                    series, context_length=x.shape[1], horizon=horizon, quantile_levels=levels
+                ).quantiles
+            else:
+                q = model.predict(
+                    x, horizon=horizon, quantile_levels=levels, future_covariates=c
+                ).quantiles
+            if tuple(q.shape) != (len(x), horizon, len(levels)) or not torch.isfinite(q).all():
+                raise ValueError(f"Invalid {name} forecast")
+            outputs.append(q.float().cpu().numpy())
+    return np.concatenate(outputs), np.asarray(levels)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, choices=["tirex2", "t0beta"])
+    ap.add_argument("--model", required=True, choices=["tirex2", "t0beta", "timestral", "t0gamma"])
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--batch-size", type=int, default=64)
@@ -115,6 +186,8 @@ def main() -> None:
     t0 = time.time()
     if a.model == "tirex2":
         Q, levels = run_tirex2(ctx, horizon, cov, a.batch_size, a.bf16)
+    elif a.model in ("timestral", "t0gamma"):
+        Q, levels = run_new_model(a.model, ctx, horizon, cov, a.batch_size, data["quantiles"])
     else:
         Q, levels = run_t0beta(ctx, horizon, cov, a.batch_size, data["quantiles"], a.bf16)
     np.savez(a.output, quantiles=Q.astype("float32"), levels=levels)

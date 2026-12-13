@@ -1,0 +1,45 @@
+% Table 1, written by figures/table1.py from figures/fig2_scores (do not edit by hand).
+% Needs booktabs and array. '--' = forecast not (yet) available.
+\setlength{\tabcolsep}{2.1pt}% local to the enclosing table environment
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{51mm}rrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{WIS (\%) at a lead of} & \multicolumn{3}{c}{At a lead of one day} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+ & & & & & & \multicolumn{2}{c}{80\% interval} \\
+\cmidrule(l){7-8}
+Model & 1 day & 2 days & 7 days & 14 days & CRPS & coverage & width \\
+ & & & & & (\%) & (\%) & (kWh) \\
+\midrule
+\multicolumn{8}{@{}l}{\itshape Reference rules} \\
+Last reading & 27.6 & 30.0 & 26.9 & 27.9 & 32.7 & 63 & 48.9 \\
+Climatology & 17.7 & 17.7 & 17.9 & 18.1 & 20.8 & 55 & 35.9 \\
+Weekly persistence & 13.0 & 13.1 & 13.4 & 14.4 & 15.2 & 81 & 48.6 \\
+Weekly analogue & 11.6 & 11.6 & 11.9 & 13.3 & 13.5 & 79 & 45.2 \\
+\midrule
+\multicolumn{8}{@{}l}{\itshape Statistical models} \\
+Seasonal ARIMA & 12.8 & 13.0 & 13.4 & 14.4 & 14.9 & 81 & 47.0 \\
+LEAR & 9.9 & 10.6 & 11.6 & 12.6 & 11.6 & 78 & 28.7 \\
+Kernel density, holidays as weekdays & 9.7 & 10.1 & 11.0 & 11.7 & 11.7 & 83 & 39.1 \\
+Kernel density, holidays as Sundays & 9.5 & 9.9 & 10.8 & 11.5 & 11.4 & 81 & 37.6 \\
+\midrule
+\multicolumn{8}{@{}l}{\itshape Trained models} \\
+LightGBM, recent readings & 8.5 & 9.3 & 10.2 & 11.0 & 10.3 & 80 & 22.6 \\
+LightGBM, calendar variables & 8.1 & 8.9 & 10.0 & 10.8 & 9.8 & 79 & 19.7 \\
+LightGBM, 52 weeks of predictors & 8.1 & 8.8 & 9.9 & 10.6 & 9.7 & 78 & 20.9 \\
+LightGBM, 52 weeks of predictors, refitted every 28 days & 7.9 & 8.7 & 9.8 & 10.4 & 9.6 & 79 & 20.4 \\
+\midrule
+\multicolumn{8}{@{}l}{\itshape Pretrained models (meter history only)} \\
+Chronos-2, 672 half-hours & 8.2 & -- & -- & -- & 9.9 & 76 & 21.0 \\
+Chronos-2, 8,192 half-hours & 7.7 & -- & -- & -- & 9.3 & 77 & 18.2 \\
+Chronos-3 Base, 32,768 half-hours & 7.2 & -- & -- & -- & 8.7 & 84 & 22.2 \\
+Chronos-3 Large, 672 half-hours & 7.9 & -- & -- & -- & 9.4 & 86 & 24.3 \\
+Chronos-3 Large, 8,192 half-hours & 7.4 & -- & -- & -- & 8.9 & 84 & 22.7 \\
+Chronos-3 Large, 32,768 half-hours & 7.1 & 8.0 & 9.1 & 9.7 & 8.6 & 84 & 23.1 \\
+\midrule
+\multicolumn{8}{@{}l}{\itshape Difference in WIS between Chronos-3 Large and the following forecasts} \\
+LightGBM, 52 weeks of predictors, refitted every 28 days & \textminus{}0.8 & \textminus{}0.7 & \textminus{}0.7 & \textminus{}0.7 &  &  &  \\
+ & \footnotesize (\textminus{}1.0, \textminus{}0.7) & \footnotesize (\textminus{}0.9, \textminus{}0.6) & \footnotesize (\textminus{}0.8, \textminus{}0.5) & \footnotesize (\textminus{}0.9, \textminus{}0.5) &  &  &  \\
+Kernel density, holidays as Sundays & \textminus{}2.4 & \textminus{}2.0 & \textminus{}1.7 & \textminus{}1.8 &  &  &  \\
+ & \footnotesize (\textminus{}2.7, \textminus{}2.1) & \footnotesize (\textminus{}2.3, \textminus{}1.7) & \footnotesize (\textminus{}2.0, \textminus{}1.4) & \footnotesize (\textminus{}2.2, \textminus{}1.5) &  &  &  \\
+\bottomrule
+\end{tabular}

@@ -222,8 +222,8 @@ def by_step(f: pd.DataFrame, panel, plant: set[str]) -> pd.DataFrame:
     return per.groupby(["group", "model", "step"])["rate"].mean().rename("nmae_pct").reset_index()
 
 
-def correction(panel, config) -> dict[str, pd.DataFrame]:
-    f = correction_long(pd.read_parquet(CORRECTION_FILE))
+def correction(panel, config, forecast_path=None) -> dict[str, pd.DataFrame]:
+    f = correction_long(pd.read_parquet(forecast_path or CORRECTION_FILE))
     sd = site_days(f, panel, min_periods=44)
     plant = plant_sites(panel)
     big = fa.day_table(panel, test_start=str(config["test_start"]))[

@@ -1,0 +1,2203 @@
+{
+ "about": "Figure 2 and Table 1 numbers. Site-scaled WIS/CRPS in % of the site's training-period mean import (1 June 2023 to 30 March 2025), sites weighted equally; differences a - b in points (negative = a better); 95% intervals from 14-day block bootstrap (3,999 draws). Source: figures/fig2_scores (v2 scorer).",
+ "score_tables_written_utc": "2026-12-13 16:30",
+ "check_against_scores_csv": {
+  "source": "results/experiments/hospital_forecast_v2/scores/scores.csv",
+  "rows_compared": 57,
+  "max_abs_difference": {
+   "wis": 3.552713678800501e-15,
+   "crps": 3.552713678800501e-15,
+   "ae": 3.552713678800501e-15,
+   "bias": 8.881784197001252e-16,
+   "cover80": 7.105427357601002e-15,
+   "width80_kwh": 7.105427357601002e-15,
+   "wis_kwh": 1.7763568394002505e-15,
+   "slots": 0.0
+  },
+  "identical": true,
+  "not_in_scores_csv": [
+   "d02/chronos2_c672_none",
+   "d02/chronos2_c8192_none",
+   "d02/base_c32768_none",
+   "d02/large_c672_none",
+   "d02/large_c8192_none",
+   "d07/chronos2_c672_none",
+   "d07/chronos2_c8192_none",
+   "d07/base_c32768_none",
+   "d07/large_c672_none",
+   "d07/large_c8192_none",
+   "d14/chronos2_c672_none",
+   "d14/chronos2_c8192_none",
+   "d14/base_c32768_none",
+   "d14/large_c672_none",
+   "d14/large_c8192_none"
+  ],
+  "scores_csv_modified_utc": "2026-12-13 12:34"
+ },
+ "missing": {
+  "d01": [],
+  "d02": [],
+  "d07": [],
+  "d14": []
+ },
+ "files_not_used": {
+  "d01": [
+   "chronos2_c672_flag",
+   "chronos2_c8192_flag",
+   "large_c32768_flag",
+   "large_c32768_temp",
+   "large_c32768_tempclim",
+   "large_c672_flag",
+   "large_c8192_flag",
+   "lgb_long_temp",
+   "lgb_long_temp_refit",
+   "lgb_long_tempclim",
+   "lgb_long_tempclim_refit"
+  ],
+  "d02": [
+   "large_c32768_flag"
+  ],
+  "d07": [
+   "large_c32768_flag"
+  ],
+  "d14": [
+   "large_c32768_flag"
+  ]
+ },
+ "skipped_wrong_length": [],
+ "sample": {
+  "definition": "Every eligible test case (site-day) from 1 June 2025 to 8 May 2026 at each lead (own-origin eligibility: at least 269 of the 336 half-hours before the issue and one of the last 48 original); scored half-hours = original readings, clock-change days masked. Blocks = 14-day calendar blocks of target days for the bootstrap.",
+  "d01": {
+   "cases": 25377,
+   "slots": 1199016,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d02": {
+   "cases": 25386,
+   "slots": 1198712,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d07": {
+   "cases": 25430,
+   "slots": 1197815,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  },
+  "d14": {
+   "cases": 25474,
+   "slots": 1197453,
+   "sites": 77,
+   "days": 340,
+   "first_day": "2025-06-01",
+   "last_day": "2026-05-08",
+   "blocks": 25
+  }
+ },
+ "panel_a_example": {
+  "definition": "Example fan: Chronos-3 Large, 32,768 half-hours, no covariates, lead 1. Site = the inpatient site whose test-year site-scaled WIS is closest to the median of the inpatient sites; week = first Monday-Sunday week from 1 October 2025 with no bank holiday or clock change and all 336 half-hours original at that site.",
+  "site_index": 46,
+  "inpatient_sites": 37,
+  "site_wis_pct": 6.5,
+  "inpatient_median_wis_pct": 6.5,
+  "inpatient_wis_range_pct": [
+   1.31,
+   28.67
+  ],
+  "week": [
+   "2025-10-06",
+   "2025-10-12"
+  ],
+  "half_hours": 336,
+  "week_inside_80_pct": 93.45,
+  "week_inside_50_pct": 64.88,
+  "week_observed_kwh_range": [
+   9.8,
+   19.2
+  ]
+ },
+ "panel_b_and_table_ladder": {
+  "definition": "Site-scaled WIS (%) of every model at each lead; skill_vs_weekly_persistence = 1 - WIS / WIS of weekly persistence at the same lead (identical cases), in %. Keys are display names (pretrained models with history in half-hours).",
+  "wis": {
+   "Last reading": {
+    "d01": 27.59,
+    "d02": 30.02,
+    "d07": 26.95,
+    "d14": 27.91
+   },
+   "Climatology": {
+    "d01": 17.71,
+    "d02": 17.74,
+    "d07": 17.94,
+    "d14": 18.1
+   },
+   "Weekly persistence": {
+    "d01": 13.03,
+    "d02": 13.06,
+    "d07": 13.4,
+    "d14": 14.4
+   },
+   "Weekly analogue": {
+    "d01": 11.55,
+    "d02": 11.59,
+    "d07": 11.91,
+    "d14": 13.35
+   },
+   "Seasonal ARIMA": {
+    "d01": 12.78,
+    "d02": 13.05,
+    "d07": 13.41,
+    "d14": 14.39
+   },
+   "LEAR": {
+    "d01": 9.88,
+    "d02": 10.63,
+    "d07": 11.65,
+    "d14": 12.62
+   },
+   "Kernel density, without holiday class": {
+    "d01": 9.72,
+    "d02": 10.15,
+    "d07": 11.04,
+    "d14": 11.74
+   },
+   "Kernel density, with holiday class": {
+    "d01": 9.51,
+    "d02": 9.94,
+    "d07": 10.81,
+    "d14": 11.53
+   },
+   "LightGBM, recent readings": {
+    "d01": 8.52,
+    "d02": 9.28,
+    "d07": 10.24,
+    "d14": 11.02
+   },
+   "LightGBM, calendar features": {
+    "d01": 8.11,
+    "d02": 8.89,
+    "d07": 10.0,
+    "d14": 10.79
+   },
+   "LightGBM, long-history features": {
+    "d01": 8.07,
+    "d02": 8.83,
+    "d07": 9.92,
+    "d14": 10.63
+   },
+   "LightGBM, long-history features, refitted every 28 days": {
+    "d01": 7.94,
+    "d02": 8.71,
+    "d07": 9.76,
+    "d14": 10.42
+   },
+   "Chronos-2, 672 half-hours": {
+    "d01": 8.22,
+    "d02": 9.26,
+    "d07": 10.59,
+    "d14": 11.68
+   },
+   "Chronos-2, 8,192 half-hours": {
+    "d01": 7.72,
+    "d02": 8.66,
+    "d07": 10.18,
+    "d14": 11.21
+   },
+   "Chronos-3 Base, 32,768 half-hours": {
+    "d01": 7.17,
+    "d02": 7.98,
+    "d07": 9.1,
+    "d14": 9.69
+   },
+   "Chronos-3 Large, 672 half-hours": {
+    "d01": 7.91,
+    "d02": 9.0,
+    "d07": 11.29,
+    "d14": 13.33
+   },
+   "Chronos-3 Large, 8,192 half-hours": {
+    "d01": 7.44,
+    "d02": 8.32,
+    "d07": 9.66,
+    "d14": 10.56
+   },
+   "Chronos-3 Large, 32,768 half-hours": {
+    "d01": 7.13,
+    "d02": 7.97,
+    "d07": 9.11,
+    "d14": 9.7
+   }
+  },
+  "skill_vs_weekly_persistence_pct": {
+   "Last reading": {
+    "d01": -111.79,
+    "d02": -129.8,
+    "d07": -101.15,
+    "d14": -93.77
+   },
+   "Climatology": {
+    "d01": -35.95,
+    "d02": -35.78,
+    "d07": -33.95,
+    "d14": -25.69
+   },
+   "Weekly persistence": {
+    "d01": 0.0,
+    "d02": 0.0,
+    "d07": 0.0,
+    "d14": 0.0
+   },
+   "Weekly analogue": {
+    "d01": 11.31,
+    "d02": 11.25,
+    "d07": 11.08,
+    "d14": 7.33
+   },
+   "Seasonal ARIMA": {
+    "d01": 1.92,
+    "d02": 0.11,
+    "d07": -0.12,
+    "d14": 0.05
+   },
+   "LEAR": {
+    "d01": 24.15,
+    "d02": 18.66,
+    "d07": 13.06,
+    "d14": 12.37
+   },
+   "Kernel density, without holiday class": {
+    "d01": 25.39,
+    "d02": 22.32,
+    "d07": 17.57,
+    "d14": 18.49
+   },
+   "Kernel density, with holiday class": {
+    "d01": 26.99,
+    "d02": 23.94,
+    "d07": 19.34,
+    "d14": 19.94
+   },
+   "LightGBM, recent readings": {
+    "d01": 34.59,
+    "d02": 28.99,
+    "d07": 23.58,
+    "d14": 23.45
+   },
+   "LightGBM, calendar features": {
+    "d01": 37.77,
+    "d02": 31.95,
+    "d07": 25.33,
+    "d14": 25.07
+   },
+   "LightGBM, long-history features": {
+    "d01": 38.03,
+    "d02": 32.44,
+    "d07": 25.93,
+    "d14": 26.22
+   },
+   "LightGBM, long-history features, refitted every 28 days": {
+    "d01": 39.04,
+    "d02": 33.29,
+    "d07": 27.14,
+    "d14": 27.65
+   },
+   "Chronos-2, 672 half-hours": {
+    "d01": 36.87,
+    "d02": 29.12,
+    "d07": 20.95,
+    "d14": 18.87
+   },
+   "Chronos-2, 8,192 half-hours": {
+    "d01": 40.74,
+    "d02": 33.74,
+    "d07": 24.04,
+    "d14": 22.17
+   },
+   "Chronos-3 Base, 32,768 half-hours": {
+    "d01": 44.99,
+    "d02": 38.94,
+    "d07": 32.04,
+    "d14": 32.71
+   },
+   "Chronos-3 Large, 672 half-hours": {
+    "d01": 39.32,
+    "d02": 31.11,
+    "d07": 15.73,
+    "d14": 7.43
+   },
+   "Chronos-3 Large, 8,192 half-hours": {
+    "d01": 42.92,
+    "d02": 36.3,
+    "d07": 27.88,
+    "d14": 26.66
+   },
+   "Chronos-3 Large, 32,768 half-hours": {
+    "d01": 45.24,
+    "d02": 39.03,
+    "d07": 32.0,
+    "d14": 32.66
+   }
+  },
+  "change_lead1_to_lead14": {
+   "Last reading": 0.31,
+   "Climatology": 0.39,
+   "Weekly persistence": 1.37,
+   "Weekly analogue": 1.79,
+   "Seasonal ARIMA": 1.62,
+   "LEAR": 2.74,
+   "Kernel density, without holiday class": 2.02,
+   "Kernel density, with holiday class": 2.02,
+   "LightGBM, recent readings": 2.5,
+   "LightGBM, calendar features": 2.68,
+   "LightGBM, long-history features": 2.55,
+   "LightGBM, long-history features, refitted every 28 days": 2.48,
+   "Chronos-2, 672 half-hours": 3.46,
+   "Chronos-2, 8,192 half-hours": 3.49,
+   "Chronos-3 Base, 32,768 half-hours": 2.52,
+   "Chronos-3 Large, 672 half-hours": 5.43,
+   "Chronos-3 Large, 8,192 half-hours": 3.13,
+   "Chronos-3 Large, 32,768 half-hours": 2.56
+  },
+  "lead1_secondary": {
+   "Last reading": {
+    "crps_pct": 32.73,
+    "mae_median_pct": 41.87,
+    "bias_median_pct": 16.44,
+    "cover80_pct": 62.61,
+    "width80_kwh": 48.92,
+    "wis_kwh": 13.444,
+    "wis_trust_equal_pct": 29.67
+   },
+   "Climatology": {
+    "crps_pct": 20.78,
+    "mae_median_pct": 26.62,
+    "bias_median_pct": 2.78,
+    "cover80_pct": 55.48,
+    "width80_kwh": 35.87,
+    "wis_kwh": 12.061,
+    "wis_trust_equal_pct": 18.17
+   },
+   "Weekly persistence": {
+    "crps_pct": 15.15,
+    "mae_median_pct": 19.05,
+    "bias_median_pct": -0.06,
+    "cover80_pct": 80.52,
+    "width80_kwh": 48.56,
+    "wis_kwh": 9.72,
+    "wis_trust_equal_pct": 13.72
+   },
+   "Weekly analogue": {
+    "crps_pct": 13.52,
+    "mae_median_pct": 17.24,
+    "bias_median_pct": -0.02,
+    "cover80_pct": 78.82,
+    "width80_kwh": 45.23,
+    "wis_kwh": 8.691,
+    "wis_trust_equal_pct": 12.23
+   },
+   "Seasonal ARIMA": {
+    "crps_pct": 14.89,
+    "mae_median_pct": 18.8,
+    "bias_median_pct": -0.04,
+    "cover80_pct": 80.81,
+    "width80_kwh": 46.97,
+    "wis_kwh": 9.166,
+    "wis_trust_equal_pct": 13.37
+   },
+   "LEAR": {
+    "crps_pct": 11.61,
+    "mae_median_pct": 15.0,
+    "bias_median_pct": -1.13,
+    "cover80_pct": 78.09,
+    "width80_kwh": 28.66,
+    "wis_kwh": 6.613,
+    "wis_trust_equal_pct": 10.41
+   },
+   "Kernel density, without holiday class": {
+    "crps_pct": 11.65,
+    "mae_median_pct": 15.59,
+    "bias_median_pct": -1.37,
+    "cover80_pct": 83.09,
+    "width80_kwh": 39.08,
+    "wis_kwh": 7.278,
+    "wis_trust_equal_pct": 10.09
+   },
+   "Kernel density, with holiday class": {
+    "crps_pct": 11.42,
+    "mae_median_pct": 15.33,
+    "bias_median_pct": -1.52,
+    "cover80_pct": 80.57,
+    "width80_kwh": 37.65,
+    "wis_kwh": 7.175,
+    "wis_trust_equal_pct": 9.84
+   },
+   "LightGBM, recent readings": {
+    "crps_pct": 10.27,
+    "mae_median_pct": 13.87,
+    "bias_median_pct": -1.88,
+    "cover80_pct": 79.62,
+    "width80_kwh": 22.61,
+    "wis_kwh": 5.133,
+    "wis_trust_equal_pct": 8.78
+   },
+   "LightGBM, calendar features": {
+    "crps_pct": 9.76,
+    "mae_median_pct": 13.2,
+    "bias_median_pct": -1.88,
+    "cover80_pct": 78.51,
+    "width80_kwh": 19.74,
+    "wis_kwh": 4.879,
+    "wis_trust_equal_pct": 8.31
+   },
+   "LightGBM, long-history features": {
+    "crps_pct": 9.73,
+    "mae_median_pct": 13.18,
+    "bias_median_pct": -2.25,
+    "cover80_pct": 78.31,
+    "width80_kwh": 20.92,
+    "wis_kwh": 4.973,
+    "wis_trust_equal_pct": 8.34
+   },
+   "LightGBM, long-history features, refitted every 28 days": {
+    "crps_pct": 9.58,
+    "mae_median_pct": 13.0,
+    "bias_median_pct": -2.41,
+    "cover80_pct": 78.71,
+    "width80_kwh": 20.35,
+    "wis_kwh": 4.816,
+    "wis_trust_equal_pct": 8.16
+   },
+   "Chronos-2, 672 half-hours": {
+    "crps_pct": 9.92,
+    "mae_median_pct": 13.46,
+    "bias_median_pct": -2.24,
+    "cover80_pct": 76.47,
+    "width80_kwh": 20.97,
+    "wis_kwh": 4.868,
+    "wis_trust_equal_pct": 8.5
+   },
+   "Chronos-2, 8,192 half-hours": {
+    "crps_pct": 9.32,
+    "mae_median_pct": 12.65,
+    "bias_median_pct": -2.13,
+    "cover80_pct": 77.46,
+    "width80_kwh": 18.24,
+    "wis_kwh": 4.58,
+    "wis_trust_equal_pct": 7.99
+   },
+   "Chronos-3 Base, 32,768 half-hours": {
+    "crps_pct": 8.65,
+    "mae_median_pct": 11.83,
+    "bias_median_pct": -2.15,
+    "cover80_pct": 83.87,
+    "width80_kwh": 22.23,
+    "wis_kwh": 4.18,
+    "wis_trust_equal_pct": 7.33
+   },
+   "Chronos-3 Large, 672 half-hours": {
+    "crps_pct": 9.44,
+    "mae_median_pct": 12.78,
+    "bias_median_pct": -1.99,
+    "cover80_pct": 86.37,
+    "width80_kwh": 24.29,
+    "wis_kwh": 4.553,
+    "wis_trust_equal_pct": 8.11
+   },
+   "Chronos-3 Large, 8,192 half-hours": {
+    "crps_pct": 8.92,
+    "mae_median_pct": 12.12,
+    "bias_median_pct": -2.1,
+    "cover80_pct": 84.06,
+    "width80_kwh": 22.74,
+    "wis_kwh": 4.285,
+    "wis_trust_equal_pct": 7.68
+   },
+   "Chronos-3 Large, 32,768 half-hours": {
+    "crps_pct": 8.6,
+    "mae_median_pct": 11.75,
+    "bias_median_pct": -2.05,
+    "cover80_pct": 84.21,
+    "width80_kwh": 23.11,
+    "wis_kwh": 4.172,
+    "wis_trust_equal_pct": 7.3
+   }
+  }
+ },
+ "large_minus_each_model": {
+  "definition": "Chronos-3 Large (32,768 half-hours, no covariates) minus each model, site-scaled WIS points, equal-site mean on identical half-hours; sites_better = sites whose own mean difference is negative.",
+  "Last reading": {
+   "d01": {
+    "change": -20.458,
+    "ci95": [
+     -21.256,
+     -19.636
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -22.056,
+    "ci95": [
+     -22.927,
+     -21.174
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -17.838,
+    "ci95": [
+     -18.642,
+     -17.073
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -18.208,
+    "ci95": [
+     -19.204,
+     -17.258
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Climatology": {
+   "d01": {
+    "change": -10.578,
+    "ci95": [
+     -11.24,
+     -9.985
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -9.773,
+    "ci95": [
+     -10.411,
+     -9.176
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -8.835,
+    "ci95": [
+     -9.447,
+     -8.255
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -8.403,
+    "ci95": [
+     -9.055,
+     -7.783
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Weekly persistence": {
+   "d01": {
+    "change": -5.894,
+    "ci95": [
+     -6.408,
+     -5.442
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -5.099,
+    "ci95": [
+     -5.538,
+     -4.713
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -4.287,
+    "ci95": [
+     -4.66,
+     -3.948
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -4.703,
+    "ci95": [
+     -5.256,
+     -4.252
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Weekly analogue": {
+   "d01": {
+    "change": -4.42,
+    "ci95": [
+     -4.877,
+     -4.03
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -3.629,
+    "ci95": [
+     -4.002,
+     -3.307
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -2.804,
+    "ci95": [
+     -3.068,
+     -2.562
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -3.648,
+    "ci95": [
+     -4.062,
+     -3.295
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Seasonal ARIMA": {
+   "d01": {
+    "change": -5.644,
+    "ci95": [
+     -6.127,
+     -5.215
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -5.084,
+    "ci95": [
+     -5.521,
+     -4.701
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -4.303,
+    "ci95": [
+     -4.636,
+     -3.986
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -4.696,
+    "ci95": [
+     -5.235,
+     -4.239
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "LEAR": {
+   "d01": {
+    "change": -2.749,
+    "ci95": [
+     -3.04,
+     -2.516
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -2.661,
+    "ci95": [
+     -2.935,
+     -2.434
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -2.538,
+    "ci95": [
+     -2.807,
+     -2.3
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -2.922,
+    "ci95": [
+     -3.212,
+     -2.617
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Kernel density, without holiday class": {
+   "d01": {
+    "change": -2.587,
+    "ci95": [
+     -2.941,
+     -2.278
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -2.183,
+    "ci95": [
+     -2.516,
+     -1.885
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -1.934,
+    "ci95": [
+     -2.28,
+     -1.64
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -2.04,
+    "ci95": [
+     -2.418,
+     -1.718
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Kernel density, with holiday class": {
+   "d01": {
+    "change": -2.378,
+    "ci95": [
+     -2.691,
+     -2.087
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -1.971,
+    "ci95": [
+     -2.264,
+     -1.704
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -1.697,
+    "ci95": [
+     -2.033,
+     -1.4
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -1.831,
+    "ci95": [
+     -2.217,
+     -1.485
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "LightGBM, recent readings": {
+   "d01": {
+    "change": -1.388,
+    "ci95": [
+     -1.581,
+     -1.234
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -1.312,
+    "ci95": [
+     -1.521,
+     -1.133
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -1.128,
+    "ci95": [
+     -1.334,
+     -0.937
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -1.326,
+    "ci95": [
+     -1.565,
+     -1.094
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "LightGBM, calendar features": {
+   "d01": {
+    "change": -0.973,
+    "ci95": [
+     -1.119,
+     -0.849
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.924,
+    "ci95": [
+     -1.095,
+     -0.779
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -0.894,
+    "ci95": [
+     -1.115,
+     -0.693
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -1.093,
+    "ci95": [
+     -1.351,
+     -0.85
+    ],
+    "sites_better": 73,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "LightGBM, long-history features": {
+   "d01": {
+    "change": -0.939,
+    "ci95": [
+     -1.083,
+     -0.815
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.861,
+    "ci95": [
+     -1.013,
+     -0.732
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -0.814,
+    "ci95": [
+     -0.98,
+     -0.665
+    ],
+    "sites_better": 73,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -0.927,
+    "ci95": [
+     -1.105,
+     -0.769
+    ],
+    "sites_better": 70,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "LightGBM, long-history features, refitted every 28 days": {
+   "d01": {
+    "change": -0.808,
+    "ci95": [
+     -0.952,
+     -0.678
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.75,
+    "ci95": [
+     -0.913,
+     -0.605
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -0.652,
+    "ci95": [
+     -0.829,
+     -0.486
+    ],
+    "sites_better": 71,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -0.72,
+    "ci95": [
+     -0.919,
+     -0.547
+    ],
+    "sites_better": 69,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Chronos-2, 672 half-hours": {
+   "d01": {
+    "change": -1.09,
+    "ci95": [
+     -1.335,
+     -0.917
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -1.295,
+    "ci95": [
+     -1.524,
+     -1.095
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -1.481,
+    "ci95": [
+     -1.819,
+     -1.184
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -1.986,
+    "ci95": [
+     -2.433,
+     -1.612
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Chronos-2, 8,192 half-hours": {
+   "d01": {
+    "change": -0.587,
+    "ci95": [
+     -0.778,
+     -0.444
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.691,
+    "ci95": [
+     -0.858,
+     -0.546
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -1.067,
+    "ci95": [
+     -1.289,
+     -0.853
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -1.51,
+    "ci95": [
+     -1.77,
+     -1.265
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Chronos-3 Base, 32,768 half-hours": {
+   "d01": {
+    "change": -0.033,
+    "ci95": [
+     -0.071,
+     -0.004
+    ],
+    "sites_better": 56,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.012,
+    "ci95": [
+     -0.033,
+     0.008
+    ],
+    "sites_better": 47,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": 0.005,
+    "ci95": [
+     -0.043,
+     0.054
+    ],
+    "sites_better": 43,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": 0.008,
+    "ci95": [
+     -0.064,
+     0.085
+    ],
+    "sites_better": 39,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Chronos-3 Large, 672 half-hours": {
+   "d01": {
+    "change": -0.772,
+    "ci95": [
+     -0.967,
+     -0.634
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -1.034,
+    "ci95": [
+     -1.218,
+     -0.893
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -2.18,
+    "ci95": [
+     -2.426,
+     -1.965
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -3.633,
+    "ci95": [
+     -4.071,
+     -3.248
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  },
+  "Chronos-3 Large, 8,192 half-hours": {
+   "d01": {
+    "change": -0.302,
+    "ci95": [
+     -0.445,
+     -0.188
+    ],
+    "sites_better": 74,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d02": {
+    "change": -0.357,
+    "ci95": [
+     -0.498,
+     -0.239
+    ],
+    "sites_better": 74,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d07": {
+    "change": -0.552,
+    "ci95": [
+     -0.706,
+     -0.408
+    ],
+    "sites_better": 74,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "d14": {
+    "change": -0.863,
+    "ci95": [
+     -1.065,
+     -0.683
+    ],
+    "sites_better": 72,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  }
+ },
+ "panel_c_history": {
+  "definition": "Lead 1. WIS (%) by history read at the issue (half-hours); contrasts a - b in WIS points with 95% intervals. Comparators drawn at the history their inputs span: weekly analogue 2,688 (8 weeks), LightGBM long-history 17,472 (52 weeks).",
+  "wis": {
+   "Chronos-3 Large, 672 half-hours": 7.91,
+   "Chronos-3 Large, 8,192 half-hours": 7.44,
+   "Chronos-3 Large, 32,768 half-hours": 7.13,
+   "Chronos-3 Base, 32,768 half-hours": 7.17,
+   "Chronos-2, 672 half-hours": 8.22,
+   "Chronos-2, 8,192 half-hours": 7.72
+  },
+  "comparators_wis": {
+   "Weekly analogue": 11.55,
+   "LightGBM, long-history features": 8.07
+  },
+  "contrasts": {
+   "Chronos-3 Large, 32,768 half-hours minus Chronos-3 Large, 8,192 half-hours": {
+    "change": -0.302,
+    "ci95": [
+     -0.445,
+     -0.188
+    ],
+    "sites_better": 74,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 8,192 half-hours minus Chronos-3 Large, 672 half-hours": {
+    "change": -0.47,
+    "ci95": [
+     -0.551,
+     -0.398
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 32,768 half-hours minus Chronos-3 Large, 672 half-hours": {
+    "change": -0.772,
+    "ci95": [
+     -0.967,
+     -0.634
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 32,768 half-hours minus Chronos-3 Base, 32,768 half-hours": {
+    "change": -0.033,
+    "ci95": [
+     -0.071,
+     -0.004
+    ],
+    "sites_better": 56,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 8,192 half-hours minus Chronos-2, 8,192 half-hours": {
+    "change": -0.285,
+    "ci95": [
+     -0.355,
+     -0.222
+    ],
+    "sites_better": 75,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 672 half-hours minus Chronos-2, 672 half-hours": {
+    "change": -0.318,
+    "ci95": [
+     -0.381,
+     -0.259
+    ],
+    "sites_better": 65,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-2, 8,192 half-hours minus Chronos-2, 672 half-hours": {
+    "change": -0.503,
+    "ci95": [
+     -0.598,
+     -0.403
+    ],
+    "sites_better": 76,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 8,192 half-hours minus LightGBM, long-history features": {
+    "change": -0.637,
+    "ci95": [
+     -0.78,
+     -0.481
+    ],
+    "sites_better": 71,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Large, 672 half-hours minus LightGBM, long-history features": {
+    "change": -0.167,
+    "ci95": [
+     -0.326,
+     0.005
+    ],
+    "sites_better": 45,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-3 Base, 32,768 half-hours minus LightGBM, long-history features": {
+    "change": -0.907,
+    "ci95": [
+     -1.032,
+     -0.793
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "Chronos-2, 8,192 half-hours minus LightGBM, long-history features": {
+    "change": -0.352,
+    "ci95": [
+     -0.518,
+     -0.17
+    ],
+    "sites_better": 58,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   }
+  }
+ },
+ "panel_d_sites": {
+  "definition": "Per site: Chronos-3 Large (32,768) minus LightGBM with long-history features, mean site-scaled WIS difference (points); 95% per-site interval from the same 14-day block bootstrap draws applied to the site's own blocks. Negative = Chronos-3 Large better.",
+  "d01": {
+   "equal_site_mean": {
+    "change": -0.939,
+    "ci95": [
+     -1.083,
+     -0.815
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "sites": 77,
+   "sites_better": 77,
+   "sites_interval_below_zero": 71,
+   "sites_interval_above_zero": 0,
+   "median": -0.62,
+   "range": [
+    -5.42,
+    -0.12
+   ],
+   "by_group": {
+    "inpatient": {
+     "sites": 37,
+     "sites_better": 37,
+     "median": -0.67,
+     "mean": -1.1
+    },
+    "non-inpatient": {
+     "sites": 40,
+     "sites_better": 40,
+     "median": -0.6,
+     "mean": -0.79
+    }
+   },
+   "three_largest_gains_site_index": [
+    73,
+    75,
+    74
+   ]
+  },
+  "d02": {
+   "equal_site_mean": {
+    "change": -0.861,
+    "ci95": [
+     -1.013,
+     -0.732
+    ],
+    "sites_better": 77,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "sites": 77,
+   "sites_better": 77,
+   "sites_interval_below_zero": 66,
+   "sites_interval_above_zero": 0,
+   "median": -0.5,
+   "range": [
+    -5.6,
+    -0.06
+   ],
+   "by_group": {
+    "inpatient": {
+     "sites": 37,
+     "sites_better": 37,
+     "median": -0.5,
+     "mean": -1.01
+    },
+    "non-inpatient": {
+     "sites": 40,
+     "sites_better": 40,
+     "median": -0.49,
+     "mean": -0.73
+    }
+   },
+   "three_largest_gains_site_index": [
+    75,
+    73,
+    74
+   ]
+  },
+  "d07": {
+   "equal_site_mean": {
+    "change": -0.814,
+    "ci95": [
+     -0.98,
+     -0.665
+    ],
+    "sites_better": 73,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "sites": 77,
+   "sites_better": 73,
+   "sites_interval_below_zero": 52,
+   "sites_interval_above_zero": 0,
+   "median": -0.45,
+   "range": [
+    -7.34,
+    0.3
+   ],
+   "by_group": {
+    "inpatient": {
+     "sites": 37,
+     "sites_better": 37,
+     "median": -0.49,
+     "mean": -1.01
+    },
+    "non-inpatient": {
+     "sites": 40,
+     "sites_better": 36,
+     "median": -0.45,
+     "mean": -0.63
+    }
+   },
+   "three_largest_gains_site_index": [
+    75,
+    73,
+    12
+   ]
+  },
+  "d14": {
+   "equal_site_mean": {
+    "change": -0.927,
+    "ci95": [
+     -1.105,
+     -0.769
+    ],
+    "sites_better": 70,
+    "sites": 77,
+    "blocks": 25,
+    "draws": 3999
+   },
+   "sites": 77,
+   "sites_better": 70,
+   "sites_interval_below_zero": 49,
+   "sites_interval_above_zero": 1,
+   "median": -0.56,
+   "range": [
+    -10.03,
+    0.7
+   ],
+   "by_group": {
+    "inpatient": {
+     "sites": 37,
+     "sites_better": 34,
+     "median": -0.75,
+     "mean": -1.16
+    },
+    "non-inpatient": {
+     "sites": 40,
+     "sites_better": 36,
+     "median": -0.53,
+     "mean": -0.71
+    }
+   },
+   "three_largest_gains_site_index": [
+    75,
+    73,
+    12
+   ]
+  },
+  "note": "The anonymous index orders sites by pre-test mean import (77 = largest)."
+ },
+ "panel_e_reliability": {
+  "definition": "Lead 1, pooled over 1,199,016 scored half-hours: share (%) of outcomes at or below each quantile; deviation = share - level (points; positive = quantile too high). central90 = share below q0.95 - share below q0.05; cover80 = the scorer's coverage.",
+  "Last reading": {
+   "deviation_by_level": {
+    "0.05": 17.41,
+    "0.10": 18.8,
+    "0.20": 19.57,
+    "0.25": 19.08,
+    "0.30": 18.2,
+    "0.40": 16.36,
+    "0.50": 16.31,
+    "0.60": 13.12,
+    "0.70": 9.56,
+    "0.75": 7.42,
+    "0.80": 5.15,
+    "0.90": 1.19,
+    "0.95": -0.46
+   },
+   "share_below_q05": 22.41,
+   "share_below_q95": 94.54,
+   "central90_pct": 72.13,
+   "cover80_pct": 62.61,
+   "max_abs_deviation": 19.57,
+   "interval_halfwidth_range": [
+    0.89,
+    1.95
+   ]
+  },
+  "Climatology": {
+   "deviation_by_level": {
+    "0.05": 16.94,
+    "0.10": 19.02,
+    "0.20": 18.17,
+    "0.25": 17.1,
+    "0.30": 15.67,
+    "0.40": 12.59,
+    "0.50": 9.75,
+    "0.60": 5.7,
+    "0.70": 1.39,
+    "0.75": -0.65,
+    "0.80": -2.34,
+    "0.90": -5.49,
+    "0.95": -5.9
+   },
+   "share_below_q05": 21.94,
+   "share_below_q95": 89.1,
+   "central90_pct": 67.16,
+   "cover80_pct": 55.48,
+   "max_abs_deviation": 19.02,
+   "interval_halfwidth_range": [
+    2.52,
+    6.29
+   ]
+  },
+  "Weekly persistence": {
+   "deviation_by_level": {
+    "0.05": 0.3,
+    "0.10": 0.19,
+    "0.20": -0.71,
+    "0.25": -0.81,
+    "0.30": -0.33,
+    "0.40": 1.23,
+    "0.50": 4.09,
+    "0.60": 1.89,
+    "0.70": 1.2,
+    "0.75": 1.01,
+    "0.80": 0.69,
+    "0.90": -0.17,
+    "0.95": -0.57
+   },
+   "share_below_q05": 5.3,
+   "share_below_q95": 94.43,
+   "central90_pct": 89.13,
+   "cover80_pct": 80.52,
+   "max_abs_deviation": 4.09,
+   "interval_halfwidth_range": [
+    0.64,
+    2.34
+   ]
+  },
+  "Weekly analogue": {
+   "deviation_by_level": {
+    "0.05": 1.14,
+    "0.10": 0.78,
+    "0.20": 0.3,
+    "0.25": 0.31,
+    "0.30": 0.61,
+    "0.40": 1.66,
+    "0.50": 3.87,
+    "0.60": 3.87,
+    "0.70": 2.41,
+    "0.75": 1.67,
+    "0.80": 0.82,
+    "0.90": -0.72,
+    "0.95": -1.28
+   },
+   "share_below_q05": 6.14,
+   "share_below_q95": 93.72,
+   "central90_pct": 87.58,
+   "cover80_pct": 78.82,
+   "max_abs_deviation": 3.87,
+   "interval_halfwidth_range": [
+    0.83,
+    3.41
+   ]
+  },
+  "Seasonal ARIMA": {
+   "deviation_by_level": {
+    "0.05": 0.15,
+    "0.10": -0.18,
+    "0.20": -1.05,
+    "0.25": -1.34,
+    "0.30": -1.11,
+    "0.40": -0.57,
+    "0.50": 1.48,
+    "0.60": 1.21,
+    "0.70": 1.32,
+    "0.75": 1.14,
+    "0.80": 0.95,
+    "0.90": -0.02,
+    "0.95": -0.41
+   },
+   "share_below_q05": 5.15,
+   "share_below_q95": 94.59,
+   "central90_pct": 89.44,
+   "cover80_pct": 80.81,
+   "max_abs_deviation": 1.48,
+   "interval_halfwidth_range": [
+    0.6,
+    2.16
+   ]
+  },
+  "LEAR": {
+   "deviation_by_level": {
+    "0.05": 1.32,
+    "0.10": 1.75,
+    "0.20": 2.49,
+    "0.25": 2.76,
+    "0.30": 3.21,
+    "0.40": 4.07,
+    "0.50": 5.15,
+    "0.60": 4.77,
+    "0.70": 3.25,
+    "0.75": 2.35,
+    "0.80": 1.46,
+    "0.90": -0.16,
+    "0.95": -0.86
+   },
+   "share_below_q05": 6.32,
+   "share_below_q95": 94.14,
+   "central90_pct": 87.82,
+   "cover80_pct": 78.09,
+   "max_abs_deviation": 5.15,
+   "interval_halfwidth_range": [
+    0.88,
+    2.79
+   ]
+  },
+  "Kernel density, without holiday class": {
+   "deviation_by_level": {
+    "0.05": -0.56,
+    "0.10": -1.76,
+    "0.20": -3.28,
+    "0.25": -3.41,
+    "0.30": -3.22,
+    "0.40": -1.96,
+    "0.50": 0.02,
+    "0.60": 1.94,
+    "0.70": 2.94,
+    "0.75": 2.99,
+    "0.80": 2.79,
+    "0.90": 1.33,
+    "0.95": 0.21
+   },
+   "share_below_q05": 4.44,
+   "share_below_q95": 95.21,
+   "central90_pct": 90.78,
+   "cover80_pct": 83.09,
+   "max_abs_deviation": 3.41,
+   "interval_halfwidth_range": [
+    0.47,
+    2.21
+   ]
+  },
+  "Kernel density, with holiday class": {
+   "deviation_by_level": {
+    "0.05": 0.27,
+    "0.10": -0.59,
+    "0.20": -1.65,
+    "0.25": -1.78,
+    "0.30": -1.7,
+    "0.40": -1.04,
+    "0.50": -0.02,
+    "0.60": 0.93,
+    "0.70": 1.4,
+    "0.75": 1.34,
+    "0.80": 1.12,
+    "0.90": -0.02,
+    "0.95": -0.76
+   },
+   "share_below_q05": 5.27,
+   "share_below_q95": 94.24,
+   "central90_pct": 88.97,
+   "cover80_pct": 80.57,
+   "max_abs_deviation": 1.78,
+   "interval_halfwidth_range": [
+    0.56,
+    2.38
+   ]
+  },
+  "LightGBM, recent readings": {
+   "deviation_by_level": {
+    "0.05": 0.26,
+    "0.10": 0.1,
+    "0.20": -0.91,
+    "0.25": 0.47,
+    "0.30": 0.16,
+    "0.40": 0.14,
+    "0.50": 0.56,
+    "0.60": 2.03,
+    "0.70": 1.34,
+    "0.75": 0.19,
+    "0.80": 1.72,
+    "0.90": -0.28,
+    "0.95": -0.45
+   },
+   "share_below_q05": 5.26,
+   "share_below_q95": 94.55,
+   "central90_pct": 89.29,
+   "cover80_pct": 79.62,
+   "max_abs_deviation": 2.03,
+   "interval_halfwidth_range": [
+    0.57,
+    2.17
+   ]
+  },
+  "LightGBM, calendar features": {
+   "deviation_by_level": {
+    "0.05": 0.58,
+    "0.10": 0.98,
+    "0.20": -0.21,
+    "0.25": 0.81,
+    "0.30": 0.44,
+    "0.40": 0.36,
+    "0.50": 0.57,
+    "0.60": 2.03,
+    "0.70": 1.27,
+    "0.75": 0.1,
+    "0.80": 1.56,
+    "0.90": -0.51,
+    "0.95": -0.35
+   },
+   "share_below_q05": 5.58,
+   "share_below_q95": 94.65,
+   "central90_pct": 89.08,
+   "cover80_pct": 78.51,
+   "max_abs_deviation": 2.03,
+   "interval_halfwidth_range": [
+    0.5,
+    1.96
+   ]
+  },
+  "LightGBM, long-history features": {
+   "deviation_by_level": {
+    "0.05": 0.62,
+    "0.10": 1.4,
+    "0.20": 0.24,
+    "0.25": 1.19,
+    "0.30": 0.83,
+    "0.40": 0.77,
+    "0.50": 0.94,
+    "0.60": 2.34,
+    "0.70": 1.66,
+    "0.75": 0.57,
+    "0.80": 1.95,
+    "0.90": -0.3,
+    "0.95": -0.65
+   },
+   "share_below_q05": 5.62,
+   "share_below_q95": 94.35,
+   "central90_pct": 88.73,
+   "cover80_pct": 78.31,
+   "max_abs_deviation": 2.34,
+   "interval_halfwidth_range": [
+    0.52,
+    1.9
+   ]
+  },
+  "LightGBM, long-history features, refitted every 28 days": {
+   "deviation_by_level": {
+    "0.05": 0.24,
+    "0.10": 0.75,
+    "0.20": -0.52,
+    "0.25": 0.42,
+    "0.30": -0.04,
+    "0.40": -0.24,
+    "0.50": -0.03,
+    "0.60": 1.47,
+    "0.70": 0.88,
+    "0.75": -0.18,
+    "0.80": 1.43,
+    "0.90": -0.54,
+    "0.95": -0.61
+   },
+   "share_below_q05": 5.24,
+   "share_below_q95": 94.39,
+   "central90_pct": 89.15,
+   "cover80_pct": 78.71,
+   "max_abs_deviation": 1.47,
+   "interval_halfwidth_range": [
+    0.51,
+    1.99
+   ]
+  },
+  "Chronos-2, 672 half-hours": {
+   "deviation_by_level": {
+    "0.05": 0.88,
+    "0.10": 1.67,
+    "0.20": 2.09,
+    "0.25": 1.99,
+    "0.30": 1.87,
+    "0.40": 1.06,
+    "0.50": 0.02,
+    "0.60": -0.86,
+    "0.70": -1.93,
+    "0.75": -2.12,
+    "0.80": -2.07,
+    "0.90": -1.86,
+    "0.95": -0.94
+   },
+   "share_below_q05": 5.88,
+   "share_below_q95": 94.06,
+   "central90_pct": 88.18,
+   "cover80_pct": 76.47,
+   "max_abs_deviation": 2.12,
+   "interval_halfwidth_range": [
+    0.26,
+    0.9
+   ]
+  },
+  "Chronos-2, 8,192 half-hours": {
+   "deviation_by_level": {
+    "0.05": 1.03,
+    "0.10": 1.96,
+    "0.20": 2.8,
+    "0.25": 2.89,
+    "0.30": 2.94,
+    "0.40": 2.31,
+    "0.50": 1.46,
+    "0.60": 0.76,
+    "0.70": -0.14,
+    "0.75": -0.33,
+    "0.80": -0.41,
+    "0.90": -0.58,
+    "0.95": -0.17
+   },
+   "share_below_q05": 6.03,
+   "share_below_q95": 94.83,
+   "central90_pct": 88.8,
+   "cover80_pct": 77.46,
+   "max_abs_deviation": 2.94,
+   "interval_halfwidth_range": [
+    0.35,
+    0.93
+   ]
+  },
+  "Chronos-3 Base, 32,768 half-hours": {
+   "deviation_by_level": {
+    "0.05": -2.21,
+    "0.10": -2.02,
+    "0.20": -1.73,
+    "0.25": -1.39,
+    "0.30": -1.22,
+    "0.40": -0.36,
+    "0.50": 0.14,
+    "0.60": 0.89,
+    "0.70": 1.5,
+    "0.75": 1.66,
+    "0.80": 1.81,
+    "0.90": 1.85,
+    "0.95": 1.63
+   },
+   "share_below_q05": 2.79,
+   "share_below_q95": 96.63,
+   "central90_pct": 93.83,
+   "cover80_pct": 83.87,
+   "max_abs_deviation": 2.21,
+   "interval_halfwidth_range": [
+    0.19,
+    0.98
+   ]
+  },
+  "Chronos-3 Large, 672 half-hours": {
+   "deviation_by_level": {
+    "0.05": -3.31,
+    "0.10": -3.67,
+    "0.20": -2.87,
+    "0.25": -2.36,
+    "0.30": -1.98,
+    "0.40": -0.8,
+    "0.50": 0.28,
+    "0.60": 1.16,
+    "0.70": 1.84,
+    "0.75": 2.2,
+    "0.80": 2.52,
+    "0.90": 2.7,
+    "0.95": 2.48
+   },
+   "share_below_q05": 1.69,
+   "share_below_q95": 97.48,
+   "central90_pct": 95.79,
+   "cover80_pct": 86.37,
+   "max_abs_deviation": 3.67,
+   "interval_halfwidth_range": [
+    0.21,
+    1.01
+   ]
+  },
+  "Chronos-3 Large, 8,192 half-hours": {
+   "deviation_by_level": {
+    "0.05": -2.35,
+    "0.10": -2.27,
+    "0.20": -1.98,
+    "0.25": -1.61,
+    "0.30": -1.44,
+    "0.40": -0.51,
+    "0.50": 0.28,
+    "0.60": 0.87,
+    "0.70": 1.28,
+    "0.75": 1.48,
+    "0.80": 1.7,
+    "0.90": 1.8,
+    "0.95": 1.68
+   },
+   "share_below_q05": 2.65,
+   "share_below_q95": 96.68,
+   "central90_pct": 94.03,
+   "cover80_pct": 84.06,
+   "max_abs_deviation": 2.35,
+   "interval_halfwidth_range": [
+    0.36,
+    1.22
+   ]
+  },
+  "Chronos-3 Large, 32,768 half-hours": {
+   "deviation_by_level": {
+    "0.05": -2.37,
+    "0.10": -2.08,
+    "0.20": -1.47,
+    "0.25": -0.96,
+    "0.30": -0.7,
+    "0.40": 0.28,
+    "0.50": 1.0,
+    "0.60": 1.63,
+    "0.70": 2.09,
+    "0.75": 2.26,
+    "0.80": 2.38,
+    "0.90": 2.13,
+    "0.95": 1.82
+   },
+   "share_below_q05": 2.63,
+   "share_below_q95": 96.82,
+   "central90_pct": 94.2,
+   "cover80_pct": 84.21,
+   "max_abs_deviation": 2.38,
+   "interval_halfwidth_range": [
+    0.22,
+    1.03
+   ]
+  },
+  "drawn_models_interval_halfwidth_range": [
+   0.22,
+   3.41
+  ]
+ },
+ "table1_contrast_block": {
+  "definition": "Final block of Table 1: Chronos-3 Large minus the trained and the statistical model with the lowest one-day WIS among those that exist (rule in table1.py).",
+  "comparators": [
+   "LightGBM, long-history features, refitted every 28 days",
+   "Kernel density, with holiday class"
+  ],
+  "contrasts": {
+   "LightGBM, long-history features, refitted every 28 days": {
+    "d01": {
+     "change": -0.808,
+     "ci95": [
+      -0.952,
+      -0.678
+     ],
+     "sites_better": 77,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d02": {
+     "change": -0.75,
+     "ci95": [
+      -0.913,
+      -0.605
+     ],
+     "sites_better": 77,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d07": {
+     "change": -0.652,
+     "ci95": [
+      -0.829,
+      -0.486
+     ],
+     "sites_better": 71,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d14": {
+     "change": -0.72,
+     "ci95": [
+      -0.919,
+      -0.547
+     ],
+     "sites_better": 69,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    }
+   },
+   "Kernel density, with holiday class": {
+    "d01": {
+     "change": -2.378,
+     "ci95": [
+      -2.691,
+      -2.087
+     ],
+     "sites_better": 77,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d02": {
+     "change": -1.971,
+     "ci95": [
+      -2.264,
+      -1.704
+     ],
+     "sites_better": 77,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d07": {
+     "change": -1.697,
+     "ci95": [
+      -2.033,
+      -1.4
+     ],
+     "sites_better": 75,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    },
+    "d14": {
+     "change": -1.831,
+     "ci95": [
+      -2.217,
+      -1.485
+     ],
+     "sites_better": 75,
+     "sites": 77,
+     "blocks": 25,
+     "draws": 3999
+    }
+   }
+  }
+ }
+}

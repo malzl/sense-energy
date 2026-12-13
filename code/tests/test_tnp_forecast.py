@@ -54,3 +54,15 @@ def test_gaussian_nll_ignores_missing_targets():
     loc, scale = torch.zeros(1, 4), torch.ones(1, 4)
     y = torch.tensor([[0.0, float("nan"), 0.0, float("nan")]])
     assert float(tf._gaussian_nll(loc, scale, y)) == pytest.approx(0.5 * np.log(2 * np.pi))
+
+
+def test_filled_is_strictly_causal_and_never_backfills_future_test_spikes():
+    import pandas as pd
+
+    idx = pd.date_range("2025-01-01", periods=6, freq="30min", tz="UTC")
+    df = pd.DataFrame({"A": [np.nan, 10.0, np.nan, 12.0, np.nan, 9999.0]}, index=idx)
+    out = tf._filled(df, train_end="2025-01-01 01:30:00+00:00")
+    # Leading NaN uses pre-cutoff median (11.0), NOT backfilled 10.0 or future 9999.0; middle NaNs forward-fill
+    assert out[0, 0] == pytest.approx(11.0)
+    assert out[2, 0] == pytest.approx(10.0)
+    assert out[4, 0] == pytest.approx(12.0)

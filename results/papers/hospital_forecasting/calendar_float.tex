@@ -1,0 +1,18 @@
+\clearpage
+\subsection*{Where calendar-related errors accumulated}
+
+Bank holidays accounted for 2.0\% of scored half-hours and 2.6\% of the total absolute Chronos-2 error in kWh. Ordinary dates accounted for 94.2\% of observations and 93.0\% of absolute error. The highest holiday overprediction occurred in the late morning. From 11:00 to 11:59 local time, mean site-normalised bias was $+56.3$\% and only 49.0\% of observations fell inside the central 80\% interval. Mean holiday bias across the 37 inpatient sites was $+8.4$\%, compared with $+30.0$\% at the 40 other clinical sites. Operating schedules, plant and the metered footprint can also differ across these groups.
+
+\begin{center}
+\captionsetup{type=figure}
+\includegraphics[width=\linewidth]{figures/calendar_errors.pdf}
+\par\smallskip
+\caption{Day-ahead Chronos-2 forecast errors around bank holidays.
+(a) For each local hour, signed error from the load-only forecast median is summed within each site and divided by its summed measured import in that hour and day class. Lines give equal weight to sites on 322 ordinary dates, seven bank holidays and three dates classified as the first working day after a bank holiday. Positive bias denotes overprediction.
+(b) Each point gives one site's signed bias across all half-hours of that class (37 inpatient and 40 other clinical sites). Horizontal positions show every observed value on an inverse-hyperbolic-sine scale, with ticks in percent. Vertical displacement separates points. Black ticks mark the median across sites.
+(c) A pair of symbols gives the percentage of eligible trusts whose metered daily coincident peak fell inside its forecast 10th--90th percentile interval on the holiday and on its matched ordinary weekday. Both dates use the same trusts (two to eight per pair, 36 trust--date pairs across ten trusts). The shaded column weights the seven date pairs equally.}
+\label{fig:calendar_errors}
+\end{center}
+
+\medskip\noindent
+Holiday bias was positive at 60 of 77 sites. On the three dates classified as the first working day after a holiday, 66 sites had negative bias. In the 36 matched trust--date comparisons, the 80\% peak interval covered 40.5\% of holiday peaks and 81.5\% of ordinary peaks with equal weight per date. Measured peaks fell by 175.2~kWh per half-hour, compared with a forecast fall of 16.0~kWh. Peak timing error was 1.99~h on holidays and 1.78~h on matched weekdays. The leave-one-episode-out difference in timing error ranged from $-0.27$ to $+1.12$~h.

@@ -1,0 +1,42 @@
+\subsection{Weight of each site in the comparison}
+
+The 11 acute hospitals accounted for 71.9\% of mean imports but only 14.3\% of sites. To assess the influence of this difference, we gave equal weight to sites, averaged site scores within each trust before giving equal weight to trusts, or weighted sites by mean imports during estimation (Supplementary Table~\ref{tab:weights}). All three estimates concern forecasts at individual sites.
+
+\begin{table}[!ht]
+\caption{\textbf{Sensitivity of the reduction in CRPS to the choice of weights, sites and quantiles.}
+Each entry is the reference score minus the alternative score in percentage points. Positive values favour the alternative. The lead is one day except where stated. The first three columns vary the weights. The last three give equal weight to sites. The ERIC columns retain the 48 sites that met the criteria in Methods in 2023/24 and the 39 that met them in each year to 2025/26. The last column uses the seven common probabilities at all 77 sites. All temperature forecasts include the calendar. LightGBM uses 52 weeks of predictors and was fitted once unless a refit is specified.}
+\label{tab:weights}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr}
+\toprule
+Reference & Alternative & Site & Trust & Imports & ERIC 48 & ERIC 39 & Seven quantiles\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Refitted LightGBM with the calendar and Chronos-3 Large with meter readings alone}}\\
+LightGBM, 1 day & Chronos-3 Large & 0.977 & 1.030 & 1.511 & 0.976 & 1.060 & 0.955\\
+LightGBM, 14 days & Chronos-3 Large & 0.883 & 0.962 & 1.218 & 0.832 & 0.920 & 0.843\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{Chronos-3 Large}}\\
+Meter readings & Calendar & 0.110 & 0.138 & 0.067 & 0.091 & 0.080 & 0.106\\
+Calendar & Daily temperature & 0.545 & 0.621 & 0.564 & 0.503 & 0.556 & 0.556\\
+Typical temperature & Daily temperature & 0.500 & 0.569 & 0.495 & 0.454 & 0.512 & 0.502\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{LightGBM fitted once}}\\
+Calendar & Daily temperature & 0.119 & 0.111 & $-0.038$ & 0.085 & 0.112 & 0.119\\
+Typical temperature & Daily temperature & 0.175 & 0.177 & 0.128 & 0.140 & 0.175 & 0.175\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{LightGBM refitted every 28 days}}\\
+Calendar & Daily temperature & 0.171 & 0.178 & 0.037 & 0.121 & 0.142 & 0.171\\
+Typical temperature & Daily temperature & 0.208 & 0.233 & 0.217 & 0.156 & 0.184 & 0.208\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{Both models with daily temperature forecasts}}\\
+LightGBM & Chronos-3 Large & 1.661 & 1.879 & 2.513 & 1.619 & 1.726 & 1.647\\
+Refitted LightGBM & Chronos-3 Large & 1.459 & 1.613 & 2.105 & 1.449 & 1.553 & 1.446\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For LightGBM fitted once, daily temperature forecasts reduced CRPS relative to the calendar by 0.12 points [0.05, 0.19] with equal weights for sites. With weights proportional to imports, the estimate was $-0.04$ points [$-0.14$, $0.07$] for a single fit and 0.04 points [$-0.09$, $0.19$] for a refit every 28 days. Relative to typical temperatures, the reductions with the same weights were 0.13 [0.04, 0.22] and 0.22 [0.10, 0.35] points, respectively. For Chronos-3 Large the improvement from the calendar across all dates was 0.07 points [$-0.01$, $0.16$] with weights proportional to imports.
+
+With equal weights for sites, all 11 reductions remained positive when we omitted each trust in turn without a refit. The 95\% intervals also excluded zero with blocks of seven or 28 days. When we retained only the seven common probabilities (0.05, 0.10, 0.25, 0.50, 0.75, 0.90 and 0.95), the largest change in a reduction was 0.04 points.

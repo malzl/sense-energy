@@ -1,0 +1,10 @@
+\begin{figure}[p]
+\panelrow{\panel{a}{fig4a_holiday_transfer}\hfill\panel{b}{fig4b_visit_transfer}}
+\panelrow{\panel{c}{fig4c_warning}\hfill\panel{d}{fig4d_warning_misses}}
+\caption{\textbf{Forecast accuracy at trusts omitted from model estimation and identification of days with high imports.}
+\textbf{a}, Observed and predicted changes in weighted interval score (WIS) after the addition of the calendar. Each pair of points represents one trust. The two predictions use either the mean change in the other 17 trusts or the regression on the weekend reduction. Both models use the same holiday dates as the omitted trust. The dashed line indicates agreement between observed and predicted changes. We assessed prediction errors before aggregation by trust.
+\textbf{b}, Change in WIS after the addition of past visit counts to a separate LightGBM forecast for 31 sites in 15 trusts in November and December 2024. Grey points represent individual trusts. Black points show the mean over trusts with 95\% confidence intervals from 3,999 resamples of trusts. Positive values indicate higher WIS with visit counts. Supplementary Methods describe the three measures of visits.
+\textbf{c}, Proportion of peak events missed as the proportion of site-days selected for review increases. A peak event occurs when the largest half-hourly import exceeds the historical 90th percentile of daily maxima at the site. The dashed line marks 2,260 reviews for 2,260 observed events in 23,467 complete site-days.
+\textbf{d}, Difference in the proportion of events missed at this number of reviews. Negative values favour the calendar forecast from Chronos-3 Large. Bars denote 95\% confidence intervals from 3,999 paired resamples of 14-day blocks with the original selections fixed. The historical mean by weekday and half-hour missed 74.6\% of events and falls outside the range shown. The additional comparisons with temperature forecasts appear in Supplementary Table~\ref{tab:peaks}.}
+\label{fig:transfer}
+\end{figure}

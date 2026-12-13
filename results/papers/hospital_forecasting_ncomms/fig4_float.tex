@@ -1,0 +1,34 @@
+% Figure 4: the value of covariates. Panels: figures/fig4a ... fig4f (one script each).
+\begin{figure}[p]
+\centering
+\panelrow{\panel[0.96]{a}{fig4a_overview}}
+\panelrow{\panel[0.455]{b}{fig4b_gain_by_lead}\hfill
+          \panel[0.455]{c}{fig4c_temperature_classes}}
+\panelrow{\panel[0.32]{d}{fig4d_hot_cold_days}\hfill
+          \panel[0.32]{e}{fig4e_chronos3_temperature}\hfill
+          \panel[0.32]{f}{fig4f_visit_study_inputs}}
+\caption{\textbf{Gain from each group of inputs beyond the meter history.}
+Panels a--c and f: paired change in site-scaled CRPS, with the input minus without it on the same
+readings (percentage points; below zero the input helped). Lines: 95\% intervals from resampled
+14-day date blocks.
+\textbf{a}, One day ahead. Tree-based model (LightGBM, squares): calendar; temperature forecast,
+added to the calendar; site visits and road traffic, each added to calendar and temperature;
+energy rating, added to the calendar. Chronos-2 with 672 half-hours of history (triangles): nearby
+meters, in a correction of the forecast; calendar and temperature forecast as inputs. Chronos-3
+Large (circles): a correction with the observed temperature; a bank-holiday flag on 100 ordinary
+site-days (resampled days). Filled: main test, 77 sites, 69 dates, 239,703 readings (Chronos-2
+inputs: 243,141). Open: 2024 visit study, 31 sites, 61 dates, 86,632 readings.
+\textbf{b}, Tree-based model by lead time; temperature forecasts cover all readings only at one
+and two days.
+\textbf{c}, Its temperature gain by class of the forecast daily mean: against the forecasts for
+the seven days before (top) and by level (bottom); 13 to 19 dates per outer class.
+\textbf{d}, One day ahead: demand minus its usual level (\% of that level; same half-hour and
+weekday within three weeks, on days of 5 to 18\,$^\circ$C) and minus the median forecasts (\% of
+demand); median site; 360, 4,021 and 651 site-days.
+\textbf{e}, Daily error of Chronos-3 Large one day ahead (demand over the summed forecast medians,
+minus one) by observed temperature change; 5,032 site-days; open marker: 58 site-days on one date,
+no interval.
+\textbf{f}, Inputs added to the tree-based model in the 2024 visit study (five date blocks;
+traffic counts on 45\% of site-days).}
+\label{fig:covvalue}
+\end{figure}

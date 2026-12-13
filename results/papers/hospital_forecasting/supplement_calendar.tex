@@ -1,0 +1,19 @@
+\clearpage
+\section*{Supplementary calendar analysis}
+\subsection*{Forecasting the change in a site's working week}
+
+Of the 342 target dates in the main day-ahead replay, 322 were ordinary dates, seven were bank holidays, seven were other designated festive dates and six were separately classified as neighbouring working days. The three working days before a bank holiday and the three afterwards are disjoint from the other categories. The broader one-to-three-day proximity analysis below also includes weekends and counts distances to both bank holidays and festive dates.
+
+\begin{center}
+\captionsetup{type=figure}
+\includegraphics[width=\linewidth]{figures/methods.pdf}
+\par\smallskip
+\caption{An issued forecast and its matched ordinary weekday.
+(a) Six days of observed import up to the last available reading, followed by Monday 25 August 2025, the first bank holiday of the test period. The last available half-hour began at 16:00 local time on the previous day and the forecast was issued at 16:30. For the 61 sites with a complete displayed trace, we divide import by each site's mean metered import over the available 672-slot context and then average sites equally.
+(b) Chronos-2 receives recent load. LightGBM receives meter lags and the known calendar. All three curves summarise forecast medians across the same sites. Ribbons show the 10th and 90th percentiles averaged separately across sites. The combination averages the two models’ corresponding quantiles within each site with equal weights.
+(c) Calendar detail for the scheduled five-lead benchmark (69 dates in total) and the calendar-complete day-ahead replay (342 dates). The matched ordinary date for 25 August was Monday 1 September.}
+\label{fig:calendar_design}
+\end{center}
+
+\input{overview_float}
+\input{calendar_float}

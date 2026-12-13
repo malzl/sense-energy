@@ -1,0 +1,25 @@
+\subsection{Contributions of the predictors to the LightGBM forecast}
+
+To describe how LightGBM used the calendar and temperature, we calculated Shapley additive explanations (SHAP values) for the median regression fitted once with 52 weeks of meter history and daily temperature forecasts. We used TreeSHAP with the numbers of training observations along each path through the trees as the reference distribution\textsuperscript{\ref{slit:shap}}. We reproduced the fit with 2,782 trees. The contributions refer to the fitted median before we ordered the seven forecast quantiles and set negative predictions to zero. Ordering changed the median on 5.6\% of scored half-hours.
+
+We sampled up to four half-hours without replacement in each of 2,743 groups defined by site, type of day, temperature category and six-hour period. The sample comprised 10,959 half-hours from all 77 sites and 340 dates. We weighted each half-hour by the inverse of its probability of selection and gave equal weight to sites. We multiplied each contribution and the reference prediction by mean imports over the preceding week to restore the scale in kWh. This separate dependence on recent imports lies outside the contributions of predictors in the trees.
+
+\input{shap_rows}
+\begin{table}[!ht]
+\caption{\textbf{Mean absolute contributions to the fitted median of half-hourly imports one day ahead.}
+We summed the signed SHAP values within each group of predictors before taking the absolute value. Entries are percentages of mean half-hourly imports during estimation. Numbers in parentheses count predictors. The three types of day and the three temperature categories each partition the same observations. Weekdays exclude bank holidays. The middle category lies between the thresholds for cold and hot days in Methods.}
+\label{tab:shap}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr}
+\toprule
+& &\multicolumn{3}{c}{Type of day}&\multicolumn{3}{c}{Forecast temperature}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Predictors & All & Weekday & Weekend & Bank holiday & Cold & Middle & Hot\\
+\midrule
+\shaprows
+\bottomrule
+\end{tabular*}
+\end{table}
+\input{shap_text}

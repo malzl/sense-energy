@@ -1,0 +1,76 @@
+\section{Methods}
+
+\subsection{Overview}
+
+We assessed whether advance information about bank holidays and temperature improved probabilistic forecasts of electricity imports at NHS sites. We first compared forecasts from statistical models, models that we estimated across sites and pretrained time series models. We then used the same pretrained model to compare two forecasts for each site and day. The \emph{baseline forecast} used the meter history alone. The \emph{calendar forecast} also identified the half-hours that fell on bank holidays in the history and in the forecast period. We used the difference in weighted interval score (WIS) to measure the change in forecast accuracy when the model received the dates of bank holidays.
+
+\subsection{Electricity imports at NHS sites}
+
+The SENSE extract~\cite{sense} covered 284 sites, of which 146 had half-hourly electricity readings. We linked the sites to the NHS Estates Returns Information Collection (ERIC)~\cite{eric} to identify clinical use, inpatient services and combined heat and power units. We identified usable electricity meters at 134 sites, of which 117 had a clinical use. We retained the 77 clinical sites with a positive median import and original readings for at least 85\% of the half-hours from 1 June 2023 to 30 March 2025.
+
+For each site, we summed the electricity imports of the meters that reported at least 10\% of the half-hours up to 31 May 2025. If no meter met this condition, we included all meters that reported at least once. At one site, two identifiers had identical readings whenever both reported. We retained one of these identifiers. The final sample consisted of 84 meters. We classified a site total as original if every constituent meter had a reading that passed the checks in Supplementary Methods. The primary analysis excluded exact zeros. We also evaluated forecasts against observations that included recorded zeros.
+
+We measured grid imports in kWh per half-hour. To compare the size of sites in Figure~\ref{fig:data}b, we divided the mean energy imported per half-hour by 0.5\,h. The meters cover participating supplies, which can differ from the boundary of a site in ERIC. At 48 sites, the annual meter total was between 65\% and 150\% of the reported electricity consumption in 2023/24 and at least 80\% of the half-hours had original readings. We repeated the main comparisons for these sites.
+
+\subsection{Daily profiles and weekend reduction}
+
+We used the two years from 1 June 2023 to 31 May 2025 to describe the daily profiles. We excluded the four Sundays on which the clocks changed. We calculated the mean import for each half-hour separately for weekdays, Saturdays, Sundays and bank holidays. Throughout the analysis, weekdays in the reference profile exclude bank holidays. To compare profiles across sites, we divided each profile by the mean weekday import at the same site.
+
+We defined the weekend reduction as one minus the ratio of mean daytime imports at weekends to mean daytime imports on weekdays. Daytime comprised the 20 half-hours between 08:00 and 18:00. To estimate uncertainty in the difference between group medians, we resampled the 18 trusts with replacement 3,999 times and kept all sites within each selected trust together. We used the Spearman rank correlation to compare weekend reductions between the first and second year.
+
+\subsection{Forecast dates and meter history}
+
+We forecast imports at 16:30 local time for each of the 48 half-hours on four target dates, 1, 2, 7 and 14 calendar days ahead. The last reading covered 16:00 to 16:30 on the date of issue. At a lead of one day, the first target interval began 7.5 hours after issue and the last ended 31.5 hours after issue. The extract did not record delivery times. We assumed that readings arrived immediately and examined a delay in a separate analysis.
+
+We interpreted the meter timestamps as local clock time in England. On the dates on which clocks moved forward, the extract contained interpolated values in the missing hour. On the dates on which clocks moved back, it contained only 48 half-hours. We excluded both types of date from forecast assessment. The histories retained available readings on these dates. For missing inputs we first carried the last reading forward for up to two half-hours, then used the original reading one week earlier and finally carried the last available value forward. We set any remaining initial gaps to zero. The pretrained models started at the first original reading.
+
+A site was eligible for a forecast if it had original readings in at least 269 of the preceding 336 half-hours and in at least one of the preceding 48. We determined eligibility separately for each lead. Only original observations contributed to the primary score. For the main comparison, the estimation period extended from 1 June 2023 to 30 March 2025, the validation period from 1 April to 30 May 2025 and the test period from 1 June 2025 to 8 May 2026. At a lead of one day, 25,206 site-days contributed 1,199,016 observations on 340 dates.
+
+\subsection{Forecasts for comparison}
+
+We chose reference forecasts that represent different features of the daily and weekly cycles~\cite{taylor2006,haben2021}. We compared the last available reading, the historical mean for the same weekday and half-hour, the latest available reading for that weekday and half-hour, and a weighted mean of the eight most recent weeks. We also fitted a seasonal autoregressive integrated moving average model and a separate regression for each half-hour with a penalty on the absolute values of the coefficients (LEAR)~\cite{lago2021}. Quantiles of the errors in the validation period provided prediction intervals for these point forecasts.
+
+Following Arora and Taylor~\cite{arora2016}, we estimated a conditional density from previous observations at the same and adjacent half-hours. We allowed the weights to vary with the age of the observation, the time of day and the type of day. To assess how the treatment of holidays affects accuracy~\cite{arora2013,arora2018}, we compared an estimate that treated each bank holiday as the corresponding weekday with an estimate that treated it as a Sunday.
+
+We fitted gradient boosted trees (LightGBM)~\cite{lightgbm} to predict each quantile across sites. The first model used recent meter readings. The second model also included the time of day, the day of the week and a bank holiday indicator. The third model added summaries of up to 52 weeks of meter history and imports on earlier holidays. We estimated this model once and, in a separate comparison, refitted it every 28 days. Each refit used only target days that had ended before the first forecast in the new period. Supplementary Methods describe the predictors and the choice of parameters.
+
+We applied Chronos-2 and the Base and Large versions of Chronos-3~\cite{chronos2,chronos3} without further estimation on the NHS data. We varied the maximum history from 672 to 8,192 half-hours for both models and to 32,768 half-hours for Chronos-3. We forecast each site separately. Chronos-3 became available after the observation period. All comparisons with this model are retrospective.
+
+\subsection{Assessment of forecast accuracy}
+
+We assessed probabilistic forecasts with proper scores~\cite{gneiting2007,bracher2021} and compared the empirical coverage and width of prediction intervals~\cite{gneiting2007b}. Let $y$ denote an observed import and $q_p$ the predicted quantile at probability $p$. We used the set of probabilities $\mathcal{P}=\{0.05,0.10,0.25,0.50,0.75,0.90,0.95\}$. For each half-hour, the WIS equals twice the mean quantile loss,
+\[
+ \mathrm{WIS}=\frac{2}{7}\sum_{p\in\mathcal P}
+ \max\{p(y-q_p),(p-1)(y-q_p)\}.
+\]
+This choice gives the same weight to each of the seven quantile losses. The quantiles define the median and the central 50\%, 80\% and 90\% prediction intervals.
+
+For each site, we divided the mean WIS by the mean of the original readings in the estimation period and multiplied the ratio by 100. We then averaged these percentages over sites. For comparisons on bank holidays, we first averaged the scores over the observed half-hours at a site, then over sites on the same date and finally over dates. Each holiday therefore received the same weight irrespective of the number of sites that contributed readings. We report differences between scaled scores in percentage points. We calculated bias from the predicted median minus the observation and applied the same scale. For the continuous ranked probability score (CRPS), we interpolated linearly between 13 quantiles and held the quantile function constant outside the two outer levels.
+
+\subsection{Forecasts on bank holidays}
+
+We used the dates of weekday bank holidays in England and Wales. At each forecast time, the indicator equalled one for every half-hour of a bank holiday and zero otherwise. The future values of the indicator covered the interval from 16:30 on the day of issue to midnight at the end of the target date. This included the 15 half-hours before the target date. We required at least 672 half-hours of meter history for each comparison on a holiday.
+
+The seven bank holidays from June 2025 to May 2026 formed part of earlier analyses. We specified the comparison of the baseline and calendar forecasts before we generated the corresponding forecasts for the 22 holidays from 2 January 2023 to 26 May 2025. We refer to the latter as the earlier holidays. These dates overlap the data used to select sites, calculate scale factors and estimate the comparison models. To assess sensitivity to the scale factor, we repeated the calculation with mean imports over the preceding 12 weeks, or the available part of that period.
+
+We assessed the role of previous holidays in two ways. First, we changed the length of the meter history and the calendar history together. Second, we retained up to 32,768 meter readings and set the indicator to zero for all but the last 672 half-hours of the history. For each forecast, we recorded whether any half-hour in the history fell on a holiday. This definition includes holidays that had started by the time of issue. We subsequently varied the numerical representation of the indicator for 12 sites sampled on each date without a holiday in the preceding two weeks (Supplementary Methods).
+
+\subsection{Prediction across trusts}
+
+To predict the improvement in WIS at a site, we calculated the weekend reduction over the 12 weeks up to the forecast time. We required at least 40 original daytime readings at weekends and 100 on weekdays. We fitted a linear regression across sites and holidays. The outcome was the baseline score minus the calendar score at each site on each holiday. The predictor was the weekend reduction at the same site before the holiday. The comparison model predicted the same improvement for every site.
+
+We omitted each trust in turn and estimated both models on the remaining 17 trusts. For each omitted trust, we calculated the mean squared error over its sites and holidays. We then averaged the errors over trusts. In the first analysis, the dates were common to the estimation and evaluation samples. In a second analysis, we also restricted estimation to the 22 earlier holidays and evaluated the predictions on the seven later holidays. The omitted trust supplied its own meter history in both analyses.
+
+\subsection{Temperature forecasts and peak imports}
+
+We obtained forecasts of air temperature at 2\,m from the ECMWF ensemble control run at 00:00 UTC in the TIGGE archive~\cite{tigge}. We assumed availability eight hours after initialisation. We used one forecast trajectory at each site, whereas Ludwig and colleagues~\cite{ludwig2023} compared probabilistic forecasts that use a weather ensemble. For the forecast period, we interpolated the six-hourly forecasts from the day of issue to each half-hour in UTC. For the historical period, we used the corresponding forecast for each local date from the preceding day. To represent the seasonal and daily cycles, we also calculated the mean temperature forecast for each half-hour and day of the year before the test period and smoothed these means over 31 days. We supplied either the daily forecasts or these seasonal means for both the historical and future periods.
+
+For each site, we defined a peak event as a day on which the largest half-hourly import exceeded the 90th percentile of the daily maxima in the estimation period. We calculated the maximum of the 48 forecast quantiles at each probability level. This procedure assumes a common rank across all half-hours. We interpolated between the resulting quantiles to rank site-days by the estimated probability of an exceedance. We restricted these probabilities to the range 0.05 to 0.95 and resolved ties by the ratio of the maximum forecast median to the threshold at the site.
+
+We first selected as many site-days for review as there were observed exceedances over the full test period. A second analysis selected seven sites per day from all eligible sites before we examined the completeness of the target readings. We assessed both rankings on days with 48 original readings. The choice of seven corresponded approximately to the mean number of observed exceedances per day. Neither comparison used a capacity or a cost specified by an NHS trust.
+
+\subsection{Statistical analysis}
+
+We compared forecasts on the same sites, dates and half-hours. To estimate 95\% confidence intervals, we divided the test period into consecutive blocks of 14 calendar days and retained the shorter final block. We drew 3,999 samples of blocks with replacement and used the same blocks for all sites and forecasts. For the bank holiday comparison, we kept Christmas and the following New Year together and grouped Good Friday with Easter Monday. Each other bank holiday formed a separate period. We resampled these periods 3,999 times and report the 2.5th and 97.5th percentiles. For comparisons of numerical representations on the 16 dates without a previous holiday, we resampled dates and retained the same 12 sites per date for each representation. As a supplementary test, we used an exact two-sided sign test for the direction of the mean score difference across the 15 earlier holiday periods. The test assumes independent signs across periods under the null hypothesis of equal probabilities for the two directions.
+
+The intervals for forecast accuracy describe variation across dates conditional on the sites and fitted models. We estimated the interval for the regression slope by resampling holiday periods. In Figure~\ref{fig:transfer}b we resampled trusts to describe variation across the 15 omitted trusts. We used the same resampled dates for both forecasts. For the fixed number of reviews per day we kept the selections fixed within each date. We treated the analyses of the numerical representation of holidays, prediction across later dates, temperature forecasts and fixed daily reviews as exploratory. Supplementary Methods describe the additional analyses of earlier forecast errors, mobile visit counts and sensitivity to the choice of observations.

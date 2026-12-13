@@ -16,3 +16,12 @@ def test_load_config_reads_yaml():
     cfg = config.load_config("code/configs/features.yaml")
     assert cfg["target"] == "value"
     assert 336 in cfg["target_lags"]
+
+
+def test_study_report_dir_creates_and_reuses_report_directory(tmp_path, monkeypatch):
+    results = tmp_path / "results"
+    monkeypatch.setattr(config, "RESULTS_DIR", results)
+    directory = config.study_report_dir("hospital_forecast")
+    assert directory == results / "reports" / "hospital_forecast"
+    assert directory.is_dir()
+    assert config.study_report_dir("hospital_forecast") == directory

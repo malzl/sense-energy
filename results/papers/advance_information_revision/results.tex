@@ -1,0 +1,66 @@
+\section{Results}
+
+\subsection{Electricity imports during the working week}
+
+To assess whether electricity imports follow the working week, we compared daily profiles at clinical sites with and without inpatient beds. We used half-hourly meter readings that National Health Service (NHS) trusts in England supplied through the Smart Energy Data Service (SENSE)~\cite{sense}. The 77 clinical sites belonged to 18 trusts and included 11 acute hospitals. The meters recorded electricity imported from the grid. At the 11 sites that reported combined heat and power units, electricity imports can differ from total electricity use.
+
+The distinction between weekdays and weekends was most pronounced at sites without inpatient beds (Fig.~\ref{fig:data}). For each site, we compared mean imports from 08:00 to 18:00 at weekends with those on weekdays. The median reduction was 22\% at the 37 sites with inpatient beds and 44\% at the 40 sites without inpatient beds. The difference between the medians was 22 percentage points [4, 33]. Brackets denote 95\% confidence intervals.
+
+The weekend reduction varied from less than 1\% to 85\% across sites, but the rank order of sites changed little between the two years before the forecast comparison (Spearman $\rho=0.97$). On bank holidays, the daytime reduction was also greater at sites without inpatient beds (38\%) than at sites with inpatient beds (22\%). We therefore examined whether the weekend reduction at a site predicts the improvement in forecast accuracy when the model receives the dates of bank holidays.
+
+\subsection{Forecast accuracy increases with meter history}
+
+To establish a baseline for this comparison, we forecast electricity imports for each half-hour of the following day from the meter readings available at 16:30 local time. Figure~\ref{fig:benchmark}a shows a week of successive forecasts for a site with inpatient beds. We assessed the predicted distribution with the weighted interval score (WIS), which accounts for the accuracy of the median, the width of the prediction intervals and the distance of observations outside these intervals~\cite{bracher2021}. For the main comparison, we expressed the mean WIS at each site as a percentage of mean imports during model estimation and gave each site equal weight. Lower scores indicate more accurate forecasts.
+
+Across 340 test dates, the lowest mean WIS among the statistical models was 9.51\% for the conditional kernel density forecast that treated bank holidays as Sundays (Table~\ref{tab:benchmark}). Gradient boosted trees (LightGBM) that we refitted every 28 days reduced the score to 7.94\%. With meter readings alone, Chronos-3 Large~\cite{chronos3} achieved a mean WIS of 7.13\%, a further reduction of 0.81 percentage points [0.68, 0.95]. Chronos-3 Large outperformed the refitted trees at all 77 sites and ranked first among the 18 forecasts at 55 sites.
+
+Forecast accuracy varied more with the length of the meter history than with the size of Chronos-3. With two weeks of readings, Chronos-3 Large achieved a mean WIS of 7.91\%, close to that of the refitted trees. The score fell to 7.44\% with approximately 24 weeks and to 7.13\% with up to 683 days (Fig.~\ref{fig:benchmark}c). With the same maximum history, Chronos-3 Base achieved 7.17\%. We used Chronos-3 Large with the longest available history as the baseline forecast for the analysis of bank holidays.
+
+At a lead of 14 days, the mean WIS was 10.42\% for the refitted trees and 9.70\% for Chronos-3 Large (Table~\ref{tab:benchmark}). At a lead of one day, the central 80\% prediction intervals covered 78.7\% and 84.2\% of observations, respectively. The intervals from Chronos-3 Large were wider by an average of 2.8\,kWh per half-hour.
+
+\input{fig1_float}
+\clearpage
+\input{fig2_float}
+\clearpage
+\input{table1_float}
+\clearpage
+
+\subsection{The calendar improves forecasts on bank holidays}
+
+We compared the baseline forecast with a calendar forecast that used the same meter readings and an indicator for bank holidays. For example, on Monday 1 May 2023 the baseline forecast had a mean WIS of 20.10\%. The calendar forecast reduced this score to 9.35\% (Fig.~\ref{fig:advance}a). We supplied the date of the holiday without specifying the expected reduction in imports.
+
+For the 22 bank holidays from January 2023 to May 2025, we assessed 1,625 site-days and gave each date equal weight. The baseline forecast overestimated imports by an average of 15.9\% of mean imports at each site. This bias fell to 3.1\% for the calendar forecast. The mean WIS fell from 13.62\% to 7.06\%, a reduction of 6.56 percentage points [4.16, 8.61]. The calendar improved the forecast on 21 of the 22 dates and in 14 of the 15 holiday periods (two-sided sign test, $P=0.00098$). The seven bank holidays from June 2025 to May 2026 had informed the choice of comparison. The calendar improved the forecast on each of these dates as well (Fig.~\ref{fig:advance}b).
+
+The difference between the two forecasts was concentrated around bank holidays. On the first working day after a holiday in the earlier period, the calendar reduced the mean WIS by 0.78 percentage points [0.57, 0.97]. On the 333 dates in the main test period that were not bank holidays, the mean change was $+0.014$ points [$-0.003$, $+0.028$]. If we used the calendar forecast on the seven bank holidays and the baseline forecast on all other dates, the mean WIS over the 340 dates fell from 7.13\% to 7.05\%. Bank holidays accounted for only 2.1\% of the dates in this period.
+
+\subsection{Forecasts with and without a previous bank holiday}
+
+Good Friday 2023 was the only bank holiday on which the calendar increased the mean WIS. Of the 74 sites with observations on that date, 32 had no earlier bank holiday in the meter history available to the model. At these sites the calendar increased the mean WIS by 34.73 percentage points. At the other 42 sites it reduced the mean WIS by 5.45 points.
+
+To examine this difference across dates, we restricted the meter history to two weeks. The calendar increased the mean WIS on all 16 bank holidays for which the preceding two weeks contained no half-hour marked as a bank holiday. It reduced the mean WIS on all 13 dates for which the model had observed at least part of an earlier holiday (Fig.~\ref{fig:advance}c). For example, a forecast for 26 December already included the first 33 half-hours of Christmas Day.
+
+The model scales the holiday indicator according to its variation in the meter history. With no previous holiday, the historical indicator is constant. To isolate the contribution of the numerical representation, we repeated the forecasts for 12 sites on each of the 16 dates without a holiday in the preceding two weeks. The baseline forecast on these 192 site-days had a mean WIS of 16.00\%. With the same dates marked as holidays, the mean WIS was 44.01\% for an indicator of $+1$ and 15.60\% for an indicator of $-1$. For the latter, the difference from the baseline forecast was $-0.40$ points [$-1.05$, $0.31$]. A smaller positive value also reduced the score relative to $+1$ (Supplementary Table~\ref{tab:encoding}). The numerical representation of the calendar therefore accounts for part of the difference between histories with and without a previous holiday.
+
+To assess whether information on the expected reduction in imports could improve the calendar forecast, we estimated a correction from the errors on earlier holidays. A text description of this adjustment reduced the mean daytime bias from 2.82\% to 0.01\% of mean imports but increased the mean WIS for the day by 0.33 percentage points [0.18, 0.53] (Supplementary Results).
+
+\input{fig3_float}
+\clearpage
+
+\subsection{Differences in forecast accuracy across trusts}
+
+Sites with a larger weekend reduction generally showed a greater improvement in forecast accuracy on bank holidays (Fig.~\ref{fig:advance}d). Across sites and dates, a weekend reduction that was 10 percentage points larger was associated with a further decrease in WIS of 2.68 percentage points [1.95, 3.40]. We calculated the weekend reduction from readings available before each forecast, which allowed us to examine whether the relationship also held at sites in a trust that had contributed no observations to the regression.
+
+For each trust, we first predicted the improvement from the mean across all site-days in the other 17 trusts. We then allowed the prediction to vary with the weekend reduction at each site. The second model reduced the mean squared error by 22\% and improved the prediction at 15 of 18 trusts (Fig.~\ref{fig:transfer}a). Both models used observations from the same holiday dates at the other trusts. When we estimated the relationship on the 22 earlier holidays and predicted the improvement on the seven later holidays at the omitted trust, the reduction in mean squared error was 3\%, and the prediction improved at 9 of 18 trusts. This last comparison covered four holiday periods.
+
+In a separate sample of 31 sites in 15 trusts, we examined whether recent visits to a site improved the forecast at an omitted trust (Fig.~\ref{fig:transfer}b). We added daily visit counts from mobile phone data supplied by The Oxford Partnership to a model that already used meter readings, calendar variables and temperature forecasts. Over November and December 2024, the mean WIS increased from 8.45\% to 8.53\%. The counts described visits on previous days. Data on planned visits for the forecast date were unavailable.
+
+\subsection{Temperature forecasts and daily peak imports}
+
+To assess the contribution of temperature across the 340 test dates, we compared the calendar forecast with two forecasts that also used data from the European Centre for Medium-Range Weather Forecasts (ECMWF)~\cite{tigge}. The mean WIS fell from 7.06\% for the calendar forecast to 6.98\% with the typical temperature for the time of year and to 6.58\% with the daily temperature forecasts. The last comparison favoured the daily temperature forecasts at all 77 sites (mean reduction 0.40 percentage points [0.33, 0.48]). This comparison measures the combined contribution of historical and future temperature forecasts.
+
+To assess the relevance of this improvement for daily peaks, we ranked sites and dates by the predicted risk that the largest half-hourly import would exceed the historical 90th percentile of daily maxima at the site. Of 23,467 complete site-days, 2,260 exceeded this threshold. When we selected the 2,260 highest ranked site-days, the baseline forecast missed 34.1\% of the exceedances and the calendar forecast missed 33.9\% (Fig.~\ref{fig:transfer}c,d). The forecast with daily temperatures missed 29.5\%, which corresponds to 101 fewer missed exceedances than the calendar forecast.
+
+The number of exceedances over the full period is unknown at the time of forecast. We therefore also considered a fixed capacity of seven reviews per day. Under this assumption, the calendar forecast missed 53.3\% of the observed exceedances and the forecast with daily temperatures missed 52.2\%, a difference of 24 events or 1.06 percentage points [0.38, 1.83]. The ranking over the full period allowed more reviews on days with many predicted exceedances. A fixed number of reviews per day required us to choose between sites on the same date. Supplementary Table~\ref{tab:peaks} reports the number of reviews for which observations were incomplete.
+
+\input{fig4_float}
+\clearpage

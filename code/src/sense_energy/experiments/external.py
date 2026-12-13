@@ -1,7 +1,6 @@
-"""Zero-shot models that live in their own Python environments (TiRex-2, T0-beta).
+"""Zero-shot models that run in isolated Python environments.
 
-Both packages need Python 3.11 and their own torch builds, so they are not
-installed in this project's environment. The runner writes the contexts (and
+The packages use separate torch and Python environments. The runner writes the contexts (and
 covariates) of every (site, origin) to an ``npz`` file, calls the model's
 interpreter on ``code/scripts/external/fm_worker.py`` with the GPU chosen
 through ``CUDA_VISIBLE_DEVICES``, and reads the quantiles back. The worker is
@@ -34,6 +33,11 @@ from .zero_shot import _assemble, contexts_for, model_name
 logger = get_logger(__name__)
 
 WORKER = PROJECT_ROOT / "code" / "scripts" / "external" / "fm_worker.py"
+
+
+def interpreter(spec: dict) -> str:
+    override = spec.get("python_env")
+    return os.environ.get(override, spec["python"]) if override else spec["python"]
 
 
 def to_grid(q: np.ndarray, levels: np.ndarray, grid: list[float]) -> np.ndarray:
@@ -74,14 +78,14 @@ def run_external(
         env["CUDA_VISIBLE_DEVICES"] = visible.split(",")[idx] if visible else str(idx)
     env.setdefault("HF_HUB_OFFLINE", "1")  # the checkpoints are in the cache; never re-download
     # the interpreter's own bin dir (ninja for JIT kernels) and any configured extras on PATH
-    prepend = [str(Path(spec["python"]).parent), *spec.get("path_prepend", [])]
+    prepend = [str(Path(interpreter(spec)).parent), *spec.get("path_prepend", [])]
     env["PATH"] = os.pathsep.join([*prepend, env.get("PATH", "")])
     env.update({k: str(v) for k, v in spec.get("env", {}).items()})
     with tempfile.TemporaryDirectory(prefix=f"{base}_") as tmp:
         inp, outp = Path(tmp) / "input.npz", Path(tmp) / "output.npz"
         np.savez(inp, **payload)
         cmd = [
-            str(spec["python"]),
+            interpreter(spec),
             str(WORKER),
             "--model",
             base,

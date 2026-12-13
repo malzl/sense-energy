@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..config import PROCESSED_DIR, PROJECT_ROOT
+from ..config import PROCESSED_DIR, PROJECT_ROOT, REPORTS_DIR
 from ..logging_utils import get_logger
 
 logger = get_logger(__name__)
@@ -318,7 +318,7 @@ def score(
 
 def outputs_dir(config: dict[str, Any], level: str | None = None) -> Path:
     """``outputs_dir`` for the site level; ``<outputs_dir>_<level>`` for any other level."""
-    d = PROJECT_ROOT / config.get("outputs_dir", "code/reports/poc")
+    d = PROJECT_ROOT / config.get("outputs_dir", REPORTS_DIR / "poc")
     level = level or str(config.get("level", "site"))
     if level != "site":
         d = d.with_name(f"{d.name}_{level}")

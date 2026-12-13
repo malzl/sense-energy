@@ -368,12 +368,10 @@ def forecast(
     rows = []
     tasks = []
     for s, d in zip(si, di, strict=True):
-        hist = np.where(tokens["has"][s, :d])[0]
-        if (
-            len(hist) < CONTEXT_DAYS
-            or not np.isfinite(tokens["scale"][s, d])
-            or not tokens["valid"][s, d]
-        ):
+        # Issue is 16:30 on D-1 (d - 1), so D-1 is not yet complete; last completed day is d - 2.
+        hist = np.where(tokens["has"][s, : max(0, d - 1)])[0]
+        scale_avail = tokens["scale"][s, max(0, d - 1)]
+        if len(hist) < CONTEXT_DAYS or not np.isfinite(scale_avail) or not tokens["valid"][s, d]:
             continue
         tasks.append((int(s), int(d), hist[-CONTEXT_DAYS:]))
     logger.info("latent PFN: %d site-days to forecast", len(tasks))
@@ -404,7 +402,7 @@ def forecast(
                 .numpy()
             )
         for b, (s, d, _) in enumerate(chunk):
-            scale = tokens["scale"][s, d]
+            scale = tokens["scale"][s, max(0, d - 1)]
             for variant, arr in preds.items():
                 if not np.isfinite(arr[b]).all():
                     continue
@@ -414,7 +412,17 @@ def forecast(
     return pd.DataFrame(rows, columns=cols)
 
 
-def score(fc: pd.DataFrame, tokens: dict) -> pd.DataFrame:
+def score(
+    fc: pd.DataFrame,
+    tokens: dict,
+    reference_models=(
+        "seasonal_naive",
+        "lightgbm_ifs",
+        "lightgbm_era5",
+        "chronos2_ifs",
+        "timesfm3_ifs",
+    ),
+) -> pd.DataFrame:
     """nMAE per site and day class for the latent forecasts and, on the same site-days, the
     existing models' forecasts (``analysis/forecast_heat_days``)."""
     from ..analysis import forecast_heat_days as fh
@@ -459,9 +467,9 @@ def score(fc: pd.DataFrame, tokens: dict) -> pd.DataFrame:
     )
     # the existing models on the same site-days
     keys = fc[["site_code", "date"]].drop_duplicates()
-    ref = fh.load_forecasts(
-        ("seasonal_naive", "lightgbm_ifs", "lightgbm_era5", "chronos2_ifs", "timesfm3_ifs")
-    ).merge(fh.actuals(), on=["target", "site_code"], how="inner")
+    ref = fh.load_forecasts(reference_models).merge(
+        fh.actuals(), on=["target", "site_code"], how="inner"
+    )
     ref["date"] = ref["target"].dt.tz_convert(LOCAL_TZ).dt.normalize().dt.tz_localize(None)
     ref = ref.merge(keys, on=["site_code", "date"], how="inner").merge(
         fh.day_classes(), on=["site_code", "date"], how="left"

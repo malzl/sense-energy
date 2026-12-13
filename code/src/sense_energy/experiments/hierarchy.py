@@ -40,11 +40,25 @@ def region_id(name: str) -> str:
 
 
 def group_of(site_meta: pd.DataFrame, level: str) -> pd.Series:
-    """site_code -> aggregate id for ``level``."""
+    """site_code -> aggregate id for ``level`` (including physical NESO ``gsp`` network zones)."""
     if level == "trust":
         return site_meta["trust_id"].astype(str)
     if level == "region":
         return site_meta["commissioning_region"].map(region_id)
+    if level == "gsp":
+        from ..config import INTERIM_DIR
+
+        neso = pd.read_parquet(
+            INTERIM_DIR / "neso_site_covariates.parquet", columns=["site_code", "gsp_region"]
+        ).drop_duplicates("site_code")
+        gsp_map = neso.set_index("site_code")["gsp_region"].map(
+            lambda x: (
+                re.sub(r"[^a-z0-9]+", "_", str(x).lower()).strip("_")
+                if pd.notna(x)
+                else "unknown_gsp"
+            )
+        )
+        return site_meta.index.to_series().map(gsp_map).fillna("unknown_gsp")
     if level == "total":
         return pd.Series(NATIONAL, index=site_meta.index)
     raise KeyError(level)

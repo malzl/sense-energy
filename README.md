@@ -5,41 +5,23 @@ Energy demand forecasting for NHS hospitals.
 Forecasting site-level electricity (and gas/heat) demand for NHS acute and community
 sites, to support procurement, flexibility/DSR participation, and net-zero reporting.
 
+## Research results
+
+The [forecasting handoff](HANDOFF.md) brings together the model comparisons, trust-peak experiments, verification lessons from the Pinson lectures and links to the briefing.
+
+The current paper, earlier studies and technical outputs each have one entry in the [research results index](results/README.md). [Hospital forecasting manuscript](results/papers/hospital_forecasting/main.pdf) · [Illustrated reports](results/site/index.html)
+
 ## Repository layout
 
-```
-sense-energy/
-├── doc/                      # Project documentation (written for humans)
-│   ├── data_dictionary.md    # Every field in every source, with units
-│   ├── methodology.md        # Modelling approach, validation strategy
-│   ├── data_governance.md    # Data sharing, IG, retention
-│   ├── adr/                  # Architecture decision records
-│   ├── figures/              # Diagrams used in the docs
-│   └── references/           # Papers, standards, external reports
-│
-├── code/                     # Everything executable
-│   ├── data/                 # Data tree (git-ignored, see code/data/README.md)
-│   │   ├── raw/              # Immutable source data, exactly as received
-│   │   ├── external/         # Third-party data (weather, calendars, tariffs)
-│   │   ├── interim/          # Cleaned/reshaped intermediates
-│   │   └── processed/        # Model-ready tables
-│   ├── src/sense_energy/     # The installable Python package
-│   │   ├── data/             # Loading, validation, cleaning
-│   │   ├── features/         # Feature engineering
-│   │   ├── models/           # Baselines + ML models, train/predict
-│   │   ├── evaluation/       # Metrics, backtesting, error analysis
-│   │   └── visualization/    # Plotting helpers
-│   ├── configs/              # YAML configs (data, features, models)
-│   ├── notebooks/            # Exploration only - logic graduates into src/
-│   ├── scripts/              # One-off / operational scripts
-│   ├── tests/                # pytest suite
-│   ├── models/               # Serialised trained models (git-ignored)
-│   └── reports/              # Generated outputs, metrics, figures
-│
-├── pyproject.toml            # Package metadata, deps, tool config
-├── Makefile                  # Common commands
-└── .github/workflows/        # CI
-```
+| Directory | Contents |
+|---|---|
+| [results/](results/README.md) | Papers, study reports, experiments, rendered pages and briefings |
+| [doc/](doc/README.md) | Project scope, data dictionary, source provenance, governance and methods |
+| [code/src/sense_energy/](code/src/sense_energy/) | Python package for data preparation, forecasting and evaluation |
+| [code/scripts/](code/scripts/) | Study runners, report generators and operational scripts |
+| [code/configs/](code/configs/) and [code/tests/](code/tests/) | Experiment configurations and tests |
+| [code/data/](code/data/README.md) | Local input archives, external sources and processed data |
+| [code/models/](code/models/) and [code/notebooks/](code/notebooks/) | Model files and exploratory notebooks |
 
 ## Getting started
 
@@ -66,7 +48,7 @@ idle card: `CUDA_VISIBLE_DEVICES=1`.
 make data        # raw -> interim -> processed
 make features    # processed -> model-ready feature table
 make train       # fit a model, write to code/models/
-make evaluate    # backtest, write metrics/figures to code/reports/
+make evaluate    # backtest, write metrics and figures to results/experiments/
 ```
 
 Each step is also available directly:

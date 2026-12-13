@@ -69,6 +69,7 @@ DEFAULT = {
     "ema_end": 1.0,
     "var_weight": 1.0,
     "weather": False,
+    "train_end": "2025-05-31",
     "seed": 0,
 }
 
@@ -139,10 +140,13 @@ def day_tokens(w: pd.DataFrame | None = None, weather: bool = False) -> dict:
 
 
 def weather_tokens(
-    sites: list[str], dates: pd.DatetimeIndex, table: pd.DataFrame | None = None
+    sites: list[str],
+    dates: pd.DatetimeIndex,
+    table: pd.DataFrame | None = None,
+    train_end: str | None = "2025-05-31",
 ) -> dict:
-    """Daily weather per site and day, standardised over the panel; ``wx_valid`` marks days
-    with every variable present."""
+    """Daily weather per site and day, standardised strictly over pre-test dates (``<= train_end``)
+    when evaluation dates follow ``train_end`` so test-window weather moments never leak."""
     if table is None:
         table = pd.read_parquet(
             INTERIM_DIR / "weather_daily.parquet", columns=["site_code", "date", *WEATHER_VARS]
@@ -154,8 +158,12 @@ def weather_tokens(
     di = pd.Index(dates).get_indexer(t["date"])
     ok = (si >= 0) & (di >= 0)
     wx[si[ok], di[ok]] = t.loc[ok, list(WEATHER_VARS)].to_numpy(dtype=np.float32)
-    mean = np.nanmean(wx.reshape(-1, k), axis=0)
-    std = np.nanstd(wx.reshape(-1, k), axis=0)
+    if train_end is not None and (dates <= pd.Timestamp(train_end)).any():
+        fit_slice = wx[:, dates <= pd.Timestamp(train_end), :].reshape(-1, k)
+    else:
+        fit_slice = wx.reshape(-1, k)
+    mean = np.nanmean(fit_slice, axis=0)
+    std = np.nanstd(fit_slice, axis=0)
     std = np.where(std > 0, std, 1.0)
     z = (wx - mean) / std
     valid = np.isfinite(z).all(axis=2)
@@ -286,7 +294,7 @@ def variance_term(z, gamma: float = 1.0, eps: float = 1e-4):
 class Store:
     """The token arrays on the device, and vectorised window gathering."""
 
-    def __init__(self, tokens: dict, device: str):
+    def __init__(self, tokens: dict, device: str, train_end: str | None = None):
         import torch
 
         self.device = device
@@ -295,6 +303,13 @@ class Store:
         self.wx = torch.tensor(tokens["wx"], device=device)  # S x D x k
         self.k = int(self.wx.shape[-1])
         pairs = windows(tokens)
+        if train_end is not None and "dates" in tokens:
+            dates = pd.DatetimeIndex(tokens["dates"])
+            pre_pairs = [
+                (s, d) for s, d in pairs if dates[d + WINDOW - 1] <= pd.Timestamp(train_end)
+            ]
+            if pre_pairs:
+                pairs = pre_pairs
         self.ps = torch.tensor([s for s, _ in pairs], device=device)
         self.pd0 = torch.tensor([d for _, d in pairs], device=device)
         self.offsets = torch.arange(WINDOW, device=device)
@@ -370,7 +385,7 @@ def train(
     gen = torch.Generator(device=device)
     gen.manual_seed(cfg["seed"])
     tokens = tokens if tokens is not None else day_tokens(weather=cfg["weather"])
-    store = Store(tokens, device)
+    store = Store(tokens, device, train_end=cfg.get("train_end"))
     logger.info(
         "JEPA%s: %d sites, %d days, %d training windows of %d days; device %s",
         " (weather)" if cfg["weather"] else "",
@@ -533,6 +548,35 @@ def embed_days(
     return pd.DataFrame(rows, columns=cols).groupby(["site_code", "date"], as_index=False).mean()
 
 
+def embed_days_causal(
+    model, tokens: dict, device: str, batch: int = 512, store: Store | None = None
+) -> pd.DataFrame:
+    """Strictly causal day embeddings: each day ``t`` is embedded at the trailing position
+    (``WINDOW - 1``) of its preceding 28-day window ``[t - WINDOW + 1 .. t]`` so no future day's
+    demand or weather enters ``e[s, t]`` during downstream day-ahead forecasting."""
+    import torch
+
+    store = store or Store(tokens, device)
+    model.eval()
+    pairs = windows(tokens, window=WINDOW)
+    rows = []
+    for chunk in _chunks(pairs, batch):
+        s = torch.tensor([a for a, _ in chunk], device=device)
+        d0 = torch.tensor([b for _, b in chunk], device=device)
+        x, side, pos = store.gather(s, d0)
+        with (
+            torch.no_grad(),
+            torch.autocast("cuda", dtype=torch.bfloat16, enabled=device.startswith("cuda")),
+        ):
+            z = model.target(x, side, pos)[:, -1, :].float().cpu().numpy()
+        for b, (si, di) in enumerate(chunk):
+            rows.append((tokens["sites"][si], tokens["dates"][di + WINDOW - 1], *z[b]))
+    if not rows:
+        return embed_days(model, tokens, device, batch=batch, store=store)
+    cols = ["site_code", "date", *[f"e{j}" for j in range(z.shape[-1])]]
+    return pd.DataFrame(rows, columns=cols)
+
+
 def surprise(
     model, tokens: dict, device: str, batch: int = 512, store: Store | None = None
 ) -> pd.DataFrame:
@@ -628,13 +672,16 @@ def response_embeddings(
     return pd.DataFrame(rows).set_index("site_code")
 
 
-def site_embeddings(days: pd.DataFrame) -> pd.DataFrame:
-    cols = [c for c in days.columns if c.startswith("e")]
-    allm = days.groupby("site_code")[cols].mean()
-    summer = days[days["date"].dt.month.isin([6, 7, 8, 9])].groupby("site_code")[cols].mean()
+def site_embeddings(days: pd.DataFrame, max_date: str | None = None) -> pd.DataFrame:
+    use = days[days["date"] <= pd.Timestamp(max_date)] if max_date is not None else days
+    if use.empty:
+        use = days
+    cols = [c for c in use.columns if c.startswith("e")]
+    allm = use.groupby("site_code")[cols].mean()
+    summer = use[use["date"].dt.month.isin([6, 7, 8, 9])].groupby("site_code")[cols].mean()
     summer.columns = [f"s_{c}" for c in cols]
     out = allm.join(summer)
-    out["days"] = days.groupby("site_code").size()
+    out["days"] = use.groupby("site_code").size()
     return out
 
 
@@ -644,9 +691,11 @@ def run(cfg: dict | None = None, device: str | None = None) -> dict:
     device = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
     res = train(cfg, device)
     model, tokens, store, out_dir = res["model"], res["tokens"], res["store"], res["out_dir"]
-    days = embed_days(model, tokens, device, store=store)
+    # Use strictly causal trailing-window day embeddings so day-ahead consumers never see future days
+    days = embed_days_causal(model, tokens, device, store=store)
     days.to_parquet(out_dir / "day_embeddings.parquet", index=False)
-    sites = site_embeddings(days)
+    train_end = res["cfg"].get("train_end")
+    sites = site_embeddings(days, max_date=train_end)
     if store.k:
         sites = sites.join(response_embeddings(model, tokens, device, store=store))
     sites.to_parquet(out_dir / "site_embeddings.parquet")

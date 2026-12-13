@@ -1,0 +1,19 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr}
+\toprule
+&\multicolumn{4}{c}{CRPS (\%)}&\multicolumn{2}{c}{80\% interval at one day}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Forecast & 1 day & 2 days & 7 days & 14 days & Coverage (\%) & Width (kWh)\\
+\midrule
+Latest reading & 32.73 & 36.06 & 31.97 & 32.87 & 62.6 & 48.9\\
+Same weekday and half-hour & 15.15 & 15.18 & 15.54 & 16.69 & 80.5 & 48.6\\
+Weighted mean over eight weeks & 13.52 & 13.53 & 13.87 & 15.50 & 78.8 & 45.2\\
+\addlinespace[3pt]
+Kernel density with holidays as Sundays & 11.42 & 11.90 & 12.92 & 13.80 & 80.6 & 37.6\\
+\addlinespace[3pt]
+LightGBM, recent readings & 10.27 & 11.15 & 12.25 & 13.21 & 79.6 & 22.6\\
+LightGBM, 52 weeks and calendar & 9.73 & 10.64 & 11.91 & 12.78 & 78.3 & 20.9\\
+LightGBM, refitted every 28 days & 9.58 & 10.50 & 11.74 & 12.55 & 78.7 & 20.4\\
+\addlinespace[3pt]
+Chronos-3 Large, meter readings alone & 8.60 & 9.59 & 10.96 & 11.67 & 84.2 & 23.1\\
+\bottomrule
+\end{tabular*}

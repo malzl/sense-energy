@@ -262,7 +262,11 @@ def probe_classification(reps: dict[str, pd.DataFrame], desc: pd.DataFrame) -> p
 
 
 def clusters(
-    reps: dict[str, pd.DataFrame], features: pd.DataFrame, desc: pd.DataFrame, k: int = 4
+    reps: dict[str, pd.DataFrame],
+    features: pd.DataFrame,
+    desc: pd.DataFrame,
+    k: int = 4,
+    names=None,
 ) -> pd.DataFrame:
     from sklearn.cluster import KMeans
     from sklearn.metrics import adjusted_rand_score
@@ -272,12 +276,16 @@ def clusters(
     rows = []
     heat = features["heat"]
     for name in (
-        "JEPA",
-        "JEPA (June–September)",
-        "JEPA-weather",
-        "JEPA-weather heat response",
-        "Chronos-2",
-        "observables",
+        names
+        if names is not None
+        else (
+            "JEPA",
+            "JEPA (June–September)",
+            "JEPA-weather",
+            "JEPA-weather heat response",
+            "Chronos-2",
+            "observables",
+        )
     ):
         if name not in reps:
             continue

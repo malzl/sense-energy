@@ -150,15 +150,23 @@ def covariate_inputs(
     """Windows for every (origin, site) key in order, plus the covariate names."""
     cw = CovariateWindows(config, panel, weather)
     site_index = {s: j for j, s in enumerate(panel.sites)}
+    thermal = config.get("covariates", {}).get("degree_hours", False)
+    if thermal and "t2m" not in cw.weather_vars:
+        raise ValueError("Degree-hour covariates require the t2m temperature path")
+    names = cw.names + (["hdh15_5", "cdh18"] if thermal else [])
     out = []
     for o, s in keys:
         past, future = cw.window(o, site_index[s], s, L, H)
+        if thermal:
+            for window in (past, future):
+                window["hdh15_5"] = 0.5 * np.maximum(15.5 - window["t2m"], 0)
+                window["cdh18"] = 0.5 * np.maximum(window["t2m"] - 18, 0)
         out.append(standardise(past, future) if standardised else (past, future))
     logger.info(
         "%s covariates: %s for %d windows (%d without an IFS run, persistence used)",
         weather,
-        cw.names,
+        names,
         cw.n_windows,
         cw.n_ifs_missing,
     )
-    return out, cw.names
+    return out, names

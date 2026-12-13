@@ -524,11 +524,11 @@ def jepa_probe_cmd(device: str | None) -> None:
 
 @cli.command("build-docs")
 def build_docs_cmd() -> None:
-    """Build doc/html/ from the write-ups with tables, figures and charts embedded."""
+    """Build results/site/ from the write-ups with tables, figures and charts embedded."""
     from .docs.build import build
 
     pages = build()
-    click.echo(f"{len(pages)} pages written to doc/html/")
+    click.echo(f"{len(pages)} pages written to results/site/")
 
 
 @cli.command("train-latent-pfn")

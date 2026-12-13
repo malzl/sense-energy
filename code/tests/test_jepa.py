@@ -133,3 +133,12 @@ def test_weather_tokens_and_response_embeddings(tmp_path, monkeypatch):
     assert list(r.index) == ["A", "B"] and "h_norm" in r and "s0" in r and (r["windows"] > 0).all()
     days = jepa.embed_days(res["model"], tok, "cpu", batch=32, store=res["store"])
     assert days.shape[1] == 2 + 16
+
+
+def test_store_train_end_excludes_test_windows_and_causal_embeddings_ignore_future_days():
+    w = _wide(n_days=90)
+    tok = jepa.day_tokens(w)
+    cutoff = str(tok["dates"][49].date())
+    st = jepa.Store(tok, "cpu", train_end=cutoff)
+    # Every training window [d0 .. d0 + WINDOW - 1] must end on or before day index 49
+    assert int(st.pd0.max().item()) + jepa.WINDOW - 1 <= 49

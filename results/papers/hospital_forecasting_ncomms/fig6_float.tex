@@ -1,0 +1,32 @@
+% Figure 6: where the forecasts fail, and how sites differ. Panels: figures/fig6<letter>_*.py.
+\begin{figure}[p]
+\centering
+\panelrow{\panel[0.96]{a}{fig6a_chp_stop}}
+\panelrow{\panel[0.32]{b}{fig6b_step_day_forecast}\hfill
+          \panel[0.32]{c}{fig6c_error_by_step_day}\hfill
+          \panel[0.32]{d}{fig6d_level_shift_recovery}}
+\panelrow{\panel{e}{fig6e_score_by_site_use}\hfill
+          \panel{f}{fig6f_score_by_variability}}
+\caption{\textbf{Forecast errors of Chronos-3 Large after plant stops and level shifts, and its
+accuracy at each site.}
+\textbf{a}, Daily mean grid import over the test year at one acute hospital with on-site combined
+heat and power (CHP), in \% of the plant's electrical capacity; bank holidays and 24 December to
+2 January left out, weekday pattern removed. Dashed: plant-on level (centred 25th percentile over
+43 days). Shaded: steps, at least two days in a row at or above the dotted line.
+\textbf{b}, Half-hourly readings before and on the first day of the first step in \textbf{a}
+(26 July 2025; of seven scored first days, the one with the median error), with the forecast for
+that day (median, 10th to 90th percentile) and its time of issue.
+\textbf{c}, Error of the median forecast by day of a step: readings minus forecasts summed over
+the day, in \% of the readings. Scored site-days at the 11 CHP sites at each lead: 664 without a
+step, 7 on day 1, 10 on day 2, 17 on day 3 or later, 5 on the day after a step ended.
+\textbf{d}, Share of a level shift not yet taken up by the forecast: the error in the direction
+of the shift, minus its mean over the eight weeks before, divided by the size of the shift; 105
+shifts of at least 5\% in weather- and calendar-adjusted daily import at 54 sites.
+\textbf{e}, Site-scaled CRPS one day ahead at the 77 sites (the summed CRPS of a site divided by
+its summed import on the scored readings), by site use; diamonds: on-site CHP.
+\textbf{f}, Scores of \textbf{e} against the median absolute change between consecutive weekly
+means of import in the training period, in \% of the median weekly mean (log scale); colours and
+symbols as in \textbf{e}.
+\textbf{c},\,\textbf{d}, Means and 95\% intervals (3{,}999 draws of whole trusts).}
+\label{fig:limits}
+\end{figure}

@@ -1,0 +1,12 @@
+% Assembly of multi-panel figures: each panel is one PDF drawn by its own script.
+% \panel[width]{letter}{file}: a panel with its bold lower-case letter above the artwork.
+%   width is a fraction of the text width: 0.455 (two in a row) or 0.32 (three in a row) for the
+%   3.5 x 2.8 in panels, 0.96 for the 7.2 in wide formats.
+% \panelrow{...}: one row of panels, spread over the text width.
+\newcommand{\panel}[3][0.455]{%
+  \begin{minipage}[t]{#1\textwidth}\vspace{0pt}\raggedright
+    {\sffamily\bfseries\footnotesize\strut #2}\par\vspace{1pt}
+    \IfFileExists{figures/#3.pdf}{\includegraphics[width=\linewidth]{figures/#3.pdf}}%
+      {\fbox{\parbox[c][30mm][c]{0.9\linewidth}{\centering\footnotesize missing panel \detokenize{#3}}}}%
+  \end{minipage}}
+\newcommand{\panelrow}[1]{\noindent\makebox[\textwidth][c]{#1}\par\vspace{5pt}}

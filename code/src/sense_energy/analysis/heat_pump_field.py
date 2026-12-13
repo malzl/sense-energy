@@ -223,6 +223,31 @@ def slope(m: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def unconditional_itt_cop(m: pd.DataFrame) -> dict:
+    """Untruncated Intention-to-Treat (ITT) aggregate energy ratio across all usable sites
+    reporting new or expanded heat pumps, avoiding post-treatment outcome selection on gas fall."""
+    u = m[m["usable"]].copy()
+    ref = u[u["status"] == "never"]
+    adopters = u[u["status"].isin(["new", "more"])]
+    if len(adopters) < 3 or len(ref) < 3:
+        return {"sites": int(len(adopters)), "itt_cop": None}
+    gas_trend = float(ref["dlog_gas"].median())
+    elec_trend = float(ref["dlog_elec"].median())
+    heat_displaced = float(
+        (adopters["gas_kwh_a"] * np.exp(gas_trend) - adopters["gas_kwh_b"]).sum()
+        * BOILER_EFFICIENCY
+    )
+    elec_added = float((adopters["elec_kwh_b"] - adopters["elec_kwh_a"] * np.exp(elec_trend)).sum())
+    return {
+        "sites": int(len(adopters)),
+        "heat_displaced_mwh": round(heat_displaced / 1000.0, 1),
+        "elec_added_mwh": round(elec_added / 1000.0, 1),
+        "itt_cop": round(heat_displaced / elec_added, 2)
+        if elec_added > 0 and heat_displaced > 0
+        else None,
+    }
+
+
 def panel_sites(m: pd.DataFrame) -> pd.DataFrame:
     """The panel sites that report new or more heat pumps, with the metered weather-normalised
     change next to the returned gas and electricity."""
@@ -292,17 +317,14 @@ def run() -> dict:
             x["pair"].iloc[0]: x[x["usable"]]["status"].value_counts().to_dict() for x in all_m
         },
         "new_heat_pump_sites": {lab: _new_summary(d, lab) for lab in labels},
-        "switchers": {
+        "unconditional_itt_cop": {x["pair"].iloc[0]: unconditional_itt_cop(x) for x in all_m},
+        "switchers_truncated_descriptive": {
             lab: {
                 "sites": int((sw["pair"] == lab).sum()),
                 "reporting_heat_pumps": int(sw.loc[sw["pair"] == lab, "reports_heat_pump"].sum()),
-                "implied_cops": dict(
-                    zip(
-                        hp_sw.loc[hp_sw["pair"] == lab, "site_name"],
-                        hp_sw.loc[hp_sw["pair"] == lab, "implied_cop"].round(2),
-                        strict=True,
-                    )
-                ),
+                "implied_cops_anonymised": [
+                    round(float(v), 2) for v in hp_sw.loc[hp_sw["pair"] == lab, "implied_cop"]
+                ],
             }
             for lab in labels
         },
@@ -311,9 +333,12 @@ def run() -> dict:
             "median": round(float(hp_sw.drop_duplicates("site_code")["implied_cop"].median()), 2)
             if len(hp_sw)
             else None,
+            "selection_note": "descriptive conditional on >=25% gas fall and positive net electricity; see unconditional_itt_cop for untruncated ITT",
         },
         "slope": sl.round(3).to_dict(orient="records"),
-        "panel_sites": ps.round(1).to_dict(orient="records"),
+        "panel_sites": ps.drop(columns=["site_name"], errors="ignore")
+        .round(1)
+        .to_dict(orient="records"),
     }
     text = json.dumps(summary, indent=2, default=float).replace("NaN", "null")
     (OUT_DIR / "summary.json").write_text(text + "\n")

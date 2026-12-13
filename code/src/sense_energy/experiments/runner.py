@@ -54,10 +54,10 @@ def run_models(config: dict[str, Any], models: list[str]) -> dict[str, pd.DataFr
             from .tnp_forecast import run_tnp
 
             fc, fname = run_tnp(panel, origins, config, name), name
-        elif name.startswith(("tirex2", "t0beta")):
+        elif name.split("_")[0] in config.get("external_models", {}):
             from .external import run_external
 
-            base = "tirex2" if name.startswith("tirex2") else "t0beta"
+            base = name.split("_")[0]
             fc, fname = run_external(panel, origins, config, base, weather=weather), name
         elif name.startswith("tabpfn_ts"):
             from .tabpfn_ts import run_tabpfn_ts

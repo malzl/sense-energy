@@ -1,0 +1,30 @@
+% Front page for co-authors. Not part of the manuscript; remove before submission.
+\noindent{\Large\bfseries Notes for co-authors}\hfill{\small draft of 11 December 2026}\par
+\vspace{6pt}
+\noindent This page is not part of the manuscript.
+\medskip
+
+\noindent\textbf{What this draft contains.} Title, abstract, a provisional introduction, the Results with six figures and two tables, and brief Methods. The Discussion is left open. The older draft of 4 December (Chronos-2, other framing) is unchanged in its own folder.
+
+\medskip
+\noindent\textbf{Text in red} marks a value or statement that still needs a check or a decision.
+
+\medskip
+\noindent\textbf{To resolve before the numbers are final}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \emph{Clock of the forecast days.} The meter time stamps are local time, although the file labels them UTC. The benchmark was built with a UTC-to-local conversion, so in summer each target day runs 23:00 to 23:00 and the 16:30 issue reads the meter to 15:30. All methods got the same days, so the comparisons hold, but the benchmark needs a re-run with corrected days. The descriptive figures (Figs.~1 and 2) already use the correct clock.
+\item \emph{One meter counted twice.} At one site two meter numbers carry identical readings and are summed. Scores scaled by site are unaffected; scores in kWh and the totals of that site's trust are.
+\item \emph{Test dates.} The benchmark scores every fifth day (69 dates). Special days were therefore forecast separately, on 30 sites for each day. A dense test year for the main models would remove this split.
+\item \emph{Visit data.} Counts rose at most sites in December 2024 (median site 159\% of its earlier level) for an unknown reason, and it is not documented when a count became available.
+\item \emph{Variable list.} The list of variables and their ranking promised by Daniel is not yet reconciled with the input groups tested here.
+\item \emph{Training data of the foundation models.} Only Chronos-3 states a cutoff (15 January 2025); its sources include NHS England statistics, Elexon, NESO and London smart meters, but the SENSE data were released only in January 2026. Timestral and T0-gamma state no cutoff.
+\item \emph{Novelty claim.} We found no peer-reviewed forecast of sub-daily demand across many hospitals; nearest work: one-hospital point forecasts, multi-hospital models of peak or annual demand, quantile forecasts for three health-care buildings, and an unreviewed code deposit (October 2026) on 18 health-care buildings and four UK hospitals.
+\end{enumerate}
+
+\noindent\textbf{Decisions for the authors}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Journal. The draft follows Nature Communications (Article: title at most 15 words, abstract at most 200 words without references, main text about 5,000 words, Discussion without subheadings, up to 10 display items, Methods under about 3,000 words, at most 70 references). Alternatives with similar limits: Communications Engineering, Communications Sustainability; Nature Energy is shorter (3,000 words, 8 display items). There is no ``Nature Communications Medicine'' or ``Healthcare''; Communications Medicine, npj Health Systems and Nature Health are clinical or health-policy journals and fit poorly.
+\item Title. Alternatives: ``Pretrained time-series models forecast hospital electricity demand from meter history alone''; ``Electricity demand of English hospitals and how well it can be forecast''.
+\item Which leads to stress, and for which operational decision; the introduction and the opening of the benchmark section depend on it.
+\item Whether the last Results section (where forecasts fail) stays in the main text, and which analyses move to the Supplementary Information (input attribution, sensitivity analysis, national total, fine-tuning).
+\end{enumerate}

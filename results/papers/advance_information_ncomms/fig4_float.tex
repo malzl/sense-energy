@@ -1,0 +1,17 @@
+% Figure 4: does advance information travel to other trusts, and does better forecasting change a
+% simple decision? Panels are drawn by figures/fig4[a-d]_*.py from the frozen outputs of
+% results/experiments/hospital_forecast_v2/{advance,visits,warning}; numbers quoted in the text:
+% figures/fig4_numbers.json (written by figures/fig4_numbers.py); rebuild everything with
+% figures/fig4_build.py. The \pend sentence is a draft marker: remove it once warning.py has been
+% rerun with the calendar LightGBM (fig4_numbers.json, "models_missing", is then empty).
+\begin{figure}[p]
+\panelrow{\panel[0.455]{a}{fig4a_holiday_transfer}\hfill\panel[0.455]{b}{fig4b_visit_transfer}}
+\panelrow{\panel[0.455]{c}{fig4c_warning}\hfill\panel[0.455]{d}{fig4d_warning_misses}}
+\caption{\textbf{The working-week effect of the calendar transfers to trusts left out of the fit, visit counts do not, and more accurate forecasts miss fewer high-demand days.}
+\textbf{a}, Leave-one-trust-out test of the working-week model of Fig.~\ref{fig:advance}d: for each of 18 trusts (1 to 16 sites; 2,140 holiday site-days), the observed mean change in WIS from adding the calendar to Chronos-3 Large (calendar minus history only) against the change predicted by the model fitted to the other 17 trusts (blue) and by their constant mean change (grey); thin lines join a trust's two predictions; dashed line, prediction equal to observation. The modifier had the lower mean squared error at 15 of 18 trusts (119 against 153 squared points; difference $-34$, $-57$ to $-15$, bootstrap over trusts).
+\textbf{b}, Change in WIS from adding lagged mobile-phone visit counts to a LightGBM quantile model at trusts excluded from its fitting (2024 cohort: 31 sites in 15 trusts, tested November and December 2024; Methods): counts of the latest complete day and the same weekday a week before the target (visits), counts one week older, and deviations from the four preceding same weekdays, each minus the model without counts (positive, worse with counts). Grey, each trust; black, mean over trusts with a 95\% interval from a bootstrap over trusts.
+\textbf{c}, Review warnings over the test year (77 sites, 23,467 site-days with 48 original half-hours, 2,260 events). An event is a day whose largest half-hour import exceeds the 90th percentile of the site's training-period daily maxima; a warning is issued when the forecast probability of an event reaches a threshold. Lines trace the share of events missed against warnings per site-day as the threshold varies; dashed line, one warning per expected event (9.6\% of site-days).
+\textbf{d}, Share of events missed at that rate by Chronos-3 Large with the calendar (33.9\%) minus that of each other model, with 95\% intervals from a bootstrap over 14-day blocks; climatology (not drawn) missed 74.6\%.
+All intervals from 3,999 draws; forecasts issued at 16:30 on the day before the target.}
+\label{fig:transfer}
+\end{figure}

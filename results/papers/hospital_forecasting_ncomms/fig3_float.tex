@@ -1,0 +1,35 @@
+% Figure 3: the benchmark, from simple rules to pretrained foundation models.
+% Panels: figures/fig3a_meta_design.py ... fig3g_calibration.py (one plot each).
+% Rows: a, b are 5.2 x 3.2 in panels; c, d and e, f, g are 3.5 x 2.8 in panels.
+\begin{figure}[p]
+\centering
+\panelrow{\panel{a}{fig3a_meta_design}\hfill\panel{b}{fig3b_issued_forecast}}
+\panelrow{\panel{c}{fig3c_ladder_sites}\hfill\panel{d}{fig3d_skill_by_lead}}
+\panelrow{\panel[0.32]{e}{fig3e_site_differences}\hfill\panel[0.32]{f}{fig3f_history_length}\hfill\panel[0.32]{g}{fig3g_calibration}}
+\caption{\textbf{Forecast accuracy from simple rules to pretrained foundation models on the same
+test readings.}
+\textbf{a}, Forecast task: a forecast is issued at 16:30 (dots) 1, 2, 3, 7 or 14 days before the
+target day and gives a probability distribution for each of its 48 half-hours (shaded).
+\textbf{b}, One issued forecast: Chronos-3 Large, one day ahead, at one site on 11 June 2025.
+Black, meter readings; blue line, forecast median; band, 10th to 90th forecast percentile; dashed
+line, forecast issue. On the local clock of this summer day, the issue falls at 15:30 and the 48
+scored half-hours start at 23:00.
+\textbf{c}, Site-scaled continuous ranked probability score (CRPS) one day ahead of the 13
+forecasts at the 77 sites: the summed CRPS of a site divided by its summed import on the scored
+readings. Boxes, quartiles and median over sites; whiskers, 5th to 95th percentile; dots, sites
+outside the whiskers; diamonds, mean over sites (the score in Table~\ref{tab:scores}).
+\textbf{d}, CRPS skill against weekly persistence (dashed line) by lead: one minus the ratio of
+the mean site-scaled CRPS of a forecast to that of weekly persistence. Colours as in \textbf{c}.
+\textbf{e}, Site-scaled CRPS of Chronos-3 Large minus that of LightGBM with meter and calendar
+inputs at each site, one day ahead (bars) and 14 days ahead (dots); negative values favour
+Chronos-3 Large. Sites are in order of mean import.
+\textbf{f}, Site-scaled CRPS 14 days ahead against the number of past half-hours read by each
+foundation model: 672 and its longest history (T0-gamma: all history of a site, 37,567 to 59,215
+half-hours, drawn at the median).
+\textbf{g}, Calibration one day ahead: share of readings below each forecast percentile; a reading
+equal to the percentile counts half. Dashed blue line, Chronos-3 Large with its percentiles
+relabelled from the shares observed on earlier test dates; dashed grey line, equal shares.
+\textbf{c}--\textbf{g}, 239,703 half-hourly readings at 77 sites on 69 test dates, June 2025 to
+May 2026.}
+\label{fig:benchmark}
+\end{figure}

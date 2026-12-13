@@ -1,0 +1,11 @@
+% Preview of one assembled figure. Copy to ../preview_figN.tex, set the float file, and build from
+% the paper folder:  pdflatex -interaction=nonstopmode preview_figN.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=15mm,right=15mm,top=18mm,bottom=18mm]{geometry} % text width 180 mm
+\usepackage{graphicx,caption,helvet}
+\captionsetup{font={footnotesize},labelfont=bf,justification=raggedright,singlelinecheck=false}
+\input{figures/panels}
+\begin{document}
+\input{fig1_float}   % <- the float file to preview
+\end{document}

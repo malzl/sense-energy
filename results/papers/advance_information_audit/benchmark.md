@@ -1,0 +1,65 @@
+# What the v2 benchmark establishes
+
+**Chronos-3 Large with 32,768 half-hours of context beat the refitted LightGBM on mean day-ahead WIS at all 77 sites. It ranked first among the 18 Table 1 models at 55 sites.** Base ranked first at 20 and Large with 8,192 half-hours at two. The comparison with a strong locally trained model survives a common-panel check, exclusion of holidays and changes to calendar block length. The claim that the holiday input has no cost on ordinary dates needs revision.
+
+This audits the [Results](../advance_information_ncomms/results.tex), [Methods](../advance_information_ncomms/methods.tex), [Table 1](../advance_information_ncomms/table1.tex), [Figure 2](../advance_information_ncomms/fig2_float.tex) and [v2 protocol](../../experiments/hospital_forecast_v2/protocol.html). These are retrospective comparisons in a selected cohort. The test period had already informed development. Intervals describe date variation conditional on sites, forecasts and model choices.
+
+## What reproduces
+
+I independently recomputed WIS as a weighted sum of central interval scores and median absolute error, and day-ahead CRPS by integrating squared CDF errors with endpoint masses. All 57 available model-by-lead WIS values, the corresponding coverage, widths, median biases and absolute errors, the 18 day-ahead CRPS values and all 53 Large-versus-other-model paired contrasts and interval endpoints agree with the [plotting summary](../advance_information_ncomms/figures/fig2_scores/summary.csv) and [paired results](../advance_information_ncomms/figures/fig2_scores/pairs.csv) within 0.0000001. The archived forecast arrays have the expected dimensions and finite, ordered quantiles after applying the scoring floor. This checks saved forecasts in the archived case order. It does not rerun inference or independently authenticate the order in each unlabelled array.
+
+Scores below average each site's mean WIS as a percentage of its fixed training mean, then give sites equal weight. Differences are Large without a calendar minus the 28-day refitted long-history LightGBM in WIS points. Negative favours Large. The 95% intervals resample 25 non-overlapping calendar blocks jointly across sites and models, with 14 days per block except the last, 3,999 draws and seed 413.
+
+| Lead in days | Scored site-days | Observed slots | Large | Refit | Difference [95% interval] | Sites lower | Common panel difference | Non-holiday difference |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 25,206 | 1,199,016 | 7.133 | 7.942 | −0.808 [−0.952, −0.678] | 77 | −0.798 | −0.874 |
+| 2 | 25,201 | 1,198,712 | 7.965 | 8.715 | −0.750 [−0.913, −0.605] | 77 | −0.736 | −0.822 |
+| 7 | 25,200 | 1,197,815 | 9.109 | 9.761 | −0.652 [−0.829, −0.486] | 71 | −0.638 | −0.746 |
+| 14 | 25,205 | 1,197,453 | 9.698 | 10.419 | −0.720 [−0.919, −0.547] | 69 | −0.732 | −0.831 |
+
+The four-lead intersection contains 24,822 site-days and 1,182,186 observed slots on 340 dates. This supplies the common-panel sensitivity promised in Methods. The ordinary-date subset removes holidays at each lead separately. The day-two full-panel difference is −0.74971465, which rounds directly to −0.7 with one decimal as in Table 1. Use two decimals consistently in the prose.
+
+## Changes to the central claims and figure
+
+1. **Identify the rival.** At one day, Large wins against every non-foundation comparator at all sites. Against Base it wins at 56 sites, against Large with 8,192 slots at 74 and against Chronos-2 with 8,192 at 76. Large minus Base is −0.0328 [−0.0709, −0.0039]. Only 8 of 77 pointwise site intervals for this comparison and 68 of 77 against the refit have upper endpoints below zero. These pointwise intervals have no multiplicity correction. Avoid inferring a gain at every new site. Five other pretrained arms lack results at longer leads, which limits rankings there.
+2. **Use the same comparator throughout.** [The figure settings](../advance_information_ncomms/figures/_fig2.py) select the static long tree in panels b–e. Panel d therefore shows −0.939 [−1.083, −0.815] on average and 71 pointwise upper bounds below zero. The main text foregrounds the refit. Switch panels b, d and e to that model or name each variant explicitly. Central 80% coverage is 78.3% for the static tree, 78.7% for the refit and 84.2% for Large. The latter is overcoverage in aggregate and coexists with a low median. Show interval widths and reliability by lead. Panel a picks a representative site using its test score, so it illustrates forecasts and supplies no independent validation.
+3. **Label information sets.** Replace “no covariates” in both captions. Only the displayed pretrained arms are uniformly history-only. The ordinary kernel uses day type, its second variant recodes holidays, LEAR uses calendar indicators, and three LightGBM rows use calendar inputs including holidays. State that this benchmark excludes weather and visits. Separate model class, calendar, history span and update rule in the table.
+4. **Separate context from architecture and updating.** For Large at one day, expanding from 672 to 32,768 slots changes WIS by −0.772 [−0.967, −0.634]. Large at 672 versus the refit is −0.036 [−0.201, +0.141]. The tree progression is 8.521 recent → 8.107 calendar → 8.073 long → 7.942 refit. The long-versus-calendar increment is only −0.034 [−0.078, +0.012]. Even that increment bundles additional holiday features and data availability. A clean history comparison needs identical calendar features and update schedules at both spans. In panel c remove the precise 52-week tree position or show it as a reference line. Its holiday profile uses all closed earlier holidays, while its 52-week summaries can use partial histories.
+
+## Ordinary dates and the future indicator
+
+[The covariate builder](../../../code/scripts/hospital_forecast_v2/foundation.py) supplies all future half-hours from issue to the end of the target day. On **437 ordinary target site-days** the issue date itself is a holiday. All 15 half-hours from 16:30 to midnight still carry a positive future flag. A zero flag on the target day alone does not mean an all-zero future input.
+
+| D1 Large, flag minus history-only | Site-days | Difference [95% interval] | Sites favouring flag |
+|---|---:|---:|---:|
+| All non-holiday targets, full context, protocol definition | 24,690 | +0.0143 [−0.0026, +0.0280] | 21 |
+| Neither issue nor target a holiday, full context, diagnostic | 24,253 | +0.0222 [+0.0111, +0.0322] | 13 |
+| All non-holiday targets, 8,192 slots | 24,690 | +0.0411 [−0.0088, +0.0796] | 22 |
+| All non-holiday targets, 672 slots | 24,690 | +0.0692 [+0.0106, +0.1076] | 4 |
+
+The full-context protocol interval spans zero with circular moving blocks of 7, 14 and 28 days as well. Keep this estimand first. Describe a small estimated cost and give the upper bound. An equivalence or non-inferiority claim needs a justified margin chosen before validation. Removing holiday issues also changes which dates are scored, particularly recovery days. To identify the role of gap labels, retain those cases and rerun with just the 15 future gap flags zeroed. For operational relevance compare always-on, holiday-only and holiday-plus-recovery policies on a later period after freezing their definitions.
+
+## Timing, membership and training
+
+* **Wall time.** I verified the complete 48-slot local grid, all unambiguous UTC mappings, clock-date marks, issue times, eligibility, observed counts, unique day/site keys and scales. There are 342 calendar dates with two excluded clock changes. The first target starts 7.5 hours after a D1 issue and the final slot ends 31.5 hours after issue. At D2, D7 and D14 a clock change alters elapsed time by one hour for 151, 887 and 1,922 scored cases respectively. Use calendar-day leads. Across all seven clock-change days of the source series, 19,007 original site-slots remain in the model history. Revise the sentence saying these days enter as filled values. The physical interpretation of the repeated autumn hour still needs provider confirmation.
+* **Meter screening.** [Panel construction](../../../code/scripts/hospital_forecast_v2/build_panel.py) uses data through 31 May 2025 for meter membership, duplicate detection and outlier cutoffs. The first D14 test issue is 18 May at 16:30. Even the D1 issue precedes the end of 31 May. I rebuilt the 77 retained sites directly from interim readings with the same outlier function. At the archived cutoff, 84 member meters and one dropped duplicate reproduced the target panel within numeric tolerance. Moving the cutoff to 18 May at 16:00 or 17 March at 23:30 changed just one site-slot, in test, with unchanged counts. This check conditions on the retained roster. It does not reselect rejected sites or measure refitted score changes. Freeze all screens before the first validation issue, including the fallback currently tied to full-grid `n_observed`, and save decisions for every candidate. Treat earlier holiday analyses with later roster and scaling information as retrospective.
+* **Issue availability.** [The stored perturbation check](../../../code/scripts/hospital_forecast_v2/checks.py) tests causal filling at 20 D1 issues after cleaning. Narrow the Methods claim accordingly. Add end-to-end prefix checks after replacing future raw readings, flags and covariates at every lead, particularly around split boundaries and clock changes. Keep legitimately known future calendar inputs fixed.
+* **Training embargo.** The logged eligible and closed training and validation case and slot counts match for all three static tree fits at every lead. All 52 refit blocks agree on issue, last closed target and counts. Best static iterations span 122–2,296. [The fitted reference rules](../../../code/scripts/hospital_forecast_v2/references.py) use 30 March 2025 at every lead, however, so some readings postdate early validation issues at D2, D7 and D14. I recomputed climatology and seasonal ARIMA with fit ends 30, 29, 24 and 17 March, respectively, and recomputed residual intervals with unchanged validation masks and scoring scales. Seasonal period 336 still wins. Strict-minus-saved WIS changes are 0, +0.0017, +0.0276, +0.0406 for climatology and 0, −0.000001, +0.0006, +0.0019 for seasonal ARIMA. Fix those cutoffs before export. This validation overlap has little impact on these two weak controls.
+* **Daily delivery.** [The delayed tree workflow](../../../code/scripts/hospital_forecast_v2/trees.py) selects eligible cases before shifting the cutoff back 33 slots. Eligibility thus uses readings unavailable under the simulated delay. Recomputing eligibility removes 48 and adds 40 scored cases. On the 25,158 shared cases, the saved delayed-minus-normal contrasts are +0.630 for Large and +0.543 for the calendar tree. Delayed Large minus delayed calendar tree is −0.885 [−1.039, −0.746], lower at 76 sites. Rebuild training and validation eligibility and forecast all delayed cases before treating this as a deployment simulation.
+
+## Smaller corrections before release
+
+* [KDE](../../../code/scripts/hospital_forecast_v2/kde.py) uses 6 × 3 × 2 × 5 = 180 grid points. The selected neighbour weight 0.5 is the top of its full grid. Larger values were checked only on a validation subsample. Keep the [deviation log](../../experiments/hospital_forecast_v2/deviations.html) disclosure that the first D1 test score had been seen before the bandwidth grid widened.
+* Weekly rules use the filled homologous slots. The point models' validation-residual quantiles are median-centred to preserve the point forecast. Describe those details, LEAR's window-specific caps and fallbacks, and the difference between rolling re-estimation and a static training cutoff.
+* In [the sensitivity export](../../experiments/hospital_forecast_v2/sensitivity/summary.csv), the trust-weighted contrast is correct but the two displayed levels repeat site-weighted scores. Use 7.300 and 8.163 for Large and the refit, consistent with −0.863. Pin the Chronos-3 Base snapshot hash alongside Large and Chronos-2. The current Base loader accepts whichever single revision exists locally.
+
+## Reproduction
+
+Run from the repository root with access to the saved v2 arrays and interim meter data.
+
+```bash
+.venv/bin/python -B results/papers/advance_information_audit/benchmark.py
+.venv/bin/python -B results/papers/advance_information_audit/benchmark.py --screens
+```
+
+[The script](benchmark.py) writes only [aggregate scores](benchmark_scores.csv) and [paired differences](benchmark_pairs.csv) beside itself. The second command prints meter-screen counts. In the pairs file, `change` is the first model minus the second, `site_wins` counts negative site differences and `site_upper_below_zero` counts pointwise upper bounds below zero. The scoring implementation is separate from the paper scorer. The two reference refits reuse the original estimators and change only their admissible fit windows. The delayed and ordinary panels are saved-forecast sensitivity checks.

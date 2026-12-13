@@ -1,0 +1,35 @@
+{
+  "model": "chronos2_ifs",
+  "days_scored": 1117,
+  "sites": 91,
+  "whole_record": {
+    "model": {
+      "below_pct": 14.01,
+      "above_pct": 10.34,
+      "inside_pct": 75.65,
+      "width_pct": 32.75,
+      "loss_pct": 5.69
+    },
+    "rolling quantile": {
+      "below_pct": 11.03,
+      "above_pct": 11.17,
+      "inside_pct": 77.8,
+      "width_pct": 34.06,
+      "loss_pct": 5.72
+    },
+    "quantile tracking": {
+      "below_pct": 9.97,
+      "above_pct": 9.94,
+      "inside_pct": 80.09,
+      "width_pct": 37.17,
+      "loss_pct": 5.86
+    },
+    "tracking with integrator": {
+      "below_pct": 9.96,
+      "above_pct": 9.95,
+      "inside_pct": 80.09,
+      "width_pct": 38.31,
+      "loss_pct": 5.97
+    }
+  }
+}

@@ -1,0 +1,26 @@
+\subsection{Dependence between half-hourly imports at a site}
+
+To isolate the contribution of dependence, we kept the same 28 possible imports at each half-hour (Supplementary Table~\ref{tab:peak}). We compared a common rank throughout the day with three ways to combine the ranks of earlier errors. We permuted dates independently at each half-hour, permuted dates independently for each six-hour period or retained entire days. Each six-hour period comprised 12 successive half-hours from midnight, 06:00, noon or 18:00.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy of daily peak forecasts under four assumptions about dependence within a day.}
+Chronos-3 Large used the calendar and daily temperature forecasts on 21,240 site-days at 77 sites. CRPS and the mean error of the forecast median (forecast minus observation) are percentages of mean half-hourly imports during estimation. Coverage refers to central 80\% prediction intervals. The final column gives the reduction in CRPS in percentage points for entire days, with 95\% intervals from paired resamples of 14-day blocks. We averaged scores over eight random permutations before resampling.}
+\label{tab:peak}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Construction of daily profile & CRPS & Mean error & Coverage (\%) & Reduction [95\% interval]\\
+\midrule
+Common rank at all half-hours & 17.84 & $-21.77$ & 72.0 & 4.50 [4.22, 4.80]\\
+Independent half-hours & 17.40 & 9.67 & 42.1 & 4.07 [3.60, 4.54]\\
+Independent six-hour periods & 13.79 & 0.40 & 63.1 & 0.46 [0.34, 0.57]\\
+Ranks of errors for entire days & 13.33 & $-3.01$ & 69.9 & Reference\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The common rank underestimated the peak on average, whereas independent half-hours overestimated it. The reduction in mean CRPS from independent half-hours to independent six-hour periods was 3.61 points [3.25, 3.98]. The use of entire days improved on independent half-hours at 69 sites and on independent six-hour periods at 57 sites. Six-hour periods gave the smallest absolute bias but lower coverage than entire days.
+
+For Chronos-3 Large, the original 13 probabilities for the common rank gave a peak CRPS of 17.86\%. The reduction with the ranks of earlier errors was 4.52 points [4.25, 4.82]. With the same reference method, the reduction for refitted LightGBM with daily temperatures was 3.30 points [2.93, 3.68]. For the weighted mean over eight weeks, the score increased by 3.32 points [2.22, 4.41]. The gain therefore depended on the half-hourly forecasts.

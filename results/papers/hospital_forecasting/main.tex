@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{charter}
+\usepackage[a4paper,left=22mm,right=22mm,top=20mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage{caption,titlesec,placeins}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Forecasting local and shared variation in electricity import across English NHS sites},
+  pdfsubject={Probabilistic energy demand forecasting},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\definecolor{ink}{HTML}{242B29}
+\definecolor{headingink}{HTML}{27594E}
+\color{ink}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\color{headingink}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 1pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{4pt}
+\DeclareCaptionFont{captionink}{\color{headingink}}
+\captionsetup{font={footnotesize,rm},labelfont={it,captionink},labelsep=period,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Figure}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt plus .2pt}
+\setlength{\textfloatsep}{12pt plus 2pt}
+\setlength{\intextsep}{10pt plus 2pt}
+\setlength{\bibsep}{2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.70}
+\renewcommand{\bibfont}{\small}
+\linespread{1.025}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\newcommand{\manuscriptauthors}{} % Supply names, affiliations and correspondence after author review.
+\begin{document}
+{\noindent\raggedright\normalfont\color{headingink}\fontsize{23.5}{27}\selectfont
+Forecasting local and shared variation\\
+in electricity import across English NHS sites\par}
+\manuscriptauthors
+\smallskip
+{\noindent\small\itshape Working paper\par}
+\vspace{8pt}
+
+\begin{list}{}{\setlength{\leftmargin}{5mm}\setlength{\rightmargin}{5mm}\setlength{\topsep}{0pt}}
+\item[]\small\emph{Abstract.}\enspace
+Which changes in hospital electricity demand can be anticipated from outside the site? We forecast half-hourly grid import at 77 English National Health Service clinical sites in 18 trusts. Shortening the lead from fourteen days to one reduced the site-normalised continuous ranked probability score by 1.76 percentage points in the third with the most stable weekly import and 7.10 in the most variable third. Forecast warming accounted for 13.5\% of two-day readings and 72\% of the calendar tree's observed gain from issued weather. During warming the model lowered predicted import if the day would remain cool and raised it if the day would turn hot. Historical visitation added little to a site's meter profile. At trust level, preserving dependence across time and sites raised coverage of nominal 80\% day-ahead peak intervals from 40.9\% to 75.8\%. Different information anticipates changes at a single site and simultaneous demand across a portfolio.
+\end{list}
+\vspace{8pt}
+
+\noindent
+A clinical site's electricity meter combines services that run around the clock with services that follow appointments, working hours and the heating season. Measurements across eight English acute hospitals show how differently the wards, laboratories and day clinics use electricity~\cite{morgenstern}. A site meter seldom identifies which service changed. Yet it records whether a change persists into the next shift or the next week. Across a trust, the question is whether several sites will draw heavily from the grid at the same time.
+
+Forecasts offer a way to ask which parts of this variation are predictable. Weather and demand can move together while a new temperature forecast adds little if yesterday's load already records a similar thermal environment. Footfall and electricity can both fall at weekends while fluctuations in visits add little once the site timetable is known. Two hospitals can make simultaneous forecast errors even when neither supplies an advance warning for the other. We examine these distinctions by changing the information available at forecast issue, scoring predictions against the same subsequent meter readings and then changing the target from a single site to a trust peak.
+
+Earlier studies have forecast hourly demand at individual hospitals from consumption, temperature and humidity, and have examined the choice of weather inputs for geographic load zones~\cite{hospital,hongweather}. Our panel spans inpatient and other clinical sites across England (Figure~\ref{fig:atlas}(a)). Half-hourly meters record electricity imported from the grid. The example day hospital illustrates how an annual estates return, a weekly pattern in grid import and a daily count of visits describe the same site at different scales (Figure~\ref{fig:atlas}(b,e)). Weather supplies a different kind of information. An ensemble describes several possible futures at one location before any of the target day's demand is observed (Figure~\ref{fig:atlas}(c,d)). The source histories also cover different periods. We evaluate linked activities in 2024 and reserve June 2025 to May 2026 for testing the main forecasts (Figure~\ref{fig:atlas}(f)).
+
+\input{atlas_float}
+
+We issue forecasts of the same local day from five leads and then change one source of information at a time (Figure~\ref{fig:framework}(a--c)). A pretrained forecaster, Chronos-2, gives a reference prediction from recent meter history without fitting its weights to these meters~\cite{chronos2}. Seasonal models, boosted trees and two other pretrained models provide comparators. For example, two trees forecast the same measured half-hours using the same calendar and load information, but only one receives an issued temperature forecast. We compare their predicted distributions, median errors and interval coverage~\cite{gneiting2007}. At trust level, the largest half-hourly import depends on which sites draw heavily at the same time. We hold each site's forecast quantiles fixed and vary how the forecast paths coincide across sites (Figure~\ref{fig:framework}(d)).
+
+\clearpage
+\input{framework_float}
+\input{results}
+\FloatBarrier
+\section{Discussion}
+
+The age of a meter reading mattered most at sites whose average load had varied substantially from week to week before testing. This was visible both in a frozen forecaster and in an experiment that changed only the level of a site's historical weekly profile. Even a simple estimate of how far that site had moved from its own timetable was more informative for its next day than the contemporaneous change across the rest of the estate. For an estates team deciding where timely readings matter most, past week-to-week variability is measurable before any new forecast error occurs. The association was stronger for absolute than for proportional score deterioration. Sites with large initial errors also have more scope to improve.
+
+Temperature offered a specific exception to the strength of the meter history. A forecast that signalled a warmer day than the conditions recently anticipated at that site supplied information about a change still ahead. The sign of the correction depended on the expected temperature level. Warming during cool weather lowered the prediction, whereas warming into hot conditions raised it. The concentration of skill in these transitions explains how a weather feed could matter on particular days while barely moving an annual average. It also suggests evaluating new weather products specifically during forecast changes as well as over all dates. This experiment measured the predictive value of issued temperature in a fitted tree. It cannot apportion electricity to cooling equipment, heating, on-site generation or changes in clinical activity. The comparison by reported plant illustrates that distinction.
+
+The mobility result depends on the question being asked of the data. A site's recurring daytime weekend reduction persisted across eight-week periods and was directly measurable from earlier meters at the same site. Daily venue counts were a less precise marker of that rhythm. Even a better forecast of visits did not necessarily provide a better forecast of electricity. A strategic-road detector measures a wider catchment, and the total counted at a venue combines activities with quite different electricity requirements. Appointment or department schedules recorded before the forecast could supply a different test, especially for sites with little meter history. Our linked sample has sufficient history for strong meter-based baselines.
+
+There were also two quite different uses for measurements at other sites. Their past readings added little to the individual forecast once the site's own recent departures were known. Their \emph{joint} behaviour nevertheless mattered for a portfolio forecast. Independently drawing a value for each half-hour produced implausible combinations and poorly calibrated trust peaks. Historical within-site paths produced most of the improvement in peak score. Allowing those paths to move together across sites brought coverage closer to nominal. The excess of joint high readings in pairs chosen by historical load behaviour survived matching on geographic distance and inpatient status. It identifies portfolios exposed to simultaneous misses, without establishing a physical connection or direction of influence between hospitals.
+
+The study covers established, relatively well-metered clinical sites. Thirty-five of 77 are in the East of England, and there are six commissioning regions represented. Neither an equal-site mean nor the portfolio of a participating trust estimates total national NHS import. No scheduled date had complete simultaneous trajectories for all 77 sites. Frequent readings also cannot establish that the meters cover every supply to a campus. The activity study covers a different period and partially overlapping sites. Its historical release lags are undocumented, and provider polygons from 2026 were used to link 2024 counts. The cross-trust operating-profile test supplied prior local measurements to its held-out sites. A newly commissioned site with no local history presents a different forecasting problem.
+
+All forecasts are retrospective. The released foundation models received local context without local weight fitting. Chronos-2 reports training on building data and London smart meters, and meter-level corpus overlap is unverified~\cite{chronos2}. Some checkpoints post-date the forecasts. The information-source comparisons were developed after earlier project work had examined this test period. Bootstrap intervals describe sampling variation conditional on the contrasts examined. A later year and trusts held out throughout would test whether the weekly variability ranking, warming threshold and dependence estimates transfer. Such a validation should score both the single-site distribution and the trust's coincident peak because the two targets reward different information.
+
+\input{methods}
+
+\section*{Data availability}
+Energy Systems Catapult lists the hospital meter data in the SENSE catalogue under safeguarded access~\cite{sense}. Access is subject to the data owner's approval. Aggregate visitation is licensed by The Oxford Partnership. NHS England publishes the estates returns, and ECMWF supplies the TIGGE archive and the IFS open-data forecasts~\cite{eric,tigge,ecopen}. The accompanying source-data files contain the plotted summaries for the main and supplementary figures.
+
+\section*{Code availability}
+The study repository contains the forecast-generation and scoring programs in \path{code/scripts/hospital_forecast/}. Figure-generation scripts accompany the editable manuscript. Regenerating the full analyses requires access to the underlying data and forecast archives.
+
+\section*{Acknowledgements}
+We acknowledge the participating NHS trusts, NHS England, the InSite project and Energy Systems Catapult for facilitating access to the SENSE meter data. We acknowledge National Highways for the traffic counts. The maps use Office for National Statistics boundary data and contain OS data \textcopyright{} Crown copyright and database right, licensed under the Open Government Licence v3.0. TIGGE forecasts are copyright \textcopyright{} 2023--2026 \href{https://www.ecmwf.int/}{European Centre for Medium-Range Weather Forecasts (ECMWF)} and used under \href{https://creativecommons.org/licenses/by-nc/4.0/}{CC BY-NC 4.0}. Temperature fields were interpolated to meter times and transformed into heating and cooling features. Figure~\ref{fig:atlas} also contains modified ECMWF IFS open data, copyright ECMWF 2024, used under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.
+
+% Before submission, authors should supply the byline and affiliations, funding and grant
+% numbers, contributions, competing interests, correspondence and the code release details.
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\input{supplementary}
+\input{supplementary_figure}
+
+\input{supplement_calendar}
+\end{document}

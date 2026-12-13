@@ -1,0 +1,120 @@
+% Compile with pdflatex. Internal briefing, not a submission.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter,microtype,booktabs,tabularx,tikz,fancyhdr}
+\usepackage[scaled=.91]{helvet}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={What can NHS sites know about tomorrow's electricity imports?}]{hyperref}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{rust}{HTML}{A0421C}
+\definecolor{slate}{HTML}{475F71}
+\definecolor{pale}{HTML}{E7F4F2}
+\definecolor{line}{HTML}{CCDCE1}
+\color{ink}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{sea} SENSE \hspace{4pt}/\hspace{4pt} ELECTRICITY FORECASTING}
+\fancyhead[R]{\footnotesize\sffamily\color{slate} 12 December 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate} Internal research brief \quad $\cdot$ \quad Retrospective and exploratory results}
+\fancyfoot[R]{\footnotesize\sffamily\bfseries\color{sea} \thepage\quad/\quad 3}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\linespread{1.055}
+\newcommand{\hd}[1]{{\sffamily\bfseries\fontsize{23}{26}\selectfont\raggedright #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{6pt}{\sffamily\bfseries\large\color{sea}#1\par}\vspace{-2pt}}
+\newcommand{\lead}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\large #1}}\par\endgroup}
+\newcommand{\note}[1]{{\color{slate}\small #1\par}}
+\newcommand{\src}[2]{\href{#1}{\color{sea}#2}}
+\newcommand{\key}[1]{\textbf{\color{ink}#1}}
+\newcommand{\attrib}{\par\vfill{\fontsize{8.3}{10}\selectfont\color{slate}This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.\par}}
+\begin{document}
+\hd{What can NHS sites know about\\ tomorrow's electricity imports?}
+\lead{The strongest paper asks when advance information improves on a long meter history. Test the idea that an announced change in routine is more informative than a delayed measure of recent activity.}
+
+\sub{The calendar tells the model when the week will change}
+Across 77 clinical sites in 18 English NHS trusts, the median site imported about a fifth less electricity at weekends than on weekdays. Most of the difference arose during the day. A model can learn a regular weekend from the meter. A Monday bank holiday is harder. In a separate replay, a single bank-holiday flag lowered the continuous ranked probability score (CRPS) of Chronos-3 Large on all seven dates.
+\par\smallskip
+\begin{tikzpicture}[x=.513cm,y=.65cm,font=\small\sffamily]
+\foreach \x in {0,5,10,15,20,25}{
+\draw[line] (\x,.4)--(\x,7.42);
+\node[below,text=slate] at (\x,.35){\x};}
+\foreach \y/\d/\u/\f in {7/{25 Aug 2025}/12.56/8.29,6/{25 Dec}/14.58/10.61,5/{26 Dec}/7.87/6.29,4/{1 Jan 2026}/12.53/7.28,3/{3 Apr}/23.14/8.54,2/{6 Apr}/20.49/9.32,1/{4 May}/12.16/8.18}{
+\node[left] at (-.35,\y){\d};
+\draw[slate!58,line width=1.6pt] (\u,\y)--(\f,\y);
+\fill[rust] (\u,\y) circle (2.9pt);
+\fill[sea] (\f,\y) circle (3.3pt);}
+\fill[sea] (.2,8.15) circle (3.3pt);\node[right,text=sea] at (.5,8.15){History and holiday flag};
+\fill[rust] (12.5,8.15) circle (2.9pt);\node[right,text=rust] at (12.8,8.15){History alone};
+\node[below,text=slate] at (12.5,-.51){Site-scaled CRPS (\% of observed import) \quad Lower is better};
+\end{tikzpicture}
+
+\note{Each date includes 30 sampled sites, with 57 distinct sites in total. Over all seven dates the score fell from 14.64\% to 8.73\%. Omitting both Easter dates, it fell from 12.67\% to 8.58\%. These dates share holiday periods. They cannot establish an annual benefit. The input was numeric. No NHS text-steering result exists yet.}
+
+\sub{How much evidence is there for a stronger model?}
+On the archived 69-date schedule, scaling loss by a fixed training mean gave day-ahead CRPS of 8.49\% for Chronos-3 Large and 10.09\% for the calendar tree. Large performed better at every site. At 14 days, extending Large from two weeks to about 683 days of history reduced the original site-scaled score by 2.95 points. Changing from Base to Large at full history improved it by only 0.02 points.
+
+\key{The boundary matters.} Only 11 sites were acute hospitals. Imported electricity also reflects on-site generation. The paper concerns participating NHS clinical supplies. National demand, retrofit effects and emissions savings are outside its scope.
+
+\sub{What would distinguish this paper?}
+A holiday result will travel further if it predicts which sites benefit. Estimate the typical daytime weekend reduction from training data alone. Then test whether it predicts the gain from the flag on later holidays in trusts left out of fitting. This connects the description of hospital demand to a testable forecasting hypothesis.
+\vfill\note{Read alongside the 11 December manuscript and the methods audit. The calendar comparison follows the question in \src{https://arxiv.org/abs/1803.09590}{Arora and Taylor}. \src{https://www.mdpi.com/2079-9292/15/15/3474}{Buonanno et al.} already studied day types with Chronos-2 on an Italian research campus.}
+\newpage
+\hd{Two tests that change the interpretation}
+\sub{1 \quad Lagged visits did not improve the average transfer forecast}
+For each of 15 trusts, all of its sites were excluded from fitting and early stopping. The model still received the site's own past readings. Quantile trees forecast each half-hour of the next day at 31 sites in November and December 2024. The baseline uses meter history, calendar and issued weather. Each arm scores the same 87,204 readings.
+
+{\small\sffamily\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Inputs & WIS & Change & Trusts improved & q90 loss\\ \midrule
+Meter, calendar and weather & 8.448 & --- & --- & 4.536\\
+Add visits from 2 and 7 days before target & 8.528 & $+0.080$ & 4/15 & 4.498\\
+Use counts one week older & 8.593 & $+0.145$ & 4/15 & 4.630\\
+Use deviations from usual visit counts & 8.515 & $+0.067$ & 3/15 & 4.511\\
+\bottomrule
+\end{tabular*}}\par\smallskip
+\note{WIS is the weighted interval score over seven quantiles. The q90 column gives pinball loss at the 90th percentile. Losses are percentages of each site's fixed training mean, averaged within each trust and then across trusts. Changes are percentage points. Lower is better.}
+
+The WIS increase survived every two-week omission. Its exploratory 14-day bootstrap range was $+0.046$ to $+0.114$ points. The q90 change was uncertain ($-0.097$ to $+0.023$). Mobile-derived visits are a daily flow. They cannot measure simultaneous occupancy. Release times are unknown, and counts rose across all sites in December relative to January--October. The experiment assumes historical counts were available. It cannot settle the value of scheduled appointments.
+
+\sub{2 \quad Similar interval coverage concealed very different warnings}
+For 12 partial trust portfolios, a direct forecast of the daily maximum and a forecast built from daily site trajectories both covered about 82\% of peaks with their 80\% intervals. Would they flag the same number of unusually high days? In 433 complete trust-days, 41 peaks exceeded their own portfolio's training 90th percentile. The illustration triggers a review at a 20\% predicted probability.
+
+{\small\sffamily\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Forecast & Brier score & Reviews & False alerts & Missed events\\ \midrule
+Training frequency & .0933 & 0 & 0 & 41\\
+Last 12 matching weekdays & .0941 & 78 & 61 & 24\\
+Site trajectories summed within a trust & .0801 & 262 & 222 & 1\\
+Site trajectory probabilities recalibrated & .0522 & 60 & 31 & 12\\
+Direct maximum & .0472 & 60 & 27 & 8\\
+\bottomrule
+\end{tabular*}}\par\smallskip
+\note{Counts pool cases. Brier scores weight trusts equally. Recalibration used completed earlier dates only. The direct advantage over recalibrated probabilities was uncertain with 14-day blocks.}
+
+\key{The lesson is to verify the warning itself.} This second study covers 2025--26 and has no visit comparison. It uses an illustrative threshold. A physical connection limit would need correctly matched supplies, units and a documented decision.
+\key{One more check.} On 190 of 433 trust-days the direct peak's 99th percentile fell below the largest corresponding half-hour percentile. Correcting this inconsistency left the 20\% decisions unchanged. Repeat the check with identical inference settings before combining the outputs.
+\attrib
+\newpage
+\hd{The shortest route to a focused paper}
+\lead{Use one issue time, one primary forecast and one real review decision. The data can show when a forecaster needs information from outside the meter.}
+
+\sub{Resolve the clock and the meter boundary first}
+\key{Clock.} Stored meter stamps appear to be local time labelled UTC. The summer replay shifted the day and information cut-off by an hour, affecting 130,343 of 239,703 scored readings. Confirm the provider's clock, daylight-saving treatment and receipt latency. A shift shared by all methods can still change their relative accuracy.
+
+\key{Supply.} Two IDs at one site have identical readings and were summed. Verify the topology and refit. Of 2,121 omitted scheduled slots, 1,640 contained at least one zero in otherwise original readings. Restoring those labels preserved the broad ranking. Recheck histories too. The new transfer test used wall time and halved the duplicate series. It still inherits retrospective linkage and upstream cleaning.
+
+\key{Selection.} Replay every eligible day with an issue-specific roster and a realistic meter delay. Show separate results for complete sites, acute hospitals and trusts. Preserve an untouched later season or an independent portfolio for confirmation.
+
+\sub{Put the prior to a fair test}
+\key{First measure the information.} Cross 672, 8,192 and 32,768 readings with and without a holiday flag in the same model. Match internal transformations. Short histories can trigger automatic upsampling. Include a rule-based day-type benchmark and a long-history tree. Test whether the pre-existing weekday--weekend difference predicts which sites benefit.
+
+\key{Then measure the value of steering.} Learn the flag model's remaining daytime error on earlier holidays and shrink sparse estimates towards a pooled value. Give exactly that timing and magnitude to an explicit adjustment, a numeric covariate and a local structured Chronos-3 statement. Include a shifted-date control. The historical holiday ratio alone overcorrected the forecast. \src{https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language}{Amazon already illustrates Easter load steering}. A controlled comparison across sites would extend that demonstration.
+
+\key{Finally test a consequence.} With a partner-defined threshold, compare warnings from the same information arms on identical dates. Keep planned generation outages separate until independently time-stamped notices exist. An import jump observed afterwards cannot supply an advance warning.
+
+\sub{What belongs in the article}
+Open with a data portrait. Follow with the simple-to-complex comparison, then the holiday and history interaction, and close with transfer and one matched decision. Move spatial corrections, detailed weather calibration, reconciliation and feature attribution to supporting material. Keep the 2024 visits result explicitly bounded.
+
+\sub{One weather test is still missing}
+Pass the weather forecast available at issue to the same long-history model with and without the calendar. Evaluate improvements during abrupt forecast warm-ups and across all days. An adjustment using observed daily temperature cannot rule out useful half-hourly or upper-tail information. Improved weather forecasts alone cannot demonstrate improved electricity forecasts.
+\vfill\note{Method anchors include \src{https://www.sciencedirect.com/science/article/pii/S0169207005000907}{Taylor et al.} on benchmarks, \src{https://users.ox.ac.uk/~mast0315/LoadEnsembles_JORS.pdf}{Ludwig, Arora and Taylor} on weather, \src{https://doi.org/10.1111/j.1467-9868.2007.00587.x}{Gneiting et al.} on calibration and sharpness, and \src{https://pmc.ncbi.nlm.nih.gov/articles/PMC13065771/}{Terr\'en-Serrano et al.} on forecast decisions in \textit{Nature Communications}. See the accompanying audit for scores, controls and reproducible analyses.}
+\end{document}

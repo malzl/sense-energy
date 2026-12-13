@@ -1,9 +1,9 @@
 """Build the project's HTML documentation from the write-ups and the analysis outputs.
 
-The prose lives in ``doc/*.md``; the pages are built to ``doc/html/`` with the result tables,
+The prose lives in ``doc/*.md`` and ``results/reports/*.md``. Build ``results/site/`` with tables,
 figures and charts embedded, so the write-up and its evidence travel together:
 
-* ``{{figure: name | caption=...}}`` embeds ``code/reports/figures/**/<name>.png`` (found by
+* ``{{figure: name | caption=...}}`` embeds ``results/experiments/figures/**/<name>.png`` (found by
   name; the PDF stays next to it for print). A heading that names figures in backticks, as the
   write-ups do, gets those figures embedded under it without a shortcode.
 * ``{{table: path.csv | cols=a,b | round=2 | head=30 | sort=-col | index=col}}`` embeds a CSV
@@ -19,20 +19,24 @@ data files it references. Pages work offline except for the interactive charts.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+from collections import defaultdict
 from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import pandas as pd
 
-from ..config import PROJECT_ROOT
+from ..config import FIGURES_DIR, PROJECT_ROOT
 from ..logging_utils import get_logger
 
 logger = get_logger(__name__)
 
 DOC_DIR = PROJECT_ROOT / "doc"
-OUT_DIR = DOC_DIR / "html"
-FIGURE_ROOT = PROJECT_ROOT / "code" / "reports" / "figures"
+STUDIES_DIR = PROJECT_ROOT / "results" / "reports"
+OUT_DIR = PROJECT_ROOT / "results" / "site"
+FIGURE_ROOT = FIGURES_DIR
 VEGA_CDN = (
     '<script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>'
     '<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>'
@@ -143,14 +147,18 @@ def find_figure(name: str) -> Path | None:
 
 
 class Page:
-    def __init__(self, src: Path):
+    def __init__(self, src: Path, download_paths: dict[Path, Path] | None = None):
         self.src = src
+        self.download_paths = download_paths or {}
         self.stem = src.stem
         self.file = f"{src.stem}.html"
         self.charts: list[dict] = []
         self.assets: set[Path] = set()
         self.data: set[Path] = set()
         self.title = src.stem.replace("_", " ")
+
+    def download(self, path: Path) -> Path:
+        return Path("data") / self.download_paths.get(path, path.name)
 
     # -- figure ----------------------------------------------------------- #
     def figure(self, name: str, opts: dict[str, str]) -> str:
@@ -194,7 +202,7 @@ class Page:
             na_rep="",
             float_format=lambda v: f"{v:.{nd}f}".rstrip("0").rstrip(".") if abs(v) >= 1e-9 else "0",
         )
-        src = f'<p class="source">source: <a href="data/{path.name}">{rel}</a> ({len(df)} rows shown)</p>'
+        src = f'<p class="source">source: <a href="{self.download(path).as_posix()}">{rel}</a> ({len(df)} rows shown)</p>'
         if len(df) > LONG_TABLE:
             return f'<details class="table"><summary>Table: {len(df)} rows</summary>{html}</details>{src}'
         return f"{html}{src}"
@@ -263,7 +271,7 @@ class Page:
         cid = f"chart{len(self.charts) + 1}"
         self.charts.append({"id": cid, "spec": json.dumps(spec)})
         self.data.add(path)
-        return f'<div class="chart" id="{cid}"></div><p class="source">interactive; source: <a href="data/{path.name}">{rel}</a></p>'
+        return f'<div class="chart" id="{cid}"></div><p class="source">interactive; source: <a href="{self.download(path).as_posix()}">{rel}</a></p>'
 
     def expand(self, kind: str, body: str) -> str:
         target, opts = _args(body)
@@ -319,11 +327,28 @@ def figure_sections(text: str) -> str:
     return FIGURE_SECTION.sub(repl, text)
 
 
-def render_markdown(text: str) -> str:
+def render_markdown(text: str, src: Path, out_dir: Path, page_files: dict[Path, str]) -> str:
+    """Resolve each authored link relative to its source document before rendering."""
     import mistune
 
+    def destination(url: str) -> str:
+        parts = urlsplit(url)
+        if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
+            return url
+        target = (src.parent / unquote(parts.path)).resolve()
+        name = page_files.get(target, os.path.relpath(target, out_dir))
+        return urlunsplit(("", "", quote(name, safe="/"), parts.query, parts.fragment))
+
+    class Links(mistune.HTMLRenderer):
+        def link(self, text: str, url: str, title: str | None = None) -> str:
+            return super().link(text, destination(url), title)
+
+        def image(self, text: str, url: str, title: str | None = None) -> str:
+            return super().image(text, destination(url), title)
+
     md = mistune.create_markdown(
-        escape=False, plugins=["table", "strikethrough", "footnotes", "task_lists", "url"]
+        renderer=Links(escape=False),
+        plugins=["table", "strikethrough", "footnotes", "task_lists", "url"],
     )
     return md(text)
 
@@ -347,7 +372,7 @@ def add_anchors(html: str) -> tuple[str, list[dict]]:
     return html, toc
 
 
-def build_page(page: Page, pages: list[Page]) -> str:
+def build_page(page: Page, pages: list[Page], out_dir: Path) -> str:
     from jinja2 import Template
 
     text = page.src.read_text()
@@ -355,9 +380,11 @@ def build_page(page: Page, pages: list[Page]) -> str:
     page.title = m.group(1).strip() if m else page.title
     text = figure_sections(auto_figures(text))
     text = SHORTCODE.sub(lambda mm: page.expand(mm.group(1), mm.group(2)), text)
-    body = render_markdown(text)
+    page_files = {p.src.resolve(): p.file for p in pages}
+    body = render_markdown(text, page.src, out_dir, page_files)
     body, toc = add_anchors(body)
-    body += f'<p class="meta">Built from <code>doc/{page.src.name}</code> by <code>sense-energy build-docs</code>.</p>'
+    rel = os.path.relpath(page.src, PROJECT_ROOT)
+    body += f'<p class="meta">Built from <code>{rel}</code> by <code>sense-energy build-docs</code>.</p>'
     return Template(TEMPLATE).render(
         title=page.title,
         body=body,
@@ -369,7 +396,7 @@ def build_page(page: Page, pages: list[Page]) -> str:
     )
 
 
-def build_index(pages: list[Page]) -> str:
+def build_index(pages: list[Page], out_dir: Path) -> str:
     from jinja2 import Template
 
     items = []
@@ -382,9 +409,15 @@ def build_index(pages: list[Page]) -> str:
         ]
         desc = re.sub(r"[`*_\[\]]", "", paras[0])[:220] if paras else ""
         items.append(f'<li><a href="{p.file}">{p.title}</a><span class="desc">{desc}</span></li>')
+    paper = PROJECT_ROOT / "results/papers/hospital_forecasting/main.pdf"
+    paper_link = (
+        f' <a href="{os.path.relpath(paper, out_dir)}">Read the hospital forecasting manuscript.</a>'
+        if paper.is_file()
+        else ""
+    )
     body = (
         '<h1>SENSE energy: documentation</h1><p class="meta">Research threads, data and results of the NHS site '
-        "energy project, with the result tables and figures embedded. The printable summary is the PI report.</p>"
+        f"energy project, with the result tables and figures embedded.{paper_link}</p>"
         f'<ul class="index">{"".join(items)}</ul>'
     )
     return Template(TEMPLATE).render(
@@ -401,14 +434,41 @@ def build(out_dir: Path = OUT_DIR, sources: list[Path] | None = None) -> list[Pa
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "figures").mkdir(exist_ok=True)
     (out_dir / "data").mkdir(exist_ok=True)
-    srcs = sources or sorted(p for p in DOC_DIR.glob("*.md") if p.name not in SKIP)
-    pages = [Page(p) for p in srcs]
+    srcs = (
+        sources
+        if sources is not None
+        else sorted(
+            (
+                p
+                for folder in (DOC_DIR, STUDIES_DIR)
+                for p in folder.glob("*.md")
+                if p.name not in SKIP
+            ),
+            key=lambda p: p.name,
+        )
+    )
+    if len({p.stem for p in srcs}) != len(srcs):
+        raise ValueError("Documentation sources must have distinct stems for the flat HTML site")
+    # Colliding names from different studies need distinct downloadable source files.
+    sources_by_name: dict[str, set[Path]] = defaultdict(set)
+    for src in srcs:
+        for kind, body in SHORTCODE.findall(src.read_text()):
+            if kind in {"table", "chart"}:
+                path = Path(_args(body)[0])
+                sources_by_name[path.name].add(path)
+    download_paths = {
+        PROJECT_ROOT / path: path
+        for paths in sources_by_name.values()
+        if len(paths) > 1
+        for path in paths
+    }
+    pages = [Page(p, download_paths) for p in srcs]
     for p in pages:  # titles first, for the navigation
         m = re.search(r"^# (.+)$", p.src.read_text(), re.M)
         p.title = m.group(1).strip() if m else p.title
     written = []
     for p in pages:
-        html = build_page(p, pages)
+        html = build_page(p, pages, out_dir)
         (out_dir / p.file).write_text(clean(html))
         for a in p.assets:
             shutil.copy2(a, out_dir / "figures" / a.name)
@@ -416,7 +476,9 @@ def build(out_dir: Path = OUT_DIR, sources: list[Path] | None = None) -> list[Pa
             if pdf.exists():
                 shutil.copy2(pdf, out_dir / "figures" / pdf.name)
         for d in p.data:
-            shutil.copy2(d, out_dir / "data" / d.name)
+            dest = out_dir / p.download(d)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(d, dest)
         written.append(out_dir / p.file)
         logger.info(
             "%s: %d figures, %d tables/charts data files, %d charts",
@@ -425,6 +487,6 @@ def build(out_dir: Path = OUT_DIR, sources: list[Path] | None = None) -> list[Pa
             len(p.data),
             len(p.charts),
         )
-    (out_dir / "index.html").write_text(clean(build_index(pages)))
+    (out_dir / "index.html").write_text(clean(build_index(pages, out_dir)))
     (out_dir / "style.css").write_text(clean(CSS))
     return written

@@ -30,7 +30,7 @@ NHS Digital publication API, then drop into `code/data/external/`.
 ## What they are good for
 
 - **Cross-sectional structure**: kWh per attendance, per occupied bed day, per incident; normalising sites of
-  different function; explaining the shape clusters (`doc/clustering.md`).
+  different function; explaining the shape clusters (`results/reports/clustering.md`).
 - **Slow covariates** for the models: monthly activity level, bed occupancy (quarterly), which capture
   level shifts (ward closures, new units) that a six-week context cannot see. Not day-ahead dynamics.
 - **Daily occupancy** (UEC sitreps) is the one public series that could improve day-ahead forecasts at acute

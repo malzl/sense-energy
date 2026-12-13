@@ -1,0 +1,26 @@
+{
+  "sites": 131,
+  "days_embedded": 127582,
+  "final_loss": 0.02010120451450348,
+  "final_embed_std": 1.0882941484451294,
+  "weather": true,
+  "cfg": {
+    "d_model": 96,
+    "n_heads": 4,
+    "enc_layers": 4,
+    "pred_layers": 2,
+    "ff_mult": 2,
+    "dropout": 0.1,
+    "batch_size": 256,
+    "steps": 4000,
+    "lr": 0.0005,
+    "weight_decay": 0.05,
+    "warmup": 200,
+    "ema_start": 0.996,
+    "ema_end": 1.0,
+    "var_weight": 1.0,
+    "weather": true,
+    "train_end": "2025-05-31",
+    "seed": 0
+  }
+}

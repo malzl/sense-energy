@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Scores of the 13 forecasts on the same test readings.} All forecasts were scored on the same 239,703 half-hourly readings at 77 sites on 69 test dates. Site-scaled CRPS: the summed CRPS of a site divided by its summed import on the scored readings, then the mean over the 77 sites. Site-scaled MAE: the same with the absolute error of the forecast median. CRPS in kWh is the mean over readings, so large sites weigh more, and one site enters with one meter counted twice. Coverage: share of readings inside the 10th to 90th forecast percentile, limits included. Levels: number of probability levels of the issued distribution that enter the CRPS. Rules separate the simple rules, the models trained on these sites and the pretrained foundation models, which were used without training on these sites. Bold marks the lowest value of each score column to two decimals.}
+\label{tab:scores}
+\begin{tabular}{@{}l rrrrr rrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Site-scaled CRPS (\%), by lead in days} & \multicolumn{4}{c}{One day ahead} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-10}
+Forecast & 1 & 2 & 3 & 7 & 14 & \shortstack[r]{Site-scaled\\MAE (\%)} & \shortstack[r]{CRPS\\(kWh)} & \shortstack[r]{Coverage of 80\%\\interval (\%)} & Levels \\
+\midrule
+Last reading & 34.82 & 38.28 & 39.41 & 33.59 & 34.33 & 44.85 & 18.42 & 63.1 & 13 \\
+Site climatology & 20.03 & 20.03 & 20.03 & 20.03 & 20.03 & 26.76 & 14.28 & 67.9 & 13 \\
+Weekly persistence & 15.34 & 15.34 & 15.43 & 15.75 & 16.70 & 19.17 & 12.73 & 80.0 & 13 \\
+Seasonal average & 13.57 & 13.58 & 13.67 & 13.95 & 15.51 & 17.19 & 11.35 & 78.8 & 13 \\
+Seasonal ARIMA & 15.05 & 15.33 & 15.43 & 15.81 & 16.71 & 18.87 & 11.81 & 80.4 & 13 \\
+\midrule
+LEAR & 11.94 & 12.80 & 13.26 & 14.08 & 15.35 & 15.34 & 8.53 & 78.0 & 13 \\
+LightGBM, meter & 10.60 & 11.39 & 11.70 & 12.41 & 13.35 & 14.36 & 6.98 & 79.9 & 13 \\
+LightGBM, meter and calendar & 10.20 & 11.05 & 11.42 & 12.25 & 13.18 & 13.86 & 6.67 & 79.5 & 13 \\
+\midrule
+Chronos-2 & 9.40 & 10.25 & 10.91 & 12.04 & 13.24 & 12.87 & 5.84 & 77.3 & 21 \\
+T0-gamma & 9.55 & 10.54 & 11.17 & 12.41 & 14.24 & 13.06 & 5.86 & 79.6 & 21 \\
+Timestral & 8.96 & 9.80 & 10.33 & 11.27 & 12.10 & 12.29 & 5.49 & 81.0 & 21 \\
+Chronos-3 Base & 8.66 & 9.58 & 10.07 & \textbf{10.87} & 11.59 & 11.89 & \textbf{5.29} & 84.3 & 103 \\
+Chronos-3 Large & \textbf{8.57} & \textbf{9.52} & \textbf{10.05} & 10.88 & \textbf{11.57} & \textbf{11.73} & \textbf{5.29} & 85.0 & 103 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,13 @@
+% Figure 1: what is being metered. Panels are drawn by figures/fig1[a-d]_*.py from the v2 panel
+% (results/experiments/hospital_forecast_v2); numbers quoted in the text: figures/fig1_numbers.json.
+\begin{figure}[p]
+\panelrow{\panel[0.455]{a}{fig1a_coverage}\hfill\panel[0.455]{b}{fig1b_site_size}}
+\panelrow{\panel[0.455]{c}{fig1c_day_profiles}\hfill\panel[0.455]{d}{fig1d_rhythm_contrast}}
+\caption{\textbf{Half-hourly grid electricity import at 77 English NHS clinical sites: completeness of the records, size of the sites and the working week before the test year.}
+\textbf{a}, Share of each local day's 48 half-hours that hold an original reading (present at every meter of the site and not estimated, interpolated, zero or screened out as an outlier), for each site (rows, in order of pre-test mean import, smallest at the bottom) from 7 December 2022 to 8 May 2026. Bars above the strip mark the training (1 June 2023 to 30 March 2025), validation (1 April to 30 May 2025) and test (1 June 2025 to 8 May 2026) periods and the window of the 2024 visit study (1 April to 31 December 2024). The two dark vertical lines are the spring clock-change days of 2023 and 2024, which hold no or few original readings; clock-change days are not scored.
+\textbf{b}, Mean grid import of each site over the two pre-test years (1 June 2023 to 31 May 2025) in kW, on a log scale, by site use ($n=11$, 4, 19, 3 and 40 sites, top to bottom); vermillion, the 37 sites with inpatient beds (first four rows); black, the 40 non-inpatient sites. Open circles mark sites with on-site combined heat and power (CHP; $n=11$, 10 of them with inpatient beds and 8 acute), where grid import is demand minus own generation. Vertical offsets only separate the points.
+\textbf{c}, Mean import in each local half-hour on weekdays that are not bank holidays (506 days), Saturdays (105), Sundays (100) and weekday bank holidays (16) of the pre-test years, in \% of each site's weekday mean (dashed line); each block runs from 00:00 to 24:00. Lines are medians over the sites with inpatient beds ($n=37$) and over the non-inpatient sites ($n=40$); bands span the 25th to 75th percentiles of the sites. The four clock-change Sundays are left out.
+\textbf{d}, Weekend daytime reduction (one minus the ratio of weekend to weekday mean import over 08:00 to 18:00, in \%; bank holidays excluded) against the night floor (weekday mean import over 00:00 to 05:00 in \% of the weekday mean) for each site in the pre-test years; colours and open circles as in \textbf{b} and \textbf{c}; dashed line, no reduction. Spearman $\rho=-0.72$ ($n=77$; 95\% interval $-0.82$ to $-0.58$, percentile bootstrap over sites with 10,000 resamples).
+Times are local wall-clock time.}
+\label{fig:data}
+\end{figure}

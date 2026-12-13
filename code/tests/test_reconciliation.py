@@ -72,3 +72,22 @@ def test_variance_methods_need_enough_past_errors_and_shrinkage_is_bounded():
     W, lam = rc._shrink_cov(R)
     assert 0.0 <= lam <= 1.0 and np.allclose(W, W.T)
     assert np.all(np.linalg.eigvalsh(W) > 0)
+
+
+def test_pairwise_shrink_cov_handles_missing_meters_and_probabilistic_quantiles_are_coherent():
+    h = _tiny()
+    rng = np.random.default_rng(11)
+    R = rng.normal(0, 1, (60, 6)) * np.array([10, 4, 6, 1, 3, 6])
+    R[:15, 3] = np.nan
+    R[15:30, 5] = np.nan
+    W, lam = rc._shrink_cov(R)
+    assert 0.0 <= lam <= 1.0 and np.allclose(W, W.T)
+    assert np.all(np.linalg.eigvalsh(W) > 0)
+
+    base_mid = np.array([[100, 40, 60, 10, 30, 60]], dtype=float) + rng.normal(0, 2, (4, 6))
+    Qhat = base_mid[:, :, None] + np.linspace(-4, 4, 9)[None, None, :]
+    shares = rc.recent_shares(h, 48 * 30)
+    Qr = rc.reconcile_origin_quantiles("mint_shrink", Qhat, h, shares, R)
+    assert Qr.shape == (4, 6, 9)
+    # Non-crossing monotonicity across all 9 quantiles
+    assert (np.diff(Qr, axis=-1) >= -1e-9).all()

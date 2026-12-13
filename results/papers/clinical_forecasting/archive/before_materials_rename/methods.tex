@@ -1,0 +1,60 @@
+\section{Methods}
+
+\subsection{Overview}
+
+We reconstructed forecasts of electricity imports at clinical sites in England (Fig.~\ref{fig:framework}). At 16:30 local time each day, we forecast the distribution of imports for each half-hour on the dates 1, 2, 7 and 14 calendar days ahead. We first compared forecasts based on meter readings and the calendar. One day ahead, we varied the information supplied to the same model to measure the contribution of the bank holiday calendar and local temperature forecasts. We also examined how the timing of imports affected forecasts of the daily peak at a site and across sites in a trust.
+
+\subsection{Data}
+
+The extract from SENSE~\cite{sense} contained 284 NHS site records. Of these, 146 had electricity readings, 134 had usable meters and 117 had a recorded clinical use. We retained sites with a positive median import and original readings for at least 85\% of half-hours during model estimation (1 June 2023 to 30 March 2025). The resulting sample comprised 84 meters at 77 sites in 18 trusts (Supplementary Fig.~\suppref{fig:coverage}).
+
+We summed grid imports in kWh per half-hour across participating meters at each site. To calculate coverage over the full record, we divided the number of original site totals by the 4,616,304 possible totals (77 sites, 1,249 dates and 48 half-hours per date). A site total counted as original only when every meter contributed a reading that passed the quality checks in Supplementary Methods. We excluded estimates, interpolations, outliers and exact zeros. We selected meters and set outlier thresholds using records through 31 May 2025. This date falls after the first forecast time at some leads. We therefore also assessed forecasts issued from 1 June 2025 onwards.
+
+We used the service classifications in SENSE and linked 62 sites to the 2023/24 Estates Returns Information Collection (ERIC)~\cite{eric} for floor area, electricity consumption and local generation. The 2024/25 and 2025/26 returns~\cite{eric24,eric25} also gave annual electrical output from combined heat and power units. We used the estates returns to describe the sites and assess meter coverage. These data did not enter the forecasting models.
+
+We compared ordinary weekdays, weekends and bank holidays from June 2023 to May 2025. At 23 sites we could also compare daily imports with estimates of visits from mobile phone data supplied by The Oxford Partnership in 2024. Visits can include staff and repeat entries. They provide no measure of simultaneous occupancy.
+
+\subsection{Statistical framework}
+
+At each lead we compared forecasts for the same site, date and half-hour. We distinguished the comparison between models, which differed in their inputs and estimation, from comparisons within a model, for which we varied the information supplied at the time of forecast.
+
+We interpreted meter timestamps as local clock times and excluded dates when the clocks changed from assessment. We assumed immediate receipt of the reading for 16:00 to 16:30 because the records lacked delivery times. For each lead, a site needed original readings in at least 269 of the 336 half-hours up to issue, including at least one of the last 48. We filled gaps in the inputs by carrying the last reading forward for up to two half-hours, then using the original reading one week earlier and finally carrying the latest available value forward. We set any remaining initial gaps to zero.
+
+Validation ran from 1 April to 30 May 2025 and testing from 1 June 2025 to 8 May 2026. At each lead we used only validation dates that had ended before the first test forecast. We scored only original readings. One day ahead, 25,206 site-days contributed 1,199,016 half-hours on 340 dates.
+
+\clearpage
+\subsection{Statistical and machine learning models}
+We compared simple forecasts based on daily and weekly patterns~\cite{taylor2006,haben2021}, seasonal autoregression and separate penalised regressions for each half-hour (LEAR)~\cite{lago2021}. We used validation errors to estimate quantiles for these point forecasts. We also adapted the conditional density method of Arora and Taylor~\cite{arora2016}, treating bank holidays as either the corresponding weekday or a Sunday~\cite{arora2013,arora2018}.
+
+We fitted gradient boosted trees (LightGBM)~\cite{lightgbm} across sites, separately for each quantile. We added calendar information to recent readings and then included summaries of up to 52 weeks of imports and imports on earlier holidays. We fitted the last model once and, in a separate comparison, refitted it every 28 days using only dates that had ended before the first forecast of each period.
+
+We applied Chronos-2 and Chronos-3 Base and Large~\cite{chronos2,chronos3} to each site without further estimation on NHS data. For Chronos-2 and Chronos-3 Large we used histories of up to 672 and 8,192 half-hours. We also used up to 32,768 half-hours, almost two years, for both versions of Chronos-3. Chronos-3 became available after the observation period. Its evaluation is retrospective.
+
+\subsection{Bank holidays and temperature forecasts}
+We compared Chronos-3 Large with and without an indicator for weekday bank holidays in England and Wales throughout the history and forecast period. We analysed seven test holidays and 22 earlier holidays separately. Across all holidays, we regressed the reduction in forecast score at each site on its reduction in daytime imports at weekends over the preceding 12 weeks.
+
+We added forecasts of air temperature at 2\,m to the calendar for Chronos-3 Large and LightGBM. Both used the ECMWF ensemble control run initialised at 00:00 UTC on the issue date, obtained from TIGGE~\cite{tigge}. We assumed availability eight hours later. To distinguish daily variation from seasonal patterns~\cite{ziel2016}, we replaced temperatures in both the history and the forecast with typical values for that site and half-hour, averaged over a centred 31-day calendar window in other years. For the main test period these values came entirely from earlier years. We also repeated the Chronos-3 Large comparison for June 2024 to May 2025, when the typical values could include later years.
+
+We defined cold and hot days by daily mean forecasts below the 10th or above the 90th percentile at each site from June 2023 to May 2025. We classified runs of at least three consecutive cold or hot days as spells. We used spell membership only for retrospective comparisons. To describe differences in imports, we matched each cold or hot day to nearby days of the same weekday with moderate forecasts. These matches played no part in forecasting. We examined whether differences in imports on cold and hot days in the preceding year correlated with the subsequent reduction in CRPS relative to the calendar, separately for cold and hot days (Supplementary Fig.~\suppref{fig:weatherhistory}).
+
+\subsection{Daily peaks at sites and across trusts}
+We defined the daily peak as the largest of 48 half-hourly imports~\cite{gilbert2023} and required complete readings. To construct possible daily profiles~\cite{schefzik2013}, we ranked standardised forecast errors separately at each half-hour on the 28 most recent complete test dates that had ended before issue. Each date supplied a sequence of 48 ranks. For rank $r$ we used the quantile of the current half-hourly forecast at probability $(r-0.5)/28$. We took the maximum of each resulting profile to obtain 28 possible daily peaks.
+
+For trusts with at least two participating sites, we used the same earlier dates across a fixed set of sites~\cite{bentaieb2021}. We summed each profile across sites at each half-hour before taking the maximum. We compared this procedure with assigning a common rank to all sites and half-hours and with randomly pairing complete profiles across sites. We also compared separate ridge regressions for each site with direct forecasts of the half-hourly total and its daily peak.
+
+\clearpage
+\subsection{Forecast accuracy and uncertainty}
+We assessed forecast accuracy with the continuous ranked probability score (CRPS)~\cite{gneiting2007}. Let $F$ denote the predictive cumulative distribution function, $y$ the observed import or peak in kWh and $z$ a possible value in kWh. The indicator $\mathbf{1}\{y\leq z\}$ equals one if $y\leq z$ and zero otherwise. We calculated
+\[
+  \operatorname{CRPS}(F,y)=\int_{-\infty}^{\infty}
+  \left[F(z)-\mathbf{1}\{y\leq z\}\right]^2\,\mathrm{d}z .
+\]
+Lower scores in kWh indicate greater accuracy. We integrated exactly for a quantile function with linear interpolation between 13 quantiles and constant tails. At each site, we expressed mean CRPS as a percentage of mean half-hourly imports during estimation, including for daily peaks. Sites received equal weight. For trust forecasts we summed site denominators and gave trusts equal weight. For holidays we averaged within each site and date, then across sites and finally across dates. We subtracted alternative scores from reference scores before rounding to obtain reductions in percentage points. For relative reductions we divided this difference by the reference score. We assessed calibration at each quantile~\cite{gneiting2007b} and measured the coverage and width of central 80\% prediction intervals.
+
+We estimated 95\% intervals from the 2.5th and 97.5th percentiles of 3,999 paired resamples of 14-day blocks shared across forecasts and sites. For holidays we resampled whole holiday periods. Supplementary Methods describe resampling for the site profiles and temperature groups. Intervals condition on the fitted models.
+
+\subsection{Robustness checks}
+
+To assess sensitivity to the date of meter selection, we repeated the analysis with earlier cutoffs. We also reinstated zeros classified as actual readings and, separately, simulated a reporting delay by withholding readings after midnight on the date of issue. To check agreement with ERIC, we retained 48 sites with at least 80\% coverage in 2023/24 and annualised imports between 65\% and 150\% of reported consumption. We repeated the comparisons at the 39 sites that met these criteria in all three years to 2025/26.
+
+We varied the weights and omitted each trust in turn to assess the influence of large sites and individual trusts. We repeated comparisons with shorter and longer blocks and with the seven common quantiles. We bounded score differences by allowing each missing import to take any nonnegative value while holding forecasts and eligibility fixed (Supplementary Tables~\suppref{tab:weights} and~\suppref{tab:bounds}). We chose CRPS after inspecting the initial comparisons and retained the fitted forecasts. Analyses of temperature, daily peaks and simultaneous imports were exploratory.
