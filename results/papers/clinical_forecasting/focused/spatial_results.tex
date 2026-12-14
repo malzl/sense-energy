@@ -1,0 +1,17 @@
+\subsection{Geographical proximity and simultaneous errors}
+
+Across 2,924 pairs of sites, the mean correlation of daily errors fell from 0.098 with the calendar alone to 0.047 with daily temperature forecasts (reduction 0.051 [0.038, 0.065], Supplementary Fig.~\ref{fig:spatial}a). With temperature forecasts, the difference between pairs less than 10\,km apart and those at least 50\,km apart was 0.016 [$-0.0002$, $0.033$].
+
+When imports at one site exceeded the forecast 90th percentile, the four nearest sites exceeded their respective 90th percentiles in 10.7\% of matched half-hours. At the four sites with the highest correlations of errors in the preceding year, this proportion was 11.9\% (difference 1.14 percentage points [0.67, 1.60]). The difference was 1.00 point [0.61, 1.34] after subtraction of unconditional frequencies, 0.90 points [0.44, 1.28] for sites in other trusts and 0.72 points [0.36, 1.05] with eight sites per group.
+
+\subsection{Temperature forecasts and meter readings at other sites}
+
+For ridge regression, mean CRPS fell from 10.814\% without temperature to 10.759\% with the mean forecast across 77 sites at each half-hour and 10.749\% with local forecasts (Supplementary Fig.~\ref{fig:spatial}b). Local forecasts improved accuracy at 51 sites and reduced mean CRPS by 0.0104 percentage points [0.0052, 0.0158], or 0.10\% relative to the common forecast. The interval excluded zero with both seven-day and 28-day blocks.
+
+\input{fig_spatial}
+
+With local temperature forecasts, the addition of meter readings at other sites by kriging changed CRPS for ridge regression by 0.0006 percentage points [$-0.0029$, $0.0040$]. For Chronos-3 Large, mean CRPS was 7.949\% both before and after calibration with local errors and mean errors elsewhere. Kriging increased CRPS by 0.0019 points [0.0005, 0.0032]. With correlations of earlier errors in place of distance, the change was 0.0007 points [$-0.0007$, $0.0019$].
+
+For LightGBM with quantiles from validation errors, CRPS was 10.761\% with local predictors alone. Readings at the four nearest sites improved accuracy at 37 of 77 sites, with a mean change of $+0.00003$ points [$-0.01332$, $0.01268$]. With randomly reassigned locations, CRPS was 10.762\%.
+
+When we withheld the latest 33 readings at one site at a time, mean CRPS for ridge regression rose from 10.745\% to 11.321\%. Readings at the four nearest locations reduced CRPS by 0.006 points [$-0.002$, $0.014$], or 1.0\% of the increase. The mean across all other locations reduced CRPS by 0.017 points [0.003, 0.030], or 3.0\% of the increase.

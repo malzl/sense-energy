@@ -1,0 +1,27 @@
+\subsection{Dependence between errors at different sites}
+
+At each half-hour we subtracted the median forecast of Chronos-3 Large one day ahead from observed imports. We calculated the Pearson correlation of daily mean errors for each pair of sites with at least 28 common complete dates, first with the calendar alone and then with daily temperature forecasts.
+
+To compare exceedances of the forecast 90th percentile, we ranked other sites by distance between postcode centroids in the British National Grid and separately by decreasing Pearson correlation of standardised errors from 1 June 2024 to 30 May 2025. We excluded sites at the same centroid and required 1,344 common half-hours. We divided each error by the width of the central 80\% interval, with a minimum width of 1\% of mean imports during estimation, and truncated the ratio to $[-2,2]$.
+
+For each rank, we required observations at all three sites in the same half-hour. Given an exceedance at the first site, we calculated the proportion of exceedances at the two comparison sites separately. We combined the first four ranks and averaged over sites. We repeated the comparison with eight ranks and with sites in other trusts only. We used the exponential block weights above for correlations and exceedances.
+
+\subsection{Information available at the time of forecast}
+
+We averaged signed and absolute standardised errors over the 6, 24 and 168 hours to 16:30. We required observations in half of each window and at least 40 sites per measure. We centred each measure on its mean before October 2024 and set missing centred values to zero. The reference included these local predictors, the means at other sites, weekend and holiday indicators and the logarithm of mean interval width relative to mean imports.
+
+We added estimates by simple kriging\textsuperscript{\ref{slit:gp}} from the eight nearest other sites with observations. For distance $d$ in km, we set $u=\sqrt{3}d/60$ and used the Mat\'ern covariance $(1+u)\exp(-u)$ plus 0.35 on the diagonal. We also used correlations over the preceding 112 dates, updated every 28 dates, with the same diagonal addition. We fitted the adjustments below to 862,210 observations from 1 October 2024 to 30 May 2025, with common coefficients across sites and half-hours.
+
+We fitted ridge regressions across sites on 52,678 complete site-days from 1 June 2023 to 30 May 2025. Recent imports, calendar terms and forecast temperatures predicted departures from the median of four previous matching weekdays. We averaged or permuted temperatures across sites before we derived predictors. We used kriging or historical covariance to estimate recent departures at one site from readings elsewhere. We added quantiles of errors on up to 28 earlier complete dates, with pooled errors for fewer than 14 dates. In a separate fit on 52,605 site-days, we withheld local readings from midnight to 16:30 and compared departures and changes at the four nearest locations with averages over all other locations.
+
+We also fitted LightGBM to predict the median on 203,745 observations, one per six-hour period with data. We added quantiles of validation errors for each half-hour. We compared local predictors alone with additional averages of recent imports and weekly changes at the four nearest sites or four sites after random reassignment of locations.
+
+\subsection{Calibration of forecasts of daily peaks}
+
+We reconstructed the 28 profiles separately in the earlier year and the test period. A date could supply ranks only if it had ended before issue. We fitted the calibration to 23,640 site-days and, separately, 2,579 trust-days in the earlier year. For a given site or trust, let $s$ be the mean import used to scale CRPS, $q_p$ the predicted peak quantile at probability $p$, $m=q_{0.5}$ and $w=\max(q_{0.9}-q_{0.1},0.01s)$. For a location adjustment $a$ and a spread multiplier $b$, we used
+\[
+ q^{*}_p=\max\{0,\,m+wa+b(q_p-m)\}.
+\]
+For each half-hour we obtained the median and width of the central 80\% interval from the 28 profiles. Let $M$ and $\bar h$ denote the maximum and mean of the 48 medians, and $\bar v$ the mean width. We used five predictors, $\log(w/s)$, $(m-M)/w$, $\bar v/w$, $(M-\bar h)/w$ and $(q_{0.9}+q_{0.1}-2m)/w$. We standardised predictors in the estimation sample and truncated them at five standard deviations.
+
+We modelled $a$ and $b-1$ as linear functions of the predictors with separate intercepts and common slopes. We restricted $b$ to $[0.2,3]$. We minimised mean CRPS divided by $s$ with equal weight per site or trust, plus 0.001 times the sum of squared slopes and the mean of squared intercepts for each adjustment. We fixed the estimates before we scored the test period. To assess transfer, we estimated slopes and predictor scales without the target trust and fitted only intercepts to its earlier records. Calibration changed the two distributions of peaks separately. The underlying half-hourly profiles remained unchanged.

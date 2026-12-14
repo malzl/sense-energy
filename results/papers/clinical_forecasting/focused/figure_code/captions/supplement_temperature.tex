@@ -1,7 +1,11 @@
+\setcounter{figure}{1}
+\captionsetup[figure]{name=Supplementary Fig.}
+\small
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.98\linewidth]{figures/temperature_by_history.pdf}
-\caption{\textbf{Value of daily temperature forecasts according to earlier differences in imports.}
-\textbf{a}, Sites ranked by the difference in daily imports on cold days relative to nearby days of the same weekday with moderate temperatures from June 2024 to May 2025 (77 sites). \textbf{b}, The corresponding comparison for hot days (72 sites). Groups contain 14 to 16 sites. Group membership can differ between panels. Points show the mean reduction in CRPS relative to the calendar one day ahead from June 2025 to 8 May 2026 for Chronos-3 Large (blue) and LightGBM (green). All sites in a group receive equal weight. Positive values favour daily temperature forecasts. The dashed line marks zero. LightGBM was fitted once. Bars give the central 95\% of 3,999 estimates with independent exponential weights on 14-day blocks in the test period. We kept the groups fixed across draws.}
+\caption{\textbf{Forecast gains at sites with different levels of excess imports on earlier cold and hot days.}
+\newline\textbf{a}, We ranked 77 sites by the percentage difference in daily imports between cold days and nearby days with moderate forecasts. We matched dates by weekday from June 2024 to May 2025.
+\newline\textbf{b}, We ranked 72 sites separately for hot days. Each group contains 14 to 16 sites. For each type of day, diamonds show the mean reduction in CRPS one day ahead from 1 June 2025 to 8 May 2026. Values above zero favour daily temperature forecasts over the calendar alone. Sites have equal weight. Blue denotes Chronos-3 Large and green denotes LightGBM fitted once. Bars span the central 95\% of 3,999 estimates with independent exponential weights on 14-day blocks. Groups stayed fixed across draws.}
 \label{fig:weatherhistory}
 \end{figure}

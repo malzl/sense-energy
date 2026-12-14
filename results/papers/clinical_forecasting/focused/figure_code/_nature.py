@@ -159,6 +159,7 @@ INTERVAL = dict(color="#000000", linewidth=0.9, solid_capstyle="butt", zorder=6)
 # --------------------------------------------------------------------------- #
 LABELS = {
     "crps": "CRPS (% of mean import)",
+    "error_correlation": "Mean correlation of daily errors",
     "crps_change": "Change in CRPS (percentage points)",
     "import_kwh": "Import (kWh per half-hour)",
     "import_kw": "Mean import (kW)",

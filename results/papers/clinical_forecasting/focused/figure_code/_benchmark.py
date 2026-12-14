@@ -26,7 +26,7 @@ differences, their 95% intervals (3,999 draws of 14-day blocks, seed 413, the mu
 of ``Panel.paired``) and per-site intervals (``site_paired`` of the advance-information scorer)
 are recomputed from the cache. ``check_published`` asserts every drawn mean and interval against
 ``analysis/benchmark.csv``, ``analysis/pairs.csv``, ``analysis/site_pairs.csv``, the v2 score
-table and Supplementary Table 1 (``all_forecasts.tex``).
+table and Supplementary Table 3 (``all_forecasts.tex``).
 
 No site index, code, trust or postcode is written to ``out/``; the cache keeps the roster column
 ``j`` only (an array position).
@@ -53,7 +53,7 @@ from matplotlib.patches import Patch  # noqa: E402
 
 FROZEN = N.DRAFT / "figures"  # fig2a_fan_data.csv (panel a keeps the draft's frozen data)
 ANALYSIS = N.DRAFT / "analysis"  # benchmark.csv, pairs.csv, site_pairs.csv (published numbers)
-SUPPLEMENT_TABLE = N.DRAFT / "all_forecasts.tex"  # Supplementary Table 1
+SUPPLEMENT_TABLE = N.DRAFT / "all_forecasts.tex"  # Supplementary Table 3
 TABLE1 = N.DRAFT / "table1.tex"
 RELIABILITY = N.V2_FIG / "fig2e_reliability_data.csv"
 V2_SCORES = N.V2_FIG / "fig2_scores/summary.csv"  # v2 scorer, full precision, all leads
@@ -71,7 +71,7 @@ DRAWS = 3999
 SEED = 413
 BLOCK_DAYS = 14
 
-# Forecast keys -> the draft's names (Table 1, Supplementary Table 1, text).
+# Forecast keys -> the draft's names (Table 1, Supplementary Table 3, text).
 REFERENCE = "large_c32768_none"  # Chronos-3 Large, meter readings alone, 32,768 half-hours
 NAME = {
     "weekly_analogue": "Weighted mean over eight weeks",
@@ -84,7 +84,7 @@ NAME = {
     REFERENCE: "Chronos-3 Large, 32,768 half-hours",
 }
 MODELS = list(NAME)  # scored and cached at every lead
-# Rows of Supplementary Table 1 (all_forecasts.tex) and Table 1 (table1.tex) for the same keys.
+# Rows of Supplementary Table 3 (all_forecasts.tex) and Table 1 (table1.tex) for the same keys.
 SUPPLEMENT_ROW = {
     "weekly_analogue": "Weighted mean over eight weeks",
     "kde_holiday": "Kernel density with holidays as Sundays",

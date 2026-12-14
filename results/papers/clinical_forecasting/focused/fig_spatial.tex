@@ -1,0 +1,7 @@
+\begin{figure}[!ht]
+\panelrow{\panel{a}{spatial_dependence}\hfill\panel{b}{spatial_forecasts}}
+\caption{\textbf{Daily forecast errors across sites and the value of local information one day ahead.}
+\newline\textbf{a}, We compared daily mean errors from Chronos-3 Large with the calendar alone and with temperature forecasts. Each diamond shows the mean Pearson correlation across pairs of sites. Distances between postcode centroids define three groups of 117, 464 and 2,343 pairs. All 2,924 pairs shared at least 28 complete dates.
+\newline\textbf{b}, Mean change in continuous ranked probability score (CRPS) for ridge regression across 77 sites. The first two rows compare local temperature forecasts with the mean across sites and with forecasts randomly reassigned to sites, respectively. The last two retain local temperatures and add estimates of recent departures from usual imports. The weights for other sites depend on distance in row three and the covariance of earlier departures in row four. Negative values favour the added information. Each fit used 52,678 complete site-days and the same 1,199,016 test observations. Diamonds show means and bars show 95\% intervals from 3,999 draws of 14-day blocks, with exponential weights in \textbf{a} and paired resampling in \textbf{b}.}
+\label{fig:spatial}
+\end{figure}

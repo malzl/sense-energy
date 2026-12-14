@@ -1,6 +1,6 @@
 """Shared data and drawing for the weather figure (ECMWF ensemble maps and day-ahead forecasts).
 
-Day-ahead daily mean (the paper's convention): for target day d, the 00 UTC run of day d-1 at steps
+Daily mean for the maps and ensemble spread: for target day d, the 00 UTC run of day d-1 at steps
 24, 30, 36 and 42 h (00, 06, 12 and 18 UTC of day d), averaged. Members: control (0) and the
 perturbed members. Site series come from the site extracts of the TIGGE archive
 (``code/data/external/weather/tigge_ens/{control,perturbed}_forecast_sites``; control and members

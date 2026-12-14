@@ -12,7 +12,7 @@ favour Chronos-3 Large; the zero line is Chronos-3 Large itself (its blue line, 
 
 Scores are recomputed from the forecast files with the manuscript's recipe and cached
 (``_benchmark``); every mean and interval is asserted against ``analysis/benchmark.csv``,
-``analysis/pairs.csv``, the v2 score table and Supplementary Table 1. The y-axis (shared with c) is
+``analysis/pairs.csv``, the v2 score table and Supplementary Table 3. The y-axis (shared with c) is
 linear within about one point of zero and logarithmic beyond (``_benchmark.transform``).
 
 Key: the three comparators and the mean with its interval, flush right under b; c's key continues

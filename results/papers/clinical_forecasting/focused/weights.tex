@@ -3,8 +3,8 @@
 The 11 acute hospitals accounted for 71.9\% of mean imports but only 14.3\% of sites. To assess the influence of this difference, we gave equal weight to sites, averaged site scores within each trust before giving equal weight to trusts, or weighted sites by mean imports during estimation (Supplementary Table~\ref{tab:weights}). All three estimates concern forecasts at individual sites.
 
 \begin{table}[!ht]
-\caption{\textbf{Sensitivity of the reduction in CRPS to the choice of weights, sites and quantiles.}
-Each entry is the reference score minus the alternative score in percentage points. Positive values favour the alternative. The lead is one day except where stated. The first three columns vary the weights. The last three give equal weight to sites. The ERIC columns retain the 48 sites that met the criteria in Methods in 2023/24 and the 39 that met them in each year to 2025/26. The last column uses the seven common probabilities at all 77 sites. All temperature forecasts include the calendar. LightGBM uses 52 weeks of predictors and was fitted once unless a refit is specified.}
+\caption{\textbf{Forecast accuracy under different choices of weights, sites and quantiles.}
+Each value is the reference CRPS minus the alternative CRPS in percentage points. Positive values favour the alternative. Forecasts are for the following day unless stated otherwise. The first three estimates give equal weight to sites, equal weight to trusts or weight sites by mean imports. The last three weight sites equally. The ERIC columns include 48 sites that met the criteria in Methods in 2023/24 and 39 that met them in all three years to 2025/26. The final column uses seven common quantiles at all 77 sites. All forecasts with temperature include the calendar. LightGBM uses 52 weeks of predictors and a single fit unless specified.}
 \label{tab:weights}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.6pt}

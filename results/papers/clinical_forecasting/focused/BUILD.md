@@ -8,4 +8,6 @@ From the extracted directory, run python3 build.py with a TeX Live installation 
 
 For a manual build, compile main.tex with pdfLaTeX, run BibTeX on main and run pdfLaTeX three more times. Keep main.aux in the build directory to resolve references between the separate files. Use the same sequence for journal_order.tex. Compile supplementary_materials.tex with pdfLaTeX three times without BibTeX.
 
+Supplementary Data 1 (supplementary_data_1.csv) contains aggregate SHAP contributions and sampling standard errors for Supplementary Table 6. The CSV accompanies the supplementary materials and requires no compilation.
+
 The figure panels are supplied as PDFs. This archive reproduces the manuscript from the source text and figures. It excludes the restricted research data and the analysis code.

@@ -3,8 +3,8 @@
 To isolate the contribution of dependence, we kept the same 28 possible imports at each half-hour (Supplementary Table~\ref{tab:peak}). We compared a common rank throughout the day with three ways to combine the ranks of earlier errors. We permuted dates independently at each half-hour, permuted dates independently for each six-hour period or retained entire days. Each six-hour period comprised 12 successive half-hours from midnight, 06:00, noon or 18:00.
 
 \begin{table}[!ht]
-\caption{\textbf{Accuracy of daily peak forecasts under four assumptions about dependence within a day.}
-Chronos-3 Large used the calendar and daily temperature forecasts on 21,240 site-days at 77 sites. CRPS and the mean error of the forecast median (forecast minus observation) are percentages of mean half-hourly imports during estimation. Coverage refers to central 80\% prediction intervals. The final column gives the reduction in CRPS in percentage points for entire days, with 95\% intervals from paired resamples of 14-day blocks. We averaged scores over eight random permutations before resampling.}
+\caption{\textbf{Daily peak forecasts under four assumptions about dependence between half-hours.}
+Chronos-3 Large used the calendar and daily temperature forecasts for 21,240 site-days at 77 sites. We express CRPS and mean error (forecast median minus observed peak) as percentages of mean half-hourly imports during estimation. Coverage refers to central 80\% prediction intervals. The final column shows how much CRPS fell, in percentage points, when we retained whole days of error ranks. We averaged scores over eight permutations for each random comparison. Paired resamples of 14-day blocks give the 95\% intervals.}
 \label{tab:peak}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}

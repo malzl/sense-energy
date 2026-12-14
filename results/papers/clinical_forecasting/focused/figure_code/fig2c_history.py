@@ -14,7 +14,7 @@ for Chronos-3 Base). The full foundation blue stays Chronos-3 Large with 32,768 
 zero line here and in b and d and the line in e; this panel's key lists it.
 
 Scores, cache and assertions as in b (``_benchmark``). The one-day means are the draft's
-0.84 (two weeks) and 0.05 points (Base); the other leads are new (Supplementary Table 1 differences).
+0.84 (two weeks) and 0.05 points (Base); the other leads are new (Supplementary Table 3 differences).
 """
 
 import _benchmark as B

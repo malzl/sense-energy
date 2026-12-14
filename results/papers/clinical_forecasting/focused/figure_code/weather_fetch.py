@@ -5,10 +5,10 @@
 
 ECMWF IFS ensemble from the TIGGE archive (ECDS, credentials in the repository's .env via
 ``sense_energy.data.tigge.make_client``): 2-m temperature of the 00 UTC run of the issue day, steps
-24, 30, 36 and 42 h (00, 06, 12 and 18 UTC of the target day: the day-ahead daily mean used in the
-paper), control and perturbed members 1-50, 0.5 degree grid over Europe (72N 25W to 34N 45E).
+24, 30, 36 and 42 h (00, 06, 12 and 18 UTC of the target day, as used in the maps),
+control and perturbed members 1-50 on the reduced Gaussian grid over Europe (72N 25W to 34N 45E).
 
-Two issue days: 30 June 2025 (target 1 July 2025, the warmest day-ahead site-median daily mean of
+Two issue days: 30 June 2025 (target 1 July 2025, the highest median across sites for the four UTC times in
 the test period, 23.4 C) and 4 January 2026 (target 5 January 2026, the coldest, -1.6 C); found
 from the site extracts of the control forecasts (tigge_ens/control_forecast_sites).
 

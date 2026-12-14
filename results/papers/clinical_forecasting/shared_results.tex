@@ -1,0 +1,37 @@
+\subsection{Calibration across sites and trusts}
+
+Supplementary Table~\ref{tab:sharing} compares local adjustments to the level and spread with adjustments that also depend on the predicted profile. With common slopes, CRPS fell relative to the original forecast at 57 of 77 sites and eight of 12 trusts. The mean reductions were 0.24 percentage points [0.18, 0.30] at sites and 0.28 [0.17, 0.41] at trusts. The wider intervals covered a larger proportion of peaks at both levels.
+
+To distinguish the contribution of data from other trusts from that of local calibration, we fitted the slopes without the trust under study. Relative to local intercepts alone, these slopes reduced mean CRPS by 0.05 points [0.02, 0.08] for site peaks and 0.14 points [0.05, 0.23] for coincident peaks. Both comparisons used earlier observations from the trust under study to estimate local intercepts.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy and interval coverage of daily peak forecasts before and after calibration.}
+The original forecasts use errors from the same 28 dates across all half-hours and, within a trust, across sites. Each comparison uses the same dates for a given target one day ahead. Positive reductions in mean CRPS favour calibration. We report reductions in percentage points with paired 95\% intervals. Coverage and mean width refer to central 80\% prediction intervals. We express CRPS and width as percentages of mean half-hourly imports during estimation. Each site or trust has its own intercepts for level and spread. In each final row, we estimated the slopes from other trusts alone.}
+\label{tab:sharing}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Calibration & CRPS (\%) & Reduction [95\% interval] & Coverage (\%) & Width (\%)\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Daily peak at a site (21,240 site-days)}}\\
+Original forecast & 13.33 & --- & 69.9 & 43.6\\
+Local intercepts only & 13.17 & 0.167 [0.128, 0.205] & 76.6 & 51.1\\
+Separate slopes & 13.20 & 0.129 [$-0.001$, 0.259] & 75.8 & 49.7\\
+Common slopes & 13.09 & 0.239 [0.184, 0.299] & 78.0 & 50.5\\
+Slopes from other trusts & 13.12 & 0.216 [0.162, 0.274] & 77.9 & 50.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Coincident peak within a trust (1,924 trust-days)}}\\
+Original forecast & 11.57 & --- & 73.3 & 39.8\\
+Local intercepts only & 11.50 & 0.074 [$-0.012$, 0.161] & 78.5 & 44.1\\
+Separate slopes & 11.56 & 0.010 [$-0.314$, 0.340] & 76.9 & 43.1\\
+Common slopes & 11.29 & 0.284 [0.174, 0.410] & 79.9 & 44.3\\
+Slopes from other trusts & 11.36 & 0.211 [0.100, 0.334] & 80.1 & 44.6\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Relative to separate slopes, common slopes reduced CRPS by 0.11 points [0.01, 0.21] for sites and 0.27 points [0.02, 0.52] for trusts. With 28-day blocks both intervals included zero. The reductions relative to the original forecasts and to local intercepts alone persisted with both seven-day and 28-day blocks. The intervals refer to individual comparisons and exclude uncertainty from the choice of calibration model.
+
+To assess whether the association between the predicted profile and the peak varied geographically, we allowed the five slopes for sites to vary with location. We multiplied each predictor by the four leading eigenvectors of the centred spatial covariance in Method details, each scaled by the square root of its eigenvalue. We applied ten times the original penalty to the additional coefficients. Compared with common slopes, mean CRPS changed by $-0.0011$ points [$-0.0165$, $0.0133$]. In 12 of 19 random permutations of locations, the resulting model had a lower mean CRPS than the model with the original locations.

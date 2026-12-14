@@ -1,6 +1,6 @@
 \subsection{Temperature forecasts in two periods}
 
-The earlier comparison covered 1,304,592 half-hours on 27,356 site-days from 1 June 2024 to 31 May 2025. The mean CRPS of Chronos-3 Large fell from 8.77\% with the calendar to 8.73\% with typical temperatures and 8.25\% with daily temperature forecasts. Daily forecasts improved accuracy at 74 of the 77 sites relative to typical temperatures. As the earlier period overlaps the dates for site selection and scaling, we also compared the daily forecasts directly with the calendar. This comparison avoids the use of later years in the typical temperatures. The reduction was 0.52 points [0.45, 0.59] in the earlier period and 0.54 points [0.46, 0.64] in the main test period.
+The earlier comparison covered 1,304,592 half-hours on 27,356 site-days from 1 June 2024 to 31 May 2025. The mean CRPS of Chronos-3 Large fell from 8.77\% with the calendar to 8.73\% with typical temperatures and 8.25\% with daily temperature forecasts. Relative to typical temperatures, daily forecasts reduced CRPS by 0.48 points [0.41, 0.55] and improved accuracy at 74 of the 77 sites. As the earlier period overlaps the dates for site selection and scaling, we also compared the daily forecasts directly with the calendar. This comparison avoids the use of later years in the typical temperatures. The reduction was 0.52 points [0.45, 0.59] in the earlier period and 0.54 points [0.46, 0.64] in the main test period.
 
 To assess the contribution of sites with local electricity generation, we restricted the comparison to the 46 sites for which ERIC recorded zero combined heat and power units. Eleven sites reported at least one unit and 20 had no recorded count. In the 46 sites, daily forecasts reduced mean CRPS relative to typical temperatures by 0.47 points [0.39, 0.56] in the main test period.
 
@@ -11,8 +11,9 @@ For each site we measured the percentage difference in daily imports between col
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.98\linewidth]{figures/temperature_by_history.pdf}
-\caption{\textbf{Value of daily temperature forecasts according to earlier differences in imports.}
-\textbf{a}, Sites ranked by the difference in daily imports on cold days relative to nearby days of the same weekday with moderate temperatures from June 2024 to May 2025 (77 sites). \textbf{b}, The corresponding comparison for hot days (72 sites). Groups contain 14 to 16 sites. Group membership can differ between panels. Points show the mean reduction in CRPS relative to the calendar one day ahead from June 2025 to 8 May 2026 for Chronos-3 Large (blue) and LightGBM (green). All sites in a group receive equal weight. Positive values favour daily temperature forecasts. The dashed line marks zero. LightGBM was fitted once. Bars give the central 95\% of 3,999 estimates with independent exponential weights on 14-day blocks in the test period. We kept the groups fixed across draws.}
+\caption{\textbf{Forecast gains at sites with different levels of excess imports on earlier cold and hot days.}
+\newline\textbf{a}, We ranked 77 sites by the percentage difference in daily imports between cold days and nearby days with moderate forecasts. We matched dates by weekday from June 2024 to May 2025.
+\newline\textbf{b}, We ranked 72 sites separately for hot days. Each group contains 14 to 16 sites. For each type of day, diamonds show the mean reduction in CRPS one day ahead from 1 June 2025 to 8 May 2026. Values above zero favour daily temperature forecasts over the calendar alone. Sites have equal weight. Blue denotes Chronos-3 Large and green denotes LightGBM fitted once. Bars span the central 95\% of 3,999 estimates with independent exponential weights on 14-day blocks. Groups stayed fixed across draws.}
 \label{fig:weatherhistory}
 \end{figure}
 

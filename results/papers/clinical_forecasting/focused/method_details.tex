@@ -17,7 +17,7 @@ The meter timestamps carried a UTC designation. However, the local hour from 01:
 \clearpage
 \subsection{Weekly and seasonal profiles of imports and visits}
 
-We excluded the four Sundays on which the clocks changed from the two years of descriptive profiles. For Fig.~\paperref{fig:data}d, we calculated mean imports at each site by half-hour for ordinary weekdays, Saturdays, Sundays and bank holidays. Ordinary weekdays exclude bank holidays. We divided each profile by the mean of the 48 ordinary weekday values. We measured the weekend reduction as one minus the ratio of mean import from 08:00 to 18:00 at weekends to that on ordinary weekdays. We compared site rankings between years by Spearman correlation.
+We excluded the four Sundays on which the clocks changed from the two years of descriptive profiles. For Fig.~\paperref{fig:data}d, we calculated mean imports at each site by half-hour for ordinary weekdays, Saturdays, Sundays and bank holidays. Ordinary weekdays exclude bank holidays. We divided each profile by the mean of the 48 ordinary weekday values. We divided mean imports from 08:00 to 18:00 at weekends and on bank holidays by the corresponding mean on ordinary weekdays. We subtracted each ratio from one to obtain the reduction at each site. We compared site rankings between years by Spearman correlation.
 
 For daily totals and peak timing we required 48 original readings. We compared mean daily imports on ordinary weekdays in winter (December to February) with those in summer (June to August) relative to the summer mean at each site. For each calendar month we pooled ordinary weekdays across both years and divided mean daily imports by the corresponding mean over all ordinary weekdays. We divided the contribution of a day equally among half-hours tied for the largest import, then averaged the hourly proportions over sites.
 
@@ -32,6 +32,8 @@ We grouped Christmas with the following New Year and Good Friday with Easter Mon
 \subsection{Temperature series and comparison dates}
 
 We converted the start of each local half-hour to UTC and interpolated linearly between successive six-hourly forecasts. For each local date in the history we used the forecast issued the preceding day. Chronos-3 Large received this series directly. LightGBM used summaries of the same forecasts, with a single fit and with refits every 28 days, in the main test period only. These inputs represent a single temperature path. Forecasts from the full ensemble would also represent uncertainty in temperature\textsuperscript{\ref{slit:weather}}.
+
+For the maps and ensemble spread in Fig.~\paperref{fig:weather}, we averaged each forecast at 00:00, 06:00, 12:00 and 18:00 UTC on the target date before calculating the sample standard deviation across forecasts. We used the nearest grid point for each of the 48 map locations. For the temperature series and the classification of days in Fig.~\paperref{fig:weather}c, we averaged the 48 half-hourly control forecasts for each local date. We excluded the two dates when the clocks changed from the classification.
 
 For typical temperatures, we excluded the year from June to May that contained the target date when we constructed both the history and the forecast. The earlier Chronos-3 comparison overlapped site selection and model estimation and assessed consistency across periods. We estimated the thresholds for cold and hot days from 727 dates. The median thresholds across sites were 3.75 and 17.89\,$^\circ$C. Each date in a spell had its own forecast one day ahead. A clock change or the end of testing interrupted a spell.
 
@@ -67,6 +69,14 @@ We estimated a separate model for each of the seven quantiles with a learning ra
 
 
 For the temperature comparison, we kept the predictors and fitting procedure of the model with 52 weeks of meter history. We added the forecast at the target half-hour, the mean, minimum and maximum on the target day, the mean over the 336 half-hours before issue, the difference between the two means and the positive departures below 15.5\,$^\circ$C and above 18\,$^\circ$C at the target half-hour. We calculated all eight quantities from either the issued series or the corresponding typical temperatures. For typical temperatures, the means for earlier estimation years can include data from subsequent years. This comparison therefore describes a retrospective seasonal reference.
+
+\subsection{SHAP values for the LightGBM median forecast}
+
+We calculated Shapley additive explanations (SHAP values) for the 37 predictors of the LightGBM median one day ahead. We reproduced the model fitted once with 52 weeks of meter history, the calendar and daily temperature forecasts (2,782 trees). For the reference distribution in TreeSHAP, we used the counts of training observations along each path through the trees\textsuperscript{\ref{slit:shap}}. We multiplied the reference prediction and each contribution by the mean import over the preceding week, with a minimum of 0.1\,kWh. This scaling introduces a separate dependence on recent imports.
+
+We sampled up to four half-hours without replacement in each of 2,743 groups defined by site, day type, temperature category and six-hour period. The sample covered 10,959 half-hours at 77 sites on 340 dates. The reference prediction and the signed contributions reproduced the fitted median to within $10^{-8}$\,kWh in each case. The values explain the median before we sorted the quantiles and set negative predictions to zero. Sorting changed the median for 5.6\% of all scored half-hours.
+
+We weighted each sampled half-hour by the inverse of its selection probability and gave sites equal weight. Supplementary Data~1 gives estimates and standard errors for each predictor and group. These errors account for sampling without replacement within groups. They exclude uncertainty from model estimation and the choice of sites and dates.
 
 \subsection{Visits at trusts excluded from model estimation}
 

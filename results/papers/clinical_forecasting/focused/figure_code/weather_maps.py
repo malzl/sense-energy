@@ -2,8 +2,8 @@
 over Europe for the warmest and the coldest target day of the test period.
 
 Data: ``weather_fetch.py`` (TIGGE, ECMWF IFS ensemble, 00 UTC run of the issue day, steps 24-42 h,
-0.5 degree grid). Each map is the mean of the four six-hourly fields of the target day (00, 06, 12,
-18 UTC), the daily mean used in the paper.
+reduced Gaussian grid). Each map is the mean of the four six-hourly fields of the target day (00, 06, 12,
+18 UTC), as for the spread in panel c.
 
 Row a: target 1 July 2025 (issued 30 June); row b: target 5 January 2026 (issued 4 January). Columns:
 the control forecast (the input of the paper), perturbed members 1, 2 and 3 (the first three of 50,
@@ -137,7 +137,7 @@ def draw(kind: str, with_bars: bool):
         for c in (cb, cb2):
             c.outline.set_linewidth(N.LW["axis"] * 0.8)
             c.ax.tick_params(labelsize=N.FONT["tick"], length=1.5, width=N.LW["tick"], pad=1.0)
-    # Summary at the sites (nearest grid point of each 10-km location), for the caption and checks.
+    # Each of the 48 distinct 10-km locations contributes once, at its nearest grid point.
     from scipy.spatial import cKDTree
 
     tree = cKDTree(np.column_stack([gx, gy]))

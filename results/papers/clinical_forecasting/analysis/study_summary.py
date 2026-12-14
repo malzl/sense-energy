@@ -1,4 +1,4 @@
-"""Reproduce the sample size, timing and matched forecast comparisons in the abstract.
+"""Reproduce the sample size, daily profiles, peak timing and matched forecasts.
 
 Run from the project root using the project Python environment. Only aggregate
 statistics are printed. No data are changed and no forecast model is fitted.
@@ -49,7 +49,24 @@ daytime = slice(16, 36)
 reduction = 100 * (
     1 - np.nanmean(y[we, daytime], axis=(0, 1)) / np.nanmean(y[wd, daytime], axis=(0, 1))
 )
-print("Weekend reductions", np.median(reduction[inpatient]), np.median(reduction[~inpatient]))
+holiday = regular & (days.weekday < 5) & a["holiday"][::48].astype(bool)
+assert (wd.sum(), we.sum(), holiday.sum()) == (506, 205, 16)
+holiday_reduction = 100 * (
+    1 - np.nanmean(y[holiday, daytime], axis=(0, 1)) / np.nanmean(y[wd, daytime], axis=(0, 1))
+)
+for name, group in [
+    ("Acute hospitals", acute),
+    ("Other inpatient", inpatient & ~acute),
+    ("Other clinical", ~inpatient),
+    ("All inpatient", inpatient),
+]:
+    print(
+        name,
+        int(group.sum()),
+        "median reductions (%) at weekends and on bank holidays",
+        np.median(reduction[group]),
+        np.median(holiday_reduction[group]),
+    )
 p = np.nanmean(y[period], axis=(0, 1))
 print("Acute share of mean imports", 100 * p[acute].sum() / p.sum())
 z = y[wd][:, :, acute]

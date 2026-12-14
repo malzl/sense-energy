@@ -12,8 +12,8 @@ Between consecutive distinct predicted quantiles, the difference between the two
 We added the minima or maxima to the sum of the observed differences at each site and divided by 48 times the number of eligible days. We then applied the site scales and weights in Methods. For bank holidays we first averaged over sites within dates and gave each date equal weight. Each bound can be attained separately for each comparison because all weights are positive and we impose no restrictions between missing values.
 
 \begin{table}[!ht]
-\caption{\textbf{Extent to which missing observations can change the reduction in CRPS.}
-Observed reductions use available readings. Lower and upper bounds give the smallest and largest possible reductions in percentage points over all eligible half-hours. Positive values favour the alternative. The lead is one day unless specified. The main period runs from 1 June 2025 to 8 May 2026. The earlier holiday comparison starts in January 2023 and the earlier temperature comparison in June 2024. The rows for holidays give equal weight to dates. Other rows give equal weight to sites.}
+\caption{\textbf{Bounds on the improvement in forecast accuracy when meter readings are missing.}
+Positive reductions in CRPS favour the alternative. The observed reduction uses available readings. The bounds give the smallest and largest reductions in percentage points if each missing import can take any nonnegative value and forecasts remain fixed. Forecasts are for the following day unless stated otherwise. Testing ran from 1 June 2025 to 8 May 2026. Earlier comparisons began in January 2023 for holidays and June 2024 for temperature. Holiday comparisons weight dates equally. Other comparisons weight sites equally.}
 \label{tab:bounds}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.6pt}
