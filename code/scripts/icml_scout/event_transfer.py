@@ -21,7 +21,6 @@ import torch
 if os.getenv("CUDA_VISIBLE_DEVICES") != "0":
     raise ValueError("This experiment is restricted to physical GPU 0.")
 os.environ["HF_HUB_OFFLINE"] = "1"
-from chronos import Chronos3Pipeline
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "code/scripts/icml_2027"))
@@ -361,6 +360,8 @@ def combine(d, local, peer, wt, source):
 
 @torch.inference_mode()
 def run():
+    from chronos import Chronos3Pipeline
+
     DEST.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(18031)
     torch.set_num_threads(1)
