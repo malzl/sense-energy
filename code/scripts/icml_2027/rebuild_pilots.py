@@ -14,7 +14,13 @@ from pilot_inputs import check, paths
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[2] / "results/experiments/icml_2027/rebuilt"
-BOLT = {"exposure": (103,), "dose": (103, 226), "crops": (103,), "origins": (103,)}
+BOLT = {
+    "exposure": (103,),
+    "dose": (103, 226),
+    "crops": (103,),
+    "origins": (103,),
+    "withheld": (103,),
+}
 JOBS = {
     f"{pilot}-{source}-{seed}": (
         pilot,

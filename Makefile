@@ -1,4 +1,10 @@
-.PHONY: help setup install lint format test clean data processed features train evaluate
+.PHONY: help setup install lint format test clean data processed features train evaluate paper
+.DEFAULT_GOAL := help
+
+ICML_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+
+paper: ## Rebuild the ICML 2027 analysis and the single review PDF from authorised inputs
+	$(ICML_PYTHON) -B code/scripts/icml_2027/build.py
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
