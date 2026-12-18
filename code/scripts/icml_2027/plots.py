@@ -1,0 +1,207 @@
+"""Figures obtained from aggregate tables, with no example trajectories."""
+
+import os
+from pathlib import Path
+
+os.environ.setdefault("MPLCONFIGDIR", "/tmp/sense_revisions_mpl")
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Rectangle
+from verify_results import TRIALS, WHERE, verify
+
+ROOT = Path(__file__).resolve().parents[3]
+FOLDER = ROOT / "paper/figures"
+BLUE = "#11628d"
+RED = "#bb481d"
+INK = "#142937"
+GREY = "#5d737e"
+LINE = "#ccdade"
+PALE = "#e8f0f3"
+TEAL = "#007565"
+LABELS = {"sense": "Clinical sites", "uci": "Public electricity meters", "noaa": "Weather stations"}
+SIZES = {"sense": "SENSE", "uci": "UCI", "noaa": "NOAA"}
+plt.rcParams.update(
+    {
+        "font.family": "DejaVu Sans",
+        "font.size": 8.1,
+        "axes.titlesize": 9,
+        "axes.labelsize": 8,
+        "axes.labelcolor": INK,
+        "font.weight": "normal",
+        "text.color": INK,
+        "xtick.color": INK,
+        "ytick.color": INK,
+        "axes.spines.right": False,
+        "axes.spines.top": False,
+        "axes.spines.bottom": False,
+        "axes.spines.left": False,
+        "axes.titleweight": "bold",
+        "pdf.fonttype": 42,
+        "axes.axisbelow": True,
+        "xtick.major.size": 0,
+        "ytick.major.size": 0,
+    }
+)
+
+
+def save(fig, title):
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FOLDER / (title + ".pdf"), metadata={"Creator": "Matplotlib", "CreationDate": None})
+    plt.close(fig)
+
+
+def show_design():
+    fig, ax = plt.subplots(figsize=(6.75, 1.98))
+    fig.subplots_adjust(0, 0, 1, 1)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 30)
+    ax.axis("off")
+    for x, label in [
+        (1, "Forecast issued"),
+        (22, "Earlier readings"),
+        (46, "15 new readings"),
+        (73, "Same 48 targets"),
+    ]:
+        ax.text(x, 27, label, weight="bold", va="center", ha="left")
+    for y, name, col, off in [(18, "16:30", BLUE, 15), (10.2, "Midnight", RED, 0)]:
+        ax.text(1, y + 2.6, name, weight="bold", color=col, va="center")
+        ax.add_patch(Rectangle((21, y), 24, 5.2, facecolor=PALE, edgecolor="none"))
+        ax.text(33, y + 2.6, "336 inputs", ha="center", va="center")
+        ax.add_patch(
+            Rectangle(
+                (46, y),
+                20,
+                5.2,
+                facecolor="white" if off else "#f7e3d8",
+                edgecolor=LINE if off else "none",
+                linewidth=0.75,
+            )
+        )
+        ax.text(
+            56,
+            y + 2.6,
+            "Unavailable" if off else "Observed",
+            ha="center",
+            va="center",
+            color=GREY if off else INK,
+        )
+        ax.add_patch(Rectangle((67, y), 32, 5.2, facecolor=col, edgecolor="none"))
+        ax.text(
+            83,
+            y + 2.6,
+            f"Leads {off + 1} to {off + 48}",
+            ha="center",
+            va="center",
+            color="white",
+            weight="bold",
+        )
+    ax.plot([0.7, 99], [7.8, 7.8], color=LINE, linewidth=0.7)
+    ax.text(1, 4.1, "Training example", weight="bold", va="center")
+    ax.text(21, 4.1, "The target day or a day two weeks earlier, at either issue time", va="center")
+    save(fig, "design")
+
+
+def contrasts():
+    fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.52), sharey=True)
+    fig.subplots_adjust(left=0.1, right=0.99, top=0.749, bottom=0.21, wspace=0.12)
+    labs = [
+        ("exact_early", "Exposed at the early issue", BLUE, "o"),
+        ("prior_early", "Earlier data at the early issue", GREY, "D"),
+        ("exact_late", "Exposed at the late issue", RED, "s"),
+    ]
+    for j, (ax, (key, title)) in enumerate(zip(axes, LABELS.items(), strict=True)):
+        d = pd.read_csv(TRIALS / (key + "_contrast.csv"), dtype={"seed": str})
+        d = d[(d.metric == "crps_revision_pct") & (d.seed == "mean")]
+        ax.axhline(0, color=GREY, lw=0.75, zorder=1)
+        ax.grid(axis="y", color=PALE, lw=0.75)
+        for k, (arm, text, col, mark) in enumerate(labs):
+            a = d[d.contrast == arm].set_index("dose").loc[[1, 4, 16]]
+            x = np.arange(len(a)) + 0.16 * (k - 1)
+            lo, hi = a.estimate - a.low, a.high - a.estimate
+            ax.errorbar(
+                x,
+                a.estimate,
+                yerr=[lo, hi],
+                fmt=mark,
+                ms=4.2,
+                color=col,
+                elinewidth=1.15,
+                capsize=2.2,
+                markeredgewidth=0.8,
+                label=text,
+                zorder=4,
+            )
+        ax.set_xlim(-0.48, 2.48)
+        ax.set_xticks([0, 1, 2], ["1", "4", "16"])
+        ax.set_title(f"{'abc'[j]}   {title}", loc="left", pad=6, fontsize=8.4)
+    axes[0].set_ylabel("CRPS reduction (%)")
+    fig.supxlabel("Presentations of each training example", fontsize=8, y=0.032)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        frameon=False,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.013),
+        ncol=3,
+        fontsize=7.1,
+        handletextpad=0.16,
+        columnspacing=0.75,
+    )
+    save(fig, "revision")
+
+
+def crop():
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.05), sharex=True)
+    fig.subplots_adjust(top=0.74, bottom=0.235, left=0.228, right=0.98, wspace=0.13)
+    for k, (ax, kdata) in enumerate(zip(axes, ["sense", "uci"], strict=True)):
+        frame = pd.read_csv(WHERE / f"crops_{kdata}_103_0.0001.csv")
+        a = frame[
+            (frame.metric == "crps") & (frame.dose == 16) & frame.ref.str.startswith("prior_")
+        ]
+        ax.set_title(("a   " if not k else "b   ") + LABELS[kdata], loc="left", fontsize=8.7)
+        for h, o in enumerate([0, 15]):
+            v = a[a.origin == o].set_index("arm").loc[["exact_fixed", "exact_random", "exact_all"]]
+            ax.errorbar(
+                v.gain,
+                np.array([2, 1, 0]) + 0.125 * (1 - 2 * h),
+                xerr=[v.gain - v.low, v.high - v.gain],
+                color=[BLUE, RED][h],
+                fmt=["o", "s"][h],
+                ms=4,
+                capsize=2.2,
+                lw=1.05,
+                label=["Evaluation at 16:30", "Evaluation at midnight"][h],
+            )
+        ax.set_yticks(
+            [2, 1, 0],
+            ["Always at 16:30", "One random time", "All 16 times"] if k == 0 else ["", "", ""],
+        )
+        ax.set_ylim(-0.45, 2.5)
+        ax.set_xticks([0, 15, 30, 45, 60])
+        ax.set_xlim(-1, 62)
+        ax.grid(axis="x", color=LINE, lw=0.65)
+    fig.supxlabel(
+        "CRPS reduction relative to the corresponding earlier window (%)",
+        y=0.015,
+        x=0.58,
+        fontsize=7.9,
+    )
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="upper center",
+        frameon=False,
+        bbox_to_anchor=(0.56, 1.036),
+        ncol=2,
+        fontsize=7.5,
+    )
+    save(fig, "schedule")
+
+
+if __name__ == "__main__":
+    verify()
+    show_design()
+    contrasts()
+    crop()
