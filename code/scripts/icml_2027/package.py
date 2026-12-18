@@ -15,6 +15,7 @@ CODE = HERE.relative_to(ROOT).as_posix()
 ARCHIVE = ROOT / "results/experiments/icml_2027/code.zip"
 # Allowlist only. Do not copy a directory, previous builds or manuscript files.
 MODULES = [
+    "aligned",
     "alternate",
     "confirm",
     "contrast",
@@ -236,6 +237,8 @@ def main(target):
                 run("crop_contrasts", "--source", src)
             if not (OUT / f"sparse_{src}.csv").is_file():
                 run("sparse", "--sources", src, "--jobs", os.getenv("SENSITIVITY_JOBS", "3"))
+            if not (OUT / f"aligned_{src}.csv").is_file():
+                run("aligned", "--sources", src, "--jobs", os.getenv("SENSITIVITY_JOBS", "3"))
     if action in ("verify", "exact"):
         run("verify_results", *(["--exact"] if action == "exact" else []))
     else:

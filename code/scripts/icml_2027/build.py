@@ -69,6 +69,9 @@ def ensure_development_results():
             *pending,
         )
     run_sensitivity()
+    pending = [s for s in ("sense", "uci") if not (OUT / f"aligned_{s}.csv").exists()]
+    if pending:
+        analysis("aligned", "--jobs", os.getenv("SENSITIVITY_JOBS", "3"), "--sources", *pending)
 
 
 def run_sensitivity():
