@@ -2,17 +2,17 @@
 
 \subsection{Electricity records}
 
-The SENSE data record half-hourly electricity imports at meters on clinical premises in England \citep{sense}. We read the timestamps as recorded wall time. We excluded administration, support facilities, unoccupied premises and records without a known clinical site. For a given meter and half-hour we retained the last entry of each type and gave priority to actual readings. We treated zeros as missing. Estimated readings and interpolation within a gap for up to four slots entered historical data checks only. The site series used for forecasts and scores contain actual readings only.
+The SENSE data record half-hourly electricity imports at meters on clinical premises in England \citep{sense}. We read the timestamps as recorded wall time and indexed each half-hour by its start. We excluded administration, support facilities, unoccupied premises and records without a known clinical site. For a given meter and half-hour we retained the last entry of each type and gave priority to actual readings. We treated zeros as missing. Estimated readings and interpolation within a gap for up to four slots entered historical data checks only. The site series used for forecasts and scores contain actual readings only.
 
 We used observations through 30 May 2025 to identify meters that represented the same load. We retained meters with at least 10\% observed values in the historical series for data checks, or all meters with observations if none met this requirement. Within a site we removed the later meter in identifier order if two meters had at least 1,000 common readings and at least 99\% of them agreed exactly. For each meter with positive historical median $m$, let $d$ be the largest of the median absolute deviation, $0.05m$ and 0.1 kWh. We excluded a reading $v$ only as an upper outlier if $0.6745(v-m)>10d$, $v>5m$ and $v$ exceeded three times the historical 99.5th percentile. We summed readings across meters when all contributing readings were present. We retained sites with a positive median and at least 85\% coverage from 1 June 2023 to 30 March 2025 and discarded negative totals. The roster includes 77 clinical sites operated by 18 NHS trusts. A trust is the organisation that operates one or more sites.
 
-For the Portuguese panel \citep{uci}, we averaged pairs of quarter-hourly observations with timestamps at the ends of the intervals. We retained zeros and set local clock change days to missing. Of the original customers, 323 had positive total load over the first 90 days of 2012. We sorted customers by the SHA-256 digest of the original meter label and used the first 64 for the exposure experiment. For SENSE we sorted trusts by the hash of the trust name with a fixed prefix and reserved the first four for transfer. At both sources we allowed local history at prediction time for all series.
+For the Portuguese panel \citep{uci}, we averaged pairs of quarter-hourly observations with timestamps at the ends of the intervals. We assigned each pair to the start of the resulting half-hour. At both electricity sources we assumed no delay beyond completion of the interval. We retained zeros and set local clock change days to missing. Of the original customers, 323 had positive total load over the first 90 days of 2012. We sorted customers by the SHA-256 digest of the original meter label and used the first 64 for the exposure experiment. For SENSE we sorted trusts by the hash of the trust name with a fixed prefix and reserved the first four for transfer. At both sources we allowed local history at prediction time for all series.
 
-For a target day to qualify, it must have all 48 original readings and no clock change. At least 269 of the 336 preceding slots available by 16:30 must contain an observation, with at least one observation in the last 48 slots. The full comparison of the original model retains missing values in the 15 additional slots. The training experiment requires all 15 values on both dates. We assigned each series a residue modulo 28 from the hash of its source and row index with a fixed prefix. A date enters the schedule if its offset from the first evaluation date has that residue. Two successive pairs in one series cannot overlap. Each pair spans 672 slots between origins plus 399 slots for an example, which is less than the 1,344 slots between scheduled dates. The earlier example can precede the start of the evaluation period.
+For a target day to qualify, it must have all 48 original readings and no clock change. At least 269 of the 336 preceding slots available by 16:30 must contain an observation, with at least one observation in the last 48 slots. The full comparison of the original model retains missing values in the 15 additional slots. The training experiment requires all 15 values on both dates. We assigned each series a residue modulo 28 from the hash of its source and row index with a fixed prefix. A date enters the schedule if its offset from the first evaluation date has that residue. Two successive pairs in one series cannot overlap. Each pair spans 672 slots between origins plus 399 slots for an example, which is less than the 1,344 slots between scheduled dates. The earlier example can precede the start of the evaluation period. The trust prefix is \texttt{icml27-sense-retrospective-transfer-v1} followed by a line feed. We formed each schedule key from \texttt{icml27-period-offset-v1}, the lower-case source string (sense or uci) and the zero-based row number, separated by commas. Hash inputs use UTF-8. We interpreted the hexadecimal digest as an integer.
 
 \subsection{Temperature and regional electricity records}
 
-We used hourly air temperature from the Global Historical Climatology Network \citep{noaa}. We ordered the 2,118 USW station files of 600,000 to 1,600,000 bytes for 2025 by the hash of a fixed prefix and their public file names. We selected the first 64. Within each UTC hour we retained the last finite report without a missing value code that had either no quality flag or a source and flag pair of $(343,5)$ or $(223,1)$. Unreported hours remain missing. We treated the observations as available at the end of their respective hours. These data describe recorded weather, with no simulation of delays in publication.
+We used hourly air temperature from the Global Historical Climatology Network \citep{noaa}. We ordered the 2,118 USW station files of 600,000 to 1,600,000 bytes for 2025 by the SHA-256 digest of \texttt{icml27-noaa-ghcnh-usw-2025-v1}, a line feed and the public object key. We selected the first 64. Within each UTC hour we retained the last finite report without a missing value code that had either no quality flag or a source and flag pair of $(343,5)$ or $(223,1)$. Unreported hours remain missing. We treated the observations as available at the end of their respective hours. These data describe recorded weather, with no simulation of delays in publication.
 
 \clearpage
 The six early origins occur at 00:00 UTC on 6 February, 3 April, 29 May, 24 July, 18 September and 13 November 2025. The 48 target hours start at 15:00 UTC on each date. The earlier control starts 399 hours before its counterpart, which leaves adjacent disjoint examples. This changes the time of day relative to the control in the electricity experiment. To keep the same availability rule as in the initial window experiment, we required at least 269 observed history slots and all subsequent 63 slots at each shift in Table~\ref{tab:offsets}. This rule conditions on the availability of some later observations outside the score period. Of 384 scheduled cases, 201 qualified at 61 stations. Only four qualified on the fifth date. Common date weights therefore represent six dates with different numbers of stations.
@@ -31,6 +31,8 @@ To assess the sensitivity to series and dates we drew independent exponential va
 
 \section{Forecasts before and after the additional training}\label{app:reference}
 Tables~\ref{tab:reference} and \ref{tab:reference_aux} compare the original model on the full sample, the matched sample and the series excluded from training. The last comparison measures how performance changes outside the experimental sample. Differences between samples also reflect which dates qualified. The temperature sample contains only matched cases.
+
+The differences in revision gain between the original and adapted models were $-0.53$ points ($-2.85$ to 0.04) at the four other trusts and 0.12 points ($-0.10$ to 0.44) at the 259 other customers. These intervals include zero. Similar revision gains do not imply that the two models have similar calibration. Coverage of the early 80\% interval fell from 80.3\% to 63.2\% at the four trusts and from 79.5\% to 66.8\% at other customers. The additional training can impair forecasts outside the exposed sample.
 
 \begin{table}[!ht]
 \centering
@@ -208,47 +210,124 @@ NOAA & 1 & E & $0.26\;[0.17,0.36]$ & $0.07\;[0.01,0.15]$ & $0.19\;[0.10,0.28]$ \
 \caption{Variation across assignments. Each plan is a new allocation of examples to four copies of the model. The number in the Plan column is the random seed. $D_E$ and $D_L$ refer to the effect of replacing the earlier example with the scored example at each training time. $C=D_E-D_L$. S and G count positive interactions in CRPS. The final column repeats the comparison for mean absolute error. Intervals describe variation across groups and dates within the plan.}
 \label{tab:plans}
 \small\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
 \toprule
 % START plans
-Source & Pass & Plan & $D_E$ [95\%] & $D_L$ [95\%] & $C$ [95\%] & S,G & MAE $C$ \\
+Source & Pass & Plan & $R_{PE}$ & $R_{XE}$ & $R_{XL}$ & $D_E$ [95\%] & $D_L$ [95\%] & $C$ [95\%] & S,G & MAE $C$ \\
 \midrule
-SENSE & 1 & 137 & $0.97\;[0.40,2.03]$ & $-0.08\;[-0.61,0.62]$ & $1.05\;[0.35,2.05]$ & 36, 10 & $1.24$ \\
- & 1 & 269 & $0.96\;[0.29,2.37]$ & $-0.21\;[-0.64,0.33]$ & $1.17\;[0.54,2.20]$ & 43, 13 & $1.32$ \\
- & 1 & 521 & $0.83\;[0.29,1.50]$ & $-0.32\;[-0.95,0.45]$ & $1.15\;[0.30,2.26]$ & 36, 11 & $1.37$ \\
- & 4 & 137 & $2.09\;[1.27,3.33]$ & $-0.93\;[-1.95,0.06]$ & $3.01\;[1.97,4.29]$ & 50, 14 & $3.60$ \\
- & 4 & 269 & $1.98\;[0.87,3.46]$ & $-1.27\;[-2.50,-0.32]$ & $3.26\;[2.04,4.79]$ & 49, 14 & $4.12$ \\
- & 4 & 521 & $1.29\;[-0.66,2.37]$ & $-0.94\;[-1.77,0.11]$ & $2.23\;[-0.33,3.86]$ & 48, 12 & $3.42$ \\
- & 16 & 137 & $5.01\;[3.48,7.31]$ & $-2.96\;[-4.92,-1.54]$ & $7.97\;[5.53,11.55]$ & 55, 14 & $9.64$ \\
- & 16 & 269 & $4.23\;[2.95,5.83]$ & $-2.84\;[-4.72,-1.30]$ & $7.07\;[5.24,9.51]$ & 53, 14 & $8.77$ \\
- & 16 & 521 & $3.70\;[2.61,5.05]$ & $-2.60\;[-3.84,-1.16]$ & $6.30\;[4.18,8.54]$ & 53, 14 & $7.91$ \\
+SENSE & 1 & 137 & $1.25$ & $0.28$ & $1.39$ & $0.97\;[0.40,2.03]$ & $-0.08\;[-0.61,0.62]$ & $1.05\;[0.35,2.05]$ & 36, 10 & $1.24$ \\
+ & 1 & 269 & $1.16$ & $0.20$ & $1.49$ & $0.96\;[0.29,2.37]$ & $-0.21\;[-0.64,0.33]$ & $1.17\;[0.54,2.20]$ & 43, 13 & $1.32$ \\
+ & 1 & 521 & $0.96$ & $0.13$ & $1.73$ & $0.83\;[0.29,1.50]$ & $-0.32\;[-0.95,0.45]$ & $1.15\;[0.30,2.26]$ & 36, 11 & $1.37$ \\
+ & 4 & 137 & $1.35$ & $-0.74$ & $2.34$ & $2.09\;[1.27,3.33]$ & $-0.93\;[-1.95,0.06]$ & $3.01\;[1.97,4.29]$ & 50, 14 & $3.60$ \\
+ & 4 & 269 & $1.17$ & $-0.81$ & $2.42$ & $1.98\;[0.87,3.46]$ & $-1.27\;[-2.50,-0.32]$ & $3.26\;[2.04,4.79]$ & 49, 14 & $4.12$ \\
+ & 4 & 521 & $0.64$ & $-0.64$ & $2.58$ & $1.29\;[-0.66,2.37]$ & $-0.94\;[-1.77,0.11]$ & $2.23\;[-0.33,3.86]$ & 48, 12 & $3.42$ \\
+ & 16 & 137 & $1.80$ & $-3.20$ & $4.43$ & $5.01\;[3.48,7.31]$ & $-2.96\;[-4.92,-1.54]$ & $7.97\;[5.53,11.55]$ & 55, 14 & $9.64$ \\
+ & 16 & 269 & $1.60$ & $-2.63$ & $4.16$ & $4.23\;[2.95,5.83]$ & $-2.84\;[-4.72,-1.30]$ & $7.07\;[5.24,9.51]$ & 53, 14 & $8.77$ \\
+ & 16 & 521 & $1.12$ & $-2.58$ & $4.20$ & $3.70\;[2.61,5.05]$ & $-2.60\;[-3.84,-1.16]$ & $6.30\;[4.18,8.54]$ & 53, 14 & $7.91$ \\
 \addlinespace[2pt]
-UCI & 1 & 137 & $0.42\;[0.17,0.84]$ & $-0.30\;[-0.63,-0.02]$ & $0.73\;[0.37,1.28]$ & 56, 56 & $1.00$ \\
- & 1 & 269 & $0.37\;[0.05,0.92]$ & $-0.27\;[-0.60,0.02]$ & $0.64\;[0.18,1.38]$ & 49, 49 & $0.77$ \\
- & 1 & 521 & $0.36\;[0.02,0.80]$ & $-0.05\;[-0.34,0.33]$ & $0.41\;[0.02,0.91]$ & 45, 45 & $0.37$ \\
- & 4 & 137 & $1.23\;[0.71,2.15]$ & $-0.59\;[-1.11,-0.11]$ & $1.81\;[1.13,2.83]$ & 62, 62 & $2.16$ \\
- & 4 & 269 & $1.16\;[0.67,2.24]$ & $-0.86\;[-1.30,-0.53]$ & $2.02\;[1.33,3.33]$ & 61, 61 & $2.45$ \\
- & 4 & 521 & $1.14\;[0.64,1.98]$ & $-0.72\;[-1.40,-0.28]$ & $1.86\;[1.12,3.09]$ & 58, 58 & $2.15$ \\
- & 16 & 137 & $2.51\;[1.62,4.04]$ & $-1.55\;[-2.76,-0.48]$ & $4.07\;[2.64,6.25]$ & 63, 63 & $4.75$ \\
- & 16 & 269 & $2.47\;[1.65,3.92]$ & $-2.05\;[-3.39,-1.26]$ & $4.52\;[3.10,7.01]$ & 62, 62 & $5.35$ \\
- & 16 & 521 & $2.22\;[1.49,3.65]$ & $-2.05\;[-4.21,-0.85]$ & $4.27\;[2.65,7.47]$ & 62, 62 & $5.05$ \\
+UCI & 1 & 137 & $0.53$ & $0.10$ & $0.77$ & $0.42\;[0.17,0.84]$ & $-0.30\;[-0.63,-0.02]$ & $0.73\;[0.37,1.28]$ & 56, 56 & $1.00$ \\
+ & 1 & 269 & $0.53$ & $0.16$ & $0.77$ & $0.37\;[0.05,0.92]$ & $-0.27\;[-0.60,0.02]$ & $0.64\;[0.18,1.38]$ & 49, 49 & $0.77$ \\
+ & 1 & 521 & $0.50$ & $0.14$ & $0.68$ & $0.36\;[0.02,0.80]$ & $-0.05\;[-0.34,0.33]$ & $0.41\;[0.02,0.91]$ & 45, 45 & $0.37$ \\
+ & 4 & 137 & $0.72$ & $-0.50$ & $1.33$ & $1.23\;[0.71,2.15]$ & $-0.59\;[-1.11,-0.11]$ & $1.81\;[1.13,2.83]$ & 62, 62 & $2.16$ \\
+ & 4 & 269 & $0.60$ & $-0.56$ & $1.30$ & $1.16\;[0.67,2.24]$ & $-0.86\;[-1.30,-0.53]$ & $2.02\;[1.33,3.33]$ & 61, 61 & $2.45$ \\
+ & 4 & 521 & $0.56$ & $-0.58$ & $1.36$ & $1.14\;[0.64,1.98]$ & $-0.72\;[-1.40,-0.28]$ & $1.86\;[1.12,3.09]$ & 58, 58 & $2.15$ \\
+ & 16 & 137 & $0.86$ & $-1.65$ & $2.28$ & $2.51\;[1.62,4.04]$ & $-1.55\;[-2.76,-0.48]$ & $4.07\;[2.64,6.25]$ & 63, 63 & $4.75$ \\
+ & 16 & 269 & $0.84$ & $-1.63$ & $2.65$ & $2.47\;[1.65,3.92]$ & $-2.05\;[-3.39,-1.26]$ & $4.52\;[3.10,7.01]$ & 62, 62 & $5.35$ \\
+ & 16 & 521 & $0.35$ & $-1.87$ & $2.76$ & $2.22\;[1.49,3.65]$ & $-2.05\;[-4.21,-0.85]$ & $4.27\;[2.65,7.47]$ & 62, 62 & $5.05$ \\
 \addlinespace[2pt]
-NOAA & 1 & 137 & $0.10\;[-0.06,0.24]$ & $-0.17\;[-0.35,-0.05]$ & $0.27\;[0.06,0.50]$ & 39, 39 & $0.42$ \\
- & 1 & 269 & $0.29\;[0.15,0.44]$ & $-0.26\;[-0.51,-0.08]$ & $0.55\;[0.28,0.88]$ & 48, 48 & $0.76$ \\
- & 1 & 521 & $0.18\;[0.02,0.34]$ & $-0.21\;[-0.48,-0.01]$ & $0.39\;[0.15,0.66]$ & 46, 46 & $0.61$ \\
- & 4 & 137 & $0.51\;[0.31,0.76]$ & $-0.25\;[-0.47,-0.04]$ & $0.76\;[0.44,1.12]$ & 50, 50 & $0.96$ \\
- & 4 & 269 & $0.80\;[0.54,1.10]$ & $-0.52\;[-0.86,-0.23]$ & $1.32\;[0.86,1.90]$ & 57, 57 & $1.66$ \\
- & 4 & 521 & $0.70\;[0.47,0.97]$ & $-0.36\;[-0.64,-0.13]$ & $1.06\;[0.71,1.48]$ & 54, 54 & $1.35$ \\
- & 16 & 137 & $1.05\;[0.80,1.40]$ & $-0.81\;[-1.13,-0.51]$ & $1.87\;[1.41,2.37]$ & 60, 60 & $2.36$ \\
- & 16 & 269 & $1.30\;[0.91,1.77]$ & $-0.94\;[-1.40,-0.55]$ & $2.23\;[1.58,3.05]$ & 60, 60 & $2.79$ \\
- & 16 & 521 & $1.28\;[0.98,1.63]$ & $-0.79\;[-1.22,-0.41]$ & $2.07\;[1.54,2.68]$ & 56, 56 & $2.48$ \\
+NOAA & 1 & 137 & $0.30$ & $0.20$ & $0.62$ & $0.10\;[-0.06,0.24]$ & $-0.17\;[-0.35,-0.05]$ & $0.27\;[0.06,0.50]$ & 39, 39 & $0.42$ \\
+ & 1 & 269 & $0.43$ & $0.14$ & $0.60$ & $0.29\;[0.15,0.44]$ & $-0.26\;[-0.51,-0.08]$ & $0.55\;[0.28,0.88]$ & 48, 48 & $0.76$ \\
+ & 1 & 521 & $0.36$ & $0.18$ & $0.61$ & $0.18\;[0.02,0.34]$ & $-0.21\;[-0.48,-0.01]$ & $0.39\;[0.15,0.66]$ & 46, 46 & $0.61$ \\
+ & 4 & 137 & $0.16$ & $-0.35$ & $0.73$ & $0.51\;[0.31,0.76]$ & $-0.25\;[-0.47,-0.04]$ & $0.76\;[0.44,1.12]$ & 50, 50 & $0.96$ \\
+ & 4 & 269 & $0.41$ & $-0.40$ & $0.82$ & $0.80\;[0.54,1.10]$ & $-0.52\;[-0.86,-0.23]$ & $1.32\;[0.86,1.90]$ & 57, 57 & $1.66$ \\
+ & 4 & 521 & $0.37$ & $-0.33$ & $0.73$ & $0.70\;[0.47,0.97]$ & $-0.36\;[-0.64,-0.13]$ & $1.06\;[0.71,1.48]$ & 54, 54 & $1.35$ \\
+ & 16 & 137 & $0.15$ & $-0.90$ & $1.25$ & $1.05\;[0.80,1.40]$ & $-0.81\;[-1.13,-0.51]$ & $1.87\;[1.41,2.37]$ & 60, 60 & $2.36$ \\
+ & 16 & 269 & $0.46$ & $-0.84$ & $1.22$ & $1.30\;[0.91,1.77]$ & $-0.94\;[-1.40,-0.55]$ & $2.23\;[1.58,3.05]$ & 60, 60 & $2.79$ \\
+ & 16 & 521 & $0.50$ & $-0.78$ & $1.22$ & $1.28\;[0.98,1.63]$ & $-0.79\;[-1.22,-0.41]$ & $2.07\;[1.54,2.68]$ & 56, 56 & $2.48$ \\
 % END plans
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{How to interpret variation across assignments}
+Table~\ref{tab:allocation} estimates how much variation the allocation introduces when the training algorithm and cases are fixed. The standard errors describe the mean of three assignments. Each estimate has only two degrees of freedom for its sample variance.
+
+\begin{table}[!ht]
+\centering
+\caption{Monte Carlo standard errors from the sample standard deviations across assignments divided by $\sqrt{3}$. They exclude new draws of cases or optimisation seeds. Units follow Table~\ref{tab:reference}.}
+\label{tab:allocation}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+% START allocation
+Source & Pass & $R_{PE}$ & $R_{XE}$ & $R_{XL}$ & $C$ \\
+\midrule
+SENSE & 1 & 0.0861 & 0.0448 & 0.1008 & 0.0387 \\
+ & 4 & 0.2124 & 0.0474 & 0.0729 & 0.3095 \\
+ & 16 & 0.2021 & 0.2004 & 0.0852 & 0.4823 \\
+\addlinespace[2pt]
+UCI & 1 & 0.0097 & 0.0174 & 0.0316 & 0.0954 \\
+ & 4 & 0.0493 & 0.0229 & 0.0179 & 0.0631 \\
+ & 16 & 0.1649 & 0.0754 & 0.1438 & 0.1319 \\
+\addlinespace[2pt]
+NOAA & 1 & 0.0374 & 0.0182 & 0.0033 & 0.0823 \\
+ & 4 & 0.0787 & 0.0206 & 0.0301 & 0.1613 \\
+ & 16 & 0.1077 & 0.0329 & 0.0116 & 0.1062 \\
+% END allocation
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{The expected gain under nested information}\label{app:ideal}
+An ideal forecaster has a useful reference value for this gain. Let $G_h(z)=\Prob(Y\le z\mid\mathcal I_h)$ for issue $h\in\{E,L\}$. For a forecast $F_h$ based on $\mathcal I_h$, define $e_h=\E\int(F_h-G_h)^2\,dz$. With finite expected scores and first moments,
+\begin{align}
+&\E[S(F_E,Y)-S(F_L,Y)] \nonumber\\
+&\qquad=\E\int (G_L-G_E)^2\,dz+e_E-e_L. \label{eq:proper}
+\end{align}
+Indeed, for each threshold $z$, conditional expectation separates squared error into the conditional variance of the indicator and the squared forecast error relative to its conditional mean. The difference in expected conditional variances is $\E(G_L(z)-G_E(z))^2$ by the law of total variance. Integration gives Eq.~\eqref{eq:proper}.
+
+The first term measures the expected gain when both forecasts use the correct conditional distributions. It is nonnegative. For fitted models the second term can have either sign. In particular, poor use of new observations can reduce accuracy even if no target appeared in training. In the deliberate exposure experiment the parameters can also depend on $Y$, so the forecasts need not be measurable with respect to the stated information. We therefore use a controlled comparison to measure the effect of exposure. A negative revision gain alone cannot establish that exposure occurred.
+
+
+\subsection{How to interpret variation across assignments}\label{app:inference}
 One allocation affects predictions for other cases through shared model parameters. Independent permutations across pairs suffice for unbiased estimation of a focal replacement contrast. They do not make case contrasts independent. For instance, an update that favours all examples in one region can change many site scores together. A resample of dates and trusts does not reproduce this training step. Table~\ref{tab:plans} therefore shows the three realised contrasts in addition to the conditional intervals. The range over plans reflects the variation we observed for a common initialisation and optimisation seed. It cannot quantify the distribution of effects across models, pretraining corpora or all possible assignments.
+
+\paragraph{Variance at a fixed number of fits.}
+We prove Proposition~\ref{prop:variance} for a fixed training algorithm and a fixed set of cases. The variables in the proof are the independent training assignments, one for each case. We first specialise the orthogonal decomposition for randomised arrays \citep{owen1994} to the four training conditions. We then compare all balanced designs with the same number of fits.
+
+\begin{proof}
+Write $F=C+\sum_{S\ne\varnothing}F_S$, where $S$ runs over subsets of the $n$ assignments. Each component is a function only of $W_S$ and has mean zero in each of its arguments with the others held fixed. One constructs $F_S$ from $\E[F\mid W_S]$ by subtracting $C$ and the components on all proper nonempty subsets of $S$. Independence gives the centring property and hence orthogonality. Let $V_k=\sum_{|S|=k}\E F_S^2$.
+
+The average of $F$ over the four copies equals $\widehat C$, because every condition occurs once per case. Conditional on one copy, any particular other copy draws independently across cases from the three remaining conditions. For a centred function of one assignment, the conditional mean is therefore $-1/3$ times the original value. Applying this identity in each argument gives
+\[
+\E[F_S(W^{(2)})\mid W^{(1)}]=(-1/3)^{|S|}F_S(W^{(1)}).
+\]
+The six pairs have the same covariance. Orthogonality gives
+\[
+\operatorname{Var}(\widehat C)
+=\frac14\sum_{k=1}^n \{1+3(-1/3)^k\} V_k
+\leq \frac13\sum_{k=2}^n V_k .
+\]
+In particular, the first order term vanishes. The comparison with independent fits follows by subtracting $\sum_k V_k/4$.
+
+For the lower bound, consider any unbiased average of four evaluations which is exact on additive functions. Exactness for each indicator of a single condition forces every column of the allocation to contain all four conditions. Choose two columns $i$ and $j$. Let $g_1,g_2,g_3$ be an orthonormal basis for centred functions on the four equally probable conditions. For $l=i,j$ define the matrix $G_l$ with entries $G_l(m,a)=g_a(W_l^{(m)})/2$. Its columns form an orthonormal basis for the subspace of $\mathbb R^4$ perpendicular to the constant vector. Thus $G_i^\top G_j$ is orthogonal.
+
+The nine entries of this product are the estimates for the nine functions $g_a(W_i)g_b(W_j)$, each with mean zero and variance one under independent uniform assignments. The sum of the nine squared estimates is three for every allocation. By unbiasedness, at least one estimate has variance at least $3/9$. This proves the claimed lower bound. These functions are admissible even for bounded revisions, since setting $r_l(w)=c_{w_l}F(w)/4$ for each case realises any bounded $F$. The result concerns equal weights across the four evaluations and the worst case over nonconstant $F$. It makes no optimality claim over all possible estimators.
+\end{proof}
+
+\paragraph{Variation that does not decrease with the number of cases.}
+More observations alone cannot guarantee a more precise estimate of $C$ in the presence of arbitrary dependence on the training vector. Here is a bounded counterexample for any $n\geq2$. Let $c_{PE}=c_{XL}=1$ and $c_{XE}=c_{PL}=-1$ be the coefficients in Eq.~\eqref{eq:interaction}. Set
+\[
+r_i(w)=c_{w_i}\mathbf{1}\{w_1=w_2\}.
+\]
+These revisions can be realised with a deterministic zero outcome and forecasts concentrated at zero or one, since the CRPS of a point mass equals its absolute error. In each copy the coefficient used to form the interaction cancels the factor $c_{w_i}$. For every case the resulting contribution to $\widehat C$ is the number of copies in which the first two assignments agree. This number has the distribution of the number of fixed points of a uniform permutation of four elements. Its mean is one. Its second factorial moment is $4\cdot3/(4\cdot3)=1$, so its variance is also one regardless of $n$. An average over $K$ independent allocations reduces this variance to $1/K$. A resample of cases in one allocation reports no variation at all in this example.
+
+\subsection{A randomisation check for the origin comparison}\label{app:sharp}
+We also considered a sharper null hypothesis in an exploratory check. Condition on the copies that receive the actual target for each case and on both assignments of the prior example. The two copies with the actual target receive its early and late origins by an independent fair swap for each case in each allocation. The sharp null states that these swaps would change no revision in any fitted copy for any case. It allows effects of which dates are selected, but excludes both direct effects and effects on other cases of a change in the origin of an exposed example.
+
+Under this null the revisions in each copy are fixed conditional on this information. Within a series, exchanging the two origins for every case and allocation therefore changes the sign of the series mean of $r_{XL}-r_{XE}$. The exchanges are independent between series. Even when the outcomes of neighbouring sites are dependent, each series contrast is thus symmetric and the probability that all $J$ have the same strict sign is at most $2^{1-J}$. This bound counts both signs and permits ties. It applies to the event of complete agreement and does not give a confidence interval for the mean.
+
+At 16 passes the differences were positive in all 55 clinical series, 64 customer series and 61 temperature series. The corresponding bounds are $2^{-54}$, $2^{-63}$ and $2^{-60}$. They address the sharp null only. They are neither tests of a zero average direct effect under unrestricted interference nor estimates of uncertainty across training corpora. The effect sizes and signs of the two revisions are the basis of the empirical conclusion.
 
 \clearpage
 \section{Errors and prediction intervals}\label{app:secondary}
@@ -507,12 +586,12 @@ SENSE & 103 & Frozen & $13.40$ & $-3.0\;[-12.5,4.3]$ & $14.29$ & $17.55$ & $81.8
  & 103 & 1 & $12.30$ & $5.5\;[1.0,11.0]$ & $12.95$ & $15.52$ & $72.73$ & $34.47$ & $10.30$ & $14.30$ \\
  & 103 & 4 & $10.99$ & $15.5\;[7.4,24.3]$ & $11.64$ & $14.15$ & $76.43$ & $35.27$ & $9.40$ & $12.59$ \\
  & 103 & 16 & $7.77$ & $40.2\;[29.3,53.3]$ & $8.30$ & $10.20$ & $85.19$ & $32.35$ & $6.95$ & $8.59$ \\
- & 226 & Frozen & $13.40$ & $1.6\;[-7.8,11.2]$ & $14.29$ & $17.55$ & $81.86$ & $53.73$ & $11.50$ & $15.30$ \\
- & 226 & Held & $14.03$ & $-3.0\;[-11.0,3.7]$ & $14.74$ & $17.63$ & $68.79$ & $34.79$ & $11.84$ & $16.22$ \\
- & 226 & 0 & $13.62$ & -- & $14.31$ & $17.04$ & $69.92$ & $33.97$ & $11.32$ & $15.92$ \\
- & 226 & 1 & $12.77$ & $6.2\;[2.5,10.7]$ & $13.45$ & $16.10$ & $72.54$ & $33.95$ & $10.76$ & $14.79$ \\
- & 226 & 4 & $10.42$ & $23.5\;[13.7,36.7]$ & $11.04$ & $13.41$ & $77.06$ & $34.04$ & $9.40$ & $11.44$ \\
- & 226 & 16 & $7.54$ & $44.7\;[31.6,60.8]$ & $8.05$ & $9.78$ & $85.28$ & $32.64$ & $6.81$ & $8.27$ \\
+ & 226 & Frozen & $13.40$ & $1.6\;[-8.2,12.3]$ & $14.29$ & $17.55$ & $81.86$ & $53.73$ & $11.50$ & $15.30$ \\
+ & 226 & Held & $14.02$ & $-2.9\;[-11.6,5.2]$ & $14.73$ & $17.61$ & $68.88$ & $34.59$ & $11.84$ & $16.20$ \\
+ & 226 & 0 & $13.62$ & -- & $14.30$ & $17.01$ & $70.49$ & $33.89$ & $11.27$ & $15.96$ \\
+ & 226 & 1 & $12.79$ & $6.1\;[2.9,10.6]$ & $13.46$ & $16.11$ & $72.81$ & $33.60$ & $10.82$ & $14.77$ \\
+ & 226 & 4 & $10.41$ & $23.5\;[12.0,38.1]$ & $11.04$ & $13.43$ & $77.67$ & $33.87$ & $9.49$ & $11.34$ \\
+ & 226 & 16 & $7.59$ & $44.2\;[30.7,60.9]$ & $8.11$ & $9.83$ & $85.78$ & $33.12$ & $6.88$ & $8.31$ \\
 \addlinespace[2pt]
 UCI & 103 & Frozen & $7.81$ & $-4.9\;[-12.9,2.3]$ & $8.38$ & $10.45$ & $81.04$ & $34.76$ & $6.86$ & $8.75$ \\
  & 103 & Held & $8.20$ & $-10.2\;[-23.4,-2.2]$ & $8.70$ & $10.72$ & $69.04$ & $25.17$ & $7.01$ & $9.38$ \\
@@ -520,12 +599,12 @@ UCI & 103 & Frozen & $7.81$ & $-4.9\;[-12.9,2.3]$ & $8.38$ & $10.45$ & $81.04$ &
  & 103 & 1 & $6.97$ & $6.3\;[-2.2,12.7]$ & $7.44$ & $9.17$ & $73.04$ & $27.31$ & $6.00$ & $7.94$ \\
  & 103 & 4 & $5.96$ & $19.8\;[13.6,28.6]$ & $6.40$ & $8.08$ & $76.72$ & $23.97$ & $5.32$ & $6.60$ \\
  & 103 & 16 & $4.62$ & $37.9\;[31.0,46.8]$ & $5.00$ & $6.34$ & $84.64$ & $23.23$ & $4.23$ & $5.01$ \\
- & 226 & Frozen & $7.81$ & $-4.6\;[-16.3,6.4]$ & $8.38$ & $10.45$ & $81.04$ & $34.76$ & $6.86$ & $8.75$ \\
- & 226 & Held & $8.22$ & $-10.2\;[-24.7,-0.1]$ & $8.73$ & $10.73$ & $71.56$ & $26.58$ & $7.10$ & $9.34$ \\
- & 226 & 0 & $7.46$ & -- & $7.94$ & $9.86$ & $72.58$ & $24.91$ & $6.59$ & $8.34$ \\
- & 226 & 1 & $6.72$ & $10.0\;[4.8,17.2]$ & $7.19$ & $9.04$ & $75.49$ & $25.31$ & $5.98$ & $7.45$ \\
- & 226 & 4 & $5.93$ & $20.5\;[12.9,31.0]$ & $6.37$ & $8.07$ & $79.17$ & $25.01$ & $5.18$ & $6.68$ \\
- & 226 & 16 & $4.66$ & $37.5\;[29.9,47.5]$ & $5.05$ & $6.40$ & $86.44$ & $24.21$ & $4.29$ & $5.04$ \\
+ & 226 & Frozen & $7.81$ & $-4.6\;[-16.8,7.4]$ & $8.38$ & $10.45$ & $81.04$ & $34.76$ & $6.86$ & $8.75$ \\
+ & 226 & Held & $8.19$ & $-9.8\;[-24.8,1.1]$ & $8.70$ & $10.69$ & $72.02$ & $26.81$ & $7.07$ & $9.30$ \\
+ & 226 & 0 & $7.46$ & -- & $7.94$ & $9.86$ & $73.03$ & $25.25$ & $6.58$ & $8.35$ \\
+ & 226 & 1 & $7.47$ & $-0.1\;[-47.4,13.9]$ & $7.97$ & $9.16$ & $75.55$ & $43.76$ & $6.14$ & $8.80$ \\
+ & 226 & 4 & $5.95$ & $20.3\;[12.5,31.4]$ & $6.39$ & $8.09$ & $79.32$ & $25.31$ & $5.19$ & $6.70$ \\
+ & 226 & 16 & $4.67$ & $37.3\;[29.9,47.4]$ & $5.06$ & $6.41$ & $86.66$ & $24.42$ & $4.28$ & $5.07$ \\
 % END fixed
 \bottomrule
 \end{tabular}
@@ -609,7 +688,7 @@ UCI & 4 & Fixed & $7.37$ & $6.06$ & $17.8\;[12.3,25.8]$ & $7.05$ & $6.75$ & $4.2
 \subsection{Delaying the additional observations}\label{app:withheld}
 To separate the change of forecast time from access to the latest observations, we repeated the development comparison with the same fitted parameters and an additional forecast at midnight. We set all 15 new inputs to missing, kept the earlier observations and used output positions 1 to 48. We then revealed the observations and evaluated the same outputs. If the scores at these three stages are $s_E$, $s_M$ and $s_L$, the revision equals $(s_E-s_M)+(s_M-s_L)$. This identity also holds for the interaction, which is linear in the scores.
 
-The first component includes a change in the position of past observations within the input patches and an unusual pattern of missing values. The second includes any change in normalisation as the observations become available. Neither component isolates an internal model parameter. Table~\ref{tab:withheld} is an additional exploratory analysis of the development sample.
+Figure~\ref{fig:delayed} compares both components. The first component includes a change in the position of past observations within the input patches and an unusual pattern of missing values. The second includes any change in normalisation as the observations become available. Neither component isolates an internal model parameter. Table~\ref{tab:withheld} is an additional exploratory analysis of the development sample.
 
 \begin{table}[!ht]
 \centering
@@ -660,8 +739,188 @@ UCI & -- & Frozen & -- & $7.81$ & $8.52$ & $7.16$ & $-0.71\;[-1.18,-0.33]$ & $1.
 \end{table}
 \clearpage
 
+\begin{figure}[!ht]
+\centering
+\fig{delayed}
+\caption{Forecast revisions with and without the evening readings. The additional experiment uses the earlier electricity records and 16 presentations of each example. Blue circles give the change in CRPS when the forecast moves to midnight but all 15 intervening slots remain missing. Red squares give the additional change when the readings become available at midnight. Grey diamonds give their sum. Each row describes the date and issue time of the training example. Positive values indicate improvement. Horizontal lines give paired 95\% intervals.}\label{fig:delayed}
+\end{figure}
+
+On the Portuguese sample, after early exposure, the scores were 4.74 points at 16:30, 7.82 at midnight with missing readings and 6.34 after we supplied those readings. The score therefore improved with the additional readings even though the usual update scored worse than the initial forecast. The original model also performed worse at midnight when we withheld the observations. These results concern a specific missing data pattern and do not estimate the value of the information for an ideal forecaster.
+
+\subsection{Training time and differences between individual cases}
+Tables~\ref{tab:schedule} and~\ref{tab:attenuation} compare signed and absolute differences for three training schedules. Absolute differences include variation across fits and need not reflect differences between the expected effects on individual days. We first computed each case contrast as the difference between the two revisions. We then averaged either the signed or the absolute differences within each series, then across series.
+
+\begin{table}[!ht]
+\centering
+\caption{Exposure and revisions by schedule. $R_P$ is the revision gain for the matched earlier example and $R_X$ for the target example. $D$ gives the mean difference. The last column takes the absolute difference before we average. All columns use CRPS points.}
+\label{tab:schedule}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrlrrrr@{}}
+\toprule
+% START schedule
+Source & Pass & Schedule & $R_P$ & $R_X$ & $D$ [95\%] & Mean $|D_i|$ [95\%] \\
+\midrule
+SENSE & 4 & Fixed & $0.70$ & $-1.20$ & $1.90\;[0.99,4.30]$ & $2.47\;[1.59,4.84]$ \\
+ & 4 & Random & $0.61$ & $0.42$ & $0.18\;[-0.58,1.63]$ & $2.14\;[1.48,3.78]$ \\
+ & 4 & Rotating & $-0.27$ & $0.83$ & $-1.10\;[-3.65,-0.32]$ & $2.28\;[1.40,4.97]$ \\
+ & 16 & Fixed & $0.48$ & $-3.45$ & $3.93\;[2.35,8.02]$ & $4.51\;[2.95,8.56]$ \\
+ & 16 & Random & $0.40$ & $0.20$ & $0.20\;[-0.85,2.35]$ & $3.29\;[2.14,6.45]$ \\
+ & 16 & Rotating & $0.19$ & $0.23$ & $-0.04\;[-1.03,1.36]$ & $2.59\;[1.76,4.76]$ \\
+\addlinespace[2pt]
+UCI & 4 & Fixed & $0.32$ & $-0.70$ & $1.02\;[0.59,1.89]$ & $1.50\;[1.05,2.32]$ \\
+ & 4 & Random & $0.23$ & $0.17$ & $0.06\;[-0.42,0.51]$ & $1.27\;[0.90,1.88]$ \\
+ & 4 & Rotating & $0.19$ & $0.12$ & $0.07\;[-0.20,0.47]$ & $1.20\;[0.86,1.77]$ \\
+ & 16 & Fixed & $0.47$ & $-1.60$ & $2.07\;[1.36,3.31]$ & $2.45\;[1.72,3.66]$ \\
+ & 16 & Random & $0.43$ & $0.27$ & $0.16\;[-0.31,0.64]$ & $1.79\;[1.30,2.52]$ \\
+ & 16 & Rotating & $0.40$ & $0.32$ & $0.08\;[-0.24,0.46]$ & $1.45\;[1.12,1.88]$ \\
+% END schedule
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\caption{Paired differences between schedules. We subtract the second schedule from the first using the same cases and the same weights. The last column compares mean absolute differences. These include variation across fits as well as variation across cases.}
+\label{tab:attenuation}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrllrr@{}}
+\toprule
+% START attenuation
+Source & Pass & First & Second & Change in $D$ [95\%] & Change in mean $|D_i|$ [95\%] \\
+\midrule
+SENSE & 4 & Fixed & Random & $1.71\;[0.96,3.13]$ & $0.34\;[-0.19,1.15]$ \\
+ & 4 & Fixed & Rotating & $3.00\;[1.41,7.64]$ & $0.19\;[-1.19,1.34]$ \\
+ & 4 & Random & Rotating & $1.28\;[0.14,4.68]$ & $-0.14\;[-1.86,0.64]$ \\
+ & 16 & Fixed & Random & $3.73\;[2.36,6.88]$ & $1.22\;[0.51,2.90]$ \\
+ & 16 & Fixed & Rotating & $3.98\;[2.57,7.36]$ & $1.92\;[0.91,4.08]$ \\
+ & 16 & Random & Rotating & $0.24\;[-0.75,1.74]$ & $0.69\;[-0.33,2.06]$ \\
+\addlinespace[2pt]
+UCI & 4 & Fixed & Random & $0.96\;[0.38,2.20]$ & $0.23\;[-0.12,0.71]$ \\
+ & 4 & Fixed & Rotating & $0.95\;[0.51,1.65]$ & $0.30\;[0.04,0.73]$ \\
+ & 4 & Random & Rotating & $-0.02\;[-0.75,0.53]$ & $0.07\;[-0.16,0.38]$ \\
+ & 16 & Fixed & Random & $1.91\;[1.14,3.32]$ & $0.66\;[0.13,1.43]$ \\
+ & 16 & Fixed & Rotating & $2.00\;[1.33,3.01]$ & $1.00\;[0.46,1.93]$ \\
+ & 16 & Random & Rotating & $0.08\;[-0.57,0.61]$ & $0.34\;[0.01,0.85]$ \\
+% END attenuation
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Training a single model at each degree of overlap}\label{app:whole}
+
+To assess how the comparison changes when only a minority of target days appear in training, we selected one development day per series uniformly at random (seed 1289). This gives 54 of 595 days on SENSE and 64 of 768 on UCI. Each complete model uses one training example for every case on each of 16 passes. The control always uses the previous disjoint example. In the sparse conditions, only selected cases can contribute an evaluation target. We used those targets in 1, 4 or 16 randomly chosen passes, with the control in every other pass. In the full condition every case contributes the evaluation target on all 16 passes. We repeated this comparison with three seeds for the order of examples and dropout. Within a seed, the initial weights and batch order are the same in all fits.
+
+We issued both forecasts from each complete model on all development cases (Table~\ref{tab:whole}). The early and late schedules keep 48 labels per case and apply the same issue time throughout a fit. The contiguous schedule uses the next 63 observations from 16:30 as labels without a gap in the training loss. This third comparison changes the number of labels per case. We compare it only with its own control. This is an additional experiment with the earlier records. Whole model comparisons include changes due to all the other training examples and can therefore differ from the replacement effect in Eq.~\eqref{eq:estimand}.
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\caption{Revision gains under variation in the fraction of target days in training. Each panel refers to the same set of cases across all rows. Train gives the early (E), late (L) or contiguous (63) schedule. Targets gives the number of presentations for selected cases only, except for Full, where every case appeared 16 times. $R$ denotes early minus late CRPS and $D$ is the revision in the corresponding control minus $R$. The last three columns give $R$ for each seed. Brackets give conditional 95\% intervals.}
+\label{tab:whole}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllrrrrrrr@{}}
+\toprule
+% START whole
+Source & Panel & Train & Targets & E & L & $R$ [95\%] & $D$ [95\%] & 1091 & 2003 & 3121 \\
+\midrule
+SENSE & Selected & E & None & $13.99$ & $13.64$ & $0.35\;[-2.22,2.78]$ & -- & $0.71$ & $-0.78$ & $1.12$ \\
+ & Selected & E & 1 & $11.07$ & $13.23$ & $-2.16\;[-4.56,-0.37]$ & $2.51\;[1.60,3.80]$ & $-1.43$ & $-2.08$ & $-2.97$ \\
+ & Selected & E & 4 & $8.61$ & $12.02$ & $-3.41\;[-5.66,-1.91]$ & $3.76\;[2.38,5.35]$ & $-2.09$ & $-3.82$ & $-4.31$ \\
+ & Selected & E & 16 & $6.53$ & $11.35$ & $-4.82\;[-6.47,-3.80]$ & $5.17\;[3.46,6.90]$ & $-4.47$ & $-4.86$ & $-5.12$ \\
+ & Selected & E & Full & $6.86$ & $12.09$ & $-5.23\;[-7.15,-4.13]$ & $5.58\;[3.65,7.60]$ & $-4.92$ & $-5.76$ & $-5.00$ \\
+ & Selected & L & None & $14.66$ & $13.75$ & $0.90\;[-2.04,3.03]$ & -- & $1.28$ & $2.18$ & $-0.75$ \\
+ & Selected & L & 16 & $14.10$ & $6.16$ & $7.94\;[6.25,9.93]$ & $-7.03\;[-9.73,-5.52]$ & $8.21$ & $8.39$ & $7.21$ \\
+ & Selected & L & Full & $13.41$ & $6.39$ & $7.02\;[5.42,9.79]$ & $-6.12\;[-10.61,-3.08]$ & $7.10$ & $6.41$ & $7.56$ \\
+ & Selected & 63 & None & $13.32$ & $13.00$ & $0.32\;[-1.81,2.92]$ & -- & $0.51$ & $0.46$ & $-0.02$ \\
+ & Selected & 63 & 16 & $6.75$ & $11.36$ & $-4.61\;[-6.70,-3.51]$ & $4.92\;[3.63,6.93]$ & $-4.05$ & $-4.62$ & $-5.15$ \\
+ & All & E & None & $17.84$ & $17.32$ & $0.53\;[-1.59,3.78]$ & -- & $0.49$ & $0.27$ & $0.82$ \\
+ & All & E & 1 & $15.75$ & $17.07$ & $-1.32\;[-3.20,1.37]$ & $1.84\;[1.21,2.89]$ & $-0.58$ & $-1.43$ & $-1.94$ \\
+ & All & E & 4 & $14.63$ & $16.30$ & $-1.67\;[-3.29,0.65]$ & $2.19\;[1.24,3.80]$ & $-1.03$ & $-1.95$ & $-2.02$ \\
+ & All & E & 16 & $14.20$ & $15.97$ & $-1.77\;[-3.22,0.74]$ & $2.30\;[1.11,4.06]$ & $-1.78$ & $-2.01$ & $-1.52$ \\
+ & All & E & Full & $7.64$ & $14.71$ & $-7.07\;[-11.53,-5.36]$ & $7.60\;[4.73,14.08]$ & $-6.93$ & $-7.36$ & $-6.93$ \\
+ & All & L & None & $16.93$ & $16.78$ & $0.15\;[-1.93,2.33]$ & -- & $0.52$ & $1.38$ & $-1.43$ \\
+ & All & L & 16 & $17.28$ & $13.17$ & $4.10\;[2.53,6.63]$ & $-3.95\;[-5.94,-2.79]$ & $4.23$ & $4.54$ & $3.55$ \\
+ & All & L & Full & $14.87$ & $7.28$ & $7.59\;[5.90,11.95]$ & $-7.44\;[-13.29,-5.01]$ & $7.22$ & $7.29$ & $8.26$ \\
+ & All & 63 & None & $17.40$ & $16.54$ & $0.86\;[-0.92,4.16]$ & -- & $1.17$ & $0.97$ & $0.43$ \\
+ & All & 63 & 16 & $14.38$ & $15.78$ & $-1.40\;[-2.81,0.90]$ & $2.26\;[1.27,3.90]$ & $-1.18$ & $-1.34$ & $-1.69$ \\
+\addlinespace[2pt]
+UCI & Selected & E & None & $10.81$ & $10.52$ & $0.29\;[-0.32,0.92]$ & -- & $0.55$ & $0.29$ & $0.03$ \\
+ & Selected & E & 1 & $7.54$ & $9.80$ & $-2.26\;[-3.08,-1.58]$ & $2.55\;[1.92,3.35]$ & $-2.01$ & $-2.31$ & $-2.47$ \\
+ & Selected & E & 4 & $6.42$ & $9.47$ & $-3.05\;[-3.97,-2.22]$ & $3.33\;[2.49,4.29]$ & $-2.57$ & $-2.92$ & $-3.65$ \\
+ & Selected & E & 16 & $4.68$ & $8.81$ & $-4.13\;[-5.04,-3.38]$ & $4.42\;[3.59,5.40]$ & $-3.90$ & $-3.58$ & $-4.90$ \\
+ & Selected & E & Full & $4.66$ & $8.58$ & $-3.93\;[-5.00,-3.12]$ & $4.21\;[3.18,5.70]$ & $-3.62$ & $-3.89$ & $-4.26$ \\
+ & Selected & L & None & $10.76$ & $10.28$ & $0.48\;[-0.34,1.30]$ & -- & $0.14$ & $0.46$ & $0.84$ \\
+ & Selected & L & 16 & $9.59$ & $4.28$ & $5.31\;[4.12,7.08]$ & $-4.83\;[-6.70,-3.56]$ & $5.25$ & $5.45$ & $5.22$ \\
+ & Selected & L & Full & $9.60$ & $4.43$ & $5.18\;[3.65,8.36]$ & $-4.70\;[-8.06,-2.93]$ & $5.22$ & $5.17$ & $5.15$ \\
+ & Selected & 63 & None & $10.97$ & $9.46$ & $1.52\;[0.50,2.66]$ & -- & $2.02$ & $1.12$ & $1.41$ \\
+ & Selected & 63 & 16 & $4.75$ & $8.18$ & $-3.43\;[-4.32,-2.71]$ & $4.94\;[3.85,6.50]$ & $-3.47$ & $-3.13$ & $-3.69$ \\
+ & All & E & None & $11.66$ & $11.05$ & $0.61\;[-0.06,1.50]$ & -- & $0.75$ & $0.43$ & $0.67$ \\
+ & All & E & 1 & $8.81$ & $10.56$ & $-1.75\;[-2.60,-0.85]$ & $2.37\;[1.74,3.15]$ & $-1.86$ & $-1.67$ & $-1.73$ \\
+ & All & E & 4 & $9.85$ & $10.51$ & $-0.66\;[-2.53,3.16]$ & $1.27\;[-2.56,3.20]$ & $2.28$ & $-1.76$ & $-2.49$ \\
+ & All & E & 16 & $7.91$ & $10.06$ & $-2.14\;[-3.09,-1.17]$ & $2.76\;[1.89,3.80]$ & $-1.82$ & $-1.96$ & $-2.64$ \\
+ & All & E & Full & $4.70$ & $8.83$ & $-4.14\;[-5.54,-3.14]$ & $4.75\;[3.39,6.66]$ & $-3.76$ & $-4.14$ & $-4.52$ \\
+ & All & L & None & $10.14$ & $10.26$ & $-0.11\;[-0.84,0.62]$ & -- & $-0.60$ & $0.06$ & $0.21$ \\
+ & All & L & 16 & $9.87$ & $7.43$ & $2.44\;[1.80,3.27]$ & $-2.55\;[-3.45,-1.86]$ & $2.28$ & $2.72$ & $2.32$ \\
+ & All & L & Full & $9.52$ & $4.39$ & $5.12\;[3.80,7.64]$ & $-5.23\;[-7.83,-3.64]$ & $4.61$ & $4.73$ & $6.03$ \\
+ & All & 63 & None & $12.03$ & $9.87$ & $2.17\;[1.28,3.32]$ & -- & $2.45$ & $1.82$ & $2.24$ \\
+ & All & 63 & 16 & $7.91$ & $9.13$ & $-1.23\;[-1.94,-0.53]$ & $3.40\;[2.38,4.65]$ & $-1.20$ & $-1.21$ & $-1.28$ \\
+% END whole
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Changes on other days of the same series}\label{app:aligned}
+We repeated the comparison with 63 consecutive labels on days with two disjoint controls. For each target the first control ends 399 half-hours earlier. The second control ends 14 days earlier and thus has the same weekday and local time as the target. Requiring the second control retained 588 of 595 clinical days and all 768 Portuguese days. We drew one day per series three times with independent random seeds (1289, 1871 and 1459). Each draw used a different optimisation seed (1091, 2003 and 3121). Within a draw the initial parameters, order and random seed were identical across conditions.
+
+Table~\ref{tab:aligned} compares five fits per draw. The first uses the earlier control for every case. The second changes the selected days to their actual targets. The third replaces just those days with their matched controls. This placebo changes the historical example and its timing without adding a single target. The last two fits use matched controls throughout, with either no exposure or exposure on the selected days. In every fit the model sees the same number of examples at each of 16 passes.
+
+In Portugal, relative to the control displaced by 399 slots, the revision gain fell by 3.51 points across all days and by 3.22 points on the 11 days per customer excluded from training. Thus those days accounted for about 84\% of the mean shift ($11\times3.22/(12\times3.51)$). When all controls preserved weekday and time, the corresponding change on those 11 days was 0.47 points. The calendar dates are common across customers. Other customers can therefore contribute examples from a day omitted for one customer. These comparisons do not distinguish transfer across customers from transfer across days.
+
+\begin{table}[!ht]
+\centering
+\caption{Changes on days that enter training and days that do not. Each row gives the revision gain for the reference minus the gain for the alternative in points. Earlier uses the control displaced by 399 half-hours. Matched uses the control displaced by 14 days. Placebo changes from the earlier to the matched control only on selected days. Target replaces the selected controls with the targets, with the same background as the reference. For the placebo comparison this background consists of the earlier controls. We report the three paired contrasts and their mean. The 95\% intervals reweight trusts or customers and 28-day periods jointly across draws, conditional on the fitted models. Each panel weights series equally.}
+\label{tab:aligned}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrllrrrr@{}}
+\toprule
+% START aligned
+Source & Panel & Days & Reference & Alternative & $D$ [95\% interval] & Draw 1 & Draw 2 & Draw 3 \\
+\midrule
+SENSE & Selected & 54 & Earlier & Target & $4.38\;[3.29,5.59]$ & $4.07$ & $4.67$ & $4.40$ \\
+ & Selected & 54 & Earlier & Placebo & $5.37\;[4.10,6.92]$ & $6.07$ & $5.43$ & $4.60$ \\
+ & Selected & 54 & Placebo & Target & $-0.98\;[-2.23,0.08]$ & $-1.99$ & $-0.76$ & $-0.20$ \\
+ & Selected & 54 & Matched & Target & $2.82\;[1.88,4.24]$ & $4.26$ & $3.22$ & $0.99$ \\
+ & Other & 534 & Earlier & Target & $1.43\;[0.42,3.24]$ & $0.93$ & $2.02$ & $1.34$ \\
+ & Other & 534 & Earlier & Placebo & $0.94\;[-2.00,4.28]$ & $-0.03$ & $1.00$ & $1.84$ \\
+ & Other & 534 & Placebo & Target & $0.49\;[-1.80,3.69]$ & $0.96$ & $1.02$ & $-0.51$ \\
+ & Other & 534 & Matched & Target & $0.10\;[-0.69,0.54]$ & $1.28$ & $0.66$ & $-1.64$ \\
+ & All & 588 & Earlier & Target & $1.78\;[0.87,3.43]$ & $1.36$ & $2.31$ & $1.68$ \\
+ & All & 588 & Earlier & Placebo & $1.55\;[-1.16,4.71]$ & $0.75$ & $1.61$ & $2.29$ \\
+ & All & 588 & Placebo & Target & $0.23\;[-1.86,3.11]$ & $0.61$ & $0.70$ & $-0.62$ \\
+ & All & 588 & Matched & Target & $0.48\;[-0.29,0.86]$ & $1.71$ & $0.95$ & $-1.22$ \\
+\addlinespace[2pt]
+UCI & Selected & 64 & Earlier & Target & $6.66\;[4.81,9.84]$ & $5.48$ & $7.53$ & $6.96$ \\
+ & Selected & 64 & Earlier & Placebo & $6.93\;[5.18,9.90]$ & $6.81$ & $7.31$ & $6.68$ \\
+ & Selected & 64 & Placebo & Target & $-0.27\;[-1.55,0.97]$ & $-1.33$ & $0.22$ & $0.28$ \\
+ & Selected & 64 & Matched & Target & $1.84\;[0.87,3.76]$ & $0.84$ & $3.74$ & $0.94$ \\
+ & Other & 704 & Earlier & Target & $3.22\;[2.16,4.56]$ & $3.48$ & $2.41$ & $3.77$ \\
+ & Other & 704 & Earlier & Placebo & $1.97\;[0.62,3.60]$ & $2.14$ & $1.89$ & $1.89$ \\
+ & Other & 704 & Placebo & Target & $1.25\;[0.38,2.51]$ & $1.34$ & $0.52$ & $1.88$ \\
+ & Other & 704 & Matched & Target & $0.47\;[0.07,0.95]$ & $0.92$ & $1.31$ & $-0.82$ \\
+ & All & 768 & Earlier & Target & $3.51\;[2.46,4.89]$ & $3.65$ & $2.84$ & $4.04$ \\
+ & All & 768 & Earlier & Placebo & $2.39\;[1.17,3.95]$ & $2.53$ & $2.34$ & $2.29$ \\
+ & All & 768 & Placebo & Target & $1.12\;[0.33,2.18]$ & $1.12$ & $0.50$ & $1.75$ \\
+ & All & 768 & Matched & Target & $0.58\;[0.20,1.03]$ & $0.91$ & $1.51$ & $-0.67$ \\
+% END aligned
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \subsection{Alternative architecture}\label{app:other}
-We repeated the comparison with the point forecasts from TinyTimeMixer R2 \citep{ttm,ttmr2}. We placed the observed history at the right of a 512-slot input and filled missing or unused positions with the observed mean. A separate mask identifies these positions. From the 96 outputs we selected the same 48 labels as before. We trained the 805,280 parameters with absolute error divided by the context standard deviation with a variance floor term of $10^{-5}$. We evaluated mean absolute error relative to the historical series mean. Table~\ref{tab:alternate} measures the change in this point forecast loss. Table~\ref{tab:pilot_auc} applies the four descriptive statistics in Appendix~\ref{app:audit} to the two models.
+We repeated the comparison with the point forecasts from TinyTimeMixer R2 \citep{ttm,ttmr2}. We placed the observed history at the right of a 512-slot input and filled missing or unused positions with the observed mean. A separate mask identifies these positions. From the 96 outputs we selected the same 48 labels as before. We trained the 805,280 parameters with absolute error divided by the context standard deviation with a variance floor term of $10^{-5}$. We evaluated mean absolute error relative to the historical series mean. Table~\ref{tab:alternate} measures the change in this point forecast loss. Early exposure reduced the advantage of a midnight update relative to control by 1.48 points on SENSE and 0.94 points on UCI after 16 passes. The percentage change in error after early exposure on UCI had an interval that included zero. Table~\ref{tab:pilot_auc} applies the four descriptive statistics in Appendix~\ref{app:audit} to the two models.
 
 \begin{table}[!ht]
 \centering
@@ -734,6 +993,131 @@ UCI & Bolt & 1 & $0.518$ & $0.562$ & $0.553$ & $0.549$ & $0.522$ & $0.583$ & $0.
 \end{table}
 
 \clearpage
+\subsection{Which model parameters are updated}\label{app:tuning}
+
+The main comparison evaluates two forecasts from one model. To test whether the same change in training also alters a comparison between models, we used the earlier records and the staggered dates from Section~\ref{sec:experiments}. This gave 636 clinical days at 55 sites and 820 days at 64 Portuguese customers. We compared the original Chronos-Bolt model with two versions trained on the same assigned examples in the same order. One version updated the output block only (1,001,600 parameters). The other updated all 8,652,672 parameters. We used the same three allocation seeds as in the main experiment. For each allocation we added 5,000 to the allocation seed to set the optimisation seed. Table~\ref{tab:adapt} reports paired differences. Negative values favour the first model in a row.
+
+\begin{table}[!ht]
+\centering
+\caption{Differences in mean CRPS between versions of Chronos-Bolt. The issue column refers to evaluation. Each of the four remaining columns refers to a training condition. Fixed denotes the original weights throughout. We used 3,999 paired draws of series or trust weights and common 14-day period weights. Brackets give conditional 95\% intervals. The point estimate favours the complete update over the output block in every condition, although several intervals include zero.}
+\label{tab:adapt}
+\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrlrrrr@{}}
+\toprule
+% START adaptation
+Source & Parameters & Pass & Issue & $PE$ & $XE$ & $PL$ & $XL$ \\
+\midrule
+SENSE & All $-$ fixed & 1 & E & $-3.85\;[-6.00,-2.17]$ & $-4.79\;[-7.26,-3.06]$ & $-3.72\;[-5.71,-2.09]$ & $-4.07\;[-6.19,-2.48]$ \\
+ & All $-$ fixed & 1 & L & $-2.81\;[-4.45,-1.36]$ & $-3.19\;[-5.09,-1.65]$ & $-2.81\;[-4.51,-1.39]$ & $-3.83\;[-5.99,-2.34]$ \\
+ & Output $-$ fixed & 1 & E & $-0.52\;[-0.96,-0.21]$ & $-0.65\;[-1.11,-0.35]$ & $-0.47\;[-0.87,-0.17]$ & $-0.50\;[-0.91,-0.20]$ \\
+ & Output $-$ fixed & 1 & L & $-0.33\;[-0.96,-0.11]$ & $-0.32\;[-0.99,-0.07]$ & $-0.34\;[-0.98,-0.10]$ & $-0.47\;[-1.21,-0.23]$ \\
+ & All $-$ output & 1 & E & $-3.33\;[-5.17,-1.85]$ & $-4.14\;[-6.28,-2.62]$ & $-3.26\;[-4.95,-1.82]$ & $-3.58\;[-5.40,-2.16]$ \\
+ & All $-$ output & 1 & L & $-2.48\;[-3.92,-1.13]$ & $-2.88\;[-4.53,-1.49]$ & $-2.47\;[-3.93,-1.18]$ & $-3.37\;[-5.19,-2.04]$ \\
+ & All $-$ fixed & 4 & E & $-3.89\;[-6.35,-1.95]$ & $-7.01\;[-10.73,-5.04]$ & $-4.01\;[-6.36,-2.15]$ & $-4.70\;[-6.93,-2.89]$ \\
+ & All $-$ fixed & 4 & L & $-2.99\;[-4.57,-1.58]$ & $-4.03\;[-6.04,-2.43]$ & $-2.98\;[-4.59,-1.32]$ & $-6.12\;[-10.16,-4.18]$ \\
+ & Output $-$ fixed & 4 & E & $-0.99\;[-1.65,-0.43]$ & $-1.43\;[-2.30,-0.90]$ & $-0.87\;[-1.47,-0.35]$ & $-0.94\;[-1.58,-0.41]$ \\
+ & Output $-$ fixed & 4 & L & $-0.75\;[-2.04,-0.31]$ & $-0.69\;[-1.98,-0.22]$ & $-0.74\;[-2.13,-0.24]$ & $-1.11\;[-2.68,-0.62]$ \\
+ & All $-$ output & 4 & E & $-2.90\;[-4.86,-1.33]$ & $-5.58\;[-8.62,-3.98]$ & $-3.14\;[-5.11,-1.62]$ & $-3.76\;[-5.57,-2.28]$ \\
+ & All $-$ output & 4 & L & $-2.24\;[-3.69,-0.62]$ & $-3.34\;[-5.35,-1.38]$ & $-2.23\;[-3.84,0.19]$ & $-5.01\;[-8.13,-3.42]$ \\
+ & All $-$ fixed & 16 & E & $-3.46\;[-5.73,-1.57]$ & $-10.12\;[-15.64,-7.78]$ & $-3.23\;[-5.31,-1.27]$ & $-5.20\;[-7.94,-3.26]$ \\
+ & All $-$ fixed & 16 & L & $-2.53\;[-4.32,-0.85]$ & $-4.13\;[-5.91,-2.51]$ & $-2.26\;[-4.01,-0.03]$ & $-8.51\;[-13.74,-6.27]$ \\
+ & Output $-$ fixed & 16 & E & $-1.61\;[-2.64,-0.72]$ & $-2.84\;[-4.57,-1.96]$ & $-1.36\;[-2.20,-0.56]$ & $-1.52\;[-2.41,-0.73]$ \\
+ & Output $-$ fixed & 16 & L & $-1.20\;[-2.78,-0.51]$ & $-1.08\;[-2.33,-0.44]$ & $-1.10\;[-2.46,-0.36]$ & $-2.12\;[-4.32,-1.33]$ \\
+ & All $-$ output & 16 & E & $-1.84\;[-3.60,-0.43]$ & $-7.28\;[-11.17,-5.56]$ & $-1.87\;[-3.62,-0.37]$ & $-3.68\;[-5.89,-2.29]$ \\
+ & All $-$ output & 16 & L & $-1.33\;[-2.95,1.06]$ & $-3.04\;[-4.72,-1.21]$ & $-1.16\;[-2.77,1.95]$ & $-6.40\;[-9.96,-4.82]$ \\
+\addlinespace[2pt]
+UCI & All $-$ fixed & 1 & E & $-0.94\;[-2.25,-0.11]$ & $-1.54\;[-2.94,-0.65]$ & $-0.97\;[-2.28,-0.19]$ & $-1.09\;[-2.39,-0.30]$ \\
+ & All $-$ fixed & 1 & L & $-0.66\;[-1.62,-0.02]$ & $-0.92\;[-1.98,-0.25]$ & $-0.74\;[-1.77,-0.11]$ & $-1.28\;[-2.44,-0.55]$ \\
+ & Output $-$ fixed & 1 & E & $-0.12\;[-0.24,-0.05]$ & $-0.21\;[-0.33,-0.12]$ & $-0.11\;[-0.23,-0.04]$ & $-0.14\;[-0.26,-0.06]$ \\
+ & Output $-$ fixed & 1 & L & $-0.08\;[-0.16,-0.03]$ & $-0.07\;[-0.14,-0.02]$ & $-0.09\;[-0.17,-0.04]$ & $-0.17\;[-0.27,-0.11]$ \\
+ & All $-$ output & 1 & E & $-0.81\;[-2.07,-0.03]$ & $-1.33\;[-2.65,-0.51]$ & $-0.85\;[-2.08,-0.11]$ & $-0.95\;[-2.17,-0.22]$ \\
+ & All $-$ output & 1 & L & $-0.58\;[-1.50,0.03]$ & $-0.85\;[-1.88,-0.20]$ & $-0.65\;[-1.62,-0.04]$ & $-1.11\;[-2.26,-0.41]$ \\
+ & All $-$ fixed & 4 & E & $-1.22\;[-2.66,-0.32]$ & $-2.61\;[-4.39,-1.48]$ & $-1.02\;[-2.41,-0.15]$ & $-1.54\;[-3.00,-0.61]$ \\
+ & All $-$ fixed & 4 & L & $-0.76\;[-1.80,0.06]$ & $-1.26\;[-2.53,-0.50]$ & $-0.82\;[-1.85,-0.14]$ & $-2.28\;[-3.83,-1.29]$ \\
+ & Output $-$ fixed & 4 & E & $-0.36\;[-0.68,-0.15]$ & $-0.56\;[-0.93,-0.34]$ & $-0.30\;[-0.61,-0.09]$ & $-0.35\;[-0.68,-0.14]$ \\
+ & Output $-$ fixed & 4 & L & $-0.22\;[-0.40,-0.10]$ & $-0.22\;[-0.40,-0.10]$ & $-0.24\;[-0.41,-0.12]$ & $-0.45\;[-0.69,-0.30]$ \\
+ & All $-$ output & 4 & E & $-0.86\;[-2.04,-0.13]$ & $-2.05\;[-3.55,-1.10]$ & $-0.73\;[-1.85,-0.02]$ & $-1.18\;[-2.36,-0.42]$ \\
+ & All $-$ output & 4 & L & $-0.54\;[-1.45,0.21]$ & $-1.04\;[-2.20,-0.36]$ & $-0.59\;[-1.49,0.01]$ & $-1.83\;[-3.28,-0.96]$ \\
+ & All $-$ fixed & 16 & E & $-1.07\;[-2.51,-0.02]$ & $-3.61\;[-5.76,-1.86]$ & $-0.82\;[-2.25,0.29]$ & $-1.73\;[-3.31,-0.72]$ \\
+ & All $-$ fixed & 16 & L & $-0.55\;[-1.71,0.74]$ & $-1.48\;[-2.74,-0.68]$ & $-0.77\;[-1.87,0.06]$ & $-3.46\;[-5.29,-2.27]$ \\
+ & Output $-$ fixed & 16 & E & $-0.59\;[-1.19,-0.20]$ & $-1.08\;[-1.78,-0.64]$ & $-0.48\;[-1.07,-0.11]$ & $-0.58\;[-1.21,-0.17]$ \\
+ & Output $-$ fixed & 16 & L & $-0.37\;[-0.71,-0.15]$ & $-0.37\;[-0.72,-0.15]$ & $-0.38\;[-0.72,-0.16]$ & $-0.88\;[-1.39,-0.57]$ \\
+ & All $-$ output & 16 & E & $-0.48\;[-1.40,0.23]$ & $-2.53\;[-4.16,-1.04]$ & $-0.34\;[-1.32,0.50]$ & $-1.15\;[-2.29,-0.41]$ \\
+ & All $-$ output & 16 & L & $-0.18\;[-1.07,1.01]$ & $-1.10\;[-2.16,-0.45]$ & $-0.38\;[-1.22,0.28]$ & $-2.58\;[-4.10,-1.64]$ \\
+% END adaptation
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Transfer to forecasts of daily totals and peaks}\label{app:chronos}
+Chronos-3 Base can forecast the distribution of a sum or maximum directly \citep{chronos3}. This allows us to ask whether exposure to individual readings changes the comparison between forecasts of quantities that receive no direct supervision during adaptation. We used the same earlier dates, assignments and optimisation seeds as in Appendix~\ref{app:tuning}. Each training example supplied 48 readings at the assigned leads. We used the quantile loss for those readings and excluded the loss for aggregates. At evaluation we asked for the sum and maximum over exactly the 48 target slots at each forecast origin.
+
+We used the model implementation in version 3.0.0 of the forecasting library, with a separate training procedure. We initialised each fit from the released Base weights. We used AdamW with a learning rate of $10^{-4}$, batches of 32 and a gradient norm limit of one. The aggregate output uses both encoder states and summaries of the individual quantiles. Its own parameters receive no gradients. A change in the aggregate forecasts could arise through either input. This experiment concerns additional supervision only. It makes no assumption about prior exposure to the earlier records. For each forecast we assigned probability to each of the 103 predicted quantiles according to the interval between adjacent probability midpoints, with endpoints zero and one. For the daily total we divided CRPS by 48 before the usual scaling. Table~\ref{tab:chronos} reports all three targets at each pass. Table~\ref{tab:reference3} gives the score levels for the original weights and after 16 passes. Comparisons across architectures also change the quantile grid and the original training data.
+
+\begin{table}[!ht]
+\centering
+\caption{Forecast revisions with Chronos-3 Base after supervision of individual readings. Steps gives the mean score difference across the 48 slots. Total and Peak use the two direct forecasts over those slots. Positive $R$ favours the midnight update. The interaction $C$ compares the change in revision gain after early and late exposure. We report the three allocations separately and a 95\% interval from 2,000 paired draws of trust or customer weights and common 28-day periods. Intervals are conditional on the fits.}
+\label{tab:chronos}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+% START chronos
+Source & Target & Pass & $R_{PE}$ & $R_{XE}$ & $R_{PL}$ & $R_{XL}$ & $C$ [95\% interval] & $C_1$ & $C_2$ & $C_3$ \\
+\midrule
+SENSE & Steps & 1 & $0.30$ & $0.30$ & $0.30$ & $0.31$ & $0.01\;[-0.02,0.02]$ & $-0.01$ & $0.01$ & $0.03$ \\
+ & Steps & 4 & $0.54$ & $0.49$ & $0.49$ & $0.55$ & $0.10\;[-0.12,0.30]$ & $0.26$ & $-0.02$ & $0.07$ \\
+ & Steps & 16 & $0.52$ & $0.14$ & $0.63$ & $0.77$ & $0.53\;[-0.28,1.64]$ & $0.52$ & $0.56$ & $0.50$ \\
+ & Total & 1 & $0.42$ & $0.43$ & $0.43$ & $0.43$ & $-0.01\;[-0.09,0.03]$ & $-0.04$ & $-0.01$ & $0.02$ \\
+ & Total & 4 & $0.46$ & $0.45$ & $0.46$ & $0.45$ & $-0.001\;[-0.46,0.20]$ & $0.05$ & $0.002$ & $-0.05$ \\
+ & Total & 16 & $0.78$ & $0.46$ & $0.89$ & $1.16$ & $0.60\;[-0.14,1.93]$ & $0.67$ & $0.12$ & $0.99$ \\
+ & Peak & 1 & $1.10$ & $1.18$ & $1.17$ & $1.28$ & $0.04\;[-0.68,0.62]$ & $-0.35$ & $0.005$ & $0.46$ \\
+ & Peak & 4 & $1.01$ & $1.14$ & $1.14$ & $1.07$ & $-0.19\;[-1.70,0.40]$ & $-0.36$ & $-0.60$ & $0.39$ \\
+ & Peak & 16 & $1.78$ & $0.80$ & $1.17$ & $0.79$ & $0.60\;[-1.21,2.08]$ & $1.08$ & $1.00$ & $-0.29$ \\
+\addlinespace[2pt]
+UCI & Steps & 1 & $0.08$ & $0.08$ & $0.08$ & $0.08$ & $0.01\;[-0.004,0.02]$ & $0.003$ & $0.004$ & $0.02$ \\
+ & Steps & 4 & $0.22$ & $0.25$ & $0.25$ & $0.23$ & $-0.05\;[-0.24,0.15]$ & $-0.13$ & $-0.04$ & $0.003$ \\
+ & Steps & 16 & $0.26$ & $0.04$ & $0.43$ & $0.70$ & $0.49\;[0.15,0.96]$ & $0.58$ & $0.42$ & $0.48$ \\
+ & Total & 1 & $0.16$ & $0.15$ & $0.15$ & $0.15$ & $0.01\;[-0.01,0.03]$ & $-0.001$ & $0.004$ & $0.03$ \\
+ & Total & 4 & $0.17$ & $0.20$ & $0.18$ & $0.25$ & $0.05\;[-0.19,0.39]$ & $-0.21$ & $0.08$ & $0.27$ \\
+ & Total & 16 & $0.32$ & $0.13$ & $0.60$ & $0.80$ & $0.39\;[-0.03,0.90]$ & $0.55$ & $0.25$ & $0.38$ \\
+ & Peak & 1 & $0.42$ & $0.42$ & $0.43$ & $0.42$ & $-0.02\;[-0.11,0.06]$ & $0.06$ & $-0.06$ & $-0.07$ \\
+ & Peak & 4 & $-0.19$ & $-0.24$ & $-0.06$ & $-0.25$ & $-0.14\;[-0.88,0.45]$ & $0.23$ & $-0.30$ & $-0.36$ \\
+ & Peak & 16 & $-3.96$ & $-3.93$ & $-2.85$ & $-4.02$ & $-1.20\;[-4.23,1.01]$ & $-2.73$ & $0.07$ & $-0.93$ \\
+% END chronos
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Absolute CRPS for Chronos-3 Base before and after the additional training. Original uses the released model. The remaining columns use 16 passes and differ only in the assignment for the case under evaluation. The scale of the daily total is the average per half-hour. At clinical sites the original model gave lower mean CRPS than the adapted models on all three targets at both origins. These comparisons concern one choice of learning rate and training objective.}
+\label{tab:reference3}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+% START reference3
+Source & Target & Issue & Original & $PE$ & $XE$ & $PL$ & $XL$ \\
+\midrule
+SENSE & Steps & E & $12.42$ & $17.22$ & $16.01$ & $17.54$ & $16.65$ \\
+ & Steps & L & $11.34$ & $16.70$ & $15.88$ & $16.91$ & $15.88$ \\
+ & Total & E & $8.64$ & $11.89$ & $10.33$ & $12.30$ & $11.17$ \\
+ & Total & L & $7.81$ & $11.11$ & $9.88$ & $11.41$ & $10.01$ \\
+ & Peak & E & $18.50$ & $60.54$ & $61.97$ & $62.04$ & $59.49$ \\
+ & Peak & L & $17.45$ & $58.76$ & $61.17$ & $60.87$ & $58.70$ \\
+\addlinespace[2pt]
+UCI & Steps & E & $6.89$ & $9.94$ & $9.35$ & $10.02$ & $9.73$ \\
+ & Steps & L & $6.34$ & $9.68$ & $9.31$ & $9.60$ & $9.02$ \\
+ & Total & E & $4.34$ & $5.83$ & $5.21$ & $6.06$ & $5.52$ \\
+ & Total & L & $3.84$ & $5.50$ & $5.08$ & $5.45$ & $4.72$ \\
+ & Peak & E & $9.93$ & $41.06$ & $41.26$ & $42.20$ & $40.87$ \\
+ & Peak & L & $9.37$ & $45.02$ & $45.19$ & $45.05$ & $44.89$ \\
+% END reference3
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \section{Scope of the experiment and data access}\label{app:scope}
 
 \subsection{Other questions considered during development}
@@ -747,6 +1131,9 @@ For sites in the same trust we compared the peak of synchronous sums with sums a
 
 \paragraph{Capacity and calibration.}
 We considered daily capacity choices with asymmetric costs for shortfall and excess, with either nine or nineteen units of shortfall cost per unit of excess. We compared direct quantiles with a regularised conditional distribution and empirical correction from past errors. We compared local and pooled intervals at two nominal coverage levels, including transfer to groups excluded from fitting. The costs were hypothetical. We make no claims about procurement, intervention effects or guarantees at an unseen organisation from these exercises.
+
+\paragraph{Time above a threshold.}
+In a separate exploratory analysis we used the distribution of maxima and minima on random subsets to estimate the fraction of a day above historical thresholds. We compared the result with forecasts from independent draws, shared ranks, ranks from past errors and a fitted autoregressive dependence model. We also used the sum of forecast indicators and varied whether the model saw the original series and the other thresholds. These comparisons concern how to construct a forecast. They do not measure exposure to the target.
 
 \subsection{Sources and implementation}
 Authorised researchers can request access to the SENSE electricity records via the Smart Data Research UK catalogue entry \citep{sense}. The analysis requires the original delivery through 8 May 2026. Individual records, model parameters after exposure and identifiers remain in the authorised environment. All results for these sites are aggregates. The public experiments use no hospital records or location information.

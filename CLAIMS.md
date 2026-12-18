@@ -1,0 +1,39 @@
+# Evidence for the ICML forecast update study
+
+The paper tests a possible failure of forecast comparisons. It estimates the magnitude of an experimentally assigned overlap in this model, sample and training regime. It provides no estimate of the prevalence or inflation of naturally occurring overlap in existing benchmarks.
+
+The source for the primary tables is `results/experiments/icml_2027/evaluation/`. The immutable original bindings are in [record.json](code/scripts/icml_2027/record.json). Compare a rebuild with `python code/scripts/icml_2027/verify_results.py --exact`. Figures and table rows are produced by [plots.py](code/scripts/icml_2027/plots.py) and [tables.py](code/scripts/icml_2027/tables.py).
+
+## Abstract and introduction
+
+| Statement | Where a reader can check it | Evidence or calculation |
+|---|---|---|
+| An update covers identical targets at two forecast origins | Fig. 1, Methods, input construction in Appendix A | The early input ends 15 slots before midnight. Both forecasts cover the following 48 slots. The example at noon has leads 40 and 25. |
+| Four model fits suffice per independent allocation for the stated effect | Fig. 1, Proposition 3.1 and the individual assignment table | For every case, the four cells form a random permutation over the four copies. The proof conditions on the one that receives the designated cell. |
+| The outcome sequence and number of labels are fixed across training times | Fig. 1 and Table 1 paired Exact rows | `origins.expand` assigns the final 48 values to the two sets of lead indices. The other positions have no supervised loss. |
+| Pairing removes additive assignment variation with a sharp worst-case bound | Proposition 3.2 and proof in Appendix C, assignment test in test_randomisation.py | The variance coefficient for order k is (1 + 3(−1/3)^k)/4. It vanishes for k = 1, and its maximum is 1/3. Nine pairwise contrasts prove sharpness among balanced unbiased four-fit averages. The claim excludes general optimality or universal superiority to independent fits. |
+| SENSE includes 23,467 complete site-days at 77 sites in 18 trusts | Table 2, full clinical sample, and Appendix A | `sense_reference.csv`, all_frozen. The primary SENSE digest starts 386e62e9. |
+| Main SENSE evaluation dates follow the Chronos-Bolt checkpoint release | Appendix A and the Chronos release reference | The weights were released in November 2024. The first target date is 1 June 2025. This reasoning covers the target observations only. |
+| The matched experiment covers 572 site-days at 55 sites | Table 2, SENSE trial, and Appendix A | Of 843 scheduled eligible cases, 572 entered the randomised comparison, 239 entered the transfer comparison and 32 lacked a complete pair. Each model trains on one example per pair. |
+| The late forecast improves under a control, deteriorates after early exposure and improves after late exposure | Fig. 2 and Table 1 with all four conditions, Table 4 for intervals | For seed mean and dose 16, `crps_revision_pct` is 12.8497, −45.1281, 41.7532 on SENSE. Percentage reductions divide the mean score difference by the corresponding mean early score. |
+| The main effect compares two advantages of exposure | Table 1 and Table 5 | From the two control-minus-exposed revision differences, 4.31 minus −2.80 gives 7.11 points on SENSE. This contrasts absolute gains. It does not subtract percentage reductions with different denominators. |
+| The ordering reverses on both public replications | Fig. 2, Table 1 and Table 4 | UCI and NOAA both have positive early-control revisions, negative early-exposure revisions and positive late-exposure revisions after four and sixteen passes. The log checks the signs separately in each allocation. |
+| Chronos-3 Base did not reproduce the reversal for individual readings | Fig. 4, Tables 23 and 24 | After 16 passes the mean gain for the early control and early exposure was 0.52 and 0.14 on SENSE and 0.26 and 0.04 on UCI. These averages concern individual readings. The absolute deterioration after adaptation limits their interpretation. |
+| The effect is smaller when only the output block is updated | Fig. 4, appendices on trainable parameters and Chronos-3, model_selection CSVs | Subtract the early from the late interaction entry for each training procedure because these CSVs use the reverse score convention. All versus output-only gives 9.34 versus 2.20 points on earlier SENSE data and 3.40 versus 0.88 on UCI at 16 passes. This result is descriptive across three joint draws. |
+| A range of training origins reduces the average distortion | Fig. 3 and the paired schedule and attenuation tables in Appendix F | For every schedule use the corresponding disjoint control. Compare the absolute changes at each issue before taking their difference. Cases are from earlier electricity data. |
+| A label count does not identify which forecast benefits more | Table 1 paired Exact rows, Table 5 Exact L minus E, Fig. 3 | The same 48 labels presented 16 times yield opposite revision signs. The signed difference for the exact labels on SENSE is 7.07 points before control adjustment. |
+
+## Additional checks
+
+* The comparison with a delayed input uses the same fitted parameters and hides 15 observations. It tests a particular gap in reported data. It cannot isolate a neural mechanism or identify the information value of those readings to an optimal forecaster.
+* The conditional intervals vary trust or series and shared time weights. The allocation table separately estimates standard errors using three draws, with two degrees of freedom. The exploratory randomisation argument addresses only a sharp null, and labels its hypothesis in the appendix.
+* The complete-model comparisons change whole training policies and report both the selected cases and the full earlier panel. They answer a different question from the primary focal replacement experiment.
+* The additional matched comparison retains 588 of 595 earlier SENSE days and all 768 UCI days with both disjoint histories. The 399-slot reference, placebo, and 14-day reference are separate fits. The first is unsuitable for identifying pure exposure. The cross-day comparison uses shared calendar days across series.
+* Figure 4 includes Chronos-3 Base on the same staggered earlier cases as the Bolt parameter comparison. A second script adapts the step quantiles with the native model loss. The aggregate output uses both adapted features and summaries of step quantiles. Its change cannot be attributed to one mechanism. The model revision and 103 probability levels are specified in the experiment source. No claim concerns contamination of released Chronos-3 weights.
+* The historical data, point forecasts, exposure schedules and deliberately fitted models are not benchmarks of deployment performance. Access restrictions prevent redistribution of profiles, site-specific scores and trained parameters.
+
+## Additional sources used in the revision
+
+* The result for randomized arrays uses the discrete design in [Owen (1994)](https://doi.org/10.1214/aos/1176325504). The paper derives the four-condition expression and proves the restricted lower bound directly.
+* The example of daily and hourly strides is supported by [Lago et al. (2021)](https://doi.org/10.1016/j.apenergy.2021.116983) and the [benchmark implementation](https://github.com/jeslago/epftoolbox/blob/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/epftoolbox/models/_dnn.py#L872-L897). This illustrates a training schedule. It does not assert that this benchmark is contaminated.
+* The [Chronos-3 Base model card](https://huggingface.co/amazon/chronos-3-base) documents the aggregate outputs. It does not describe the custom additional training used here. Both the original forecast levels and changes in revision gain are reported.
