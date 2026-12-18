@@ -31,6 +31,12 @@ In the third and final round all three mock reviewers and the mock area chair ga
 
 The [single PDF](paper/main.pdf) has eight pages of main text and 35 pages in total. The automated anonymity check returned no findings. Reproduction used separate clean exports for the primary experiment and subsequent analyses. The verification of the [anonymous code archive](results/experiments/icml_2027/code.zip) used actual aggregate CSVs with source identifiers for the review copies in a temporary test directory. All 14 package tests passed. Public and full report construction worked, and the complete report matched the source tables and figures. The archive test did not retrain the models. The archive contains no results from the separate research directions.
 
+A staged build from committed source finished at revision `3ecad3f`. The clean export reproduced the original primary evaluation record exactly. All 24 table sections passed, all figure files matched and the extracted text agreed on every page of the PDF. This was a staged build with raw computations in successive exports, rather than one uninterrupted run from an empty checkout of the last revision.
+
+## Separate work on first events
+
+The [retrospective Chronos-3 study](code/scripts/icml_scout/EVENT_TRANSFER.md) uses earlier public holidays from other sites. A combination of the local calendar and four aligned examples, with weights fitted on earlier holidays, reduced CRPS relative to the local calendar by 10.6% on SENSE and 7.1% in Portugal. CRPS increased by 1.5% for Seattle traffic. The more complex weighting supplied no clear benefit over equal weights. No change was made to the forecast revision paper on the basis of these results.
+
 ## Release and submission
 
 The [conference record](VENUE.md) covers the venue and disclosure requirements. Before external submission, the authors need to check the final scientific and AI statements and any substantive overlap with concurrent work. The [local governance records](doc/data_governance.md) do not establish that derived research outputs may be released without screening. The local code archive contains no data, model weights, manuscript files or score tables. No external publication, repository push or submission has been made as part of this revision.
