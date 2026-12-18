@@ -68,6 +68,29 @@ def ensure_development_results():
             "--only",
             *pending,
         )
+    run_sensitivity()
+
+
+def run_sensitivity():
+    pending = [s for s in ("sense", "uci") if not (OUT / f"sparse_{s}.csv").exists()]
+    with ThreadPoolExecutor(max_workers=min(3, int(os.getenv("PILOT_JOBS", "2")))) as pool:
+        jobs = []
+        if pending:
+            jobs.append(
+                pool.submit(
+                    analysis,
+                    "sparse",
+                    "--jobs",
+                    os.getenv("SENSITIVITY_JOBS", "3"),
+                    "--sources",
+                    *pending,
+                )
+            )
+        for src in ("sense", "uci"):
+            if not (OUT / f"crop_contrasts_{src}.csv").exists():
+                jobs.append(pool.submit(analysis, "crop_contrasts", "--source", src))
+        for job in jobs:
+            job.result()
 
 
 def ensure_results():

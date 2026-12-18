@@ -155,48 +155,42 @@ def contrasts():
 
 
 def crop():
-    fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.05), sharex=True)
-    fig.subplots_adjust(top=0.74, bottom=0.235, left=0.228, right=0.98, wspace=0.13)
-    for k, (ax, kdata) in enumerate(zip(axes, ["sense", "uci"], strict=True)):
-        frame = pd.read_csv(WHERE / f"crops_{kdata}_103_0.0001.csv")
-        a = frame[
-            (frame.metric == "crps") & (frame.dose == 16) & frame.ref.str.startswith("prior_")
-        ]
-        ax.set_title(("a   " if not k else "b   ") + LABELS[kdata], loc="left", fontsize=8.7)
-        for h, o in enumerate([0, 15]):
-            v = a[a.origin == o].set_index("arm").loc[["exact_fixed", "exact_random", "exact_all"]]
+    """Signed change in revision and absolute change before averaging."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.15), sharex=True)
+    fig.subplots_adjust(top=0.742, bottom=0.245, left=0.232, right=0.98, wspace=0.12)
+    for k, (ax, src) in enumerate(zip(axes, ["sense", "uci"], strict=True)):
+        frame = pd.read_csv(WHERE / f"crop_contrasts_{src}.csv")
+        a = frame[(frame.metric == "crps") & (frame.dose == 16)]
+        ax.set_title(("a   " if not k else "b   ") + LABELS[src], loc="left", fontsize=8.7)
+        ax.axvline(0, color=GREY, lw=0.8)
+        ax.grid(axis="x", color=PALE, lw=0.7)
+        for h, ct in enumerate(["D", "abs_D"]):
+            d = a[a.contrast == ct].set_index("schedule").loc[["fixed", "random", "rotation"]]
             ax.errorbar(
-                v.gain,
-                np.array([2, 1, 0]) + 0.125 * (1 - 2 * h),
-                xerr=[v.gain - v.low, v.high - v.gain],
+                100 * d.estimate,
+                np.array([2, 1, 0]) + 0.13 * (1 - 2 * h),
+                xerr=[100 * (d.estimate - d.low), 100 * (d.high - d.estimate)],
                 color=[BLUE, RED][h],
                 fmt=["o", "s"][h],
                 ms=4,
                 capsize=2.2,
                 lw=1.05,
-                label=["Evaluation at 16:30", "Evaluation at midnight"][h],
+                label=["Mean difference", "Mean absolute difference"][h],
             )
         ax.set_yticks(
             [2, 1, 0],
-            ["Always at 16:30", "One random time", "All 16 times"] if k == 0 else ["", "", ""],
+            ["Always at 16:30", "One random time", "All 16 times"] if not k else ["", "", ""],
         )
-        ax.set_ylim(-0.45, 2.5)
-        ax.set_xticks([0, 15, 30, 45, 60])
-        ax.set_xlim(-1, 62)
-        ax.grid(axis="x", color=LINE, lw=0.65)
-    fig.supxlabel(
-        "CRPS reduction relative to the corresponding earlier window (%)",
-        y=0.015,
-        x=0.58,
-        fontsize=7.9,
-    )
+        ax.set_ylim(-0.49, 2.52)
+    fig.supxlabel("Change in the revision gain (CRPS points)", y=0.012, x=0.60, fontsize=7.8)
     fig.legend(
         *axes[0].get_legend_handles_labels(),
         loc="upper center",
         frameon=False,
-        bbox_to_anchor=(0.56, 1.036),
+        bbox_to_anchor=(0.56, 1.023),
         ncol=2,
-        fontsize=7.5,
+        handletextpad=0.22,
+        fontsize=7.6,
     )
     save(fig, "schedule")
 

@@ -13,6 +13,7 @@ import csv
 import math
 import re
 from pathlib import Path
+from statistics import stdev
 
 ROOT = Path(__file__).resolve().parents[3]
 PAPER = ROOT / "paper"
@@ -23,6 +24,7 @@ PUBLIC = ("entsoe", "ercot")
 LABEL = {"sense": "SENSE", "uci": "UCI", "noaa": "NOAA", "entsoe": "ENTSO-E", "ercot": "ERCOT"}
 PASSES = (1, 4, 16)
 PLANS = (137, 269, 521)
+PLAN_REVISIONS = ("revision_prior_early", "revision_exact_early", "revision_exact_late")
 ARMS = {
     "prior_early": ("Prior", "E"),
     "exact_early": ("Exact", "E"),
@@ -92,8 +94,12 @@ def templates():
             "lrlrrrr", r"Source & Pass & Score & $D_E$ [95\%] & $D_L$ [95\%] & $C$ [95\%] & S,G"
         ),
         "plans": Table(
-            "lrrrrrrr",
-            r"Source & Pass & Plan & $D_E$ [95\%] & $D_L$ [95\%] & $C$ [95\%] & S,G & MAE $C$",
+            "lrrrrrrrrrr",
+            r"Source & Pass & Plan & $R_{PE}$ & $R_{XE}$ & $R_{XL}$ & $D_E$ [95\%] & $D_L$ [95\%] & $C$ [95\%] & S,G & MAE $C$",
+        ),
+        "allocation": Table(
+            "lrrrrr",
+            r"Source & Pass & $R_{PE}$ & $R_{XE}$ & $R_{XL}$ & $C$",
         ),
         "secondary": Table("lrllrrrrrr", "Source & Pass & Labels & Train & " + aux),
         "advantage": Table(
@@ -123,6 +129,18 @@ def templates():
             r"Source & Pass & Labels & Train & Early & Masked & Late & Timing [95\%] & Reveal [95\%] & $R$ [95\%]",
         ),
         "pilot_auc": Table("llrrrrrrrrr", "Source & Model & Pass & " + auc),
+        "schedule": Table(
+            "lrlrrrr",
+            r"Source & Pass & Schedule & $R_P$ & $R_X$ & $D$ [95\%] & Mean $|D_i|$ [95\%]",
+        ),
+        "attenuation": Table(
+            "lrllrr",
+            r"Source & Pass & First & Second & Change in $D$ [95\%] & Change in mean $|D_i|$ [95\%]",
+        ),
+        "whole": Table(
+            "llllrrrrrrr",
+            r"Source & Panel & Train & Targets & E & L & $R$ [95\%] & $D$ [95\%] & 1091 & 2003 & 3121",
+        ),
     }
 
 
@@ -236,12 +254,20 @@ def confirm(t, src):
         ):
             t["advantage"].add(s, d, side, *(ci(avg(k), scale) for k in (early, late, difference)))
         t["advantage"].add(s, d, "Exact L$-$E", "--", "--", ci(avg("exact_difference"), scale))
+        estimates = []
         for plan in PLANS:
+            revisions = [data(plan, d, "crps", name) for name in PLAN_REVISIONS]
             c = data(plan, d, "crps", "interaction")
+            estimates.append([float(row["estimate"]) for row in (*revisions, c)])
             parts = [ci(data(plan, d, "crps", k + "_difference"), scale) for k in ("early", "late")]
             mae = cell(data(plan, d, "mae", "interaction"), scale)
-            t["plans"].add(s, d, plan, *parts, ci(c, scale), counts(c), mae)
+            levels = [cell(row, scale) for row in revisions]
+            t["plans"].add(s, d, plan, *levels, *parts, ci(c, scale), counts(c), mae)
             t["diagnostics"].add(s, d, plan, *auc(diagnostics, plan, d))
+        # Monte Carlo SE of each mean over independent assignments, using
+        # sample variance (n - 1) and the original unrounded CRPS estimates.
+        errors = [stdev(col) / math.sqrt(len(col)) for col in zip(*estimates, strict=True)]
+        t["allocation"].add(s, d, *(number(x, scale, digits=4) for x in errors))
 
 
 def reference(t, src):
@@ -392,6 +418,90 @@ def withheld(t, src):
             t["withheld"].add(LABEL[src], d or "--", *pair, *levels, *differences)
 
 
+def schedule_report(t, src):
+    get = index(OUT / f"crop_contrasts_{src}.csv", "dose metric contrast schedule reference")
+    schedule = {"fixed": "Fixed", "random": "Random", "rotation": "Rotating"}
+    for d in (4, 16):
+        for i, (name, label) in enumerate(schedule.items()):
+
+            def at(metric, ref="none", name=name, d=d):
+                return get(d, "crps", metric, name, ref)
+
+            p, x, delta, absolute = (at(k) for k in ("R_prior", "R_exposed", "D", "abs_D"))
+            assert (
+                abs(float(p["estimate"]) - float(x["estimate"]) - float(delta["estimate"])) < 1e-8
+            )
+            assert float(absolute["estimate"]) + 1e-8 >= abs(float(delta["estimate"]))
+            t["schedule"].add(
+                LABEL[src], d, label, cell(p, 100), cell(x, 100), ci(delta, 100), ci(absolute, 100)
+            )
+            for other, title in list(schedule.items())[i + 1 :]:
+                values = []
+                for k, ct in [("D", "attenuation"), ("abs_D", "abs_attenuation")]:
+                    v = at(ct, other)
+                    assert (
+                        abs(
+                            float(at(k)["estimate"])
+                            - float(get(d, "crps", k, other, "none")["estimate"])
+                            - float(v["estimate"])
+                        )
+                        < 1e-8
+                    )
+                    values.append(ci(v, 100))
+                t["attenuation"].add(LABEL[src], d, label, title, *values)
+
+
+def whole_report(t, src):
+    get = index(OUT / f"sparse_{src}.csv", "sample origin policy seed")
+    for panel, desc in [("focal", "Selected"), ("all", "All")]:
+        for origin, tag in [("early", "E"), ("late", "L"), ("contiguous", "63")]:
+            for policy, short in [
+                ("prior", "None"),
+                ("once", "1"),
+                ("four", "4"),
+                ("sparse", "16"),
+                ("all", "Full"),
+            ]:
+                if (origin != "early" and policy in ["once", "four"]) or (
+                    origin == "contiguous" and policy == "all"
+                ):
+                    continue
+                v = get(panel, origin, policy, "mean")
+                runs = [get(panel, origin, policy, k) for k in (1091, 2003, 3121)]
+                assert (
+                    int(v["n"])
+                    == {"sense": {"all": 595, "focal": 54}, "uci": {"all": 768, "focal": 64}}[src][
+                        panel
+                    ]
+                )
+                for a in [v, *runs]:
+                    assert abs(float(a["early"]) - float(a["late"]) - float(a["revision"])) < 1e-8
+                    ref = get(panel, origin, "prior", a["seed"])
+                    assert (
+                        abs(float(ref["revision"]) - float(a["revision"]) - float(a["difference"]))
+                        < 1e-8
+                    )
+                assert (
+                    abs(float(v["revision"]) - sum(float(a["revision"]) for a in runs) / 3) < 1e-8
+                )
+                r = []
+                for k in ("revision", "difference"):
+                    r.append(
+                        ci({"estimate": v[k], "low": v[k + "_low"], "high": v[k + "_high"]}, 100)
+                    )
+                t["whole"].add(
+                    LABEL[src],
+                    desc,
+                    tag,
+                    short,
+                    cell(v, 100, key="early"),
+                    cell(v, 100, key="late"),
+                    r[0],
+                    r[1] if policy != "prior" else "--",
+                    *(cell(a, 100, key="revision") for a in runs),
+                )
+
+
 def generate(preview=False):
     tables = templates()
     for src in PANELS:
@@ -403,6 +513,10 @@ def generate(preview=False):
     for src in PUBLIC:
         reference(tables, src)
     for src in ("sense", "uci"):
+        if not preview or (OUT / f"crop_contrasts_{src}.csv").exists():
+            schedule_report(tables, src)
+        if not preview or (OUT / f"sparse_{src}.csv").exists():
+            whole_report(tables, src)
         shifts(tables, src)
         matched(tables, src, False)
         matched(tables, src, True)
