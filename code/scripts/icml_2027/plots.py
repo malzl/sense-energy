@@ -109,9 +109,10 @@ def contrasts():
     fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.52), sharey=True)
     fig.subplots_adjust(left=0.1, right=0.99, top=0.749, bottom=0.21, wspace=0.12)
     labs = [
-        ("exact_early", "Exposed at the early issue", BLUE, "o"),
-        ("prior_early", "Earlier data at the early issue", GREY, "D"),
-        ("exact_late", "Exposed at the late issue", RED, "s"),
+        ("prior_early", "Control, early", GREY, "D"),
+        ("exact_early", "Exposed, early", BLUE, "o"),
+        ("prior_late", "Control, late", "#809764", "^"),
+        ("exact_late", "Exposed, late", RED, "s"),
     ]
     for j, (ax, (key, title)) in enumerate(zip(axes, LABELS.items(), strict=True)):
         d = pd.read_csv(TRIALS / (key + "_contrast.csv"), dtype={"seed": str})
@@ -120,7 +121,7 @@ def contrasts():
         ax.grid(axis="y", color=PALE, lw=0.75)
         for k, (arm, text, col, mark) in enumerate(labs):
             a = d[d.contrast == arm].set_index("dose").loc[[1, 4, 16]]
-            x = np.arange(len(a)) + 0.16 * (k - 1)
+            x = np.arange(len(a)) + 0.16 * (k - 1.5)
             lo, hi = a.estimate - a.low, a.high - a.estimate
             ax.errorbar(
                 x,
@@ -145,7 +146,7 @@ def contrasts():
         frameon=False,
         loc="upper center",
         bbox_to_anchor=(0.5, 1.013),
-        ncol=3,
+        ncol=4,
         fontsize=7.1,
         handletextpad=0.16,
         columnspacing=0.75,
@@ -200,8 +201,59 @@ def crop():
     save(fig, "schedule")
 
 
+def delayed():
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.44), sharex=True)
+    fig.subplots_adjust(left=0.235, right=0.98, top=0.747, bottom=0.23, wspace=0.09)
+    labels = ["Control, early", "Exposed, early", "Control, late", "Exposed, late"]
+    for k, (ax, source) in enumerate(zip(axes, ["sense", "uci"], strict=True)):
+        d = pd.read_csv(WHERE / f"withheld_{source}_103_0.0001.csv")
+        d = (
+            d[d.dose == 16]
+            .set_index("arm")
+            .loc[["prior_early", "exact_early", "prior_late", "exact_late"]]
+        )
+        ax.axvline(0, color=GREY, lw=0.75)
+        ax.axhline(1.5, color=LINE, lw=0.65)
+        for i, (metric, label, colour, marker) in enumerate(
+            [
+                ("timing", "Move to midnight", BLUE, "o"),
+                ("reveal", "Reveal 15 readings", RED, "s"),
+                ("total", "Overall change", GREY, "D"),
+            ]
+        ):
+            v = d[metric].to_numpy() * 100
+            ax.errorbar(
+                v,
+                np.arange(3, -1, -1) + 0.22 * (1 - i),
+                xerr=[v - 100 * d[metric + "_low"], 100 * d[metric + "_high"] - v],
+                color=colour,
+                fmt=marker,
+                ms=3.7,
+                capsize=1.8,
+                lw=1.0,
+                label=label,
+            )
+        ax.set_title(("a   " if not k else "b   ") + LABELS[source], loc="left", fontsize=8.7)
+        ax.set_yticks([3, 2, 1, 0], labels if not k else [""] * 4)
+        ax.set_ylim(-0.49, 3.49)
+        ax.set_xticks([-10, -5, 0, 5, 10])
+        ax.grid(axis="x", color=PALE, lw=0.65)
+    fig.supxlabel("CRPS reduction (points)", y=0.02, x=0.60, fontsize=8.0)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="upper center",
+        ncol=3,
+        bbox_to_anchor=(0.54, 1.025),
+        frameon=False,
+        handletextpad=0.2,
+        fontsize=7.6,
+    )
+    save(fig, "delayed")
+
+
 if __name__ == "__main__":
     verify()
     show_design()
     contrasts()
     crop()
+    delayed()

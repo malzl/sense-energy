@@ -1,0 +1,252 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xurl,bookmark}
+\newtheorem{proposition}{Proposition}[section]
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\icmltitlerunning{Training Data Overlap and Forecast Revisions}
+\begin{document}
+\twocolumn[
+\icmltitle{How Training Data Overlap Changes the Evaluation of Forecast Revisions}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Probabilistic forecasting, time series, forecast revisions, data contamination, evaluation}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+Forecasts issued at different times can cover the same outcomes. We show that repeated exposure to those outcomes during training can reverse which forecast appears more accurate. We randomly varied the training date and forecast issue time in copies of Chronos-Bolt Tiny. We evaluated both forecasts on the same 48 readings. Across 572 matched site-days at 55 clinical sites in England, the midnight update reduced the continuous ranked probability score by 12.8\% when training used an earlier day. After 16 presentations of the target day at the afternoon issue, the update increased the score by 45.1\%. With the same labels presented at midnight, the update reduced the score by 41.8\%. Public electricity and temperature records showed the same reversal. In a separate experiment, the new readings improved the midnight forecast even when the afternoon forecast scored better. Counts of repeated outcomes alone therefore cannot establish how exposure affects comparisons between forecast times.
+\end{abstract}
+
+\section{Introduction}
+
+A hospital can forecast electricity imports for tomorrow at the end of the working day and revise the forecast at midnight. The later forecast has a shorter lead and includes observations from the evening. A comparison of the two forecasts on the same days tells us how much accuracy the later issue gains in exchange for less time to act. Many other forecasts admit the same comparison. A weather service, for example, can update the forecast for a fixed period as new observations arrive.
+
+For a pretrained model, the interpretation of this comparison depends on what the model has already seen. A single time series supplies many training examples. Each example consists of an observed history and a sequence of values to predict. Two examples can have identical target values but start the prediction at different points in time. A reading at noon tomorrow could be the 40th value predicted at 16:30 today and the 25th value predicted at midnight. A record of which target dates entered training would give the same answer for both examples.
+
+Existing studies have measured how repeated examples affect forecast accuracy \citep{yang2026} and how observations reappear in the history of later forecasts \citep{ye2026,shi2026}. A comparison between issue times raises a separate question. If both forecasts benefit from exposure, does the difference in their accuracy still measure the benefit of an update? A bias common to the two scores would cancel. A larger benefit at one issue time could instead change which forecast appears more accurate. This difference matters whenever a benchmark compares predictions for the same outcomes at several leads.
+
+We study this question by varying the issue time in training independently of the issue time at evaluation. For each target day, we use either that day or a disjoint day from the same series as a training example. For each date we construct two examples with identical labels, one for each issue time. We distribute the four alternatives at random across copies of a pretrained model. Each copy receives the same number of examples and makes both forecasts for the target day. We show how this design estimates the effect of replacing an individual example even when all other examples affect the fitted model.
+
+\begin{figure*}[t]
+\centering
+\fig{design}
+\caption{Two forecasts for the same day of electricity imports. At 16:30 the model has seven days of half-hourly history. The 15 intervals before midnight are still unknown. At midnight we retain the same history and add the intervening readings. Both forecasts cover all 48 half-hours of the next day. For training, we also construct the same pair of examples two weeks earlier. We allocate one of the four examples to each model copy, independently for every pair of dates. All four copies are evaluated at both issue times on the target day.}\label{fig:design}
+\end{figure*}
+
+Our main evaluation uses electricity records from SENSE, which cover 77 clinical sites in 18 National Health Service (NHS) trusts in England \citep{sense}. The records allow us to compare the original model and its revisions on 23,467 complete site-days. The observations for these targets were recorded after the release of the original model. We can therefore introduce exposure to known outcomes experimentally, with a reference forecast that predates those outcomes. We repeat the comparison on public electricity records from Portugal and on air temperatures recorded in the United States.
+
+The experiments distinguish three features of exposure. First, repeated use of the target at a single issue time can reverse the ordering of the two forecasts. Second, this effect depends on how often each example enters training. We found a reversal after four and sixteen passes on all three sources. One pass did not produce the same result. Third, when we varied the issue time across presentations on earlier electricity records, both forecasts retained a substantial advantage from exposure, even as the difference between those advantages diminished. These results identify a limitation of comparisons based on target overlap alone. The experiments do not estimate how often a particular model encountered benchmark examples during its original training.
+
+\section{Related work}
+
+\paragraph{Exposure to a series and exposure to its future.}
+The training data for a general forecasting model can include earlier observations of an evaluation series. GIFT-Eval studies how access to benchmark training splits affects later performance \citep{gift}. Other work examines access to related series over the same period \citep{meyer} and familiarity with a domain after a temporal split \citep{familiarity}. A release date can help exclude prior access to particular outcomes \citep{usecast}. It leaves open how well the model already understands the domain. We use both an earlier example of the same series and series omitted from additional training to distinguish these questions.
+
+\paragraph{Controlled exposure.}
+\citet{yang2026} insert precipitation examples into training and vary their repetition and similarity to the evaluation examples. They study how losses change for exposed and unexposed examples across several model families. Related experiments examine repetition in generative evaluations \citep{schaeffer2026}. We use repeated examples for a different comparison. We keep the 48 supervised values fixed, change their forecast leads and score two predictions for each of those same values. The effect of interest is the difference between two changes in forecast accuracy. Even a large reduction in both losses can leave that difference close to zero.
+
+\paragraph{Overlap and identification.}
+Unlearning studies distinguish values used as labels from those reused as inputs to later forecasts \citep{ye2026,shi2026}. Audits of forecasting models have also used changes in model parameters and losses to infer familiarity with data sources \citep{tsfmaudit}. We assign exposure directly and study its consequences for forecast comparisons. We examine how well a score change separates individual exposed examples from controls in Appendix~\ref{app:audit}. An average effect need not support accurate identification of individual cases.
+
+
+\section{Forecast revisions and exposure}\label{sec:method}
+\subsection{The value of later information}
+
+Let $Y$ be one of the future readings, and let $\mathcal I_E\subseteq\mathcal I_L$ denote the information available at the early and late issues. For a predictive cumulative distribution function $F$ and observation $y$, we use the continuous ranked probability score \citep[CRPS,][]{gneiting2007},
+\begin{equation}
+S(F,y)=\int_{\mathbb R}\big(F(z)-\mathbf 1\{y\le z\}\big)^2\,dz.
+\end{equation}
+Lower scores indicate more accurate distributions. We define a revision gain as the early score minus the late score. Its sign indicates whether the update improves accuracy.
+
+An ideal forecaster has a useful reference value for this gain. Let $G_h(z)=\Prob(Y\le z\mid\mathcal I_h)$ for issue $h\in\{E,L\}$. For a forecast $F_h$ based on $\mathcal I_h$, define $e_h=\E\int(F_h-G_h)^2\,dz$. With finite expected scores and first moments,
+\begin{align}
+&\E[S(F_E,Y)-S(F_L,Y)] \nonumber\\
+&\qquad=\E\int (G_L-G_E)^2\,dz+e_E-e_L. \label{eq:proper}
+\end{align}
+Indeed, for each threshold $z$, conditional expectation separates squared error into the conditional variance of the indicator and the squared forecast error relative to its conditional mean. The difference in expected conditional variances is $\E(G_L(z)-G_E(z))^2$ by the law of total variance. Integration gives Eq.~\eqref{eq:proper}.
+
+The first term measures the expected gain when both forecasts use the correct conditional distributions. It is nonnegative. For fitted models the second term can have either sign. In particular, poor use of new observations can reduce accuracy even if no target appeared in training. In the deliberate exposure experiment the parameters can also depend on $Y$, so the forecasts need not be measurable with respect to the stated information. We therefore use a controlled comparison to measure the effect of exposure. A negative revision gain alone cannot establish that exposure occurred.
+
+\subsection{Training and evaluation times}
+
+Figure~\ref{fig:design} shows the construction for electricity. A forecast origin is the point at which the observed history ends. The early forecast uses 336 slots and the late forecast adds the next 15. We retain the entire early history so that the later model input includes all previously observed values. We score the 48 target readings at leads 16 to 63 for the early forecast and 1 to 48 for the late forecast. Each evaluation uses the same fitted parameters at both origins.
+
+For every case we construct four possible training examples. The date is either a prior date $P$ or the actual target date $X$. The training origin is either early $E$ or late $L$. For a given date the two examples differ in history length and the output positions that receive a loss. The 48 supervised values are identical. In particular, none of the 15 additional observations enters the training loss. At evaluation the observations for the target day are absent from both inputs. Any access to the labels through training is deliberate.
+
+Let $R_{dh}$ be the mean revision gain when a case contributes training date $d$ and origin $h$, with the distribution of other examples specified below. To compare exposure at the two training origins, define
+\begin{align}
+D_E&=R_{PE}-R_{XE},\quad D_L=R_{PL}-R_{XL},\nonumber\\
+C&=D_E-D_L. \label{eq:interaction}
+\end{align}
+For example, $D_E$ measures how much the advantage from early exposure falls when the forecast moves to the late issue. A positive $C$ means that the relative advantage of the early forecast is larger after exposure at the early origin than after exposure at the late origin, after adjustment for the two controls. The stronger claim of a reversal at the early training origin requires $R_{PE}>0$ and $R_{XE}<0$. We report each quantity so that a change in magnitude is distinguishable from a change in ordering.
+
+\subsection{Random allocation across model copies}
+
+A separate fit for each example would allow us to change that example while holding all others fixed. Instead, we estimate a mean over random assignments of all other cases. This distinction matters because a single parameter update can affect predictions for every series. We allow this dependence when defining the effect of a replacement \citep{hu2022,athey2018}.
+
+Let $n$ denote the number of cases and let $\mathcal A=\{PE,XE,PL,XL\}$. For a training vector $w\in\mathcal A^n$, write $r_i(w)$ for the revision gain on case $i$ after training a copy on the examples specified by $w$. Fix the initial parameters, optimisation randomness and data. For series $j$ with $n_j$ cases among $J$ series, each of its cases receives weight $b_i=1/(J n_j)$. For condition $a$ define
+\begin{equation}
+R_a=\sum_{i=1}^{n} b_i\,\E_{W_{-i}}r_i(a,W_{-i}), \label{eq:estimand}
+\end{equation}
+where the entries of $W_{-i}$ are independent and uniform on $\mathcal A$. The expectation changes the example for the case under evaluation while averaging over the same distribution for all other cases.
+
+For each case $i$ independently, draw a uniform permutation of $\mathcal A$ across four copies. Let $W^{(m)}$ be the resulting vector for copy $m$, and let $M_i(a)$ denote the unique copy that received $a$ for case $i$. Each copy receives one example per case. Train the four copies, evaluate both forecasts on all cases and select the corresponding score difference for each condition.
+
+\begin{proposition}\label{prop:unbiased}
+The estimator $\widehat R_a=\sum_i b_i r_i(W^{(M_i(a))})$ is unbiased for $R_a$. Substitution in Eq.~\eqref{eq:interaction} gives an unbiased estimator of $C$, even when each $r_i$ depends on the entire training vector.
+\end{proposition}
+\begin{proof}
+Condition on $M_i(a)=m$. The assignment for case $i$ in copy $m$ is $a$. The permutations for every other case are independent of this event and of one another. Each therefore assigns a uniform condition to copy $m$. The conditional expectation of the selected revision is $\E_{W_{-i}}r_i(a,W_{-i})$ for every $m$. Averaging over $m$ and summing with weights $b_i$ proves both statements by linearity.
+\end{proof}
+
+All four conditions occur across the cases in a typical copy. The comparison therefore measures a replacement in a mixed training sample. It cannot predict the result of changing the entire training corpus to one condition. Nor does the proof imply that the estimated revisions for different cases are independent. We assess variation across assignments separately from variation across series and dates.
+
+
+\section{Experiments}\label{sec:experiments}
+\subsection{Data and comparisons}
+
+We used the original Chronos-Bolt Tiny weights released in November 2024 \citep{boltrelease,bolt}. This model directly predicts nine deciles at each of 64 future steps. It allows both forecasts to cover the same outcomes in a single prediction each. Its size permits repeated training of all parameters under independently assigned examples. The experiments concern the behaviour of this model under controlled additional training. We do not rank forecasting architectures.
+
+\paragraph{Clinical electricity imports.}
+SENSE records half-hourly imports on clinical premises in England. A site may contain more than one meter. We summed their actual readings and required complete coverage of the target day. From 1 June 2025 to 8 May 2026, 23,467 of 26,334 possible site-days qualified across 77 sites. We scored the original model on all of them. A trust may operate several sites that share calendar effects and local conditions. We kept four whole trusts with 22 sites outside all additional training for a separate comparison.
+
+To avoid overlapping examples within a series, we scheduled one day in 28, with a different starting offset assigned by series. We selected the example two weeks earlier as the control to preserve weekday and time of day. For both dates we required an eligible history and complete observations between the two forecast times. Of 843 scheduled eligible site-days, 572 qualified for the experiment at 55 sites in 14 trusts on 276 dates. Another 239 qualified at the four trusts excluded from training. The remaining 32 lacked a complete pair. This retrospective design compares matched observations, with no assertion of a prospective deployment.
+
+\paragraph{Public replications.}
+We applied the same design to the Portuguese electricity data from the UCI repository \citep{uci}. The original model forecast 117,249 customer-days for 323 customers in 2014. The matched experiment used 828 customer-days at 64 customers. There were 3,302 customer-days at 259 other customers for the transfer comparison. The underlying data source appears in the documented training sources for Chronos-Bolt \citep{chronos,boltdata}. Its prior exposure to these particular half-hourly windows is unknown. We can still measure the effect of additional exposure.
+
+To obtain a public comparison with targets that postdate the original weights, we used hourly US air temperatures from NOAA in 2025 \citep{noaa}. We held the number of input slots, added observations and labels fixed. Consequently the update spans 15 hours and the forecast spans 48 hours. We paired each case with the preceding disjoint window of 399 hours. We obtained 201 pairs at 61 stations on six dates. These observations test the same comparison on a different physical quantity. They offer limited evidence about changes across seasons. Appendix~\ref{app:methods} gives the sampling and availability rules.
+
+\subsection{Model fitting and scoring}
+
+For each source we drew three independent allocations of the four conditions. In each allocation we updated every parameter of four copies with the native masked quantile loss. All copies had the same initialisation, order of examples, batch sizes, optimiser and random seed for dropout. We measured the effects after 1, 4 and 16 complete passes. We used 16 passes for the primary comparison to examine repeated exposure. The earlier checkpoints show how the effect develops, but the training budget also grows with the number of passes. We vary exposure at a fixed budget in a separate experiment on earlier data.
+
+To evaluate the predictive distribution we placed mass 0.15 at each outer decile and 0.10 at each inner decile. These masses allocate each probability to the nearest reported level. For independent draws $U,V$ from this discrete distribution we computed $\E|U-y|-\tfrac12\E|U-V|$ exactly and averaged over the 48 readings. This is the CRPS of the specified discrete forecast. It requires no assumption about the shape of unreported tails. We separately evaluated the absolute error of the median and the coverage and width of the interval from the first to the ninth decile.
+
+For electricity we divided each score by the mean of the series before the evaluation period and multiplied by 100. A difference of one point corresponds to 1\% of historical mean demand. We report temperature scores in degrees Celsius. We averaged scores over assignments, then over cases within each series, then equally over series. To express a revision as a percentage we divided the mean gain by the corresponding mean early score. The interaction in Eq.~\eqref{eq:interaction} uses absolute score differences to avoid changes of denominator across conditions.
+
+We report 95\% intervals from 3,999 paired draws of positive weights for trusts and common 14-day periods. For public data we weighted customers or stations and periods. For temperature the six dates each have a separate time weight. These intervals describe sensitivity to the composition of the sample conditional on the fitted models. We report the three allocations separately to assess dependence on the random assignment. Appendix~\ref{app:fit} specifies the weighting and fitting procedures.
+
+\begin{figure*}[t]
+\centering
+\fig{revision}
+\caption{Change in forecast accuracy after the update at clinical sites (a), Portuguese electricity customers (b) and US weather stations (c). Positive values indicate a lower continuous ranked probability score at the later issue. Blue circles and red squares use the same target labels in training at different issue times. Grey diamonds and green triangles show the corresponding controls from the earlier date. Both score levels appear in Table~\ref{tab:primary} and Appendix~\ref{app:results}. Points are ratios of means. Vertical lines give paired 95\% intervals conditional on the fitted models.}\label{fig:revision}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Forecast revisions after 16 training passes. Prior denotes a disjoint example from the same series. Exact uses the 48 evaluation labels. Train gives the early (E) or late (L) training origin. Early and Late are evaluation scores. The revision gain $R$ subtracts the late from the early score. Gain divides $R$ by the early score and expresses the result as a percentage. The last column gives one interaction $C$ per source across all four rows. Electricity scores are in units of 1\% of historical mean demand and temperature scores in $^\circ$C. Brackets give paired 95\% intervals.}\label{tab:primary}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+% START primary
+Source & Labels & Train & Early & Late & $R$ [95\% interval] & Gain (\%) & $C$ [95\% interval] \\
+\midrule
+SENSE & Prior & E & $11.73$ & $10.22$ & $1.51\;[0.73,2.72]$ & $12.8$ & $7.11\;[5.38,9.54]$ \\
+ & Exact & E & $6.21$ & $9.02$ & $-2.80\;[-3.86,-1.94]$ & $-45.1$ &  \\
+ & Prior & L & $11.82$ & $10.35$ & $1.46\;[0.69,2.76]$ & $12.4$ &  \\
+ & Exact & L & $10.22$ & $5.95$ & $4.27\;[3.30,5.71]$ & $41.8$ &  \\
+\addlinespace[2pt]
+UCI & Prior & E & $8.02$ & $7.34$ & $0.68\;[0.19,1.72]$ & $8.5$ & $4.29\;[3.00,6.50]$ \\
+ & Exact & E & $4.96$ & $6.67$ & $-1.72\;[-2.69,-1.21]$ & $-34.7$ &  \\
+ & Prior & L & $8.06$ & $7.38$ & $0.68\;[0.17,1.49]$ & $8.4$ &  \\
+ & Exact & L & $7.40$ & $4.84$ & $2.56\;[1.83,3.85]$ & $34.7$ &  \\
+\addlinespace[2pt]
+NOAA & Prior & E & $2.41$ & $2.04$ & $0.37\;[0.12,0.64]$ & $15.3$ & $2.06\;[1.60,2.58]$ \\
+ & Exact & E & $0.94$ & $1.79$ & $-0.84\;[-1.07,-0.67]$ & $-89.0$ &  \\
+ & Prior & L & $2.46$ & $2.08$ & $0.38\;[0.12,0.69]$ & $15.5$ &  \\
+ & Exact & L & $2.10$ & $0.87$ & $1.23\;[0.97,1.59]$ & $58.5$ &  \\
+% END primary
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Forecast revisions at clinical sites}
+
+The original model produced more accurate forecasts at midnight at 76 of the 77 clinical sites. Across the 23,467 eligible site-days, mean CRPS fell from 14.11 to 12.95 points. On the smaller matched sample the gain was 1.50 points (95\% interval 0.61 to 3.01). We also found positive average gains with the original model on Portuguese customers, US temperatures and two regional electricity panels from the fev collection \citep{fev}. Table~\ref{tab:reference} reports these reference comparisons.
+
+When the training example came from two weeks earlier, the midnight update retained its advantage. As shown in Table~\ref{tab:primary}, the update reduced CRPS by 12.8\% for training at 16:30 and by 12.4\% for training at midnight. Replacing the earlier example with the target day at 16:30 changed this ordering. The early forecast now had a score of 6.21 points and the late forecast a score of 9.02 points. The update increased CRPS by 45.1\% (95\% interval 34.9 to 56.4). Only one of the 55 sites still had a lower score at midnight.
+
+Both forecasts benefited from exposure relative to the earlier control. The early score fell by 5.52 points, whereas the late score fell by 1.21 points. This difference of 4.31 points exceeded the original advantage of the later issue. In turn, when we presented the same labels at midnight, the late forecast gained more from exposure. The update then reduced CRPS by 41.8\% (36.4 to 48.4). The comparison of identical labels alone changed the revision by 7.07 points. Adjustment for the two controls gave an interaction of 7.11 points (5.38 to 9.54).
+
+The mean interaction was positive at all 55 sites and in all 14 trusts. Across the three training allocations the estimates ranged from 6.30 to 7.97 points. The median forecast showed the same ordering. After early exposure the mean absolute error increased from 8.31 to 11.72 points at midnight, and the coverage of the nominal 80\% interval fell from 85.4\% to 71.8\%. The difference in accuracy therefore extended to the centre of the distribution. Tables~\ref{tab:plans}--\ref{tab:components} give the individual allocations and interval diagnostics.
+
+
+\subsection{Replication and frequency of exposure}
+
+The Portuguese electricity and US temperature records showed the same reversal (Fig.~\ref{fig:revision}). With the earlier control at the early origin, the update reduced CRPS by 8.5\% for Portuguese customers and 15.3\% for temperature. With early exposure the update increased CRPS by 34.7\% and 89.0\%, respectively. The latter percentage partly reflects a low early score of $0.94\,^\circ$C. In the original units the interaction was 4.29 points (3.00 to 6.50) for Portuguese customers and $2.06\,^\circ$C (1.60 to 2.58) for temperature. It was positive for every customer and station after we averaged over allocations.
+
+The interaction and the reversal appeared at different stages of training. After one pass, the estimated interaction was positive on all three sources, but the mean score still fell at the late issue even after early exposure. After four passes, early exposure led to increases in CRPS of 8.5\% (4.6 to 12.5) on SENSE, 8.8\% (5.0 to 13.5) on Portuguese customers and 21.7\% (7.3 to 40.0) on temperature. Table~\ref{tab:revisions} reports each condition and checkpoint.
+
+To assess the effect of adaptation on other series we compared forecasts at the four trusts and 259 Portuguese customers excluded from additional training. The difference in revision gains between the original and adapted models was $-0.53$ points ($-2.85$ to 0.04) and 0.12 points ($-0.10$ to 0.44), respectively. These intervals include zero. In particular, the four trusts give an imprecise estimate of transfer. The control for the main analysis remains the matched earlier example from the same series.
+
+\begin{figure*}[t]
+\centering
+\fig{schedule}
+\caption{How the distribution of training times changes the advantage from exposure. On earlier records from SENSE (a) and UCI (b), each example appeared 16 times. We chose the same time for all examples, one random time per example or all 16 times once each. Each marker compares the exposed example with a disjoint example under the same schedule at the same evaluation time. Horizontal lines give paired 95\% intervals. The distance between the two markers within each row shows whether exposure favoured one forecast. Both forecasts can benefit to a similar extent even when the gain from exposure is large.}\label{fig:schedule}
+\end{figure*}
+
+\subsection{Repeated outcomes at different issue times}\label{sec:variation}
+
+We used earlier electricity data to separate the number of repeated labels from the distribution of forecast origins. On 595 clinical site-days and 768 Portuguese customer-days we trained with 16 presentations of the same 48 labels. We held the issue time at 16:30, assigned one random time to each example, or used every half-hour from 16:30 to midnight once per example in random order. For each schedule we trained a corresponding control with a disjoint earlier example. Figure~\ref{fig:schedule} shows the advantage of exposure relative to each control.
+
+At clinical sites, repeated presentation at 16:30 reduced CRPS by 42.8\% at that time and by 14.6\% at midnight. When the model saw each time once, the reductions were 22.2\% and 22.8\%. For Portuguese customers they were 17.4\% and 17.3\%. Thus a similar score difference between the two issues can coexist with substantial exposure at both. An audit that looks only for a reversal would miss this form of overlap.
+
+We also varied which readings entered the inputs or labels, how many of 16 presentations contained the target, and whether the model received the new observations at midnight (Appendix~\ref{app:pilots}). At a fixed number of updates the early score improved as the number of exact examples increased under both random seeds on both panels. When all scored observations appeared only as later inputs, the estimated gains at 16 passes were smaller and both intervals included zero (Table~\ref{tab:offsets}). These experiments distinguish reuse of a sequence as history from repeated supervision at the evaluation origin.
+
+Finally, we repeated the comparison with point forecasts from TinyTimeMixer R2 \citep{ttm,ttmr2}. Early exposure reduced the advantage of a midnight update relative to control by 1.48 points on SENSE and 0.94 points on UCI after 16 passes. The absolute reversal was smaller than for Chronos-Bolt and the interval for the percentage change on UCI included zero (Table~\ref{tab:alternate}). This provides evidence for an effect on point errors in another architecture. The evidence for distributions comes from one model family.
+
+\begin{figure*}[t]
+\centering
+\fig{delayed}
+\caption{Forecast revisions with and without the evening readings. The additional experiment uses the earlier electricity records and 16 presentations of each example. Blue circles give the change in CRPS when the forecast moves to midnight but all 15 intervening slots remain missing. Red squares give the additional change when the readings become available at midnight. Grey diamonds give their sum. Positive values indicate improvement. Each row describes the date and issue time of the training example. Horizontal lines give paired 95\% intervals.}\label{fig:delayed}
+\end{figure*}
+
+\subsection{The contribution of new observations}
+
+The reversal raises a further question about what the model does with the new readings. The move to midnight changes both the readings it can use and the leads at which it predicts the target day. To separate these changes, we repeated the development experiment and issued a third forecast. We moved to midnight, marked all 15 intervening observations as missing and predicted the same 48 outcomes. We then revealed the observations and issued the usual midnight forecast. The two successive score changes add up to the original revision (Fig.~\ref{fig:delayed}).
+
+On the earlier clinical sample, after 16 presentations of the target at 16:30, CRPS rose from 7.54 to 14.07 points when we moved to midnight with the observations missing. Revealing the 15 readings then reduced CRPS by 2.82 points (1.84 to 3.89). The resulting score of 11.25 was still above the early score. The model benefited from the evening readings even though a comparison of the two usual forecasts favoured the afternoon issue. On the Portuguese sample the same sequence of scores was 4.74, 7.82 and 6.34 points. The first step also introduces an unusual gap at the end of the history. It measures the effect of this particular change of input and output positions together. Table~\ref{tab:withheld} gives the full comparison.
+
+\section{Discussion}
+
+The opportunity to revise a forecast is often part of the task. For a fixed delivery day, a comparison between afternoon and midnight forecasts can help assess how much accuracy is available later. In our experiment, access to the same target during training made either issue appear preferable. The distinction arose because exposure improved both scores by different amounts. Counting observations in common between training and evaluation cannot recover that difference.
+
+We can quantify this ambiguity within the experiment. Suppose we know that each focal target received 16 presentations, but the record omits the training origin. Consider a comparison that selects the early exposure condition with probability $q$ independently of the case and the late exposure condition otherwise. With the distribution of other examples in Eq.~\eqref{eq:estimand}, the mean revision is
+\begin{equation}
+qR_{XE}+(1-q)R_{XL}.
+\end{equation}
+As $q$ varies from zero to one, every value between the two exposed revisions is possible at the same count of repeated outcomes. On SENSE the estimated endpoints are $-2.80$ and $4.27$ points. Their difference is 7.07 points (5.44 to 9.34). This calculation changes the mixture of comparisons within our design. It does not extrapolate to other training corpora or estimate the prevalence of exposure.
+
+For a benchmark with known training records, we suggest recording the input interval, supervised timestamps, forecast origin and frequency of each training example. The key comparison is then whether the same outcome received supervision at the leads used in evaluation. If possible, a reference period after release should provide both forecasts for the same targets. Reporting their scores separately makes it possible to distinguish a low early error from a high late error. When only the names of training sources are known, the size and direction of the bias in a comparison of origins remain uncertain.
+
+There are three limits to this interpretation. First, the experiment repeats selected examples in a small training sample. The frequency and schedule of exposure under large scale pretraining may differ. The experiments provide no estimate of bias in any published leaderboard. Second, the issue time changes the observed context, its normalisation, the alignment of input patches and the output positions together. Our comparison concerns the forecast as issued. It does not isolate a mechanism inside the model. Third, the site records describe imports, with no information on the cost of waiting for a later forecast. The scores quantify forecast accuracy alone.
+
+\section{Conclusion}
+The time at which a model learnt to predict an outcome can change which forecast appears more accurate. In controlled experiments on clinical electricity imports and two public datasets, repeated exposure at the early origin reversed the average benefit of a later forecast. When exposure covered many origins, both forecasts benefited by similar amounts on the development data. Evaluations of forecast revisions should therefore distinguish which targets appeared in training from when the model was asked to predict them.
+
+\clearpage
+\section*{Impact Statement}
+This study examines how the construction of training examples affects comparisons of forecasts. Such comparisons can influence the timing of energy planning. The deliberate use of target values during training produces forecasts that cannot serve as estimates of operational accuracy. The clinical electricity data are restricted. We report only aggregate results and exclude site identifiers, individual profiles and adapted parameters from the research materials. The study makes no inference about individual patients or standards of care.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex assisted with the choice of research question, literature searches, experimental design, mathematical arguments, implementation, execution, analysis, figures, drafting and internal critique. Checks included source and checkpoint verification, synthetic tests, numerical identities, and reconstruction of results from the original inputs. Model assisted critiques were internal exercises. They do not constitute independent human review. The generative assistant did not provide the electricity or temperature observations or generate the predictions used for scoring.
+
+\bibliographystyle{icml2027}
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\input{supplements}
+\end{document}
