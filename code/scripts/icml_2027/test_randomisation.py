@@ -73,3 +73,32 @@ def test_sparse_budget_and_aggregation():
         row = sub[sub.seed == "mean"].iloc[0]
         np.testing.assert_allclose(row.revision, single.revision.mean())
         assert label[1] != "prior" or row.difference == 0
+
+
+def test_four_fit_variance_and_lower_bound():
+    # Exhaustive two-case design. A first-order component must cancel in every draw.
+    perms = np.array(list(itertools.permutations(range(4))))
+    a = np.repeat(perms, 24, axis=0)
+    b = np.tile(perms, (24, 1))
+    rng = np.random.default_rng(42)
+    f = rng.normal(size=(4, 4))
+    g = f - f.mean(0) - f.mean(1)[:, None] + f.mean()
+    est = f[a, b].mean(axis=1)
+    np.testing.assert_allclose(est.mean(), f.mean())
+    np.testing.assert_allclose(est.var(), np.mean(g**2) / 3)
+    np.testing.assert_allclose(est, f.mean() + g[a, b].mean(axis=1))
+    # Three orthonormal contrasts on four conditions, normalised for uniform mass.
+    h = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]])
+    coefficients = np.einsum("mij,mik->mjk", h[a], h[b]) / 4
+    np.testing.assert_allclose((coefficients**2).sum((1, 2)), 3)
+    np.testing.assert_allclose(coefficients.var(0), 1 / 3)
+
+
+def test_matching_draws():
+    from aligned import PLANS, allocate
+
+    j = np.repeat(np.arange(4), [4, 6, 8, 7])
+    masks = [allocate(j, k) for k in PLANS]
+    assert len({tuple(m) for m in masks}) == len(PLANS)
+    for m in masks:
+        np.testing.assert_array_equal(np.bincount(j[m]), np.ones(4))
