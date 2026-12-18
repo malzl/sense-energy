@@ -1,5 +1,6 @@
 """Verify aggregate record integrity before typesetting. No access to private readings."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -84,6 +85,24 @@ def verify():
         close(v.interaction, v.exact_difference + v.revision_prior_early - v.revision_prior_late)
         for k in ["prior_early", "exact_early", "prior_late", "exact_late"]:
             close(v["revision_" + k], v[k + "_early_score"] - v[k + "_late_score"])
+        trials = c.loc[(c.metric == "crps") & c.dose.isin([4, 16])]
+        for contrast, sign in [
+            ("revision_prior_early", 1),
+            ("revision_exact_early", -1),
+            ("revision_exact_late", 1),
+        ]:
+            a = trials.loc[trials.contrast == contrast]
+            check(
+                len(a) == 8 and (sign * a.estimate > 0).all(), "both signs of the reported reversal"
+            )
+        # This is an assertion about the reported conclusion, never a filter.
+        same = trials.loc[
+            (trials.seed == "mean") & (trials.dose == 16) & (trials.contrast == "exact_difference")
+        ]
+        check(
+            len(same) == 1 and (same.positive_series == same.series).all(),
+            "strict signs for origin swaps",
+        )
         a = pd.read_csv(TRIALS / f"{src}_diagnostics.csv", dtype={"seed": str})
         check(len(a) == 72 and a.auc.between(0, 1).all(), "AUROC")
         check(not a.duplicated(["seed", "target", "method", "dose"]).any(), "diagnostic count")
@@ -107,5 +126,22 @@ def verify():
     return record
 
 
+def original_bindings():
+    """Compare to the independent record saved after the first evaluation."""
+    manifest = json.loads((HERE / "record.json").read_text())
+    inputs = manifest.pop("inputs")
+    for src, r in manifest.items():
+        replay = json.loads((TRIALS / (src + ".json")).read_text())
+        check(replay["inputs"] == inputs, src + " analysis source hashes")
+        check(replay["records"] == r["records"], src + " original population")
+        check(replay["outputs"] == r["outputs"], src + " exact aggregate digests")
+
+
 if __name__ == "__main__":
+    args = argparse.ArgumentParser()
+    args.add_argument("--exact", action="store_true", help="Require identical CSV file bytes")
+    opt = args.parse_args()
     verify()
+    if opt.exact:
+        original_bindings()
+        print("Exact match to the original evaluation record.")

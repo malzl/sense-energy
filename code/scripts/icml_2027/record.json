@@ -1,0 +1,128 @@
+{
+  "inputs": {
+    "ANALYSIS_PLAN.md": "1b69187bc6655af52fd0ed29bfe15ee1041ca9a4178ec5b4a68f958175c769fa",
+    "TEST_LOCK.md": "2a93c77220fe0dcc39721772034451cb8244b3bdc36297dc15e3100f5f8aa3d8",
+    "confirm": "7adbedcb34b7e1536f4caa2e0fd70ab7f96dfdbea28b3d4ef229dffb54b64da9",
+    "contrast": "a60d0be173ca53b0776233e6116f69e2c87364b128d0d44362d4d3d8de0c233b",
+    "experiments": "529dc2638e6929388e83e1da1dd01e460ae4be6f555c290958408f4303b0ab46",
+    "exposure": "d4f284cccdf7dad9a68ab38d502ca01b2d7718544ba9be8d92259b8a124c0731",
+    "noaa": "b785c6b62cfc26b7c72aee52746f8dce3d8e97b0fc4c5ddcabf6560253866357",
+    "origins": "b8a35216cff7010a559c51d19126f4555c3c74551eacff8b3a7170ebaccfd5f6",
+    "raw_sense": "4db1d5d029b8ef5a0fbcc9e5f1d720afe6e04e364d8e39d521de8fd4d47d9284",
+    "split": "220ec86b678827d53027bb58f864e234db6856cea635f3cf323cbd781b90de68",
+    "trials": "6e73d53be8245206bada5138863dae669f27bb086c6c18c0ae5afd1489a49890",
+    "uci": "8179f620b125d4034f4692fd504d87e6bdf488e93c737bc42ba6d6d4b1f31814"
+  },
+  "noaa": {
+    "outputs": {
+      "noaa_contrast.csv": "2b3891dc4d478529a297447015005d90e40d2df827e079e6b2d51c44c198b846",
+      "noaa_diagnostics.csv": "b83c5d856863de4d78982833294ed44546fb762452ce836cfc7bbf7c015665c3",
+      "noaa_reference.csv": "9a0756d6fb9c894302978130df39531f23eb60b0b9afec820c7f62aec9e1c019"
+    },
+    "records": [
+      {
+        "doses": [
+          1,
+          4,
+          16
+        ],
+        "external": 0,
+        "grid": 201,
+        "groups": 61,
+        "hash": "4758d5b8e65c94f93d02cdb0815c58f4eb42ac86625d59f4dec0ea72b439dc79",
+        "intervention": 201,
+        "rows": 201,
+        "seeds": [
+          137,
+          269,
+          521
+        ],
+        "sites": 61,
+        "source": "noaa",
+        "trial_sites": 61
+      }
+    ]
+  },
+  "regional": {
+    "outputs": {
+      "entsoe_reference.csv": "6fa5996630a36863f8130b487ade54ceb10c92a61a74a364e3a339730c02bc6c",
+      "ercot_reference.csv": "1c9003d1e99e5cae004b806179a8bbd1fe881c67a3ec84af0c78467f5fa40dbd"
+    },
+    "records": [
+      {
+        "grid": 2184,
+        "rows": 2184,
+        "schedule": "58134a0359766802977a7759855724912c719c878add6f4f65797f04e87a0422",
+        "sites": 6,
+        "source": "entsoe/30T"
+      },
+      {
+        "grid": 2920,
+        "rows": 2912,
+        "schedule": "58134a0359766802977a7759855724912c719c878add6f4f65797f04e87a0422",
+        "sites": 8,
+        "source": "ercot/1H"
+      }
+    ]
+  },
+  "sense": {
+    "outputs": {
+      "sense_contrast.csv": "688290f280812d98434bc1da46229d9929b6ff6407de3b777ec31169ec65637f",
+      "sense_diagnostics.csv": "a825618456d2f41f05eb8caf830765c2c4b2ea6bcdc579a065a981bd6d6abafd",
+      "sense_reference.csv": "783e6b2533712636ffb5bce3aa0c979c15167b3d5e2ec439256dc1ff1f370e78"
+    },
+    "records": [
+      {
+        "doses": [
+          1,
+          4,
+          16
+        ],
+        "external": 239,
+        "grid": 843,
+        "groups": 18,
+        "hash": "386e62e9ff7b1825bfad312ef3cfc69b9858a3411de7e859bac8687850cdcb0e",
+        "intervention": 572,
+        "rows": 23467,
+        "seeds": [
+          137,
+          269,
+          521
+        ],
+        "sites": 77,
+        "source": "sense",
+        "trial_sites": 55
+      }
+    ]
+  },
+  "uci": {
+    "outputs": {
+      "uci_contrast.csv": "30e68d55f0b10cfe0e076dd10ea9c42905bfed691961ace28347d1043401f851",
+      "uci_diagnostics.csv": "535ebb77fa82022223f3d07b1cd8326ad1cfaacab80952b7d8d3aca4394f2696",
+      "uci_reference.csv": "0ad8c39a42c32f4ccd277992ff405f9169c2dbc2c612e085ba4b254afa061bd6"
+    },
+    "records": [
+      {
+        "doses": [
+          1,
+          4,
+          16
+        ],
+        "external": 3302,
+        "grid": 4199,
+        "groups": 323,
+        "hash": "7a4dee053aae2b1f2c510a6b11291600dcd4c7979d200cc2aa90f7ae043d0e4c",
+        "intervention": 828,
+        "rows": 117249,
+        "seeds": [
+          137,
+          269,
+          521
+        ],
+        "sites": 323,
+        "source": "uci",
+        "trial_sites": 64
+      }
+    ]
+  }
+}

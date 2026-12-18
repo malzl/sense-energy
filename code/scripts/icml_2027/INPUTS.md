@@ -65,6 +65,7 @@ The plan prints all job names without opening data or weights. The replay checks
 | [dose.py](dose.py) | 103 and 226 | Equal update budget across 0, 1, 4 and 16 exact exposures, with group splits |
 | [crops.py](crops.py) | 103 | Fixed early origin, one random origin per case, and all 16 origins |
 | [origins.py](origins.py) | 103 | Matched 48 labels, evaluation at offsets 0, 1, 7 and 15 |
+| [withheld.py](withheld.py) | 103 | Same training, additional forecast at midnight without the 15 new observations |
 | [alternate.py](alternate.py) | 103 | TinyTimeMixer with 48 matched labels, evaluation at offsets 0 and 15 |
 
 Each Bolt job uses three PyTorch threads and a learning rate of 0.0001. The single TinyTimeMixer job runs SENSE and UCI in sequence with four threads and the same learning rate. The runner preserves the original schedule and seeds in every job. To replay only the public Bolt trials without the SENSE file or TinyTimeMixer wheel, use
