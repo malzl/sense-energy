@@ -73,3 +73,36 @@ Each Bolt job uses three PyTorch threads and a learning rate of 0.0001. The sing
 ```bash
 python "$P/rebuild_pilots.py" --only exposure-uci-103 dose-uci-103 dose-uci-226 crops-uci-103 origins-uci-103
 ```
+
+## Additional Chronos-3 experiment
+
+The second probabilistic model uses a separate environment and a CUDA device.
+The reference run uses physical GPU 0 on an NVIDIA A100 with 40 GB of memory.
+Only this experiment requires the second interpreter. Install the matching
+CUDA build of PyTorch for the machine. Populate the local Hugging Face cache
+before the offline run. No clinical observations are needed for this step.
+
+~~~sh
+python3.12 -m venv .venv-c3
+export CHRONOS3_PYTHON="$PWD/.venv-c3/bin/python"
+"$CHRONOS3_PYTHON" -m pip install torch==2.15.0 triton==3.9.0 chronos-forecasting==3.0.0 transformers==5.26.0 accelerate==1.16.0 numpy==2.5.5 pandas==3.1.2 pyarrow==26.0.1
+"$CHRONOS3_PYTHON" -c 'from huggingface_hub import snapshot_download; snapshot_download("amazon/chronos-3-base",revision="82143e8cca0640097599f53020829e66423e1f20",allow_patterns=["config.json","model.safetensors"])'
+~~~
+
+The script uses the default cache at ~/.cache/huggingface/hub. It trains
+the model with the native quantile loss through the model forward method.
+This is a custom experiment. The release does not provide pipeline
+fine-tuning. The script tests CUDA graph and ordinary updates on synthetic
+inputs, restores all parameters and optimiser state before each fit, then
+retains only aggregate score tables. The scores use 103 quantiles with
+weights given by adjacent quantile midpoints. The daily total is divided
+by 48 for comparability with the single step score.
+
+## Additional controls
+
+The standard build uses crop_contrasts.py for paired schedule comparisons.
+It uses sparse.py for complete fits at different rates of repeated exposure
+and aligned.py for the controls matched on clock time and weekday. Each of
+the latter two scripts accepts --jobs to set the CPU process count. Set
+SENSITIVITY_JOBS when running make paper. For an offline build, point
+CHRONOS3_PYTHON to the second interpreter before starting Make.

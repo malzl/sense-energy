@@ -17,6 +17,8 @@ ARCHIVE = ROOT / "results/experiments/icml_2027/code.zip"
 MODULES = [
     "aligned",
     "alternate",
+    "chronos3_reference",
+    "chronos3_transfer",
     "confirm",
     "contrast",
     "crop_contrasts",
@@ -24,6 +26,7 @@ MODULES = [
     "dose",
     "experiments",
     "exposure",
+    "model_comparison",
     "noaa",
     "origins",
     "pilot_inputs",
@@ -95,6 +98,12 @@ def review_source(name):
             'CACHE = Path(os.getenv("PILOT_INPUTS", "inputs")).expanduser() / "noaa"',
         )
         s = s.replace("import json\n", "import json\nimport os\n")
+    elif name == "model_comparison":
+        s = s.replace(
+            "from trials import bank, make",
+            "from scope import DEVELOPMENT\nfrom trials import bank, make",
+        )
+        s = s.replace('for s in ("sense", "uci")', "for s in DEVELOPMENT")
     elif name == "exposure":
         s = s.replace("/tmp/sense-icml27-bolt", "inputs/bolt")
     elif name == "uci":
@@ -239,6 +248,14 @@ def main(target):
                 run("sparse", "--sources", src, "--jobs", os.getenv("SENSITIVITY_JOBS", "3"))
             if not (OUT / f"aligned_{src}.csv").is_file():
                 run("aligned", "--sources", src, "--jobs", os.getenv("SENSITIVITY_JOBS", "3"))
+        if not all((OUT / "model_selection" / f"{s}.csv").is_file() for s in DEVELOPMENT):
+            run("model_comparison")
+        for name,prefix in [("chronos3_transfer","chronos3"),("chronos3_reference","reference3")]:
+            remaining=[s for s in DEVELOPMENT if not (OUT/f"{prefix}_{s}.csv").exists()]
+            if remaining:
+                env=dict(os.environ,CUDA_VISIBLE_DEVICES="0",PYTHONPATH="")
+                subprocess.run([os.environ["CHRONOS3_PYTHON"], "-Bu", str(HERE/f"{name}.py"),
+                                "--sources", *remaining],cwd=ROOT,check=True,env=env)
     if action in ("verify", "exact"):
         run("verify_results", *(["--exact"] if action == "exact" else []))
     else:
@@ -320,6 +337,30 @@ The last wheel supplies only the TinyTimeMixer model classes used here.
 The separate install avoids pulling in other applications and dependencies.
 The tests use synthetic observations. They cover assignment, timing, masks,
 scores, shift and crop schedules and whole-model comparisons.
+
+## Additional Chronos-3 experiment
+
+The second probabilistic model uses a separate environment and a CUDA device.
+The reference run uses physical GPU 0 on an NVIDIA A100 with 40 GB of memory.
+Only this experiment requires the second interpreter. Install the matching
+CUDA build of PyTorch for the machine. Populate the local Hugging Face cache
+before the offline run. No clinical observations are needed for this step.
+
+~~~sh
+python3.12 -m venv .venv-c3
+export CHRONOS3_PYTHON="$PWD/.venv-c3/bin/python"
+"$CHRONOS3_PYTHON" -m pip install torch==2.15.0 triton==3.9.0 chronos-forecasting==3.0.0 transformers==5.26.0 accelerate==1.16.0 numpy==2.5.5 pandas==3.1.2 pyarrow==26.0.1
+"$CHRONOS3_PYTHON" -c 'from huggingface_hub import snapshot_download; snapshot_download("amazon/chronos-3-base",revision="82143e8cca0640097599f53020829e66423e1f20",allow_patterns=["config.json","model.safetensors"])'
+~~~
+
+The script uses the default cache at ~/.cache/huggingface/hub. It trains
+the model with the native quantile loss through the model forward method.
+This is a custom experiment. The release does not provide pipeline
+fine-tuning. The script tests CUDA graph and ordinary updates on synthetic
+inputs, restores all parameters and optimiser state before each fit, then
+retains only aggregate score tables. The scores use 103 quantiles with
+weights given by adjacent quantile midpoints. The daily total is divided
+by 48 for comparability with the single step score.
 
 ## Public workflow
 

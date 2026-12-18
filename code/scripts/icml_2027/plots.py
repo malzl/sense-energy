@@ -245,9 +245,63 @@ def delayed():
     save(fig, "delayed")
 
 
+def adapt():
+    """Each point is a complete, paired contrast. The three seeds vary both assignment and order."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 2.01), sharey=True)
+    fig.subplots_adjust(left=0.098, right=0.985, top=0.69, bottom=0.233, wspace=0.10)
+    for k, (ax, source) in enumerate(zip(axes, ["sense", "uci"], strict=True)):
+        b = pd.read_csv(WHERE / "model_selection" / f"{source}.csv")
+        c = pd.read_csv(WHERE / f"chronos3_{source}.csv")
+        assert b.cases.unique().tolist() == c.cases.unique().tolist()
+        assert b.series.unique().tolist() == c.series.unique().tolist()
+        ax.axhline(0, color=GREY, lw=0.75)
+        ax.grid(axis="y", color=PALE, lw=0.8)
+        for pos, (m, label, col, mk) in enumerate(
+            [
+                ("full", "Bolt, all parameters", BLUE, "o"),
+                ("head", "Bolt, output block", RED, "s"),
+                ("base", "Chronos-3 Base", TEAL, "D"),
+            ]
+        ):
+            if m == "base":
+                t = c[(c.task == "steps") & (c.stat == "C")].pivot(
+                    index="dose", columns="seed", values="estimate"
+                )
+            else:
+                r = b[(b.method == m) & (b.arm == "interaction")].pivot(
+                    index=["dose", "seed"], columns="origin", values="mean"
+                )
+                # model_comparison uses the reduction in CRPS, so invert the interaction.
+                t = (r.late - r.early).unstack("seed")
+            y = t.loc[[1, 4, 16], ["137", "269", "521"]].to_numpy() * 100
+            np.testing.assert_allclose(t.loc[[1, 4, 16], "mean"] * 100, y.mean(1), atol=1e-6)
+            x = np.arange(3) + 0.215 * (pos - 1)
+            ax.vlines(x, y.min(1), y.max(1), color=col, lw=1.1, zorder=2)
+            ax.scatter(
+                x, y.mean(1), s=16, color=col, marker=mk, label=label, zorder=3, linewidths=0.5
+            )
+        ax.set_xticks(range(3), ["1", "4", "16"])
+        ax.set_xlim(-0.48, 2.48)
+        ax.set_title(("a   " if not k else "b   ") + LABELS[source], loc="left", fontsize=8.5)
+    np.atleast_1d(axes)[0].set_ylabel("Interaction (points)", fontsize=8)
+    fig.supxlabel("Presentations of each training example", fontsize=8, y=0.016)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="upper center",
+        ncol=3,
+        frameon=False,
+        fontsize=7.6,
+        handletextpad=0.15,
+        bbox_to_anchor=(0.54, 1.025),
+        columnspacing=1.2,
+    )
+    save(fig, "adaptation")
+
+
 if __name__ == "__main__":
     verify()
     show_design()
     contrasts()
     crop()
     delayed()
+    adapt()

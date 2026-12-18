@@ -137,6 +137,22 @@ def templates():
             "lrllrr",
             r"Source & Pass & First & Second & Change in $D$ [95\%] & Change in mean $|D_i|$ [95\%]",
         ),
+        "adaptation": Table(
+            "llrlrrrr",
+            r"Source & Parameters & Pass & Issue & $PE$ & $XE$ & $PL$ & $XL$",
+        ),
+        "reference3": Table(
+            "lllrrrrr",
+            r"Source & Target & Issue & Original & $PE$ & $XE$ & $PL$ & $XL$",
+        ),
+        "chronos": Table(
+            "llrrrrrrrrr",
+            r"Source & Target & Pass & $R_{PE}$ & $R_{XE}$ & $R_{PL}$ & $R_{XL}$ & $C$ [95\% interval] & $C_1$ & $C_2$ & $C_3$",
+        ),
+        "aligned": Table(
+            "llrllrrrr",
+            r"Source & Panel & Days & Reference & Alternative & $D$ [95\% interval] & Draw 1 & Draw 2 & Draw 3",
+        ),
         "whole": Table(
             "llllrrrrrrr",
             r"Source & Panel & Train & Targets & E & L & $R$ [95\%] & $D$ [95\%] & 1091 & 2003 & 3121",
@@ -502,6 +518,90 @@ def whole_report(t, src):
                 )
 
 
+def adaptation_report(t, src):
+    get = index(OUT / "model_selection" / f"{src}.csv", "seed dose origin method arm")
+    for d in PASSES:
+        for method, label in [
+            ("full-frozen", "All $-$ fixed"),
+            ("head-frozen", "Output $-$ fixed"),
+            ("full-head", "All $-$ output"),
+        ]:
+            for o, issue in [("early", "E"), ("late", "L")]:
+                cells = []
+                for arm in ("prior_early", "exact_early", "prior_late", "exact_late"):
+                    a, b = method.split("-")
+                    row = get("mean", d, o, method, arm)
+                    ref = get("mean", d, o, b, arm)
+                    alt = get("mean", d, o, a, arm)
+                    assert abs(float(row["mean"]) - float(alt["mean"]) + float(ref["mean"])) < 1e-8
+                    assert int(row["series"]) == {"sense": 55, "uci": 64}[src]
+                    cells.append(cell(row, 100, key="mean", interval=True))
+                t["adaptation"].add(LABEL[src], label, d, issue, *cells)
+
+
+def chronos_report(t, src):
+    get = index(OUT / f"chronos3_{src}.csv", "seed dose task stat")
+    ref = index(OUT / f"reference3_{src}.csv", "task stat")
+    for task, label in [("steps", "Steps"), ("mean", "Total"), ("peak", "Peak")]:
+        for h in ("E", "L"):
+            original = ref(task, h)
+            vals = [get("mean", 16, task, k + "_" + h) for k in ("PE", "XE", "PL", "XL")]
+            assert all(int(x["cases"]) == int(original["cases"]) for x in vals)
+            t["reference3"].add(
+                LABEL[src], label, h, cell(original, 100), *[cell(v, 100) for v in vals]
+            )
+    for task, label in [("steps", "Steps"), ("mean", "Total"), ("peak", "Peak")]:
+        for d in PASSES:
+            rows = [get("mean", d, task, k) for k in ("PE", "XE", "PL", "XL")]
+            for k, row in zip(("PE", "XE", "PL", "XL"), rows, strict=True):
+                a, b = (float(get("mean", d, task, f"{k}_{h}")["estimate"]) for h in ("E", "L"))
+                assert abs(a - b - float(row["estimate"])) < 1e-8
+            mean = get("mean", d, task, "C")
+            v = [float(r["estimate"]) for r in rows]
+            run = [get(seed, d, task, "C") for seed in (137, 269, 521)]
+            assert abs(float(mean["estimate"]) - (v[0] - v[1] - v[2] + v[3])) < 1e-8
+            assert abs(float(mean["estimate"]) - sum(float(r["estimate"]) for r in run) / 3) < 1e-8
+            t["chronos"].add(
+                LABEL[src],
+                label,
+                d,
+                *[cell(r, 100) for r in rows],
+                ci(mean, 100),
+                *[cell(r, 100) for r in run],
+            )
+
+
+def aligned_report(t, src):
+    get = index(OUT / f"aligned_{src}.csv", "group base variant")
+    for group, panel in [("selected", "Selected"), ("remaining", "Other"), ("all", "All")]:
+        n = {"sense": 588, "uci": 768}[src]
+        sites = {"sense": 54, "uci": 64}[src]
+        for base, alt, left, right in [
+            ("off", "exact_off", "Earlier", "Target"),
+            ("off", "placebo", "Earlier", "Placebo"),
+            ("placebo", "exact_off", "Placebo", "Target"),
+            ("aligned", "exact_aligned", "Matched", "Target"),
+        ]:
+            v = get(group, base, alt)
+            days = {"selected": sites, "remaining": n - sites, "all": n}[group]
+            assert int(v["n"]) == days and int(v["sites"]) == sites
+            values = [float(v[f"s{s}"]) for s in (1091, 2003, 3121)]
+            assert abs(float(v["estimate"]) - sum(values) / 3) < 1e-8
+            t["aligned"].add(
+                LABEL[src],
+                panel,
+                days,
+                left,
+                right,
+                ci(v, 100),
+                *[f"${number(value, 100)}$" for value in values],
+            )
+        off = float(get(group, "off", "exact_off")["estimate"])
+        place = float(get(group, "off", "placebo")["estimate"])
+        diff = float(get(group, "placebo", "exact_off")["estimate"])
+        assert abs(off - place - diff) < 1e-8
+
+
 def generate(preview=False):
     tables = templates()
     for src in PANELS:
@@ -517,6 +617,12 @@ def generate(preview=False):
             schedule_report(tables, src)
         if not preview or (OUT / f"sparse_{src}.csv").exists():
             whole_report(tables, src)
+        if not preview or (OUT / f"aligned_{src}.csv").exists():
+            aligned_report(tables, src)
+        if not preview or (OUT / f"chronos3_{src}.csv").exists():
+            chronos_report(tables, src)
+        if not preview or (OUT / "model_selection" / f"{src}.csv").exists():
+            adaptation_report(tables, src)
         shifts(tables, src)
         matched(tables, src, False)
         matched(tables, src, True)

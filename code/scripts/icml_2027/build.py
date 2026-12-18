@@ -108,6 +108,16 @@ def ensure_results():
         for job in runs:
             job.result()
     analysis("verify_results")
+    if not all((OUT / "model_selection" / f"{s}.csv").exists() for s in ("sense", "uci")):
+        analysis("model_comparison")
+    for name, prefix in [("chronos3_transfer", "chronos3"), ("chronos3_reference", "reference3")]:
+        missing = [s for s in ("sense", "uci") if not (OUT / f"{prefix}_{s}.csv").exists()]
+        if missing:
+            python = os.environ.get(
+                "CHRONOS3_PYTHON", str(Path.home() / "fm-envs/chronos3/bin/python")
+            )
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", PYTHONPATH="")
+            run([python, "-Bu", str(HERE / f"{name}.py"), "--sources", *missing], env=env)
 
 
 def compile_pdf():
