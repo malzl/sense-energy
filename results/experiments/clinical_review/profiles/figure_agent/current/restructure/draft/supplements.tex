@@ -1,0 +1,1604 @@
+\documentclass[11pt,a4paper]{article}
+\def\SupplementOnly{1}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.93]{helvet}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array,caption,titlesec,placeins}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{lineno}
+\renewcommand\linenumberfont{\normalfont\sffamily\tiny\color{black!55}}
+\usepackage{refcount}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{bookmark}
+% Each document can compile on its own. Local references still use normal LaTeX labels.
+% If you renumber a figure or table, update the display numbers in both preambles.
+\makeatletter
+\newcommand{\DisplayNumber}[2]{%
+  \expandafter\def\csname displaynumber@#1\endcsname{#2}%
+  \AtBeginDocument{%
+    \ifcsname r@#1\endcsname
+      \ifnum\getrefnumber{#1}=#2\relax\else
+        \PackageWarningNoLine{crossrefs}{Update #1 in the preambles of main.tex and supplements.tex to \getrefnumber{#1}}%
+      \fi
+    \fi
+  }%
+}
+\newcommand{\OtherDocumentRef}[1]{%
+  \ifcsname displaynumber@#1\endcsname
+    \csname displaynumber@#1\endcsname
+  \else
+    \PackageWarning{crossrefs}{Add #1 to the preambles of main.tex and supplements.tex}??%
+  \fi
+}
+\makeatother
+\ifdefined\SupplementOnly
+  \newcommand{\paperref}[1]{\OtherDocumentRef{#1}}
+  \newcommand{\suppref}[1]{\ref{#1}}
+\else
+  \newcommand{\paperref}[1]{\ref{#1}}
+  \newcommand{\suppref}[1]{\OtherDocumentRef{#1}}
+\fi
+
+% References to the article
+\DisplayNumber{fig:framework}{1}
+\DisplayNumber{fig:data}{2}
+\DisplayNumber{fig:benchmark}{6}
+\DisplayNumber{fig:errors}{7}
+\DisplayNumber{fig:realised}{3}
+\DisplayNumber{fig:sources}{8}
+\DisplayNumber{fig:additions}{4}
+\DisplayNumber{fig:geography}{5}
+\DisplayNumber{tab:benchmark}{1}
+\DisplayNumber{tab:calendar}{2}
+\DisplayNumber{tab:localweather}{3}
+
+% References to the supplementary materials
+\DisplayNumber{fig:coverage}{1}
+\DisplayNumber{fig:covariates}{2}
+\DisplayNumber{fig:weather}{3}
+\DisplayNumber{fig:weatherhistory}{4}
+\DisplayNumber{fig:spatial}{5}
+\DisplayNumber{fig:trusts}{6}
+\DisplayNumber{fig:leads}{7}
+\DisplayNumber{fig:weatherprofiles}{8}
+\DisplayNumber{fig:seasondistance}{9}
+\DisplayNumber{tab:profiles}{1}
+\DisplayNumber{tab:contrasts}{2}
+\DisplayNumber{tab:all}{3}
+\DisplayNumber{tab:weights}{4}
+\DisplayNumber{tab:bounds}{5}
+\DisplayNumber{tab:shap}{6}
+\DisplayNumber{tab:peak}{7}
+\DisplayNumber{tab:sharing}{8}
+\DisplayNumber{tab:direct}{9}
+\DisplayNumber{tab:peaktime}{10}
+\DisplayNumber{tab:tails}{11}
+\DisplayNumber{tab:windowchecks}{12}
+\DisplayNumber{tab:transformer}{13}
+\DisplayNumber{tab:moreinputs}{14}
+\DisplayNumber{tab:visitgroups}{15}
+\DisplayNumber{tab:visitweather}{16}
+\DisplayNumber{tab:weeklyeffects}{17}
+\DisplayNumber{tab:peakdetails}{18}
+\DisplayNumber{tab:temperaturechecks}{19}
+\DisplayNumber{tab:weatherdetails}{20}
+\DisplayNumber{tab:placedetails}{21}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\PaperTitle}{Probabilistic forecasting of hospital electricity demand across England}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={Nicolas Malz and Siddharth Arora},pdfsubject={Half-hourly electricity imports and probabilistic forecasts at 77 clinical sites in 18 National Health Service trusts}}
+\ifdefined\SupplementOnly
+  \hypersetup{pdftitle={Supplementary materials for \PaperTitle}}
+\fi
+\urlstyle{same}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{3pt}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\setlength{\bibsep}{1.25pt}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\topfraction}{.96}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.7}
+\renewcommand{\bibfont}{\linespread{1.00}\footnotesize}
+\linespread{1.02}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+% Assembly of multi-panel figures, Nature layout (figure_code/_nature.py).
+% Each panel is one PDF drawn at its print size (81 mm half width, 54 mm third, 168 mm full) and
+% included at its natural size, so that nothing is scaled and figure text prints at 6.5-7 pt.
+% \panel[ignored]{letter}{file}: 8 pt bold lower-case panel letter above the artwork. The optional
+%   width argument of the earlier layout is accepted and ignored.
+% \panelrow{...}: one row of panels across the text width (separate panels with \hfill).
+\newsavebox{\panelbox}
+\newcommand{\panel}[3][]{%
+  \IfFileExists{figures/#3.pdf}{\sbox{\panelbox}{\includegraphics{figures/#3.pdf}}}%
+    {\sbox{\panelbox}{\fbox{\parbox[c][30mm][c]{70mm}{\centering\footnotesize missing panel \detokenize{#3}}}}}%
+  \begin{minipage}[t]{\wd\panelbox}\vspace{0pt}\raggedright
+    {\sffamily\bfseries\fontsize{8}{9.6}\selectfont\strut #2}\par\vspace{0.6pt}%
+    \usebox{\panelbox}%
+  \end{minipage}}
+\newcommand{\panelrow}[1]{\noindent\makebox[\textwidth][c]{#1}\par\vspace{4pt}}
+
+\begin{document}
+
+\linespread{1.00}\small
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\intextsep}{8pt}
+\linenumbers
+\setcounter{table}{0}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\captionsetup[table]{name=Supplementary Table}
+\setcounter{figure}{0}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\captionsetup[figure]{name=Supplementary Fig.}
+\phantomsection
+\pdfbookmark[1]{Supplementary materials}{supplement}
+{\noindent\Large\bfseries Supplementary materials\par}
+\vspace{2mm}
+{\noindent\large\bfseries\PaperTitle\par}
+{\noindent Nicolas Malz and Siddharth Arora\par}
+\vspace{3mm}
+
+\section{Method details}
+\subsection{Clinical services and grid connections with meters}
+
+SENSE identified general and specialist acute hospitals, community hospitals with beds, mental health services, other inpatient services and other clinical sites. We included one hospital with mixed services in the other inpatient group. The Estates Returns Information Collection (ERIC) included all 37 known inpatient sites and 25 other clinical sites. The SENSE category did not show if the other 15 sites had inpatient beds. We used reported floor areas and counts of combined heat and power units. We kept missing counts as unknown.
+
+We used postcode centroids from the Office for National Statistics through postcodes.io. We rounded positions to the nearest 10\,km on the British National Grid. This gave 48 locations. We moved symbols that overlapped in Fig.~\paperref{fig:framework}a. We counted sites in each SENSE commissioning region. The East of England had 35 sites and the Midlands had 18.
+
+We selected meters with readings for a minimum of 10\% of half-hours through the cutoff date for each analysis. If no meter at a site met this condition, we kept all meters with one or more readings. We compared meters at the same site if they had a minimum of 1,000 readings at the same times. We checked for agreement of 99\% or more. We removed one duplicate meter with the same readings at all common times.
+
+For Fig.~\paperref{fig:data}b--d, we divided mean half-hourly energy from June 2023 to May 2025 by 0.5\,h to get mean power. The four Sundays with clock changes affected individual means by at most 0.47\%. Figure~\paperref{fig:data}d excludes 15 sites without a 2023/24 return and ten with zero reported capacity. At one more site, the capacity field did not apply. Even at sites with a positive value, the contract for electrical capacity (kVA) can include more than one connection. Mean metered power (kW) alone cannot show the available spare capacity.
+
+We compared two costs in the 2023/24 site returns. The first was the finance cost for estates and facilities. The second was the cost of maintenance for estates and property, including staff, repairs and maintenance of building services. For maintenance, we kept one reported zero and excluded one site without a numerical cost. To compare sites of different sizes, we divided the annual maintenance cost by gross internal area. Neither measure gives the cost of electricity.
+
+The meters can measure only part of the imports at an ERIC site. We compared annualised imports with reported consumption for each financial year. For 1 April 2023 to 31 March 2024, we multiplied mean observed imports per half-hour by the number of half-hours in the year. We used the same conditions for coverage and agreement with ERIC in 2024/25 and 2025/26. In each of these years, 47 sites met the two conditions. Of these, 39 met the two conditions in all three years.
+
+The 2024/25 and 2025/26 returns gave annual electricity output from combined heat and power units. We assumed that reported consumption excluded this output. We set missing exports to zero. To estimate electricity use at a site, we added output to reported consumption and subtracted exports.
+
+To estimate the proportion of electricity from local generation, we divided annual output by estimated annual use at sites with positive output. At sites that met the meter conditions, we also used metered imports in place of reported consumption. This changed the ratio by at most 7 percentage points. Annual output gives no measurement of output at peak times.
+
+\subsection{Quality and time of meter readings}
+
+Supplementary Fig.~\ref{fig:coverage} shows gaps in the meter records. We removed estimates and interpolated values that the supplier identified. For meters with a positive median, we also checked for unusually high readings. We removed a reading only if it exceeded all three limits below.
+
+The first limit was the median plus ten robust standard deviations. The other limits were five times the median and three times the 99.5th percentile. We selected the largest of the median absolute deviation, 5\% of the median and 0.1\,kWh. We divided this value by 0.6745 to get the robust standard deviation. For calendar days, this check removed 78 readings, including six in the test period.
+
+We used earlier records to select meters, check for duplicates and set limits for high readings. For seven-day forecasts, the records ended on 30 January 2025. For calendar days, they ended on 31 May 2025. The earlier cutoff removed one more site total in January 2026.
+
+To check the effect of the selection date, we moved the cutoff for calendar days to 17 March 2025. This changed only one test observation. In a separate check, we put 16,116 site totals back into the record. For these totals, all missing values were zero readings that the supplier identified as direct measurements.
+
+Meter records had Coordinated Universal Time (UTC) labels, but the times followed local time. No site had original readings between 01:00 and 02:00 on the four spring dates with clock changes. Each autumn date with a clock change had 48 intervals. We kept the local times and used UTC to match weather forecasts. To check that inputs used only past data, we changed all subsequent values in the series at 20 forecast times after quality checks. The inputs available at issue did not change.
+
+\subsection{Seven-day forecasts from meter readings}
+
+For the seven-day test, we kept the same 77 sites as in the calendar-day study. Each had original readings for at least 85\% of intervals from 1 June 2023 to 30 January 2025. Two other sites met this limit only in the shorter estimation period. We kept the original set so we could compare the two tests at the same sites.
+
+The start of the target half-hour determined which observations we used in each period (Fig.~\paperref{fig:framework}b). We kept one day between estimation and validation and one between validation and testing. Validation ran from 1 February to 30 March 2025. The test period ran from 1 April 2025 to 8 May 2026.
+
+We issued the first forecast one day before the first target date. We tested forecasts issued at 16:30 local time from 31 March 2025 to 7 May 2026 (Table~\paperref{tab:benchmark}). Each site had to have a minimum of 269 original readings in the previous 336 half-hours. One or more had to be in the last 48.
+
+We excluded the issues on 25 and 26 October 2025 and 28 and 29 March 2026. Their first 24 hours included part of a date with a clock change. For the other 399 issues, we checked elapsed time in UTC. We stopped the scores before a date with a clock change or at the end of the record. We used only observed targets in the test period. The test included 9,584,082 combinations of site, issue and observed half hour.
+
+Each lead day had 48 consecutive half-hours. The first interval was 16:30 to 17:00. The counts for days one to seven were 1,398,521, 1,391,478, 1,380,367, 1,369,399, 1,358,602, 1,348,026 and 1,337,689 forecasts for each method. One observed reading can verify forecasts from different issue dates.
+
+\subsection{Estimation and validation of seven-day forecasts}
+
+We used four reference forecasts. Two used a single reading, either the latest reading or the same half-hour one week before. The third used a weighted mean of eight weekly values with a two-week half-life. The fourth used the estimation mean for the weekday and half-hour.
+
+We fitted a seasonal autoregressive integrated moving average (SARIMA) model of order $(1,0,0)(0,1,0)$ at each site. A season had 336 half-hours. We also estimated a Gaussian kernel density for each weekday and half-hour. We used each pretrained model separately at each site. Chronos-2 used up to 8,192 previous half-hours and the two Chronos-3 models used up to 32,768.
+
+We fitted one LightGBM model across sites to minimise absolute error. It had 90 trees with at most 31 leaves and a minimum of 100 observations in each leaf. The learning rate was 0.085. Inputs included lead time, recent readings and means for 6, 24 and 168 hours. We added the recent change from one week before and corresponding readings from up to 52 weeks before. We divided demand by its mean for the previous week, with a minimum divisor of 0.01\,kWh.
+
+Before the selection checks, we sampled combinations of site, time and lead. We used 320,000 combinations for estimation and 220,000 for validation. We selected a quarter of the sample specifically from the first 24 hours. We excluded the first eight days of each period from the target sample. This kept the issue and target in the same period.
+
+We added quantiles of validation errors in relative units to each point forecast. We then used the current weekly mean to get the original units. We estimated errors for each site and lead band. With fewer than 64 local errors, we combined sites. The band limits in hours were 0, 1, 3, 6, 12, 24, 48, 96, 144 and 192. We tested the first 168 hours.
+
+We used conditional least squares to fit 20 SARIMA orders at each site. The models had one to five autoregressive terms. We tested each combination with and without a moving average term and a seasonal moving average term. Order $(5,0,1)(0,1,1)$ gave the lowest mean absolute error in validation. Its mean weekly test CRPS was 15.40\%. The simpler model in Table~\paperref{tab:benchmark} gave 15.44\%.
+
+We fitted TimeXer\textsuperscript{\ref{slit:timexer}} across the same sites. The transformer divides the history into patches of 24 half-hours. It adds one learned token for the full history. Each block applies attention between these tokens. The summary token then uses attention to receive information from one token for each external series.
+
+We used the published design with two blocks and eight attention heads. In the first of two changes, the external series included the seven days after issue and the earlier period. The calendar and the weather forecast were available at issue. Second, the output layer used a common map with 16 components to give 103 quantiles for each of the 336 half-hours. We divided demand by the site mean during estimation and standardised demand over the history window. We minimised mean quantile loss across all probabilities and leads.
+
+At each training step, we selected 512 combinations of site and issue time. We sampled from all permitted half-hours in the estimation period. All target dates were on or before 30 January 2025. We used the Adam optimiser. At intervals of 250 steps, we calculated CRPS for the daily 16:30 issues in validation. We stopped after ten consecutive checks without improvement.
+
+We changed the history length, network width, learning rate and dropout (Supplementary Table~\ref{tab:transformer}). We selected 4 weeks of history, a width of 128, a learning rate of $5\times10^{-4}$ and dropout of 0.1. We kept these settings for all inputs. For each quantile, we calculated the mean from three networks with different random seeds. With only meter readings, the networks gave weekly test scores between 11.75\% and 11.80\%.
+
+The calendar inputs included a bank holiday indicator. Sine and cosine terms gave the time of day, day of the week and time of year. Because validation had no bank holidays, holiday accuracy could not affect the selection of settings or the last training step. On the 11 weekday bank holidays, mean CRPS for the first 24 hours was 14.80\% with the calendar. With the temperature forecast, it increased to 18.36\%. The increase was 3.56 percentage points (95\% confidence interval, 1.87--5.39, Supplementary Data~3).
+
+\subsection{Scores and uncertainty for seven-day forecasts}
+
+We kept the 21 quantiles of Chronos-2 and 103 for each other method. The 103 probabilities were 0.001, 0.005, 0.01 to 0.99 in steps of 0.01, 0.995 and 0.999. We sorted quantiles that crossed and set negative values to zero. To integrate the continuous ranked probability score (CRPS), we used linear interpolation between quantiles and constant tails. We divided CRPS, absolute errors of the median and interval widths by the site mean during estimation. We calculated the mean at each site and gave sites equal weight.
+
+For high demand, we calculated the part of CRPS above a fixed threshold at each site. This gives the same result as replacement of each lower forecast value and observation with the threshold. We included all test cases. The threshold was the 95th percentile of observed readings from 1 June 2023 to 30 January 2025 at each site. On average across sites, 4.79\% of forecast cases had readings above the threshold.
+
+Supplementary Data~2 gives results by method and service group for each lead day and the week. The pointwise confidence intervals cover mean CRPS, threshold-weighted CRPS, mean absolute error, coverage and width. We calculated these intervals from common blocks of issue dates to keep forecasts for the same dates together.
+
+We grouped issues in consecutive 14-day blocks from 31 March 2025. In each of 3,999 draws, we gave each block an independent exponential weight with mean one. All sites, methods and leads used the same weights. We applied these weights to score totals and counts at each site. We then averaged site means for all sites or for a service group.
+
+For differences between methods, we subtracted the means in each draw. The 2.5th and 97.5th percentiles give pointwise 95\% confidence intervals for these sites and fitted models. For Fig.~\paperref{fig:benchmark}d, we grouped half-hours by target date and kept weekday bank holidays separate.
+
+\subsection{Selection of the examples in Figure 1}
+
+We examined nine Chronos-3 Large forecasts from meter readings alone at one inpatient site. The issue dates were Thursdays before Monday bank holidays or Wednesdays before Friday bank holidays. We selected the complete week with the highest coverage of the central 80\% interval. The issue time was 16:30 on 30 April 2026 (Fig.~\paperref{fig:framework}c). The interval included 312 of 336 readings. This selection favours high coverage, so we measured coverage over the full test period (Table~\paperref{tab:benchmark}).
+
+Figure~\paperref{fig:framework}d shows forecasts from the ECMWF Integrated Forecasting System ensemble (IFS ENS). We assumed that the 00:00 UTC run was available from 08:00 UTC. For each past half-hour, we used the latest run available at that time. For all future half-hours, we used the run available at issue. We interpolated each member to half-hourly intervals before we calculated ensemble percentiles. The black line shows the control temperature forecast that we used.
+
+For visits in Fig.~\paperref{fig:framework}d, we matched 18 April to 1 May 2024 by weekday to the fortnight before issue in 2026. We divided daily visits by the mean for ordinary weekdays at each site in 2024. We show the median percentage across 23 sites. With a one-day delay, the latest count at 16:30 on 2 May 2024 was for 1 May. We used visits only in a separate test.
+
+We selected 9 April 2026 for Fig.~\paperref{fig:framework}e. The previous week included Good Friday and Easter Monday. The example shows how the four methods used this history. For each line and interval limit, we used a centred mean over five half-hours with shorter periods at the ends. We tested the initial forecasts. All eleven methods in Table~\paperref{tab:benchmark} used only readings and their times.
+
+For the Monday after Easter, we averaged the forecast medians and the readings from 08:00 to 18:00. Mean demand was 1.85\,kWh per half hour. The previous week gave 1.01\,kWh and Chronos-3 Large gave 1.76\,kWh. On the bank holiday of 4 May 2026, Chronos-3 Large gave 1.41\,kWh for the same hours. Mean demand was 1.07\,kWh.
+
+\clearpage
+\subsection{Other inputs for seven-day forecasts}
+
+We changed the inputs to each model and kept the same sites, issue times and target half-hours. In Supplementary Data~3, we subtracted the reference score from the score with each new input before rounding. We used the same block weights for the two scores in each draw. Intervals apply to individual comparisons without adjustment for multiple tests. We give no interval for fewer than eight 14-day blocks.
+
+We used the 00:00 UTC ECMWF ensemble from the Dynamical archive. We interpolated forecasts of 2\,m air temperature, 10\,m wind speed and relative humidity from six-hour steps in UTC. We calculated humidity forecasts from air and dew point temperature forecasts. Irradiance and precipitation forecasts used six-hour intervals.
+
+For Chronos, the irradiance forecast was the mean downward shortwave flux across available members. We excluded missing values. For the full ensemble test, LightGBM also received means and standard deviations across members for all five forecasts and a solar index. We added snowfall forecasts to the precipitation comparison only when the shorter TIGGE archive supplied them.
+
+We matched daily Copernicus Atmosphere Monitoring Service (CAMS) forecasts to 52 grid cells at $0.1^\circ$ resolution. We used forecasts of PM$_{2.5}$, PM$_{10}$, nitrogen dioxide, ozone, sulphur dioxide, carbon monoxide, grass pollen and birch pollen. We assumed that the 00:00 UTC forecast for the next local day was available at 16:30 on the issue date. We supplied the daily mean and the previous day's forecast. For later days without forecasts, we kept the last pair of values. Seasonal pollen forecasts ended on 1 September 2025 in the test period.
+
+For each trust we checked publication and revision dates and used the latest NHS England KH03 overnight return available at issue. The return gave the quarterly mean number of available beds and the occupied fraction. Sixteen trusts with 63 sites supplied the number of available beds. Of these, 15 trusts with 60 sites reported positive availability, so we could calculate the occupied fraction. We combined the bed returns with both groups of CAMS forecasts in a joint LightGBM model. LightGBM allowed missing predictors, so we could use the same meter readings for all models.
+
+In a separate historical check, we used vehicle counts from National Highways WebTRIS. We used the logarithms of counts two and seven days before issue. We could not make sure that the counts were available at issue. We excluded these data from the joint model. With a short assumed delay, mean weekly CRPS changed by 0.002 percentage points (95\% interval, $-0.008$ to 0.012).
+
+For the separate test of visit counts, we used seven-day forecasts at 31 sites in 2024. We fitted LightGBM across sites from 1 April to 29 September and validated it from 1 to 30 October. We tested LightGBM and Chronos-3 Large from 1 November to 31 December. Both models used the calendar and the temperature forecast. The 61 issues gave 582,157 eligible forecasts per model.
+
+We used the logarithm of one plus the daily visit count. LightGBM used the latest available value, its change from the previous week and the latest value for the target weekday. We tested all three inputs again with a delay of one more week. Chronos-3 Large used the history of log counts available at each half-hour, with no future counts. In a separate test for calendar days, we excluded each trust in turn.
+
+\subsection{Weekly and seasonal patterns of imports and visits}
+
+From June 2023 to May 2025, we excluded the four Sundays with clock changes. We calculated mean imports for each site and time on ordinary weekdays, Saturdays, Sundays and public holidays (Fig.~\paperref{fig:data}a). We divided all four profiles by the mean of the 48 ordinary weekday values.
+
+For each day type and site, we averaged all available readings from 08:00 to 18:00. We divided this mean by the ordinary weekday mean for the same hours. We subtracted the ratio from one to get the daytime decrease. We combined Saturdays and Sundays for the weekend comparison. For the night comparison, we divided the mean weekday profile from 00:00 to 05:00 by its mean from 08:00 to 18:00.
+
+We examined if sites with large daytime decreases in one year also had large decreases in the next. We ranked sites by the decrease in each year from 1 June. The Spearman correlations between years were 0.97 for Saturdays, 0.96 for Sundays and 0.88 for bank holidays.
+
+To check how closely nearby sites agreed, we paired sites in the same service group and different trusts. We had 50 pairs of acute hospitals, 239 pairs of other inpatient sites and 703 pairs of other clinical sites. Across the 992 pairs, we calculated rank correlations between the great-circle distance and the absolute difference in daytime decreases. The correlations were 0.03 for Saturdays, 0.01 for Sundays, 0.02 for bank holidays and $-0.02$ for weekends. The weekend correlation ranged from $-0.06$ to 0.06 when we excluded each trust in turn. Pairs share sites, so these correlations describe this sample.
+
+Daily totals and peak times in Fig.~\paperref{fig:data}e,f required 48 original readings. At each site, we compared winter demand (December to February) on ordinary weekdays with the summer mean (June to August). For monthly profiles, we combined ordinary weekdays from the two years. We divided the mean for each calendar month by the mean for all ordinary weekdays. We gave equal weight to each interval with the same daily maximum. We calculated the proportion of peaks in each hour at each site and then the mean across sites.
+
+We matched visit counts from mobile phones to imports if the postcode centroid was in only one area in the visit data. No other site could share this area. For the weekend and monthly comparisons, we used dates in 2024 with a visit count and 48 original readings. We excluded public holidays and dates with clock changes.
+
+We divided daily visits and imports by their mean values on ordinary weekdays at the site in 2024. Weekly profiles used all included dates. Monthly profiles used only ordinary weekdays. Figure~\paperref{fig:additions}a includes the spring bank holiday. We used 15 sites with complete records from 20 May to 2 June 2024.
+
+\subsection{Meter readings in different parts of England}
+
+We used the latitude of each postcode centroid to put the sites in three groups. From south to north, the groups had 26, 25 and 26 sites in eight, seven and seven trusts. Some trusts had sites in two groups. The northern and southern groups included seven and two acute hospitals, respectively. Four sites were in London and eight were in rural areas.
+
+From June 2023 to May 2025, the sites had 37,097 complete ordinary weekdays and 14,617 complete weekend days. We excluded bank holidays and days with clock changes. The 48 readings let us compare the daily profile, mean power and time of maximum demand. The weekly profiles in Fig.~\paperref{fig:data}a also include readings from incomplete days.
+
+We used the nearest point on the 0.25$^\circ$ grid of the hourly ERA5 reanalysis for each site. For each local date, we used hourly realised air temperature at 2\,m. We calculated the mean amount below 15.5\,$^\circ$C and the mean amount above 18\,$^\circ$C. Each amount was zero outside its specified range.
+
+We also used mean realised relative humidity, mean realised wind speed at 10\,m and total downward solar energy at the surface. For realised daily precipitation $p$ in mm, we used $\log(1+p)$. We assigned precipitation and solar energy to the hour before the specified time. For a sensitivity test, we used realised temperature and humidity from CERRA at three-hour intervals on a 0.05$^\circ$ grid.
+
+To compare sites under the same weather conditions, we fitted a regression for each site and half hour. The predictors of imports were weekday, month within year and the six realised weather variables. For each day, we calculated the difference between each variable's mean across all 77 sites and its local value. We added the fitted change in imports for these differences to the meter reading. This procedure kept each site's calendar pattern, response to weather and residual variation.
+
+We made the same adjustment to the fraction of weekday peaks from 08:00 to noon. We allowed for equal peaks. We calculated each statistic at each site first. To compare groups with the same proportions of services, we gave the service means fixed weights in each latitude group. We used $11/77$ for acute hospitals, $26/77$ for other inpatient sites and $40/77$ for other clinical sites.
+
+We divided each site's weekday and weekend profiles by its mean weekday demand with the same adjustment. We calculated the sum of squared differences from the mean profile across all sites and 48 intervals. We then used the latitude group mean profile in place of each site's profile. The ratio of the second sum to the first gives the fraction of variation between groups. We did this calculation again for the three clinical groups.
+
+We also examined the relation between latitude and the amount of power that sites used. After adjustment for realised weather, we fitted a regression of log mean weekday power on latitude and service group. Where we had floor area, we added log floor area and reported CHP status (units, zero or unknown).
+
+We paired sites with the same service type in different trusts. We calculated correlations between weekday totals for dates with complete records at the two sites. First, we removed the fitted effects of weekday and month within year at each site. We fitted the model again with the local realised temperature terms and then with all six realised weather terms. Each pair had the same weight in the mean Pearson correlation.
+
+For each comparison, we drew 3,999 sets of independent exponential weights with mean one. We gave all sites in a trust the same weight. Each pair had the product of the two weights. The central 95\% of estimates show how the weights for trusts can change the results. We kept the dates, weather adjustments and group definitions fixed. These intervals do not give the uncertainty in estimates for England.
+
+For the national comparison, we used clinical sites with electricity use, gross internal area and a postcode position in the estates returns. Annual use had to be between 10 and 500\,kWh per m$^2$. We had 1,736 sites in 197 trusts for 2024/25 and 1,734 sites in 195 trusts for 2025/26. We added output from combined heat and power (CHP) units to the electricity supply and subtracted exports.
+
+We fitted a regression of log electricity use per unit area on a London indicator. We then excluded London and used an indicator for the north or for a rural location. The north includes the NHS regions North East and Yorkshire and North West. The south includes East of England, South East and South West. We used the 2021 Rural Urban Classification of the 2021 lower layer super output area at each site to identify rural sites.
+
+The full model also included site type (acute, community, mental health or non-inpatient). We added log floor area and its square, with a separate slope for acute sites. We included mean year of construction, reported CHP output and mean realised temperature (ERA5) from April to March. We used 3,999 sets of exponential weights for trusts to calculate intervals.
+
+We calculated the mean site CRPS in each latitude group for forecasts from meter readings alone. For a common distribution of services, we used the weights above. We kept the test dates fixed and used 3,999 sets of exponential weights for trusts to calculate intervals.
+
+\subsection{Forecasts for public holidays and the decrease in weekend demand}
+
+We compared the decrease in forecast score on public holidays with the weekend decrease in imports (Supplementary Fig.~\ref{fig:covariates}a,b). We fitted a linear regression with an intercept and one observation for each site and holiday. The slope describes the relation across sites and dates. We required a minimum of two weeks of meter readings (672 half-hour intervals).
+
+The earlier holidays ran from 2 January 2023 to 26 May 2025. This period included dates for site selection, calculation of scale factors and estimation of statistical models. We calculated the weekend decrease from the 12 weeks up to 16:30 on the issue date. We required a minimum of 40 original daytime readings at weekends and 100 on ordinary weekdays.
+
+Activity can be similar on holidays that are close together. We put Christmas and the subsequent New Year in one period and Good Friday and Easter Monday in another. Each other holiday had a separate period. We sampled complete periods with replacement for the mean decrease in score and the regression slope.
+
+For the exact two-sided sign test, we added the daily score differences in each period. We used the sign of each sum and excluded ties. The null hypothesis assumes independent signs across periods and equal probabilities of an increase and a decrease.
+
+\subsection{Temperature forecasts and reference dates for the next calendar day}
+
+To match the temperature forecasts to each meter reading, we converted the start of each local half hour to UTC. We used linear interpolation between six-hourly temperature forecasts. For each past date, we used the forecast from the day before. Chronos-3 Large used this series directly. LightGBM used statistics from the same forecasts.
+
+To test how often LightGBM needed new estimates, we compared one fit with refits at 28-day intervals. We used forecasts from 1 June 2025 to 8 May 2026. Each model used one temperature forecast. The ensemble shows the uncertainty in this forecast\textsuperscript{\ref{slit:weather}}.
+
+For the maps in Supplementary Fig.~\ref{fig:weather}, we calculated the mean temperature forecast at 00:00, 06:00, 12:00 and 18:00 UTC on the target date. We used the nearest grid point for each of the 48 locations. The sample standard deviation of these means gives the ensemble spread. For Supplementary Fig.~\ref{fig:weather}c, we averaged all 48 half-hourly control forecasts for each local date. We excluded the two dates with clock changes from the temperature groups.
+
+The earlier test of Chronos-3 Large included dates for site selection and model estimation. We used this test to compare results between periods. We used 727 dates for the cold and hot thresholds. The median thresholds across sites were 3.75 and 17.89\,$^\circ$C, respectively. Each day in a spell had a separate forecast one day ahead. A clock change or the end of the test period stopped a spell.
+
+For each cold or hot day, we found the nearest date on each side with the same weekday and a moderate temperature forecast. The two dates had to be within 28 days at the same site. Each of the three dates required sufficient meter history for a forecast and 48 original readings. We excluded public holidays.
+
+We used linear interpolation in calendar time between the two reference profiles. At each site, we divided the mean difference in daily totals by the mean interpolated total. For the half-hourly differences in Supplementary Fig.~\ref{fig:covariates}c, we used mean half-hourly imports in the estimation period as the denominator.
+
+\subsection{Lead times and reference forecasts for complete calendar days}
+
+For Supplementary Figs.~\ref{fig:covariates} and~\ref{fig:trusts}, estimation started on 1 June 2023 and ended on 30 March 2025. Validation started on 1 April 2025 and ended before the first test forecast at each lead time. Unless we specify other dates, the test period was 1 June 2025 to 8 May 2026.
+
+For a forecast at 16:30 one day ahead, the first target interval started 7.5\,h later. The last interval ended 31.5\,h later. We excluded dates with clock changes from the scores. We kept available readings on these dates in the meter history. We did not count interpolated values in the spring gap as original readings.
+
+The simplest models used the last reading or the historical mean for the same weekday and time. One weekly model used the last reading for that weekday and time. The other used a weighted mean of the last eight weekly values. At longer lead times, the last available match at issue could be more than one week before the target. We filled gaps in the same way for the two weekly models and the pretrained models.
+
+\subsection{Statistical models and parameter selection}
+
+We selected the decay rate for the weighted mean and the seasonal period for the autoregression. We used the lowest mean absolute error on the validation dates. At each lead time, we divided each site's error by its mean imports on the same dates. Each site had equal weight. The half-life was one week for forecasts 1, 2 and 7 days ahead and half a week for 14 days.
+
+We fitted a first-order autoregression at each site by conditional least squares after seasonal differencing. A weekly difference gave a lower validation error than a daily difference at each lead time. For historical means and seasonal models, we used data up to 30 March 2025. This period included the first validation forecasts at lead times above one day.
+
+The lasso-estimated autoregression (LEAR) used the sum of absolute regression coefficients as a penalty. It used readings up to 16:30 on the issue date and readings from the two days before. It also used the last complete day with the target weekday and indicators for weekdays and public holidays.
+
+We averaged forecasts from four estimation periods. Three used the last 56, 84 or 364 days that met the requirements. The fourth used all such days to date. Each period required a minimum of 28 original readings for the target interval. We limited its forecast to the range from zero to the highest original reading for that interval in that period. If no period gave a forecast, we used the last available reading for the same weekday and time.
+
+To get a distribution from each point forecast, we divided each validation error by mean imports in the week before issue. We estimated quantiles of these relative errors for each site and six-hour period. If a site had fewer than 64 errors, we combined errors across sites for that period. We subtracted the median error from each error quantile. We multiplied the result by mean imports in the week before the test forecast and added it to the point forecast. The lower limit for the two weekly means was 0.1\,kWh.
+
+The conditional kernel density forecast gave more weight to recent observations, similar day types and the target time. We used original readings from the last 52 weeks at the target time and the adjacent half hours on the same day. We divided each reading by mean imports in the week up to 16:30 on the previous day. We fitted a Gaussian kernel on a logarithmic scale. We used the mean for the week before issue to convert the conditional quantiles to kWh. All weekly means had a lower limit of 0.1\,kWh.
+
+We tested 180 combinations at each lead time. We varied weekly decay, weights for day types and adjacent intervals, and kernel bandwidth. We divided validation loss by mean imports at each site and gave seven quantiles equal weight. We selected the combination with the lowest mean loss. We increased the range of bandwidths after we knew the first score one day ahead. The larger range gave the same parameters for this lead time.
+
+\subsection{Pretrained models for time series}
+
+Each pretrained model used one site's readings at a time. We used all available readings up to the model's limit and filled gaps as in Methods. We kept the settings of Chronos-3 (version 3.0.0) fixed to compare meter histories and predictors. We used 16-bit floating point calculations (bfloat16). We did not exchange information between series, average opposite signs, difference trends or interpolate to shorter intervals.
+
+For forecasts one day ahead, future predictors included the 15 intervals from 16:30 to midnight and the target date. The developers give 15 January 2025 as the end date for pretraining data\textsuperscript{\ref{slit:chronos}}. This date was after 18 of the 22 earlier public holidays.
+
+\subsection{LightGBM forecasts across sites for complete calendar days}
+
+We divided the target and import predictors by mean imports for the week up to 16:30 on the issue date. The lower limit for this mean was 0.1\,kWh. The first model used lead time in half hours and the last reading. It included mean imports over the last 6 and 24 hours and the logarithm of one plus the weekly mean. It also used the last two daily and four weekly readings at the target time. The calendar model added time of day, weekday and a public holiday indicator.
+
+The third model added medians and interquartile ranges for the same weekday and time over 4, 8 and 52 weeks. It used the ratio of mean imports over 4 and 52 weeks and imports 364 days earlier. It included the proportions of original readings in the previous day and week. It also included indicators for the days before and after public holidays.
+
+We divided imports on past public holidays by imports at the same time one week earlier. If that date was also a holiday, we went back in weekly steps to an ordinary weekday. We calculated the median ratio for each six-hour period.
+
+We fitted a separate model for each of seven quantiles. Each model used a learning rate of 0.05, up to 63 leaves and a minimum of 100 observations in each leaf. Each tree used 90\% of the predictors. We stopped after 100 iterations without a decrease in validation loss or after 3,000 iterations.
+
+Validation gave 122 to 2,296 iterations without temperature forecasts and 314 to 2,782 with them. We kept these numbers for each model and quantile when we fitted the model again. Separate fits can give a higher value at a lower probability. We sorted the seven quantiles and used linear interpolation to get the 13 probabilities for CRPS. We set negative predictions to zero.
+
+We kept the same predictors and estimation procedure for the model with 52 weeks of meter history. We added eight temperature predictors. Four were the temperature forecast at the target time and the daily mean, minimum and maximum. We included the mean for the 336 intervals up to issue and the daily mean minus this weekly mean. We also included the amounts below 15.5\,$^\circ$C and above 18\,$^\circ$C at the target time. Each amount was zero outside its range.
+
+To test how much information came from the season, we also calculated all eight values from typical temperatures in place of temperature forecasts. Typical temperatures for earlier years could include data from later years. Thus, we used them for a retrospective test of seasonal variation.
+
+\subsection{SHAP values for the LightGBM median forecast}
+
+We calculated Shapley additive explanations (SHAP values) for the 37 predictors of the median one day ahead. We reproduced the initial fit with 52 weeks of meter readings, the calendar and daily temperature forecasts (2,782 trees). The number of estimation observations on each path through the trees gave the TreeSHAP reference distribution\textsuperscript{\ref{slit:shap}}. We multiplied the reference prediction and each contribution by the previous weekly mean to get kWh. We set a lower limit of 0.1\,kWh for the mean. Thus, recent imports also affect the conversion.
+
+We used 2,743 groups by site, day type, temperature group and six-hour period. We sampled up to four intervals in each group without replacement. The 10,959 intervals included 77 sites and 340 dates. The reference prediction plus the signed contributions agreed with the fitted median to within $10^{-8}$\,kWh in each case. These values explain the median before we sorted the quantiles and set negative predictions to zero. The sort changed the median in 5.6\% of all test intervals.
+
+We gave each observation a weight equal to the inverse of its selection probability. Each site had equal weight. Supplementary Data~1 gives estimates and standard errors for each predictor and group. The standard errors allow for sampling without replacement in each group. They apply to the fitted model, sites and dates in this analysis.
+
+\subsection{Visits at trusts outside the estimation sample}
+
+We matched visit counts to 31 clinical sites in 15 trusts in 2024. These included 23 sites in the main study. We tested one trust at a time. We used the other 14 trusts for LightGBM estimation (1 April to 29 September) and validation (1 to 30 October). Each test site supplied recent meter readings up to issue. We excluded the autumn clock change and tested 87,204 observations from 1 November to 31 December.
+
+The reference forecast used past imports, the calendar and the temperature forecast. It also used the amounts by which the temperature forecast was below 15.5\,$^\circ$C or above 18\,$^\circ$C. We added the logarithm of one plus the visit count for each of two dates. These dates were two and seven days before the target. The source gave no times for delivery or revisions. We assumed that we had the later count by 16:30 on the next day.
+
+Each of the seven quantile models had up to 31 leaves and a minimum of 60 observations in each leaf. The learning rate was 0.06. We stopped after 22 iterations without a decrease in validation loss or at 275 iterations. We divided CRPS by mean site imports from April to September. We averaged these scores across sites in each trust and then across trusts to give trusts equal weight. We used 3,999 resamples of the 15 trusts to estimate uncertainty.
+
+\subsection{Error ranks, forecast quantiles and coverage}
+
+At 16:30, the last complete error profile was two or more days before the target date. For each interval, we subtracted the median forecast from observed imports and divided the result by the width of the central 80\% interval. The minimum divisor was 1\% of mean site imports in the estimation period. We ranked the standardised errors at each time of day across the previous 28 complete dates. We kept the ranks for each date together to keep the daily error pattern. We used date order for ties.
+
+We sorted the 28 daily maxima and interpolated from the midpoint probabilities to the probabilities for the score. We did the same for the sums across sites at each time of day. For the common rank, we gave all intervals and sites the same probability. We used the 13 probabilities for the score or the 28 midpoint probabilities. For random pairs, we independently changed the order of the 28 daily profiles at each site. We averaged scores over eight repetitions.
+
+We used a common quantile function to calculate the continuous ranked probability score (CRPS) in kWh. Its knots were at probabilities 0.05, 0.10, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.70, 0.75, 0.80, 0.90 and 0.95. For forecasts at seven probabilities, we interpolated the intermediate quantiles and set negative predictions to zero. The function was linear between knots and constant below 0.05 and above 0.95.
+
+We calculated the proportion of observations at or below each forecast quantile. We compared this proportion with the specified probability to check calibration. The 10th and 90th percentiles give the central 80\% prediction interval. Supplementary Table~\ref{tab:all} gives coverage and width across all half hours with readings. For individual intervals and daily peaks on the same dates, we averaged coverage first within sites and then across sites.
+
+\subsection{Direct forecasts of simultaneous imports}
+
+We used the 12 trusts with two or more sites with meters. We fitted ridge regressions for individual sites and for the simultaneous total at each time of day. A separate regression gave the daily maximum of this total. Each comparison required complete records at all study sites in the trust. We extended the estimation period from June 2023 at 28-day intervals. Each fit used 223 to 1,006 complete dates before the first forecast in the new period.
+
+For each series, we divided the response and import predictors by mean imports in the week up to 16:30 on the issue date. We used the logarithm of this mean as a predictor. We calculated mean imports for three consecutive groups of 11 intervals from midnight to 16:30. We used four six-hour means for each date 2, 7, 14, 21 and 28 days before the target.
+
+The model used calendar and temperature inputs as well as previous imports. For public holidays, we set the weekday indicator to Sunday. We added separate public holiday indicators for the issue and target dates. We also included annual sine and cosine terms. For temperature forecasts, we included four six-hour means and the mean positive amounts below 14\,$^\circ$C and above 20\,$^\circ$C. For each trust, we weighted site temperature forecasts by mean imports in the week up to 16:30 on the issue date.
+
+We standardised each predictor over the estimation period. We minimised the sum of squared residuals plus ten times the sum of squared coefficients, with no penalty on the intercept. We added errors from the previous 28 complete test dates to the current predictions in relative units. We kept errors from the same date together across sites and intervals. We used the current weekly mean to convert each forecast to kWh and set negative predictions to zero. The direct regression for the daily peak gave a separate marginal distribution.
+
+\subsection{Resampling of dates and trusts}
+
+We divided test dates into blocks with no common dates. We sampled blocks with replacement, with the same draw for all sites and forecasts. We included the shorter final block. Each paired sample had to include all sites or trusts in the comparison. We sampled trusts for differences in weekend profiles and for comparisons of cold and hot days with adjacent dates.
+
+Some sites had data in very few blocks in the temperature forecast groups in Supplementary Fig.~\ref{fig:covariates}d. To keep all sites in each draw, we gave each 14-day block an independent exponential weight with mean one. We used the same weight for all sites and forecasts. As before, the 2.5th and 97.5th percentiles of 3,999 draws show sensitivity to the dates or trusts in the sample.
+
+We gave each site a weight equal to its mean imports in the estimation period to test the effect of size. We also averaged site scores in each trust and gave trusts equal weight. We excluded one trust at a time and kept the fitted models fixed. We compared pairs again with 7-day and 28-day blocks.
+\subsection{Dependence between forecast errors at different sites}
+
+We subtracted the Chronos-3 Large median forecast one day ahead from observed imports. We used the mean difference each day as the daily error. We calculated Pearson correlations for pairs of sites with 28 or more complete dates in common. We first used the calendar alone and then added daily temperature forecasts.
+
+We checked how frequently imports at different sites exceeded their forecast 90th percentiles at the same time. For each site, we ranked other sites by distance between postcode centroids in the British National Grid. We used coordinates before rounding. We also ranked sites by Pearson correlation of standardised errors, with the highest correlation first.
+
+We excluded sites at the same centroid from the two lists. Each pair required 1,344 common intervals from 1 June 2024 to 30 May 2025. We divided each error by the width of the central 80\% interval. The minimum divisor was 1\% of mean imports in the estimation period. We limited the ratio to $[-2,2]$.
+
+Each comparison required simultaneous readings at the first site and the two sites at the specified rank. When imports at the first site exceeded the 90th percentile, we calculated the frequency of exceedance at each other site. We combined the first four ranks and then averaged across sites. We did the analysis again with eight ranks and with sites in other trusts only. We used the exponential block weights above for correlations and frequencies.
+
+\subsection{Data from other sites at 16:30}
+
+For each forecast, we calculated mean signed and absolute standardised errors over the 6, 24 and 168 hours to 16:30. Each measure required readings in half or more of the intervals per site and a minimum of 40 sites. We subtracted the mean before October 2024 from each measure. We then set missing values to zero. The reference model used these local predictors and their means across other sites. We included weekend and public holiday indicators and the logarithm of the ratio of mean interval width to mean imports.
+
+We used simple kriging\textsuperscript{\ref{slit:gp}} to estimate local errors from the eight nearest sites with readings. The weights depended on the distances between locations. For distance $d$ in km, the Mat\'ern covariance was $(1+u)\exp(-u)$, where $u=\sqrt{3}d/60$. We also tested correlations over the previous 112 days, with updates at 28-day intervals. We added 0.35 to the two matrix diagonals. To adjust level and spread across sites and intervals, we estimated common coefficients from 862,210 observations between 1 October 2024 and 30 May 2025.
+
+We fitted ridge regressions to 52,678 complete daily site records from 1 June 2023 to 30 May 2025. The target was the difference from the median of four previous days with the same weekday. We included recent imports and calendar terms. We compared local temperature forecasts with the mean across sites and with forecasts that we assigned at random to sites.
+
+We used kriging or historical covariance to estimate recent local differences from readings at other sites. We added error quantiles from up to 28 earlier complete dates. For fewer than 14 dates, we combined errors across sites. We fitted a separate model to 52,605 daily site records without local readings from midnight to 16:30 to simulate a delay. We compared differences and changes at the four nearest locations with means across all other locations.
+
+We used LightGBM to estimate the median from 203,745 observations, one per six-hour period with data. We added quantiles of validation errors for each time of day. We compared local predictors alone with models that also used means of recent imports and weekly changes at four sites. We used the four nearest sites or selected four sites after random reassignment of locations.
+
+\subsection{Calibration of daily peak forecasts}
+
+We used 23,640 daily site records and 2,579 daily trust records from 1 June 2024 to 30 May 2025 for calibration. Each period had its own 28 profiles from complete days before issue. We adjusted site and trust peaks separately. We kept the half-hourly profiles fixed.
+
+At each site or trust, $s$ is the mean import for the CRPS scale. The forecast peak quantile at probability $p$ is $q_p$ and the median is $m=q_{0.5}$. We set a lower limit on the interval width, $w=\max(q_{0.9}-q_{0.1},0.01s)$. For a shift $a$ and spread multiplier $b$, the adjusted quantile is
+\[
+ q^{*}_p=\max\{0,\,m+wa+b(q_p-m)\}.
+\]
+The 28 profiles gave a median and a central 80\% interval width for each half hour. The maximum and mean of the 48 medians are $M$ and $\bar h$. The mean width is $\bar v$. The five predictors were $\log(w/s)$, $(m-M)/w$, $\bar v/w$, $(M-\bar h)/w$ and $(q_{0.9}+q_{0.1}-2m)/w$. We standardised each predictor over the estimation sample and limited it to five standard deviations on each side of the mean.
+
+The linear models for $a$ and $b-1$ had common slopes and a separate intercept for each site or trust. We limited $b$ to $[0.2,3]$. We minimised mean CRPS divided by $s$ with equal weight for each site or trust. For each adjustment, we added a penalty of 0.001 times the sum of squared slopes plus 0.001 times the mean squared intercept. We kept the parameters fixed for the test. In a separate comparison, we estimated slopes and scales outside each trust and fitted only intercepts to its earlier records.
+\section{Supplementary Results}
+
+\subsection{Meter data and site selection for calendar days}
+
+For the calendar-day test, we applied the quality thresholds from 31 May 2025. From 7 December 2022 to 8 May 2026, the 84 meters gave 4,434,289 half-hourly site totals (96.1\% of possible totals). We had original readings for 98.6\% of intervals in the two years before June 2025 and 96.7\% in the test (Supplementary Fig.~\ref{fig:coverage}). After we excluded the two dates with clock changes, 340 of the 342 test dates remained. We scored each half hour with an original reading but required complete days for daily totals and maxima.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.61\linewidth]{figures/fig1a_coverage.pdf}
+\caption{\textbf{Meter data at 77 clinical sites.}
+Each row shows one site. Colour gives the percentage of the 48 half hours with original readings from all meters at that site on each date. Sites with higher mean imports before the test are nearer the top. The bars show the periods for calendar days, with tests from 1 June 2025. Figure~\paperref{fig:framework}b gives the periods for seven-day forecasts. A separate bar shows the comparison with visit counts from April to December 2024.}
+\label{fig:coverage}
+\end{figure}
+
+
+Zero readings and site selection had little effect on the difference between Chronos-3 Large and LightGBM after refits. One day ahead, mean scaled CRPS for Chronos-3 Large was 0.98 percentage points lower [0.83, 1.14]. We then included zero readings that the supplier identified as direct meter readings. The difference was 0.98 points [0.83, 1.15].
+
+At the 48 sites that met the criterion for agreement with ERIC in 2023/24, the difference was 0.98 points [0.84, 1.12]. For 39 sites, we had agreement in 2023/24, 2024/25 and 2025/26. The difference was 1.06 points [0.91, 1.22] at these sites and 1.91 points [1.59, 2.24] at the 11 acute hospitals.
+
+\subsection{Availability of the last meter readings}
+
+To estimate the value of the latest readings, we compared histories that ended at midnight and at issue (16:30) on the same date. We fitted LightGBM again with the shorter history on the original estimation dates. We used the same 1,199,016 observations for the two models. With meter readings alone, the extra readings to 16:30 decreased mean CRPS for Chronos-3 Large by 0.74 percentage points [0.62, 0.87]. For LightGBM with recent readings and the calendar, the decrease was 0.64 points [0.54, 0.75].
+
+\subsection{Dates for meter selection and estimation}
+
+We used data up to 31 May 2025 to select meters. Validation ended on 30, 29, 24 and 17 May for forecasts 1, 2, 7 and 14 days ahead, respectively. We did the test again for forecasts from 1 June, after meter selection.
+
+With meter readings alone, Chronos-3 Large had lower CRPS than LightGBM after refits. The differences at these four lead times were 0.98, 0.91, 0.79 and 0.88 percentage points. Each was within 0.007 points of the estimate for all dates. We excluded the first 28 test days to make sure that all LightGBM refits occurred after meter selection. The differences were then 0.96, 0.90, 0.80 and 0.88 points.
+\begin{figure}[p]
+\panelrow{\panel{a}{fig3a_holiday_dates}\hfill\panel{b}{fig3d_working_week}}
+\panelrow{\panel{c}{temperature_imports}\hfill\panel{d}{temperature_crps_calendar}}
+\caption{\textbf{Bank holidays and temperature forecasts for the next calendar day.}
+\newline\textbf{a}, Each line connects two mean continuous ranked probability scores (CRPS) for one holiday. Grey shows meter readings alone and blue includes the calendar. Solid points show 22 earlier dates and open points show seven test dates from June 2025 to May 2026.
+\newline\textbf{b}, Change in holiday CRPS against the weekend decrease in daytime imports over the previous 12 weeks. Points show site means. We fitted the line to 2,140 observations across sites and holidays.
+\newline\textbf{c}, We compared imports on days with cold or hot forecasts with imports on the same weekday nearby with moderate forecasts. Lines show site medians and bands show interquartile ranges. We divided differences by mean half-hourly imports at each site in the estimation period. We matched 1,658 cold and 2,414 hot site-days.
+\newline\textbf{d}, Change in CRPS after we added the temperature forecast to meter readings and the calendar. Points show sites (77, or 76 in cold spells) and diamonds show means. Bars give the central 95\% of 3,999 estimates with random weights on 14-day blocks.
+\newline We used the daily mean temperature forecast. Cold days were below the local 10th percentile and hot days above the 90th. Moderate days were between these limits. Spells included three or more consecutive cold or hot days.
+\newline We scored 13 quantiles for the next calendar day separately from the seven-day test in Fig.~\paperref{fig:sources}. Negative changes in \textbf{b} and \textbf{d} show higher accuracy. All forecasts use Chronos-3 Large one day ahead.}
+\label{fig:covariates}
+\end{figure}
+\begin{figure}[p]
+\panelrow{\panel{a}{weather_maps_hot}}
+\panelrow{\panel{b}{weather_maps_cold}}
+\panelrow{\panel{c}{weather_year}}
+\caption{\textbf{Daily mean temperature forecasts for Europe and the 77 clinical sites.}
+\newline\textbf{a,b}, The maps show forecasts for 1 July 2025 and 5 January 2026. The European Centre for Medium-Range Weather Forecasts issued each forecast at 00:00 UTC the day before. The first four maps give daily mean air temperature at 2\,m for the control and three of the 50 perturbed forecasts. The last map gives the standard deviation across all 51 forecasts. Black points show the 48 rounded locations before we moved overlapping symbols in Fig.~\paperref{fig:framework}a. The mean control forecast at these locations was 23.1\,$^\circ$C in \textbf{a} and $-1.6$\,$^\circ$C in \textbf{b}.
+\newline\textbf{c}, The plots cover 1 June 2025 to 8 May 2026. The top plot shows the median and 10th to 90th percentiles of the control forecast across sites. The centre plot gives the percentage of sites with cold or hot forecasts. We used local thresholds from June 2023 to May 2025. Cold forecasts were below the 10th percentile and hot forecasts above the 90th.
+\newline The bottom plot shows mean spread across sites for the control and ten perturbed forecasts. Median daily spread was 0.39\,K. Dashed lines show the dates in \textbf{a} and \textbf{b}. The electricity models used the control forecast. Maps use data from the TIGGE archive and boundaries from Natural Earth.}
+\label{fig:weather}
+\end{figure}
+\clearpage
+\subsection{Electricity imports by clinical service}
+
+Supplementary Table~\ref{tab:profiles} gives results by clinical service. Ten acute hospitals were general hospitals and one was a specialist hospital. The 26 other inpatient sites included 19 mental health services, four community hospitals and three mixed or other inpatient sites. The other 40 sites included clinics, treatment centres and day hospitals.
+
+\begin{table}[!ht]
+\setlength{\abovecaptionskip}{3pt}
+\caption{\textbf{Weekly and seasonal electricity imports by clinical service.}
+The comparison covers June 2023 to May 2025. Values are medians across sites with data, except for counts and the percentages of peaks in the morning. Area, capacity and costs refer to 2023/24. All sites with area data also gave finance costs.
+\newline We compared imports from 08:00 to 18:00 with imports at the same times on ordinary weekdays. These weekdays exclude bank holidays. We compared ordinary weekdays in winter (December to February) and summer (June to August). The last row gives the mean percentage across sites of peaks from 08:00 to noon on ordinary weekdays.}
+\label{tab:profiles}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}
+\toprule
+Measure & Acute hospitals & Other inpatient sites & Other clinical sites\\
+\midrule
+Sites & 11 & 26 & 40\\
+Sites with recorded floor area & 11 & 26 & 25\\
+Gross internal floor area (m$^2$) & 102,602 & 1,786 & 1,693\\
+Sites with positive agreed capacity & 11 & 19 & 21\\
+Agreed electrical capacity (kVA) & 3,429 & 165 & 118\\
+Estates and facilities finance costs (\pounds{}) & 8,778,575 & 327,240 & 242,895\\
+Sites with maintenance costs & 11 & 26 & 24\\
+Estates and property maintenance (\pounds{}) & 3,398,422 & 43,852 & 73,944\\
+Maintenance per unit area (\pounds{}/m$^2$) & 43 & 31 & 43\\
+Mean power imported (kW) & 407 & 17 & 11\\
+Night power relative to daytime power (\%) & 61 & 68 & 55\\
+Daytime reduction on Saturdays (\%) & 24 & 16 & 41\\
+Daytime reduction on Sundays (\%) & 23 & 19 & 48\\
+Daytime reduction at weekends (\%) & 23 & 17 & 44\\
+Daytime reduction on bank holidays (\%) & 32 & 16 & 38\\
+Excess in winter relative to summer (\%) & 9 & 19 & 26\\
+Sites with higher imports in winter & 8 & 24 & 38\\
+Morning peaks on ordinary weekdays (\%) & 68 & 46 & 57\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Mean power increased with floor area (Spearman $\rho=0.90$, 62 sites) and agreed capacity ($\rho=0.82$, 51 sites). At 61 sites, the rank correlation of mean power with total maintenance costs was 0.75. With costs per square metre, it was 0.05. Local generation also supplied part of the electricity at acute hospitals. Of the eight acute hospitals with combined heat and power units, one reported zero output in 2025/26. Output at the other seven was equivalent to 32--79\% of estimated electricity use.
+
+Daytime demand was lower than on ordinary weekdays at 77 sites on Saturdays, 76 on Sundays and 75 on weekday bank holidays. Weekend decreases were similar in the two years ($\rho=0.97$). The median decrease was 22\% at the 37 sites with inpatient care and 44\% at the other sites. The difference was 22 percentage points [95\% confidence interval 4, 33].
+
+\subsection{Latitude, clinical services and realised weather}
+
+We compared daily weather and weekday power across the three latitude groups on 711 dates (Fig.~\paperref{fig:geography}a and Supplementary Fig.~\ref{fig:seasondistance}a). From south to north, mean realised temperatures were 11.51, 11.41 and 10.64\,$^\circ$C. In the north, mean realised temperature was 0.87\,$^\circ$C lower than in the south (95\% interval, 0.59--1.10). Realised daily precipitation was 0.58\,mm higher (0.23--1.00). From south to north, mean weekday power per site was 80, 66 and 191\,kW. The medians were 21, 16 and 43\,kW.
+
+With the same proportions of services in the north and south, the difference in mean power decreased from 111 to 14\,kW. We then adjusted for realised weather. The difference was 10\,kW (95\% interval, $-80$ to 118) with ERA5 and 14\,kW ($-73$ to 119) with realised temperature and humidity from CERRA. For the 60 weekdays with complete data at all 77 sites, the difference with ERA5 was 23\,kW ($-55$ to 122).
+
+The comparison by clinical service depended on which trusts supplied data. All four other inpatient sites in the north were in one trust. Without that trust, we could not compare this group. When we excluded each of the other 17 trusts in turn, the adjusted difference was $-67$ to 99\,kW (Supplementary Data~4).
+
+We also used latitude as a continuous variable. After adjustment for realised weather and services, geometric mean weekday power was 5\% higher per degree north ($-30$ to 92\%). We added floor area and CHP status at the 62 sites with area data. The estimate decreased from 22\% ($-15$ to 138\%) to 7\% ($-9$ to 57\%).
+
+Clinical groups explained 6.8\% of the variation in weekday profiles and 8.6\% at weekends. Latitude groups explained 1.1\% and 2.6\%. Morning peaks were more frequent in the north than in the south (58.4\% and 52.1\%). Adjustment for weather and clinical services decreased the difference from 6.4 points to 0.4 ($-6.1$ to 6.1). The weekend decrease was still 9.3 points larger in the north ($-1.2$ to 18.5). After adjustment for realised weather, latitude groups explained 1.0\% of weekday variation and 2.7\% at weekends.
+
+After calendar adjustment, mean realised temperature correlation was 0.995 for 134 pairs less than 50\,km apart (Supplementary Fig.~\ref{fig:seasondistance}b). For 365 pairs 200\,km or more apart, it was 0.876. Some sites close together had the same weather grid point.
+
+Daily demand had similar correlations at short and long distances (0.173 and 0.184, respectively). They decreased to 0.110 and 0.095 after adjustment for realised temperature and to 0.081 and 0.072 with all realised weather terms. The final difference between near and distant pairs was 0.009 ($-0.022$ to 0.028). With realised temperature and humidity from CERRA, it was 0.011.
+
+\subsection{Accuracy by model, meter history and inputs for calendar days}
+
+We compared forecasts for the same target dates at each site. With daily temperature forecasts, Chronos-3 Large had lower next-day CRPS than LightGBM after refits at all 77 sites (Supplementary Table~\ref{tab:contrasts}). The rows for \emph{typical temperature} give the sensitivity test below.
+
+\begin{table}[!ht]
+\setlength{\abovecaptionskip}{3pt}
+\caption{\textbf{Decrease in CRPS by model, length of meter history and predictors.}
+We subtracted mean scaled continuous ranked probability score (CRPS) for the comparison forecast from the score for the reference forecast. Positive values show higher accuracy for the comparison forecast. We used 3,999 paired resamples of 14-day blocks for the intervals.
+\newline LightGBM uses the calendar and up to 52 weeks of predictors, with refits at 28-day intervals. Unless specified, Chronos-3 Large uses only meter readings, up to 32,768 half hours. The two temperature inputs include the calendar. Peak forecasts use ranks of earlier errors.}
+\label{tab:contrasts}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr}
+\toprule
+Baseline forecast & Comparison forecast & \shortstack{CRPS reduction\\(percentage points)} & 95\% interval\\
+\midrule
+\multicolumn{4}{l}{\emph{Half-hourly imports at a site, one day ahead}}\\
+LightGBM & Chronos-3 Large & 0.98 & [0.83, 1.14]\\
+Chronos-3 Large, two weeks & Almost two years & 0.84 & [0.67, 1.09]\\
+Chronos-3 Large, readings alone & Calendar & 0.11 & [0.03, 0.21]\\
+Chronos-3 Large, readings alone & Calendar and temperature forecast & 0.65 & [0.54, 0.78]\\
+Chronos-3 Large, typical temperature & Temperature forecast & 0.50 & [0.41, 0.60]\\
+LightGBM, typical temperature & Temperature forecast & 0.21 & [0.13, 0.29]\\
+LightGBM, temperature forecast & Chronos-3 Large, temperature forecast & 1.46 & [1.32, 1.62]\\
+\addlinespace[2pt]
+\multicolumn{4}{l}{\emph{Half-hourly imports at a site, 14 days ahead}}\\
+LightGBM & Chronos-3 Large & 0.88 & [0.69, 1.09]\\
+Chronos-3 Large, two weeks & Almost two years & 2.92 & [2.52, 3.40]\\
+\addlinespace[2pt]
+\multicolumn{4}{l}{\emph{Daily peak at a site, one day ahead}}\\
+Chronos-3 Large, typical temperature & Temperature forecast & 0.77 & [0.57, 0.99]\\
+LightGBM, typical temperature & Temperature forecast & 0.25 & [0.10, 0.41]\\
+\addlinespace[2pt]
+\multicolumn{4}{l}{\emph{Coincident peak within a trust, one day ahead}}\\
+Chronos-3 Large, typical temperature & Temperature forecast & 0.47 & [0.21, 0.75]\\
+LightGBM, typical temperature & Temperature forecast & $-0.03$ & [$-0.44$, 0.35]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\FloatBarrier
+\subsection{Sensitivity to seasonal changes in temperature}
+
+A temperature forecast contains information about the season as well as local conditions on the target date. To estimate the contribution of the season alone, we used a seasonal mean (\emph{typical temperature})\textsuperscript{\ref{slit:season}}. We kept the calendar and replaced the temperature forecast for past and future dates. For the seven-day test, we averaged 31 local ECMWF control forecasts at the same lead time, centred 365 days earlier.
+
+With typical temperature, weekly CRPS for Chronos-3 Large was 9.76\%, close to the score with the calendar alone. The issued forecast decreased CRPS at all 77 sites relative to the seasonal mean. The mean decrease was 0.58 percentage points (95\% interval, 0.46--0.74, Supplementary Data~3). With typical temperature, the percentage of peaks above the forecast 99th percentile decreased from 0.68\% to 0.25\% over the week. With the temperature forecast, this percentage stayed closer to the target (Supplementary Table~\ref{tab:temperaturechecks}).
+
+For the next calendar day, we averaged forecasts for the same site and half hour in other years. We used a centred 31-day period and excluded the target year (June--May). Test dates used only earlier years. For June 2024 to May 2025, the mean could include later years, so this test was retrospective.
+
+In the next-day test, the issued forecast gave lower CRPS than typical temperature at 75 of 77 sites for Chronos-3 Large. For LightGBM forecasts of coincident peaks, the interval for the difference included zero (Supplementary Table~\ref{tab:contrasts}). For each model, the central prediction interval included a smaller proportion of daily peaks than of individual readings (Supplementary Table~\ref{tab:temperaturechecks}).
+
+\clearpage
+\subsection{Forecasts for calendar days from meter readings and the calendar}
+
+The length of meter history had more effect on Chronos-3 accuracy than model size (Supplementary Table~\ref{tab:all}). We compared 18 forecasts at lead times of 1, 2, 7 and 14 days. Chronos-3 Large with the longest history gave lower CRPS than the same model with two weeks of readings at each site and lead time. One day ahead, the mean decrease was 0.84 percentage points [0.67, 1.09].
+
+With the longest history, the decrease from Chronos-3 Base to Large was 0.048 points [0.013, 0.094] one day ahead. At 2, 7 and 14 days, the absolute differences were below 0.03 points. Each interval included zero.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy of 18 forecasts of half-hourly imports at four lead times.}
+From 1 June 2025 to 8 May 2026, the four lead times had 25,206, 25,201, 25,200 and 25,205 daily site records, respectively. All methods use the same 13 probabilities. We give CRPS as a percentage of mean half-hourly imports in the estimation period. Each site has equal weight. Lower scores show higher accuracy.
+\newline Coverage and mean width refer to central 80\% prediction intervals one day ahead. LEAR is the lasso estimated autoregressive model. Each LightGBM model keeps the predictors of the previous model. The maximum histories of 672, 8,192 and 32,768 half hours cover approximately 2, 24 and 97 weeks.}
+\label{tab:all}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr}
+\toprule
+&\multicolumn{4}{c}{CRPS (\%)}&\multicolumn{2}{c}{80\% interval at one day}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Forecast & 1 day & 2 days & 7 days & 14 days & Coverage (\%) & Width (kWh)\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Baseline forecasts}}\\
+Latest reading & 32.73 & 36.06 & 31.97 & 32.87 & 62.6 & 48.9\\
+Historical mean by weekday and half hour & 20.78 & 20.78 & 20.88 & 21.01 & 55.5 & 35.9\\
+Latest matching weekday and half hour & 15.15 & 15.18 & 15.54 & 16.69 & 80.5 & 48.6\\
+Weighted mean over eight weeks & 13.52 & 13.53 & 13.87 & 15.50 & 78.8 & 45.2\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{Statistical models fitted to each site}}\\
+Seasonal ARIMA & 14.89 & 15.16 & 15.61 & 16.73 & 80.8 & 47.0\\
+Regression by half hour (LEAR) & 11.61 & 12.48 & 13.62 & 14.73 & 78.1 & 28.7\\
+Kernel density by day of week & 11.65 & 12.13 & 13.18 & 14.03 & 83.1 & 39.1\\
+Kernel density with holidays as Sundays & 11.42 & 11.90 & 12.92 & 13.80 & 80.6 & 37.6\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{LightGBM fitted across sites}}\\
+Recent readings & 10.27 & 11.15 & 12.25 & 13.21 & 79.6 & 22.6\\
+Recent readings and calendar & 9.76 & 10.69 & 11.98 & 12.94 & 78.5 & 19.7\\
+Calendar and up to 52 weeks of readings & 9.73 & 10.64 & 11.91 & 12.78 & 78.3 & 20.9\\
+Calendar and 52 weeks, refit every 28 days & 9.58 & 10.50 & 11.74 & 12.55 & 78.7 & 20.4\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{Pretrained models with meter readings alone}}\\
+Chronos-2, 672 intervals & 9.92 & 11.13 & 12.64 & 13.90 & 76.5 & 21.0\\
+Chronos-2, 8,192 intervals & 9.32 & 10.40 & 12.10 & 13.29 & 77.5 & 18.2\\
+Chronos-3 Base, 32,768 intervals & 8.65 & 9.61 & 10.95 & 11.67 & 83.9 & 22.2\\
+Chronos-3 Large, 672 intervals & 9.44 & 10.62 & 12.77 & 14.59 & 86.4 & 24.3\\
+Chronos-3 Large, 8,192 intervals & 8.92 & 9.95 & 11.51 & 12.55 & 84.1 & 22.7\\
+Chronos-3 Large, 32,768 intervals & 8.60 & 9.59 & 10.96 & 11.67 & 84.2 & 23.1\\
+\bottomrule
+\end{tabular*}\par\vspace{1pt}
+\end{table}
+
+\subsection{Forecasts on bank holidays}
+
+The calendar decreased CRPS for Chronos-3 Large most on bank holidays. There were seven holidays from 1 June 2025 to 8 May 2026. Mean CRPS decreased from 12.67\% to 7.71\% (4.96 percentage points [2.52, 8.33]). On the 333 other dates, it decreased by 0.011 points [$-0.005$, 0.032]. The flag decreased CRPS on all seven test holidays and on 21 of the 22 earlier holidays.
+
+On the 22 earlier holidays, the mean decrease was 7.87 points [5.26, 10.10]. The calendar decreased CRPS in 14 of 15 earlier holiday periods (two-sided sign test, $P=0.00098$). Across all 29 holidays, we compared the decrease in CRPS with the weekend decrease in imports. For each subsequent 10 percentage points in the weekend decrease, CRPS decreased by a further 3.21 points [2.41, 4.01].
+
+To check if a single holiday period accounted for the gain, we excluded one period at a time. The mean decrease in CRPS on the 22 earlier holidays was between 7.43 and 8.92 points. We then calculated the denominator from available meter readings in the previous 12 weeks only. The decrease was 7.66 points [5.17, 9.80]. On the first workday after a holiday, the decrease was 1.05 points [0.75, 1.34] across 17 dates.
+
+\clearpage
+\subsection{Weight of each site in the comparison}
+
+The 11 acute hospitals made up 14.3\% of sites and 71.9\% of mean imports. To test the effect of large sites, we weighted forecasts by mean imports in the estimation period. We compared the results with those for equal site weights (Supplementary Table~\ref{tab:weights}). We also averaged site scores in each trust and gave each trust equal weight. All three comparisons test forecasts at individual sites.
+
+\begin{table}[!ht]
+\caption{\textbf{Decrease in CRPS for different site weights, selection criteria and quantiles.}
+Positive values show lower CRPS for the comparison forecast. The first three columns of estimates use equal site weights, equal trust weights or weights proportional to imports. The other columns use equal site weights. For ERIC, 48 sites met the agreement criterion in 2023/24 and 39 met it in all three years to 2025/26. The last column uses seven common quantiles at all 77 sites.
+\newline Unless specified, forecasts are for the next day and LightGBM uses one fit with up to 52 weeks of readings. The two temperature inputs include the calendar.}
+\label{tab:weights}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr}
+\toprule
+& &\multicolumn{6}{c}{CRPS reduction (percentage points)}\\
+\cmidrule(l){3-8}
+Baseline forecast & Comparison forecast & Site & Trust & Imports & ERIC 48 & ERIC 39 & 7 quantiles\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{LightGBM with the calendar after refits compared with Chronos-3 Large with meter readings alone}}\\
+LightGBM, 1 day & Chronos-3 Large & 0.977 & 1.030 & 1.511 & 0.976 & 1.060 & 0.955\\
+LightGBM, 14 days & Chronos-3 Large & 0.883 & 0.962 & 1.218 & 0.832 & 0.920 & 0.843\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{Chronos-3 Large}}\\
+Meter readings & Calendar & 0.110 & 0.138 & 0.067 & 0.091 & 0.080 & 0.106\\
+Calendar & Temperature forecast & 0.545 & 0.621 & 0.564 & 0.503 & 0.556 & 0.556\\
+Typical temperature & Temperature forecast & 0.500 & 0.569 & 0.495 & 0.454 & 0.512 & 0.502\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{LightGBM fitted once}}\\
+Calendar & Temperature forecast & 0.119 & 0.111 & $-0.038$ & 0.085 & 0.112 & 0.119\\
+Typical temperature & Temperature forecast & 0.175 & 0.177 & 0.128 & 0.140 & 0.175 & 0.175\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{LightGBM refitted every 28 days}}\\
+Calendar & Temperature forecast & 0.171 & 0.178 & 0.037 & 0.121 & 0.142 & 0.171\\
+Typical temperature & Temperature forecast & 0.208 & 0.233 & 0.217 & 0.156 & 0.184 & 0.208\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{The two models with daily temperature forecasts}}\\
+LightGBM & Chronos-3 Large & 1.661 & 1.879 & 2.513 & 1.619 & 1.726 & 1.647\\
+Refitted LightGBM & Chronos-3 Large & 1.459 & 1.613 & 2.105 & 1.449 & 1.553 & 1.446\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The change in accuracy with daily temperature forecasts depended on the weight of each site. With equal site weights and one LightGBM fit, CRPS decreased by 0.12 percentage points [0.05, 0.19] relative to the calendar. With weights proportional to imports, the decrease was $-0.04$ points [$-0.14$, $0.07$] for one fit. For refits at 28-day intervals, it was 0.04 points [$-0.09$, $0.19$].
+
+With these weights, the two models gave lower CRPS with temperature forecasts than with typical temperatures. The decreases were 0.13 [0.04, 0.22] and 0.22 [0.10, 0.35] points, respectively. For Chronos-3 Large, we added the calendar to meter readings alone. With weights proportional to imports across all dates, CRPS decreased by 0.07 points [$-0.01$, $0.16$].
+
+With equal site weights, all 11 decreases stayed positive when we excluded each trust in turn and kept the fitted models fixed. The 95\% intervals excluded zero for 7-day blocks and 28-day blocks. We also used only the seven common probabilities (0.05, 0.10, 0.25, 0.50, 0.75, 0.90 and 0.95). The estimated decreases changed by at most 0.04 points.
+
+\subsection{Visits and forecast accuracy}
+
+We checked if gaps in the visit records could explain the weekend pattern. Of the 23 sites with visit counts and daily imports, 21 had a minimum of ten matched ordinary weekdays in each month. At 20 of these 21 sites, the percentage decrease at weekends was larger for visits than for imports. Median decreases were still 45\% for visits and 14\% for imports.
+
+In the separate test at 31 sites, we excluded one trust at a time from estimation. LightGBM with meter readings, the calendar and temperature forecasts had a mean CRPS of 9.86\% for the next calendar day. When we added visit counts from two and seven days before the target, mean CRPS increased to 9.98\%. The mean decrease across trusts was $-0.11$ percentage points [$-0.21$, $-0.04$]. Only four of the 15 trusts had lower CRPS. This test gives no information about the value of visits on the target date.
+
+\clearpage
+\subsection{Limits on forecast accuracy when meter readings are missing}
+
+We examined how much missing readings could change the order of the forecast scores. The test one day ahead included 25,226 daily site records. Of 1,210,848 possible readings, 11,832 (0.98\%) were missing. We had incomplete readings on 1,739 days and no readings on 20 days.
+
+We calculated the smallest and largest possible decreases in CRPS. We call this method partial identification\textsuperscript{\ref{slit:missing}}. Each missing import can have any non-negative value. We made no assumption about the cause of the gaps. We kept forecasts, observed imports, forecast dates and scales fixed.
+
+Either CRPS can increase without limit. Above the two upper endpoints, the difference between scores is constant. The predictive cumulative distribution functions are $F$ for the reference forecast and $G$ for the comparison forecast. For a possible import $y$, the decrease in CRPS is $d(y)=\mathrm{CRPS}(F,y)-\mathrm{CRPS}(G,y)$. From the definition in Methods, we get
+\[
+ d(y)=d(0)+2\int_0^y\{F(z)-G(z)\}\,\mathrm{d}z.
+\]
+
+Between consecutive distinct forecast quantiles, the difference between the two cumulative probabilities is linear in $z$. We calculated $d$ at zero and at each distinct quantile of either forecast. We also calculated $d$ at each intersection of the distribution functions between these values. If a single value had positive probability, we used the limits on the two sides of the jump. The minimum and maximum of $d$ at these points give the bounds for each missing half hour.
+
+At each site, we added the minima or maxima to the sum of the observed differences. We divided the result by 48 times the number of forecast days in the comparison. We then used the site scales and weights in Methods. For bank holidays, we first averaged across sites on each date and gave each date equal weight. Each comparison can reach the two bounds because all weights are positive and missing values can vary independently.
+
+\begin{table}[!ht]
+\caption{\textbf{Bounds on the decrease in CRPS when meter readings are missing.}
+Positive values show lower CRPS for the comparison forecast. We used available readings for the observed decrease. For the bounds, we kept forecasts fixed and permitted any non-negative import for each missing reading. Unless specified, forecasts are for the next day.
+\newline The test period was 1 June 2025 to 8 May 2026. Earlier comparisons started in January 2023 for holidays and June 2024 for temperature forecasts. We gave dates equal weight for holidays and sites equal weight for other comparisons.}
+\label{tab:bounds}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.105}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr}
+\toprule
+& & & \multicolumn{3}{c}{CRPS reduction (percentage points)}\\
+\cmidrule(l){4-6}
+Baseline forecast & Comparison forecast & Missing readings & Observed & Lower & Upper\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{LightGBM with the calendar after refits compared with Chronos-3 Large with meter readings alone}}\\
+LightGBM, 1 day & Chronos-3 Large & 11,832 & 0.977 & 0.857 & 1.049\\
+LightGBM, 14 days & Chronos-3 Large & 18,003 & 0.883 & 0.692 & 1.023\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{Chronos-3 Large}}\\
+Meter readings, 22 earlier holidays & Calendar & 696 & 7.869 & 7.788 & 7.976\\
+Meter readings, 7 test holidays & Calendar & 552 & 4.958 & 4.669 & 5.035\\
+Meter readings, all test dates & Calendar & 11,832 & 0.110 & 0.099 & 0.123\\
+Calendar & Temperature forecast & 11,832 & 0.545 & 0.452 & 0.578\\
+Typical temperature, earlier period & Temperature forecast & 9,264 & 0.481 & 0.409 & 0.510\\
+Typical temperature, test period & Temperature forecast & 11,832 & 0.500 & 0.420 & 0.533\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{LightGBM fitted once}}\\
+Calendar & Temperature forecast & 11,832 & 0.119 & 0.077 & 0.156\\
+Typical temperature & Temperature forecast & 11,832 & 0.175 & 0.132 & 0.214\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{LightGBM refitted every 28 days}}\\
+Calendar & Temperature forecast & 11,832 & 0.171 & 0.132 & 0.203\\
+Typical temperature & Temperature forecast & 11,832 & 0.208 & 0.166 & 0.240\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All lower bounds in Supplementary Table~\ref{tab:bounds} were positive. With available readings, Chronos-3 Large gave lower CRPS with daily temperature forecasts than with typical temperatures at 75 sites. Across all possible values for missing imports, the number of sites was 70 to 75. These bounds describe uncertainty from missing half-hourly readings. They exclude sampling uncertainty. They also exclude possible changes in forecasts or forecast dates with more complete meter histories.
+\clearpage
+\subsection{Temperature forecasts in two periods}
+
+Daily temperature forecasts increased accuracy in the two periods. From 1 June 2024 to 31 May 2025, we had 1,304,592 half-hourly observations across 27,356 daily site records. Mean CRPS for Chronos-3 Large was 8.77\% with the calendar, 8.73\% with typical temperatures and 8.25\% with daily temperature forecasts. Daily forecasts gave lower CRPS than typical temperatures at 74 of the 77 sites. The mean decrease was 0.48 percentage points [0.41, 0.55].
+
+We used some of these dates for site selection and scale factors. Typical temperatures for this period also include data from later years. Thus, we compared daily temperature forecasts directly with the calendar. CRPS decreased by 0.52 points [0.45, 0.59] in the earlier period and 0.54 points [0.46, 0.64] in the test period.
+
+ERIC gave zero combined heat and power units at 46 sites and one or more units at 11 sites. The other 20 sites had no count. We compared daily temperature forecasts with typical temperatures at the 46 sites with zero units. Mean CRPS decreased by 0.47 points [0.39, 0.56] in the test period.
+
+\subsection{Differences in imports on earlier cold and hot days}
+
+We grouped sites by the excess imports on earlier cold and hot days (Supplementary Fig.~\ref{fig:weatherhistory}). We used local temperature forecast thresholds from June 2023 to May 2024 to identify cold and hot days in the next year. We calculated the percentage difference in daily imports relative to nearby moderate days as in Methods. We required a minimum of five matched dates for each site and temperature forecast group. We kept the groups fixed for the test period.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.98\linewidth]{figures/temperature_by_history.pdf}
+\caption{\textbf{Forecast accuracy by excess imports on earlier cold and hot days.}
+\newline\textbf{a}, We ranked 77 sites by the percentage difference in daily imports between cold days and nearby days with moderate forecasts. We matched dates by weekday from June 2024 to May 2025.
+\newline\textbf{b}, We ranked 72 sites separately for hot days. Each group has 14 to 16 sites. Diamonds give the mean decrease in CRPS one day ahead from 1 June 2025 to 8 May 2026 for each day type. Positive values show higher accuracy with daily temperature forecasts than with the calendar alone. Each site has equal weight.
+\newline Blue shows Chronos-3 Large and green shows LightGBM with one fit. Bars give the central 95\% of 3,999 estimates with independent exponential weights on 14-day blocks. We kept groups fixed across draws.}
+\label{fig:weatherhistory}
+\end{figure}
+
+Temperature forecasts increased accuracy most on cold days at sites with the largest excess imports on earlier cold days. For Chronos-3 Large, the decrease in CRPS on cold days was 0.25 percentage points in the lowest group. It was 2.24 points in the highest group. On hot days, the decreases were 0.22 and 1.98 points. For LightGBM, the difference in this decrease between the highest and lowest groups was 1.60 points [0.59, 2.15] on cold days. On hot days, it was 0.79 points [$-0.08$, $1.60$].
+
+We had sufficient matched dates in the two temperature groups at 72 sites. On cold days, the decrease in CRPS correlated with earlier differences in imports on cold days (Spearman $\rho=0.65$). The correlation with earlier differences on hot days was small ($\rho=0.01$). On hot days, the correlations were $\rho=0.64$ for earlier hot days and $\rho=-0.01$ for earlier cold days.
+
+We compared the correlations for the same and opposite temperature groups in 3,999 resamples of the 18 trusts. The difference was 0.64 [0.32, 0.90] for cold days and 0.64 [0.30, 1.00] for hot days. These results apply to total grid imports, which include electricity for heating, cooling and other uses.
+\clearpage
+\subsection{Forecasts in cold and hot spells}
+
+Several sites frequently had cold or hot spells on the same dates. We identified 199 cold spells and 535 hot spells at individual sites. We had observations for 194 cold spells and 519 hot spells. Cold spells covered 29 dates in five 14-day blocks and hot spells covered 69 dates in seven blocks. Median duration was four days for cold spells and five days for hot spells.
+
+When we added the temperature forecast to the calendar, CRPS decreased by 0.81 percentage points [0.64, 1.19] in cold spells. The decrease was 0.80 [0.56, 1.17] in hot spells and 0.47 [0.41, 0.54] on moderate days. One fortnight supplied 64\% of observations in cold spells. We excluded the block with the most observations in each comparison. The decreases were then 1.13 points in cold spells and 0.86 points in hot spells.
+
+We did the comparison again with typical temperatures as the reference. CRPS decreased by 0.75 points [0.58, 1.15] in cold spells, 0.78 [0.52, 1.18] in hot spells and 0.42 [0.36, 0.49] on moderate days. Without the largest block, the decrease was 1.08 points in cold spells and 0.84 in hot spells.
+
+We did the seasonal test again from the third day of each spell, when we had three consecutive forecasts. Daily temperature forecasts decreased CRPS by 0.72 points in cold spells and 0.83 points in hot spells. We also used the difference between the daily mean forecast and the typical temperature for the date to identify spells. We applied the same percentile thresholds to the distribution of these differences at each site. CRPS decreased by 0.75 points for cold spells and hot spells.
+
+We compared daily imports with those on matched moderate days. The median difference was 5.7\% on cold days [4.1, 8.4] and 4.0\% on hot days [2.4, 6.7]. With a maximum gap of 14 days between matched dates, the differences were 6.2\% on cold days and 4.8\% on hot days. A maximum gap of 42 days gave differences of 5.7\% and 3.5\%, respectively.
+\subsection{Contributions of meter readings, the calendar and temperature forecasts to LightGBM predictions}
+
+Meter history had the largest mean absolute contribution to the LightGBM median forecast in each group (Supplementary Table~\ref{tab:shap}). Of the individual predictors, the four-week median had the largest contribution (Supplementary Data~1). For a forecast for 10:30 on Thursday, this predictor is the median reading at 10:30 on the four previous Thursdays. Bank holiday indicators had little effect on ordinary weekdays. On bank holidays, their mean signed contribution was $-13.72\%$ of mean imports in the estimation period.
+
+\newcommand{\shaprows}{%
+\multicolumn{8}{@{}l}{\emph{Mean absolute contribution (\%)}}\\
+Meter history (20) & 25.51 & 27.36 & 21.27 & 19.80 & 31.17 & 24.94 & 25.54\\
+Time of day and weekday (5) & 3.71 & 3.46 & 4.38 & 3.14 & 3.61 & 3.78 & 3.38\\
+Bank holiday indicators (3) & 0.58 & 0.35 & 0.19 & 13.72 & 1.74 & 0.47 & 0.65\\
+Earlier bank holiday ratio (1) & 0.87 & 0.97 & 0.58 & 1.80 & 1.17 & 0.87 & 0.74\\
+Temperature forecast (8) & 2.19 & 2.33 & 1.76 & 3.04 & 6.89 & 1.66 & 2.56\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\emph{Mean signed contribution (\%)}}\\
+Meter history (20) & $-0.29$ & $+4.71$ & $-12.92$ & $+0.35$ & $+1.86$ & $-0.73$ & $+0.99$\\
+Time of day and weekday (5) & $-0.05$ & $+1.57$ & $-4.24$ & $+1.53$ & $-0.34$ & $+0.06$ & $-0.47$\\
+Bank holiday indicators (3) & $-0.04$ & $+0.29$ & $+0.12$ & $-13.72$ & $-1.07$ & $+0.07$ & $-0.16$\\
+Earlier bank holiday ratio (1) & $-0.01$ & $+0.03$ & $-0.10$ & $+0.18$ & $+0.06$ & $-0.02$ & $+0.01$\\
+Temperature forecast (8) & $+0.30$ & $+0.29$ & $+0.20$ & $+1.92$ & $+6.85$ & $-0.34$ & $+0.21$\\
+}
+\begin{table}[!ht]
+\caption{\textbf{SHAP values for the LightGBM median forecast one day ahead.}
+We added the signed contributions in each predictor group for each half hour. The upper panel gives the mean absolute value of these sums. The lower panel gives the mean signed contribution relative to the reference prediction. The two panels give percentages of mean half-hourly imports at each site in the estimation period.
+\newline Parentheses give the number of predictors. The two sets of columns group the same sample by day type and local temperature forecast. Weekdays exclude bank holidays.}
+\label{tab:shap}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr}
+\toprule
+& &\multicolumn{3}{c}{Type of day}&\multicolumn{3}{c}{Temperature forecast}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Predictors & All & Weekday & Weekend & Bank holiday & Cold & Moderate & Hot\\
+\midrule
+\shaprows
+\bottomrule
+\end{tabular*}
+\end{table}
+On cold days, the temperature forecast usually increased the median demand forecast. On hot days, positive and negative contributions almost cancelled. The mean absolute contribution was 2.56\% of mean imports and the mean signed contribution was $+0.21\%$. Correlated predictors can share contributions. SHAP values explain the median prediction of the fitted model. They cannot measure changes in CRPS or show that a predictor caused a change in imports.
+\clearpage
+\subsection{Distance between sites and simultaneous errors}
+
+We compared daily forecast errors across 2,924 site pairs (Supplementary Fig.~\ref{fig:spatial}a). Mean correlation decreased from 0.098 with the calendar alone to 0.047 with daily temperature forecasts. The decrease was 0.051 [0.038, 0.065]. With temperature forecasts, we compared pairs less than 10\,km apart with pairs 50\,km or more apart. The difference in correlation was 0.016 [$-0.0002$, $0.033$].
+
+We selected half hours when imports at one site exceeded the forecast 90th percentile. The four nearest sites exceeded their own 90th percentiles in 10.7\% of matched intervals. For the four sites with the highest error correlations in the previous year, the rate was 11.9\%. The difference was 1.14 percentage points [0.67, 1.60]. After subtraction of unconditional frequencies, the difference was 1.00 point [0.61, 1.34]. It was 0.90 points [0.44, 1.28] for sites in other trusts and 0.72 points [0.36, 1.05] for eight sites in each group.
+
+\subsection{Temperature forecasts and meter readings at other sites}
+
+The mean temperature forecast across the 77 sites gave most of the improvement in ridge regression (Supplementary Fig.~\ref{fig:spatial}b). Mean CRPS was 10.814\% without temperature forecasts and 10.759\% with the mean forecast across sites for each half hour. With local forecasts, it was 10.749\%. Local forecasts increased accuracy at 51 sites and decreased mean CRPS by 0.0104 percentage points [0.0052, 0.0158]. This was 0.10\% of the score with the common forecast. The interval excluded zero for 7-day blocks and 28-day blocks.
+
+\begin{figure}[!ht]
+\panelrow{\panel{a}{spatial_dependence}\hfill\panel{b}{spatial_forecasts}}
+\caption{\textbf{Daily errors across sites and the value of local data one day ahead.}
+\newline\textbf{a}, We compared daily mean errors for Chronos-3 Large with the calendar alone and with temperature forecasts. Diamonds give mean Pearson correlations across site pairs. We used distances between postcode centroids to make three groups of 117, 464 and 2,343 pairs. All 2,924 pairs had 28 or more complete dates in common.
+\newline\textbf{b}, Mean change in continuous ranked probability score (CRPS) for ridge regression across 77 sites. The first row compares local temperature forecasts with the mean across sites. The second compares them with forecasts that we assigned at random to sites. The last two rows keep local temperature forecasts and add estimates of recent differences from usual imports. Weights for other sites depend on distance in row three and the covariance of earlier differences in row four.
+\newline Negative values show higher accuracy with the extra data. Each fit used 52,678 complete site-days and the same 1,199,016 test observations. Diamonds show means and bars show 95\% intervals from 3,999 draws of 14-day blocks. We used exponential weights in \textbf{a} and paired resampling in \textbf{b}.}
+\label{fig:spatial}
+\end{figure}
+
+With local temperature forecasts, readings at other sites gave little extra information. For ridge regression, the estimated decrease in CRPS with kriging was $-0.0006$ percentage points [$-0.0040$, $0.0029$]. For Chronos-3 Large, we used local errors and mean errors at other sites for calibration. Mean CRPS was 7.949\% before and after calibration. With kriging, the decrease in CRPS was $-0.0019$ points [$-0.0032$, $-0.0005$]. With earlier error correlations in place of distance, it was $-0.0007$ points [$-0.0019$, $0.0007$].
+
+For LightGBM with quantiles from validation errors and local predictors alone, CRPS was 10.761\%. Readings at the four nearest sites increased accuracy at 37 of 77 sites. The mean decrease in CRPS was $-0.00003$ points [$-0.01268$, $0.01332$]. Random reassignment of locations gave a CRPS of 10.762\%.
+
+Readings at other sites also gave little information when we had no recent local readings. We removed the last 33 readings at one site at a time. Mean CRPS for ridge regression increased from 10.745\% to 11.321\%. Readings at the four nearest locations decreased CRPS by 0.006 points [$-0.002$, $0.014$], or 1.0\% of this increase. The mean across all other locations decreased CRPS by 0.017 points [0.003, 0.030], or 3.0\% of the increase.
+\clearpage
+\subsection{Dependence between half-hourly imports at one site}
+
+Two forecasts can give the same distribution at each half-hour and different distributions for the daily peak. The difference depends on how often high imports occur together in the same profile. We kept the same 28 possible imports for each half hour. We changed how we combined them into daily profiles (Supplementary Table~\ref{tab:peak}).
+
+One method used the same rank all day. Three methods used earlier error ranks. We changed the order of dates at random for each half hour or for each six-hour period, or kept complete days together. Each six-hour period had 12 intervals from midnight, 06:00, noon or 18:00.
+
+\begin{table}[!ht]
+\caption{\textbf{Daily peak forecasts with four assumptions about dependence between half hours.}
+Chronos-3 Large used the calendar and daily temperature forecasts for 21,240 daily records at 77 sites. Mean error is the forecast median minus the observed peak. We give CRPS and mean error as percentages of mean half-hourly imports in the estimation period. Coverage refers to central 80\% prediction intervals.
+\newline The last column gives each reference CRPS minus the CRPS with complete days of error ranks. Positive values show higher accuracy with complete days. For random comparisons, we averaged scores over eight permutations. We used paired resamples of 14-day blocks for the 95\% intervals.}
+\label{tab:peak}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Baseline forecast & CRPS (\%) & Mean error (\%) & Coverage (\%) & \shortstack{CRPS reduction (percentage\\points) [95\% interval]}\\
+\midrule
+Common rank throughout the day & 17.84 & $-21.77$ & 72.0 & 4.50 [4.22, 4.80]\\
+Independent half-hourly intervals & 17.40 & 9.67 & 42.1 & 4.07 [3.60, 4.54]\\
+Independent six-hour periods & 13.79 & 0.40 & 63.1 & 0.46 [0.34, 0.57]\\
+Ranks of errors for entire days & 13.33 & $-3.01$ & 69.9 & ---\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On average, a common rank all day gave peaks that were too low. Independent half hours gave peaks that were too high. Dependence within six-hour periods decreased CRPS by 3.61 percentage points [3.25, 3.98] relative to independent intervals. Six-hour periods gave the smallest absolute bias and lower coverage than complete days. Complete days of error ranks increased accuracy at 69 sites relative to independent intervals and at 57 sites relative to independent six-hour periods.
+
+The change in accuracy with complete days of error ranks depended on the half-hourly forecasts. With a common rank at the initial 13 probabilities, peak CRPS for Chronos-3 Large was 17.86\%. With complete days of error ranks, CRPS decreased by 4.52 points [4.25, 4.82] for Chronos-3 Large. For LightGBM with refits and daily temperature forecasts, the decrease was 3.30 points [2.93, 3.68]. For the weighted mean over eight weeks, it was $-3.32$ points [$-4.41$, $-2.22$].
+
+\subsection{Coincident peaks within trusts}
+
+A coincident peak is the highest half-hourly total across sites in the same trust. We had forecasts and complete observations at each site in a trust for 2,269 of 4,104 daily trust records. Of these, 345 records did not have the 28 earlier complete dates necessary to estimate dependence. Each trust supplied 64 to 289 days. The median time from the earliest of the 28 dates to the target was 31 days. The maximum was 169 days.
+
+The mean difference between the sum of individual peaks and the coincident peak increased with the number of sites per trust. The mean across trusts was 6.2\% [5.9, 6.6]. For the three trusts with two sites, it was 2.1\% [1.9, 2.3]. For the five trusts with three to six sites, it was 5.4\% [5.1, 5.8]. For the four trusts with seven to sixteen sites, it was 10.2\% [9.6, 10.9].
+
+We compared three forecast targets to see which gave the lowest error for the coincident peak. We used ridge regression with daily temperature forecasts in all three comparisons. Mean CRPS was 15.37\% from site forecasts and 14.42\% from direct forecasts of half-hourly totals. Direct forecasts of the peak gave 13.90\%.
+
+To test the dependence between sites, we used Chronos-3 Large with daily temperature forecasts. Complete days of error ranks gave lower peak CRPS than one common rank across all sites and half hours. With 13 probabilities for the common rank, the decrease was 2.14 percentage points [1.52, 2.77]. With 28, it was 2.11 points [1.50, 2.75]. Relative to random pairs of daily profiles across sites, the decrease was 0.05 points [0.02, 0.09]. The intervals were [0.02, 0.09] for 7-day blocks and [0.01, 0.09] for 28-day blocks.
+
+Relative to typical temperatures, daily temperature forecasts decreased mean CRPS for the half-hourly total by 0.53 points [0.40, 0.67]. We compared histories of 14, 28 and 56 complete dates for 1,587 daily trust records. The decreases in peak CRPS relative to typical temperatures were 0.38 [0.14, 0.63], 0.40 [0.09, 0.71] and 0.36 [0.07, 0.66] points, respectively. With 28 dates, the decrease in peak CRPS relative to the calendar alone was 0.25 points [$-0.13$, $0.63$] in this smaller sample. Across all 1,924 daily trust records, it was 0.43 points [0.08, 0.78].
+
+\clearpage
+\subsection{Calibration across sites and trusts}
+
+Calibration decreased errors and increased interval widths for site and trust peaks (Supplementary Table~\ref{tab:sharing}). We used common slopes for the forecast profile and local adjustments to level and spread. Mean CRPS decreased at 57 of 77 sites and eight of 12 trusts. The mean decrease was 0.24 percentage points [0.18, 0.30] at sites and 0.28 [0.17, 0.41] at trusts. The wider intervals included a larger proportion of peaks at the two levels.
+
+We then estimated the slopes without the test trust. This model and the reference model used earlier observations from that trust to estimate local intercepts. We compared slopes from other trusts with local intercepts alone. Mean CRPS decreased by 0.05 points [0.02, 0.08] for site peaks and 0.14 points [0.05, 0.23] for coincident peaks.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy and interval coverage of daily peak forecasts before and after calibration.}
+The initial forecasts use errors from the same 28 dates across all half hours and all sites in each trust. Each comparison uses the same dates for each target one day ahead. A positive decrease in CRPS shows higher accuracy after calibration. Coverage and mean width refer to central 80\% prediction intervals.
+\newline We give CRPS and width as percentages of mean half-hourly imports in the estimation period. Each site or trust has separate intercepts for level and spread. In each last row, we used only data from other trusts to estimate slopes.}
+\label{tab:sharing}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Calibration & CRPS (\%) & \shortstack{CRPS reduction (percentage\\points) [95\% interval]} & Coverage (\%) & Width (\%)\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Daily peak at a site (21,240 daily site records)}}\\
+Original forecast & 13.33 & --- & 69.9 & 43.6\\
+Local intercepts only & 13.17 & 0.167 [0.128, 0.205] & 76.6 & 51.1\\
+Separate slopes & 13.20 & 0.129 [$-0.001$, 0.259] & 75.8 & 49.7\\
+Common slopes & 13.09 & 0.239 [0.184, 0.299] & 78.0 & 50.5\\
+Slopes from other trusts & 13.12 & 0.216 [0.162, 0.274] & 77.9 & 50.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Coincident peak within a trust (1,924 daily trust records)}}\\
+Original forecast & 11.57 & --- & 73.3 & 39.8\\
+Local intercepts only & 11.50 & 0.074 [$-0.012$, 0.161] & 78.5 & 44.1\\
+Separate slopes & 11.56 & 0.010 [$-0.314$, 0.340] & 76.9 & 43.1\\
+Common slopes & 11.29 & 0.284 [0.174, 0.410] & 79.9 & 44.3\\
+Slopes from other trusts & 11.36 & 0.211 [0.100, 0.334] & 80.1 & 44.6\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The result for common slopes depended on the reference model. Relative to separate slopes, common slopes decreased CRPS by 0.11 points [0.01, 0.21] for sites and 0.27 points [0.02, 0.52] for trusts. The two intervals included zero with 28-day blocks. With 7-day and 28-day blocks, CRPS stayed lower than for the initial forecasts and for local intercepts alone. The intervals apply to individual comparisons and exclude uncertainty from selection of the calibration model.
+
+We let the five site slopes change with location to test for geographical differences in the relation between profile and peak. We used the first four eigenvectors of the centred spatial covariance in Method details. We multiplied each eigenvector by the square root of its eigenvalue and each predictor by each scaled eigenvector. The penalty for the extra coefficients was ten times the initial penalty. Relative to common slopes, mean CRPS decreased by 0.0011 points [$-0.0133$, $0.0165$]. In 12 of 19 random permutations of location, mean CRPS was lower than with the initial locations.
+
+\clearpage
+\subsection{Direct forecasts of daily peak imports}
+
+We compared daily peak forecasts at 13 common quantiles. Across sites, LightGBM with refits gave the lowest CRPS of the direct forecasts (Supplementary Table~\ref{tab:direct}). Chronos-3 Large with historical error ranks gave a mean CRPS 5.55\% lower (95\% interval 3.71--7.67\%). It gave lower scores at 63 of 77 sites. We compared two LightGBM models with refits at 28-day intervals. The direct forecast gave a CRPS 1.71 percentage points lower [1.50, 1.92] than the peak forecast from half-hourly imports.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy of daily peak forecasts at 13 common quantiles.}
+The forecasts cover 21,240 complete daily site records at 77 sites on 311 dates from 30 June 2025 to 8 May 2026. We give continuous ranked probability score (CRPS) as a percentage of mean half-hourly imports in the estimation period. Each site has equal weight.
+\newline We subtracted the score for Chronos-3 Large with historical error ranks (13.33\%) from each reference score. Positive differences in percentage points show higher accuracy for the model with historical error ranks. We used 3,999 paired resamples of 14-day blocks across all sites for the 95\% intervals.}
+\label{tab:direct}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Baseline forecast & CRPS (\%) & Reduction & 95\% interval\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Direct forecasts of the daily maximum}}\\
+LightGBM, single fit & 14.39 & 1.06 & [0.79, 1.40]\\
+LightGBM, refitted every 28 days & 14.12 & 0.78 & [0.52, 1.12]\\
+Chronos-3 Large, previous daily maxima & 16.59 & 3.25 & [2.33, 4.32]\\
+Gilbert et al., readings up to 16:30 & 19.35 & 6.01 & [5.09, 7.11]\\
+Gilbert et al., last complete day & 19.90 & 6.57 & [5.54, 7.77]\\
+Gilbert et al., readings up to 16:30, refitted every 28 days & 18.41 & 5.08 & [4.18, 6.14]\\
+Amara-Ouali et al., daily Gaussian model & 19.85 & 6.52 & [5.61, 7.60]\\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Daily maxima from half-hourly forecasts}}\\
+LightGBM, historical error ranks, refitted every 28 days & 15.83 & 2.49 & [2.11, 2.95]\\
+Chronos-3 Large, Gaussian copula & 13.63 & 0.29 & [0.20, 0.39]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 16:30, only 33 half hours had passed since midnight. At this time, we did not know the daily maximum. Chronos-3 Large used maxima from the previous 112 complete days to predict the peaks for the current and next days. We tested only the forecast for the next day.
+
+For LightGBM, we fitted 13 quantile regressions across sites. We used meter readings up to 16:30, earlier daily means and maxima, calendar variables and temperature forecasts. Each refit used only complete days before the first forecast in the 28-day period.
+
+We adapted two published Gaussian models for peak size to each site. The model of Gilbert et al.\textsuperscript{\ref{slit:gilbert}} used the peak seven days earlier, season and day type. It also used the maximum and standard deviation of imports up to 16:30. A separate fit used the last complete day for the two measures.
+
+The daily model of Amara-Ouali et al.\textsuperscript{\ref{slit:amara}} used weekday, season, the maximum by 16:30 and its half hour. It also used the minima and maxima of the original temperature forecasts and of those forecasts after exponential smoothing.
+
+We kept the half-hourly forecasts from Chronos-3 Large with the calendar and daily temperature forecasts fixed to compare dependence models. At each site, we converted error ranks on the previous 28 complete dates to normal scores. We estimated correlations between these scores across the 48 half hours. We drew ranks from the resulting Gaussian copula to set the order of the forecast quantiles. We averaged CRPS over eight simulations of 28 daily profiles each.
+\clearpage
+\begin{figure}[p]
+\panelrow{\panel[.96]{a}{coincidence}}
+\panelrow{\panel{b}{changes_four}\hfill\panel{c}{coverage}}
+\caption{\textbf{Individual and coincident peaks in electricity imports within NHS trusts.}
+\newline\textbf{a}, We subtracted each day's peak of simultaneous imports from the sum of the individual peaks. We give the difference as a percentage of that sum. Each distribution shows one trust and its label gives the number of sites. Points show days and horizontal lines show medians. The right plot gives each trust equal weight. The dashed line shows the mean across 12 trusts.
+\newline\textbf{b}, Differences in continuous ranked probability score (CRPS) for the half-hourly total and the coincident peak. Negative values show higher accuracy for the first forecast in each pair. The first row shows the change after we added the temperature forecast to the calendar for Chronos-3 Large. The next two rows keep the two inputs and compare historical error ranks with two alternatives. One uses a common rank across sites and half hours. The other pairs complete days at random across sites.
+\newline The last row compares the sum of site forecasts from ridge regression with a direct forecast of the trust total or peak.
+\newline\textbf{c}, The dashed line shows nominal coverage of central 80\% prediction intervals. We show forecasts before calibration at the 13 common quantiles. The two columns in \textbf{b} and \textbf{c} have different scales. Diamonds and bars show means and 95\% intervals from 3,999 resamples of 14-day blocks. We used 1,924 complete days across 12 trusts with 71 sites.}
+\label{fig:trusts}
+\end{figure}
+\clearpage
+\subsection{Times of the largest daily peaks}
+
+We compared peak times from June 2023 to May 2025 and from 1 June 2025 to 8 May 2026. We excluded dates with clock changes and required 48 readings. At the 11 acute hospitals, 7,482 of 7,997 daily records met this condition in the first period. In the test period, 3,371 of 3,740 met it. We divided ties equally, calculated proportions at each site and gave sites equal weight.
+
+We compared the proportion of peaks between 08:00 and noon on ordinary weekdays with that at 26 other inpatient sites. At acute hospitals, the proportion was 21.6 percentage points higher [6.8, 33.0] in the first period. It was 22.6 points higher [4.8, 33.9] in the test period. For the 95\% intervals, we used 19,999 resamples of the 15 trusts with inpatient sites. We kept only draws that included the two groups. When we excluded one trust at a time, the differences were 16.2 to 24.4 and 16.5 to 25.6 points.
+
+We ranked complete days at each site in each period and gave fractional weights at each threshold. We examined the highest 10\%, 5\% and 1\% of daily maxima at acute hospitals. In the first period, 71.5\%, 70.7\% and 67.5\% of these peaks occurred in the morning. In the test period, the percentages were 70.8\%, 68.8\% and 55.4\%.
+
+For the highest 1\%, the differences from other inpatient sites were 11.2 points [$-9.6$, 30.1] and $-9.8$ points [$-32.1$, 7.9]. The largest peak occurred in the morning at seven and eight acute hospitals in the two consecutive years from June to May. In the shorter test period, this occurred at five hospitals.
+
+We used daily mean temperature forecasts to identify cold and hot days at acute hospitals. These days made up 20.2\% of complete records in the first period and 23.0\% in the test period. For the highest 1\% of daily peaks, these proportions were 64.7\% and 72.8\%, respectively. The test estimate includes only 15 cold hospital-days on nine dates and 12 hot hospital-days on seven dates.
+
+\subsection{Peak times on cold mornings and hot afternoons}
+
+We calculated local thresholds for mean temperature forecasts at each hospital from June 2023 to May 2025. Cold mornings had forecasts below the 10th percentile for 08:00 to noon. Hot afternoons had forecasts above the 90th percentile for noon to 18:00. We matched each cold morning or hot afternoon with all moderate mornings or afternoons (10th to 90th percentile). We required the same hospital, year, month and weekday. We averaged matches for each date and excluded public holidays.
+
+We matched 715 of 724 hot afternoons in the earlier period and 373 of 433 in the test period. In the test period, 46.8\% of peaks occurred in the afternoon on days with a high afternoon temperature forecast. On matched dates, the proportion was 23.6\%. The difference was 23.2 percentage points [7.5, 39.5] in the test period and 26.4 points [19.2, 36.6] in the earlier period.
+
+For cold mornings, we matched 684 of 776 in the earlier period and 304 of 308 in the test period. The differences in the proportion of morning peaks were 3.1 points [$-3.4$, 10.0] and 5.2 points [$-6.2$, 20.9], respectively. For both comparisons, we combined trust resampling with 3,998 draws of exponential weights for common 14-day blocks across hospitals.
+
+We required 28 earlier complete days in each period and included dates without a match in the forecast comparison (Supplementary Table~\ref{tab:peaktime}). We excluded one 14-day block at a time. Across all dates, CRPS decreased by 0.092 to 0.112 hours in the earlier period and 0.107 to 0.116 hours in the test. When we excluded one trust at a time, the ranges were 0.095 to 0.117 and 0.097 to 0.124 hours, respectively. Only nine blocks in the earlier period and six in the test period included hot afternoons. The estimated decreases were larger on these afternoons, but the two intervals included zero.
+
+Daily temperature forecasts gave lower mean CRPS than typical temperatures at all 11 hospitals. The decrease was 0.084 hours [0.038, 0.153] in the earlier period and 0.065 hours [0.027, 0.118] in the test period. On the 297 hot test afternoons, the mean probability of an afternoon peak was 42.0\% with the calendar. It increased to 47.9\% with daily temperature forecasts, close to the observed 47.8\%. Across all test dates, the forecast with temperature gave 29.9\%. We observed 24.6\%.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy of peak time forecasts one day ahead at 11 acute hospitals.}
+Earlier forecasts cover 30 June 2024 to 30 May 2025 and test forecasts cover 30 June 2025 to 8 May 2026. For temperature forecast thresholds, we used data from June 2023 to the May before each forecast period. Each record gives one hospital and one date. Scores in hours give hospitals equal weight.
+\newline We used Chronos-3 Large with the calendar as the reference. We subtracted CRPS with the calendar and daily temperature forecasts from the reference CRPS. For paired 95\% intervals, we used 3,999 draws of independent exponential weights for trusts and 14-day blocks.}
+\label{tab:peaktime}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Period & Sample & Records & Dates & Calendar (h) & With temperature forecast (h) & Reduction (h) [95\% interval]\\
+\midrule
+Earlier & All dates & 3,288 & 333 & 1.330 & 1.224 & 0.106 [0.061, 0.176]\\
+& Cold mornings & 556 & 78 & 1.014 & 0.969 & 0.046 [$-0.029$, 0.115]\\
+& Hot afternoons & 225 & 41 & 1.861 & 1.621 & 0.240 [$-0.033$, 0.501]\\
+\addlinespace[2pt]
+Test & All dates & 3,043 & 311 & 1.455 & 1.343 & 0.112 [0.067, 0.169]\\
+& Cold mornings & 326 & 53 & 1.163 & 1.110 & 0.052 [$-0.060$, 0.145]\\
+& Hot afternoons & 297 & 53 & 1.949 & 1.631 & 0.318 [$-0.037$, 0.544]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\clearpage
+\subsection{Upper tail of the forecast distribution}
+
+Across the 77 sites, imports exceeded the forecast 95th percentile in 4.44\% of half hours. The daily peak exceeded the largest of the 48 forecast 95th percentiles on 14.25\% of days [13.64, 14.95]. If forecasts stop at these percentiles, a minimum of 14.25\% of peaks must exceed the upper prediction limit before calibration. This applies to all types of dependence between intervals.
+
+Of the 28 historical error ranks, only the highest gives a probability above 0.95 ($27.5/28$). We kept the ranks fixed and fitted normal and exponential tails through the 90th and 95th percentiles of each half-hourly forecast. The distance between these percentiles is $d$. At the highest rank, the fits add approximately $1.253d$ and $1.485d$, respectively, to the 95th percentile. The normal extension decreased the percentage of peaks above the upper limit from 18.05\% to 10.90\%. It increased the interval width by 25\% (Supplementary Table~\ref{tab:tails}).
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy and interval coverage of daily peak forecasts at 77 sites.}
+Chronos-3 Large uses the public holiday calendar and daily temperature forecasts one day ahead. Calibration adjusts peak level and spread with site intercepts and common slopes. Coverage and width refer to central 80\% intervals. We give mean continuous ranked probability score (CRPS) and width as percentages of mean half-hourly imports in the estimation period. Sites have equal weight.
+\newline The reference is the capped forecast before calibration in the same period. Positive decreases in percentage points show higher accuracy for the comparison forecast. We used 14-day blocks for paired 95\% intervals (3,999 test and 3,993 earlier resamples with all sites).}
+\label{tab:tails}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Upper tail & Calibration & CRPS (\%) & Reduction [95\% interval] & Coverage (\%) & Width (\%)\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{30 June 2025 to 8 May 2026 (21,240 daily site records)}}\\
+Capped & No & 13.334 & --- & 69.9 & 43.6\\
+Normal & No & 13.275 & 0.058 [0.004, 0.113] & 76.7 & 54.5\\
+Exponential & No & 13.333 & 0.001 [$-0.065$, 0.066] & 77.8 & 57.1\\
+Capped & Yes & 13.095 & 0.239 [0.184, 0.299] & 78.0 & 50.5\\
+Normal & Yes & 13.035 & 0.299 [0.221, 0.381] & 79.6 & 53.5\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{1 December 2024 to 30 May 2025 (12,747 daily site records)}}\\
+Capped & No & 15.156 & --- & 70.7 & 48.5\\
+Normal & No & 15.106 & 0.050 [$-0.067$, 0.160] & 76.8 & 59.8\\
+Capped & Yes & 15.245 & $-0.089$ [$-0.284$, 0.074] & 76.9 & 53.7\\
+Normal & Yes & 15.194 & $-0.039$ [$-0.258$, 0.134] & 78.2 & 55.9\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We fitted the two calibration models to 10,816 daily site records from 30 June to 29 November 2024 for the earlier comparison. We updated site scales to that date. Calibration increased coverage over the next six months, but mean CRPS did not decrease. We also used these six months for calibration before the main test.
+
+Threshold-weighted CRPS uses only the integral above a specified import level\textsuperscript{\ref{slit:twcrps}}. We calculated thresholds from daily peaks on complete dates at each site from 1 June 2023 to 30 May 2025. We scored all 21,240 forecasts to include the penalty for false alarms. Above the 95th percentile (1,297 exceedances), the normal extension alone increased CRPS from 1.400\% to 1.456\%.
+
+We compared the normal extension and calibration together with the initial forecast. Above the 90th percentile, CRPS decreased by 0.037 points [0.001, 0.073]. The decreases were 0.019 [$-0.005$, 0.044] above the 95th and 0.007 [$-0.008$, 0.021] above the 99th.
+\clearpage
+\subsection{Alternative periods for the daily peak}
+
+We selected four consecutive hours each day and compared them with a fixed period for each hospital. Supplementary Table~\ref{tab:windowchecks} compares schedules. Typical temperatures for the earlier comparison could include later years. We used them only for a retrospective test of seasonal variation.
+
+For schedules by weekday or month, we used complete records from 7 December 2022 to 31 May before each period. If a month had no records, we used all available months. One schedule used imports on the last four complete dates with the same weekday. Another used the same 28 earlier dates as the error ranks. We excluded the issue date from the two schedules.
+
+\begin{table}[!ht]
+\caption{\textbf{Percentage of observed peaks in four hours selected for the next day.}
+At 11 acute hospitals, we compared 3,288 daily records from 30 June 2024 to 30 May 2025. We also compared 3,043 records from 30 June 2025 to 8 May 2026. For the last column, we used the test percentage for Chronos-3 Large with the calendar and daily temperature forecasts. We subtracted each alternative percentage from this value.
+\newline For paired 95\% intervals, we used 3,999 independent sets of exponential weights for seven trusts and common 14-day blocks. We weighted dates within hospitals before we calculated the weighted mean across hospitals.}
+\label{tab:windowchecks}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Selection of four hours & Earlier (\%) & Test (\%) & \shortstack{Difference (percentage\\points) [95\% interval]}\\
+\midrule
+08:00 to noon at all hospitals & 65.4 & 63.4 & 12.4 [4.9, 19.5]\\
+Fixed for each hospital & 72.8 & 68.8 & 6.9 [1.1, 15.6]\\
+By hospital and day of the week & 74.4 & 68.8 & 7.0 [1.5, 15.0]\\
+By hospital and month & 71.8 & 67.8 & 8.0 [2.2, 15.9]\\
+Last four matching weekdays & 68.9 & 65.9 & 9.9 [6.5, 13.3]\\
+Previous 28 complete forecast dates & 73.4 & 70.4 & 5.3 [1.7, 10.2]\\
+\addlinespace[2pt]
+\multicolumn{4}{@{}l}{\textit{Chronos-3 Large with meter readings and the inputs below}}\\
+Calendar & 74.7 & 72.9 & 2.8 [1.1, 4.7]\\
+Calendar and typical temperatures & 75.5 & 73.7 & 2.0 [0.4, 4.0]\\
+Calendar and daily temperature forecasts & 77.1 & 75.8 & ---\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Chronos-3 Large with daily temperature forecasts included more peaks than the fixed period at seven of 11 hospitals in the test. It did so at nine hospitals in the earlier period. When we excluded each trust in turn, the test improvement was 5.2 to 9.0 percentage points.
+
+On hot afternoons, daily temperature forecasts increased the percentage by 11.1 points [3.3, 21.2] relative to the calendar alone. The increase relative to typical temperatures was 9.5 points [2.2, 20.0]. On cold mornings, the difference from the fixed period was 1.8 points [$-5.4$, 6.3]. Two or more periods had the same maximum forecast probability for 1,943 of the 3,043 test records.
+
+For two hours, the improvement over the fixed period was 8.5 points [1.0, 19.4] in the test and 4.5 points [0.3, 9.4] earlier. For six hours, the differences were 4.5 [$-0.6$, 13.0] and 3.8 [0.5, 9.0], respectively.
+
+When two or more four-hour periods had the maximum probability, we tested the earliest and latest periods. They gave improvements of 7.1 and 6.3 points in the test period, respectively. We used the original imports in all comparisons. Each peak within the selected period has the same value in this calculation, independent of size.
+
+Ten hospitals had peaks above the historical 90th percentile in the test period. The number of these peaks was between one and 64 for each hospital. We changed from equal weights for hospitals to equal weights for records. The estimated improvement changed from $-0.1$ to 10.7 points [$-8.1$, 31.4] in the test and from $-0.8$ to 2.2 points [$-5.0$, 10.5] earlier. The two sets of weights gave intervals that include zero.
+
+\clearpage
+\subsection{Weather forecast ensembles in Fig.~\paperref{fig:sources}a}
+
+The map in Fig.~\paperref{fig:sources}a gives the median of 51 temperature forecasts on the original reduced Gaussian grid. The plots use four points on a separate 0.25$^\circ$ grid. We selected points far apart, each the nearest to four or more sites. The temperature plot uses the grid point that serves the most sites. The grid point for 13 sites in three trusts had a median forecast of 28.9\,$^\circ$C for noon UTC on 1 July 2025. The central 80\% interval was 27.4--31.3\,$^\circ$C.
+
+For the time series, we used the same forecast from the Dynamical archive at three-hour intervals up to 144 hours and six-hour intervals after that. We calculated the magnitude of the 10\,m wind vector for each member. Temperature and wind speed forecasts apply at the times shown. Irradiance and precipitation forecasts give means for the previous interval. We show them at the midpoint of that interval. Straight lines connect consecutive values.
+
+\subsection{Seven-day forecasts at all 103 quantiles of Chronos-3 Large}
+
+We tested Chronos-3 Large with meter readings alone (Figs.~\paperref{fig:benchmark} and~\paperref{fig:errors}). The width of the central 80\% interval increased from 34.75\% of mean site demand on day 1 to 51.41\% on day 7. In the first 24 hours, mean CRPS was 9.06\% on Tuesdays (95\% confidence interval, 8.68--9.48\%). It was 5.28\% on Sundays (5.07--5.50\%) and 11.88\% on 11 bank holidays (10.18--13.63\%).
+
+Of eleven methods, Chronos-3 Large had the lowest mean CRPS at 60 sites on day 1 and 41 on day 7. Chronos-3 Base had the lowest score at the other sites. The median difference between the two lowest scores was 0.04 percentage points on day 1 and 0.08 on day 7. These ranks describe the test sample. We did not test a rule for model selection at a new site.
+
+The value of calendar information was clearest on weekday bank holidays. The holiday flag decreased mean first-day CRPS on bank holidays from 11.88\% to 6.63\%. At other clinical sites, the decrease was from 12.89\% to 5.90\%. For these sites, the score on Sundays with meter readings alone was 4.54\%.
+
+The weekly difference between Chronos-3 Large and the models fitted across sites was largest at acute hospitals (Supplementary Table~\ref{tab:weeklyeffects}). We also compared the two model sizes for high demand. For threshold-weighted CRPS, the difference between Chronos-3 Large and Base was 0.003 percentage points (Large minus Base, 95\% interval $-0.003$ to 0.009).
+
+For Chronos-3 Large, the temperature forecast changed coverage of the central 80\% interval from 83.96\% to 79.42\% for half-hourly demand. At 72 of 77 sites, it decreased the quantile score for the 99th percentile of the daily peak (Supplementary Table~\ref{tab:temperaturechecks}). With the temperature forecast, 0.75--0.89\% of daily maxima exceeded this percentile across the seven lead dates. At acute hospitals, the mean was 0.50\%. On the seventh date, the rate increased from 0.04\% with the calendar to 0.89\% with the temperature forecast. For Chronos-3 Base, the change was from 0.02\% to 0.92\%.
+
+\subsection{Forecast errors by lead time, generation at the site and weekday}
+
+We used the number of combined heat and power (CHP) units that use fossil fuels in the 2023/24 estates return (Fig.~\paperref{fig:benchmark}c). Eleven sites reported units and 46 reported zero units. We kept the 20 sites without these data in a separate group (Supplementary Table~\ref{tab:peakdetails}).
+
+Sites with reported units had the largest increase in interval width. We added the changes in CRPS from day 1 to day 7 for each group. We divided each sum by the sum across all sites. The sites with reported units accounted for 44.6\% of the increase in CRPS (95\% confidence interval, 38.6--51.1\%).
+
+The mean increase in CRPS was 7.45 percentage points larger at sites with units than at sites with zero units (95\% confidence interval, 5.91--9.44). The difference was between 6.54 and 8.22 when we excluded one trust at a time. To check the effect of target dates, we paired forecasts six days apart for the same site and target half hour. We assigned each pair to the 14-day block of the later issue.
+
+We had 999,458 paired targets with known CHP status. With meter readings alone, the difference between mean increases was 7.27 percentage points (95\% confidence interval, 5.83--8.97). With the calendar and temperature forecast, it was 7.22 (5.76--8.90). Eight of the 11 sites with units are acute hospitals. Thus, we cannot fully separate service type from generation.
+
+We measured earlier variation from complete ordinary weekday totals up to 30 January 2025 (Supplementary Fig.~\ref{fig:leads}b). We divided their standard deviation by their mean. The rank correlation of this measure with the increase in CRPS was 0.60.
+
+We compared errors for half hours and daily maxima at acute hospitals from the first to the sixth complete calendar day after issue. Upper-weighted CRPS increased by a factor of 1.69 for individual half hours (95\% confidence interval, 1.54--1.87). For the maximum, the factor was 1.29 (1.19--1.43). On the first complete day, the score was higher for the maximum (7.61\% against 3.87\%). The absolute increases were 2.24 percentage points for the maximum and 2.67 for half hours. The difference was 0.43 points (half hours minus maximum, 95\% confidence interval $-0.15$ to 0.95).
+
+The two scores used the same complete calendar dates after issue. The first date started 7.5 hours after issue. The sixth was the last complete date within the 336 half hours. The first and sixth dates gave 2,743,949 half-hourly forecasts and 53,457 forecasts of the maximum. The maximum required an original reading in all 48 half hours.
+
+At acute hospitals, we divided the increase factor for half hours by the factor for the peak. The ratio was 1.31 (95\% confidence interval 1.22--1.40) for Chronos-3 Large and 1.31 (1.22--1.42) for Chronos-3 Base. When we excluded one trust at a time, the ratio for Chronos-3 Large was between 1.25 and 1.35. With unweighted CRPS, it was 1.21 (1.14--1.30).
+
+For Fig.~\paperref{fig:errors}b,c, we scored 186,316 forecasts of the maximum over seven dates. Chronos-3 predicts the maximum for a complete date. Thus, the seventh date ends 7.5 hours after the last half hour in the other comparisons. Peak CRPS increased by 2.0 percentage points at other inpatient sites and 2.5 at other clinical sites.
+
+The rank correlation between earlier variation in peak size and peak CRPS was 0.77 for Chronos-3 Large. It was 0.67 without acute hospitals and between 0.74 and 0.82 when we excluded each trust in turn. For Chronos-3 Base, it was 0.77.
+
+For Chronos-3 Large, the ratio of peak to daily mean demand had a rank correlation of 0.67 with peak CRPS. We then divided CRPS by each site's mean weekday peak. The correlation was 0.82 with earlier variation and 0.48 with the ratio of peak to daily mean. Mean ratios of peak to daily mean demand were 1.60 at acute hospitals, 1.64 at other inpatient sites and 1.71 at other clinical sites.
+
+We fitted linear regressions to the ranks of the 77 peak scores. Earlier variation explained 59\% of the variance, reported CHP status 12\% and service group 2\%. The model with service group, CHP status and a separate term for acute hospitals with reported units explained 23\%.
+
+
+At each site, we calculated the percentage of readings above the forecast 99th percentile with meter readings alone. We then averaged these percentages across sites. The percentage decreased with lead time for Chronos-3 Large (Fig.~\paperref{fig:errors}d). For Chronos-2, it stayed near the target (1.12\% on day 1 and 1.10\% on day 7). For LightGBM, it increased from 3.09\% to 3.89\% (day 7 interval, 3.19--4.73\%).
+
+\begin{figure}[!ht]
+\panelrow{\panel{a}{errors_lead}\hfill\panel{b}{errors_variation}}
+\caption{\textbf{Errors in the upper quantiles and earlier variation in demand.}
+The two panels show Chronos-3 Large with meter readings alone. We divided the continuous ranked probability score (CRPS) by each site's mean demand in the estimation period.
+\newline\textbf{a}, Mean upper-weighted CRPS by day after issue and service group. This score gives most weight to errors in the upper quantiles. We moved points horizontally for clarity. Bars give pointwise 95\% confidence intervals from 3,999 draws of weights for 14-day blocks of issue dates.
+\newline\textbf{b}, Increase in each site's mean CRPS from day 1 to day 7 in percentage points. The horizontal axis gives the standard deviation of earlier weekday totals as a percentage of their mean. Rings show the 11 sites with reported combined heat and power (CHP) units in 2023/24. Open symbols show the 20 sites without these data. The two axes have logarithmic scales.}
+\label{fig:leads}
+\end{figure}
+
+\subsection{Seasonal differences in realised weather profiles}
+
+The cold, reference and hot groups had mean realised temperatures near 1, 11 and 21\,$^\circ$C, respectively. Mean demand across sites was 122\% of the weekday mean on cold days and 98\% near the local mean temperature. On hot days, mean demand at acute hospitals was 111\% of the weekday mean.
+
+The annual curves in Fig.~\paperref{fig:realised}a--d include differences in weather and seasonal changes in demand. For Fig.~\paperref{fig:realised}e, we fitted a regression of daily mean demand at each site. We used indicators for realised temperature groups and each month of each year. This comparison allows for the usual demand in that month and year.
+
+For each other realised weather variable, we used indicators for its groups. We included a piecewise linear function of realised daily mean temperature with knots at 5, 10, 15 and 20\,$^\circ$C. We averaged coefficients across sites. For the 95\% intervals, we used 1,999 draws of common weights on 14-day blocks.
+
+We compared demand on cold and hot days with demand on days near the local mean realised temperature. Adjustment for calendar month decreased the difference on cold days (Supplementary Table~\ref{tab:weatherdetails}). At acute hospitals, the difference on hot days persisted after adjustment. Before adjustment, differences at the 11 acute hospitals were between $-31.2$ and 80.0 points, with a median of 8.5.
+
+Adjustment for month and realised temperature removed most of the difference on days with low realised irradiance. The adjusted differences for high realised precipitation and high realised wind speed were smaller. These associations cannot separate the effects of individual variables.
+
+Only 31 site-days were about three standard deviations above the mean realised temperature. To check spatial resolution, we did the comparisons again with the 5.5\,km CERRA reanalysis\textsuperscript{\ref{slit:cerra}}. We averaged correlations between the two sources of realised daily values across sites. They were 0.996 for temperature, 0.967 for wind speed, 0.958 for irradiance and 0.898 for precipitation.
+
+Across the 77 sites, mean demand differed by less than two percentage points between sources in all groups except the calmest days. On these days, it was 102.6\% with CERRA and 99.6\% with ERA5. Within the same month, CERRA gave a difference of 13.3 points on the coldest days. At acute hospitals, the difference on the hottest days was 16.1 points. These estimates were close to the ERA5 estimates in Supplementary Table~\ref{tab:weatherdetails}.
+
+\begin{figure}[p]
+\panelrow{\includegraphics{figures/weather_profiles_groups.pdf}}
+\caption{\textbf{Weekday demand by clinical service in similar realised weather.}
+Each column shows one clinical group. Each row shows how the pattern across all sites (Fig.~\paperref{fig:realised}) differs between services. The afternoon increase on hot days is clearest at acute hospitals. The lower plots show 08:30--16:30 on separate vertical scales.
+\newline We give mean half-hourly demand relative to each site's ordinary weekday mean from 1 June 2023 to 8 May 2026. Colours show differences from the local mean of each realised weather variable as in Fig.~\paperref{fig:realised}a--d. Each curve requires three or more days at 80\% or more of the sites in the panel. These profiles include seasonal variation. Contains modified Copernicus Climate Change Service information (ERA5).}
+\label{fig:weatherprofiles}
+\end{figure}
+
+\subsection{Electricity use and forecasts in different parts of England}
+
+In 2024/25, the 269 London sites used 22\% more electricity per unit area than other sites before adjustment (95\% interval across trusts, 5--44\%). The difference persisted after adjustment and in the next year (Supplementary Table~\ref{tab:placedetails}). We had 113 rural sites in the first year and 119 in the second. Annual returns cannot show when sites used electricity. Services or equipment without entries in the returns can also explain some differences.
+
+On day 1, forecasts from meter readings alone had a mean CRPS of 7.75\% in the north and 7.88\% in the south. On day 7, the scores were 11.82\% and 10.12\%. With the same proportions of services in the two groups, the difference on day 7 was 0.20 percentage points ($-1.66$ to 2.10). Over the full week, scores were 10.41\% in the north, 10.20\% in the middle and 9.37\% in the south.
+
+\begin{figure}[!ht]
+\panelrow{\panel{a}{geography_seasons}\hfill\panel{b}{geography_distance}}
+\caption{\textbf{Realised temperature and demand by month and distance between sites.}
+\newline\textbf{a}, Summers were cooler in the north. Weekday demand had a similar seasonal pattern in all three latitude groups in Fig.~\paperref{fig:geography}a. The 75 sites had a minimum of ten complete ordinary weekdays per calendar month across the two years. Each site's ordinary weekday mean is 100.
+\newline\textbf{b}, Correlations decreased more with distance for realised temperature than for electricity. We adjusted for weekday and month within year. Solid symbols for demand include an adjustment for local realised weather. Pairs have the same clinical service and different trusts (134, 154, 128, 211 and 365 pairs).
+\newline Bars give 95\% intervals from 3,999 sets of weights for trusts. Data cover June 2023 to May 2025. Contains modified Copernicus Climate Change Service information (ERA5).}
+\label{fig:seasondistance}
+\end{figure}
+
+Near 0\,$^\circ$C, weekday demand was 118\% of the site mean in the north and 120\% in the south. The middle group used 133\%. Near 21\,$^\circ$C, the proportions were 100\% in the north and 95\% in the south (Fig.~\paperref{fig:geography}d).
+
+\subsection{Transformer settings}
+
+\begin{table}[!ht]
+\caption{\textbf{Validation scores for transformer settings.}
+We tested TimeXer with meter readings alone. We give mean weekly continuous ranked probability score (CRPS) as a percentage of mean demand in the estimation period. We used daily forecasts at 16:30 with the first 24 hours between 1 February and 30 March 2025. Each entry gives the best validation score for one network. Bold type shows the setting for the test. Sites have equal weight.}
+\label{tab:transformer}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+\shortstack{Look-back\\(weeks)} & Width & \shortstack{Rate $1\times10^{-4}$\\dropout 0.1} & \shortstack{Rate $1\times10^{-4}$\\dropout 0.3} & \shortstack{Rate $5\times10^{-4}$\\dropout 0.1} & \shortstack{Rate $5\times10^{-4}$\\dropout 0.3}\\
+\midrule
+2 & 128 & 15.47 & 16.17 & 15.35 & 15.60\\
+2 & 256 & 15.99 & 15.80 & 15.63 & 15.91\\
+4 & 128 & 15.50 & 15.87 & \textbf{15.17} & 15.61\\
+4 & 256 & 15.59 & 16.07 & 15.32 & 15.94\\
+8 & 128 & 15.64 & 15.94 & 15.23 & 15.76\\
+8 & 256 & 15.37 & 15.49 & 15.61 & 16.00\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{Other inputs for seven-day forecasts}
+
+\begin{table}[!ht]
+\caption{\textbf{Other inputs for models with meter readings, the calendar and local temperature forecasts.}
+Weekly CRPS is a percentage of mean demand at each site during estimation. The first two groups cover the 77 sites in Table~\paperref{tab:localweather}. All five models in the first group used the ensemble mean irradiance forecast. LightGBM also used its spread and a solar index. The other tests excluded irradiance. We tested visits at 31 sites in November and December 2024.
+\newline We calculated changes before rounding. Negative values indicate higher accuracy. Paired 95\% intervals use 3,999 draws of common weights on 14-day blocks of issue dates. The visit test had only five blocks, too few for intervals.}
+\label{tab:moreinputs}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model or input & Baseline (\%) & With input (\%) & Change & 95\% CI & Sites improved\\
+\midrule
+\multicolumn{6}{l}{\emph{Models with the irradiance forecast}}\\
+% Scores 5d begin
+LightGBM & 12.50 & 12.48 & $-0.02$ & $[-0.04, -0.01]$ & 51 of 77\\
+TimeXer & 11.49 & 11.39 & $-0.10$ & $[-0.15, -0.04]$ & 66 of 77\\
+Chronos-2 & 10.58 & 10.39 & $-0.19$ & $[-0.24, -0.15]$ & 49 of 77\\
+Chronos-3 Base & 9.21 & 9.10 & $-0.10$ & $[-0.12, -0.08]$ & 49 of 77\\
+Chronos-3 Large & 9.17 & 9.08 & $-0.10$ & $[-0.12, -0.07]$ & 40 of 77\\
+% Scores 5d end
+\midrule
+\multicolumn{6}{l}{\emph{LightGBM with air quality, pollen or bed data}}\\
+% Scores 6d begin
+Air pollutants & 12.502 & 12.542 & $+0.040$ & $[0.024, 0.061]$ & 14 of 77\\
+Grass and birch pollen & 12.502 & 12.489 & $-0.013$ & $[-0.024, -0.002]$ & 40 of 77\\
+Trust bed returns & 12.502 & 12.524 & $+0.022$ & $[0.012, 0.032]$ & 20 of 77\\
+All three together & 12.502 & 12.570 & $+0.068$ & $[0.048, 0.091]$ & 13 of 77\\
+\midrule
+Earlier visits (LightGBM) & 11.711 & 11.685 & $-0.026$ & --- & 16 of 31\\
+Earlier visits (Chronos-3 Large) & 8.719 & 8.778 & $+0.059$ & --- & 12 of 31\\
+% Scores 6d end
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Visits, weather and electricity use on comparable days}
+
+Of 7,691 complete site-days, 7,666 had a match by site, month and weekday. We subtracted each group's mean from each series. The mean site Pearson correlation fell from 0.284 [0.219, 0.344] to $-0.020$ [$-0.055$, 0.025]. We sampled 12 months with replacement 3,999 times, using the same months at all sites.
+
+At each site, we regressed both series on centred realised weather variables from ERA5. We repeated the fit in each draw. Inputs included mean daily temperature, its square and the excess above 18\,$^\circ$C. We added daily irradiance, wind speed, relative humidity, snowfall and the logarithm of one plus rainfall in millimetres. The mean residual correlation was $-0.028$ [$-0.060$, 0.014].
+
+In 1,873 groups, visit counts varied. We compared the busiest and quietest days, averaging ties and then groups at each site. The median difference was 46.6 percentage points of mean daily visits and $-0.02$ points of mean demand (interquartile range $-1.33$ to 1.58). Across 48 intervals, median differences ranged from $-2.04$ to 0.80 points of mean half-hourly demand.
+
+From November to December, the median increase in weekday visits was 75\% at the 23 sites. Demand changed little. The increase was 81\% in 500 other NHS areas with complete records from the same supplier. After division by the daily total for those areas, the median change at our sites was $-1\%$.
+
+For Fig.~\paperref{fig:additions}b, we compared demand at the 77 sites from 1 June 2023 to 8 May 2026 with visits in 470 NHS areas in 2024. These areas had a count on all 366 days and a median of 50 or more visits per day. We excluded bank holidays and 24--31 December. We used realised weather at the nearest ERA5 grid point. From the logarithm of each daily total, we subtracted the mean for the same place, year, month and weekday. We then used least squares to estimate the difference for each interval of realised daily mean temperature or for each condition. The confidence intervals allow for weather that many places share on one date and for dependence over 14 days.
+
+We also estimated the change for each degree of realised daily mean temperature. Demand increased by 1.4\% [1.3, 1.5] for each degree below 12\,$^\circ$C and by 2.3\% [2.1, 2.6] for each degree above 18\,$^\circ$C. In 2024 alone, the increases were 1.3\% [1.1, 1.5] and 2.2\% [1.7, 2.7]. For visits, the changes were 0.2\% [$-0.6$, 1.1] and 0.2\% [$-2.2$, 2.6].
+
+With 1\,mm or more of snow in water equivalent, demand increased by 5.5\% [2.3, 8.8] on 36 dates and visits by 4.4\% [$-0.7$, 9.7] on 14 dates. With 10\,mm or more of rain, the differences were 0.5\% [$-0.5$, 1.6] and 1.9\% [$-1.8$, 5.9]. With a daily mean wind speed of 8\,m\,s$^{-1}$ or more, they were 0.1\% [$-1.5$, 1.8] and 4.8\% [$-0.3$, 10.0]. At the same realised temperature, demand was 1.5\% [0.1, 2.9] higher with snow, 1.9\% [1.1, 2.6] with rain and 2.7\% [1.2, 4.2] with strong wind. For visits, only the interval for strong wind excluded zero (5.3\% [0.2, 10.8]).
+
+To compare places on the same date, we also subtracted the mean of each date. For each degree below 12\,$^\circ$C, visits increased by 0.2\% [$-0.03$, 0.46] and demand by 1.1\% [0.8, 1.3]. For each degree above 18\,$^\circ$C, both intervals included zero (0.1\% [$-0.2$, 0.5] for visits and 0.0\% [$-0.6$, 0.5] for demand). On hot dates, this comparison uses only the differences in temperature between places.
+
+For Fig.~\paperref{fig:additions}c, we matched the 2024/25 estates return to the NHS areas by location. We kept 234 areas in 126 trusts in which every site reported electricity use and floor area. Electricity use includes output from CHP and excludes exports. We used mean visits on ordinary weekdays from January to November 2024. We regressed the logarithm of electricity use on the logarithm of visits. We then added the type of the largest site, the logarithm of floor area and its square, and CHP. Twice as many visits corresponded to 99\% [92, 107] more electricity without these controls and 8.0\% [2.5, 13.8] with them. With the 2025/26 return and 230 areas, the values were 99\% [91, 106] and 6.1\% [1.0, 11.7]. For the 165 areas with only one site in 2024/25, the value with controls was 7.9\% [2.0, 14.2]. For the figure, we divided the areas into eight groups by visits. We calculated intervals from 1,999 sets of exponential weights for trusts.
+
+We subtracted the water equivalent of snowfall from total realised precipitation in ERA5 to estimate realised rainfall. We tested for more visits on or after days with 10\,mm or more of rain or 1\,mm of snow in water equivalent. We fitted the two indicators together for the day before each event, the event day and the next three days. We gave sites equal weight and used the calendar and weather adjustments above except for rain and snow. We clustered standard errors by common 14-day periods across sites.
+
+On days with 10\,mm or more of rain, the estimated change was 0.47 points of mean daily visits [95\% interval, $-3.81$ to 4.75]. Intervals on each of the next three days also included zero. When we added visits to the demand regression, the estimate for the same day changed from 0.86 to 0.94 points.
+
+Snowfall reached the threshold on 84 site-days across only nine dates. Two days later, the estimated change in visits was 3.2 points. It decreased to $-6.4$ when we excluded November. These data do not show a clear increase in visits after snowfall. We had no measurements of road ice.
+
+\clearpage
+\subsection{Sites with lower CRPS after we added earlier visit counts}
+
+\begin{table}[!ht]
+\caption{\textbf{Changes in weekly CRPS with earlier visit counts.}
+Changes are scores with visits minus scores without visits, in percentage points of mean demand during estimation. Negative changes indicate higher accuracy. The last three columns count sites by target month. The other inpatient group includes mental health sites. The 61 issue dates covered only five 14-day blocks, too few for reliable intervals.}
+\label{tab:visitgroups}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Full test}&\multicolumn{3}{c}{Sites with scores in both months}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Site type & Change & Improved & November & December & Both\\
+\midrule
+% Visits table start
+\multicolumn{6}{@{}l}{\emph{LightGBM}}\\
+All sites & $-0.026$ & 16 of 31 & 20 of 30 & 9 of 30 & 4 of 30\\
+Acute hospitals & $-0.092$ & 8 of 12 & 5 of 11 & 5 of 11 & 1 of 11\\
+Other inpatient sites & $+0.026$ & 5 of 10 & 8 of 10 & 3 of 10 & 2 of 10\\
+Other clinical sites & $+0.004$ & 3 of 9 & 7 of 9 & 1 of 9 & 1 of 9\\
+Mental health sites & $-0.019$ & 4 of 6 & 5 of 6 & 2 of 6 & 1 of 6\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{Chronos-3 Large}}\\
+All sites & $+0.059$ & 12 of 31 & 9 of 30 & 10 of 30 & 2 of 30\\
+Acute hospitals & $+0.064$ & 5 of 12 & 4 of 11 & 3 of 11 & 1 of 11\\
+Other inpatient sites & $+0.091$ & 3 of 10 & 2 of 10 & 4 of 10 & 1 of 10\\
+Other clinical sites & $+0.016$ & 4 of 9 & 3 of 9 & 3 of 9 & 0 of 9\\
+Mental health sites & $+0.066$ & 3 of 6 & 2 of 6 & 3 of 6 & 1 of 6\\
+% Visits table end
+\bottomrule
+\end{tabular*}
+\end{table}
+
+If each month gave an independent random sample of sites with lower scores, we would expect $20\times9/30=6$ sites to improve in both with LightGBM. For Chronos-3 Large we would expect $9\times10/30=3$. We observed four and two, respectively.
+
+With visits, weekly LightGBM CRPS decreased by 1\% or more at six sites and increased by 1\% or more at five. Only one site had a decrease of 1\% or more in each month. At that site, counts one week older gave a larger improvement over the full test. The largest relative improvement across sites decreased from 9.0\% to 2.5\% without 24--31 December. For Chronos-3 Large, the largest improvement was 0.8\%.
+
+\begin{table}[!ht]
+\caption{\textbf{Changes in CRPS with visits for different weather forecasts.}
+We used the local ECMWF control forecast at issue for the six complete days of each seven-day forecast. Subzero forecasts were below 0\,$^\circ$C at 00:00, 06:00, noon or 18:00. We added four six-hour precipitation forecasts per day. Groups can overlap. Sites, units and signs are as in Supplementary Table~\ref{tab:visitgroups}. We tested counts one week older for the same subzero temperature forecasts.}
+\label{tab:visitweather}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Temperature forecast}&\multicolumn{2}{c}{Precipitation forecast}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Site type & Subzero & Subzero, delayed & Other days & $\geq$10\,mm & $<$10\,mm\\
+\midrule
+% Weather table start
+\multicolumn{6}{@{}l}{\emph{LightGBM}}\\
+All sites & $-0.150$ & $-0.059$ & $-0.014$ & $-0.024$ & $-0.022$\\
+Acute hospitals & $-0.076$ & $+0.031$ & $-0.094$ & $-0.045$ & $-0.090$\\
+Other inpatient sites & $-0.177$ & $-0.140$ & $+0.048$ & $+0.077$ & $+0.030$\\
+Other clinical sites & $-0.218$ & $-0.089$ & $+0.023$ & $-0.111$ & $+0.012$\\
+Mental health sites & $-0.229$ & $-0.158$ & $+0.003$ & $+0.102$ & $-0.021$\\
+\multicolumn{6}{@{}l}{\emph{Chronos-3 Large}}\\
+All sites & $+0.114$ & $+0.089$ & $+0.051$ & $+0.064$ & $+0.057$\\
+Acute hospitals & $+0.138$ & $+0.143$ & $+0.055$ & $+0.064$ & $+0.063$\\
+Other inpatient sites & $+0.184$ & $+0.086$ & $+0.078$ & $+0.122$ & $+0.086$\\
+Other clinical sites & $+0.004$ & $+0.019$ & $+0.017$ & $-0.003$ & $+0.016$\\
+Mental health sites & $-0.202$ & $-0.179$ & $+0.089$ & $+0.012$ & $+0.070$\\
+% Weather table end
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Subzero forecasts covered 19 dates. With visits, LightGBM improved at 23 of 31 sites overall, 23 of 31 in November and 9 of 29 in December. At mental health sites in three trusts, it improved at six of six in November and one of five in December.
+
+These sites contributed 5,792 forecasts for eight dates in November and 672 for five dates in December. In December, mean CRPS rose by 0.133 percentage points for LightGBM and fell by 0.044 points for Chronos-3 Large. The small groups and many comparisons limit generalisation.
+
+Realised daily minimum temperature in ERA5 was below freezing on eight test dates. Of 124 such site-days, 122 were in November. LightGBM CRPS changed by $-0.151$ points with the last available counts and $-0.116$ with counts one week older. Without 18--21 November, 28 sites had realised temperatures below freezing. The improvement with the last available counts decreased to 0.036 points.
+
+\clearpage
+\subsection{Forecast scores by model, clinical service and lead time}
+\begin{table}[!ht]
+\caption{\textbf{Differences in scores for half-hourly demand and daily peaks.}
+We subtracted the score for the second forecast from the score for the first. Positive values show higher accuracy for the second forecast. Scores are percentages of each site's mean demand in the estimation period. We give differences in percentage points with paired 95\% confidence intervals for 14-day blocks of issue dates.
+\newline The first two groups use meter readings alone. In the last two groups, we added one input at a time to Chronos-3 Large. CRPS is the continuous ranked probability score. The threshold for weighted CRPS is the historical 95th percentile at each site.}
+\label{tab:weeklyeffects}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Sites or dates & Score and period & Decrease & 95\% interval\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{TimeXer compared with Chronos-3 Large}}\\
+All sites & Weekly CRPS & 1.64 & [1.47, 1.87]\\
+Acute hospitals & Weekly CRPS & 2.78 & [2.32, 3.25]\\
+Other inpatient sites & Weekly CRPS & 1.40 & [1.29, 1.54]\\
+Other clinical sites & Weekly CRPS & 1.49 & [1.29, 1.77]\\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\emph{LightGBM compared with Chronos-3 Large}}\\
+All sites & Weekly CRPS & 2.88 & [2.64, 3.22]\\
+Acute hospitals & Weekly CRPS & 5.09 & [4.43, 5.82]\\
+Other inpatient sites & Weekly CRPS & 2.34 & [2.17, 2.53]\\
+Other clinical sites & Weekly CRPS & 2.62 & [2.31, 3.10]\\
+All sites & Weekly threshold-weighted CRPS & 0.29 & [0.20, 0.43]\\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\emph{Meter readings alone compared with meter readings and the holiday flag}}\\
+Weekday bank holidays & First-day CRPS & 5.25 & [3.32, 7.31]\\
+Ordinary weekdays & First-day CRPS & 0.05 & [0.03, 0.08]\\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\emph{Meter readings and the calendar compared with the same inputs and the local temperature forecast}}\\
+All sites & First-day CRPS & 0.45 & [0.39, 0.51]\\
+All sites & Seventh-day CRPS & 0.47 & [0.30, 0.73]\\
+All sites & Daily peak CRPS, all seven dates & 1.02 & [0.74, 1.39]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy and calibration of Chronos-3 Large forecasts from meter readings alone.}
+CHP is combined heat and power. Days start at 16:30 for half-hourly demand and at midnight for daily peaks. We give mean continuous ranked probability scores (CRPS) and interval widths as percentages of mean half-hourly demand in the estimation period.
+\newline Exceedance is the percentage of observations above the forecast 99th percentile. The final group gives more weight to errors at the upper quantiles. Brackets give 95\% confidence intervals for 14-day blocks of issue dates.}
+\label{tab:peakdetails}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Measure & First day or date & Seventh day or date\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Half-hourly demand}}\\
+CRPS, all sites & 8.01 [7.75, 8.28] & 10.98 [10.48, 11.64]\\
+Upper-weighted CRPS, acute hospitals & 3.27 & 6.65\\
+CRPS, reported CHP units & 11.09 & 20.37\\
+CRPS, zero CHP units & 6.80 & 8.63\\
+CRPS, unknown CHP status & 9.09 & 11.22\\
+Central 80\% interval width, reported CHP units & 45.34 & 93.70\\
+Central 80\% interval width, zero CHP units & 30.25 & 40.96\\
+\addlinespace[3pt]
+\multicolumn{3}{@{}l}{\emph{Daily maximum}}\\
+CRPS, all sites & 13.95 [13.28, 14.72] & 16.97 [16.08, 18.17]\\
+CRPS, acute hospitals with CHP units & 28.25 & 38.03\\
+CRPS, acute hospitals with zero CHP units & 2.56 & 3.21\\
+\addlinespace[3pt]
+\multicolumn{3}{@{}l}{\emph{Exceedance of the forecast 99th percentile, all sites}}\\
+Half-hourly demand & 0.61 [0.56, 0.67] & 0.04 [0.02, 0.06]\\
+Daily maximum & 0.55 [0.46, 0.66] & 0.07 [0.04, 0.11]\\
+\midrule
+Upper-weighted CRPS, half-hourly demand & Day 7 divided by day 1 & 95\% interval\\
+\midrule
+Acute hospitals & 2.03 & [1.84, 2.28]\\
+Other inpatient sites & 1.26 & [1.22, 1.31]\\
+Other clinical sites & 1.30 & [1.25, 1.38]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{Temperature inputs, realised weather and location}
+\begin{table}[!ht]
+\caption{\textbf{Temperature inputs and forecast accuracy in two tests.}
+The first group uses the forecasts from Chronos-3 Large at 103 quantiles. The second group uses the 13 common quantiles for the next calendar day. We give continuous ranked probability score (CRPS) and quantile score as percentages of historical mean half-hourly demand. Coverage refers to the central 80\% interval. The seasonal check uses typical temperature in place of the temperature forecast.}
+\label{tab:temperaturechecks}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Seven-day test & Meter readings & With calendar & With calendar and\\
+ & alone & & temperature forecast\\
+\midrule
+CRPS for the daily peak, all seven dates & 15.97 & 15.27 & 14.24\\
+Peak quantile score at the 99th percentile, seventh date & 3.21 & 3.64 & 2.35\\
+\midrule
+Next-day test with typical temperature & Half-hourly imports & Site peak & Coincident trust peak\\
+\midrule
+Chronos-3 Large, CRPS & 8.45 & 14.10 & 12.04\\
+LightGBM with refits, CRPS & 9.62 & 16.08 & 13.22\\
+Chronos-3 Large, coverage (\%) & 82.2 & 70.9 & 74.2\\
+LightGBM with refits, coverage (\%) & 78.0 & 68.9 & 71.2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\caption{\textbf{Differences in weekday demand by realised weather in ERA5.}
+The reference for each row is demand on days near the local mean of that variable. We give differences in percentage points of each site's ordinary weekday mean. We compared days in the same month and year for the adjusted estimates. For variables other than temperature, we also adjusted for realised temperature.
+\newline Cold and hot days are about two standard deviations below and above the local mean realised temperature. Low irradiance is about one standard deviation below its mean. High wind speed is about two standard deviations above its mean. The precipitation row uses the highest group in Fig.~\paperref{fig:realised}. Brackets give 95\% intervals from 1,999 draws of weights on 14-day blocks.
+\newline A dash indicates a value that we do not report. We averaged the means and standard deviations (s.d.) of daily values across sites.}
+\label{tab:weatherdetails}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Realised conditions & Sites & Before adjustment & After adjustment\\
+\midrule
+Cold days & All & 24.0 [21.7, 26.7] & 13.6 [11.9, 15.5]\\
+Hot days & Acute hospitals & 14.8 [7.2, 24.5] & 16.5 [9.8, 23.0]\\
+Low irradiance & All & 14.3 [11.3, 17.4] & 3.9 [2.8, 5.3]\\
+High precipitation & All & --- & 1.8 [0.7, 2.9]\\
+High wind speed & All & --- & 1.5 [0.5, 2.5]\\
+\midrule
+ERA5 variable & Unit & Mean across sites & Mean site s.d.\\
+\midrule
+Realised temperature & $^\circ$C & 11.2 & 5.2\\
+Realised irradiance & W\,m$^{-2}$ & 119 & 88\\
+Realised precipitation & mm & 2.4 & 4.1\\
+Realised wind speed & m\,s$^{-1}$ & 4.3 & 1.7\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\caption{\textbf{Annual electricity use across England and weekday demand at metered sites.}
+The first group gives the percentage difference in annual use per square metre relative to the second location in each pair. We adjusted for type of site, floor area, age, combined heat and power and realised temperature. The last two pairs exclude London.
+\newline The second group compares the northern and southern thirds of the metered sample. Positive values in this group show higher power or a higher score in the north. CRPS is the continuous ranked probability score for Chronos-3 Large with meter readings alone. We give score differences in percentage points of mean site demand. Brackets give 95\% intervals from 3,999 sets of weights for trusts.}
+\label{tab:placedetails}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Annual use per square metre & 2024/25 & 2025/26\\
+\midrule
+London relative to the rest of England & 25 [11, 41] & 24 [13, 36]\\
+North relative to south & 1 [$-12$, 15] & 5 [$-12$, 26]\\
+Rural relative to urban & $-3$ [$-12$, 8] & $-3$ [$-12$, 6]\\
+\midrule
+North minus south & Before adjustment & After adjustment\\
+\midrule
+Weekday power (kW), services and weather & 111 [$-27$, 383] & 10 [$-80$, 118]\\
+Weekly CRPS (points), services & 1.05 [$-0.96$, 4.72] & $-0.01$ [$-1.68$, 1.76]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+
+\subsection{Number of quantiles in peak forecasts for calendar days}
+
+For the separate test from 1 June 2025, we kept all 103 Chronos-3 Large quantiles for 1,199,016 observations. Each had a forecast one day ahead with the holiday calendar and the temperature forecast.
+
+We predicted the maximum in two ways. First, the model estimated its distribution directly for the 48 intervals of the target date. Second, we used the full marginal quantile functions to make 28 profiles from earlier error ranks. We kept the original estimate of dependence. We sorted the maxima and interpolated between midpoint probabilities to get the peak distribution at the same 103 levels.
+
+The 28 profiles cover midpoint probabilities from 0.018 to 0.982. Calculation of the quantile function at 103 levels adds no new profiles. With 560 draws, coverage increased to 84.3\% and CRPS increased to 14.16\% of mean half-hourly demand.
+
+We had 21,240 complete site-days with sufficient history. For the direct maximum forecast, mean absolute error was 17.26\% of mean half-hourly demand. Mean width of the 80\% interval was 56.59\%. The reconstructed maximum gave 18.28\% and 59.45\%, respectively.
+
+We did the reconstruction again with the same model output at only 13 marginal levels. Coverage was 69.9\% with these levels and 78.5\% with all levels. The calibration tests use the 13 levels in the archive.
+
+For 1,924 trust-days, we matched the same 28 earlier dates across sites. We added site profiles in each half hour and calculated the daily maximum of the sum. We kept model output fixed. With all 103 quantiles in place of 13, coverage increased from 73.4\% to 79.2\%. Mean interval width increased from 39.77\% to 54.88\% of mean total demand. The paired change in CRPS was $-0.03$ percentage points (95\% interval, $-0.27$ to 0.20).
+
+The original 13-quantile forecasts in Supplementary Fig.~\ref{fig:trusts}c gave 73.3\% coverage. Separate model runs explain the small difference from 73.4\%.
+
+Contains modified Copernicus Climate Change Service information (ERA5 and CERRA) and Copernicus Atmosphere Monitoring Service information (2024--2026). Neither the European Commission nor ECMWF is responsible for use of this information.
+
+\section{Supplementary references}
+{\footnotesize
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\item\label{slit:weather}Ludwig, N., Arora, S. \& Taylor, J. W. \href{https://doi.org/10.1080/01605682.2022.2115411}{Probabilistic load forecasting using post-processed weather ensemble predictions}. \emph{J. Oper. Res. Soc.} \textbf{74}, 1008--1020 (2023).
+\item\label{slit:chronos}Amazon. \href{https://huggingface.co/amazon/chronos-3-large}{Chronos-3 Large}. Model card, Hugging Face (2026).
+\item\label{slit:gp}Rasmussen, C. E. \& Williams, C. K. I. \href{https://gaussianprocess.org/gpml/chapters/RW4.pdf}{\emph{Gaussian Processes for Machine Learning}} (MIT Press, 2006).
+\item\label{slit:missing}Manski, C. F. \href{https://doi.org/10.1016/j.ijar.2004.10.006}{Partial identification with missing data: concepts and findings}. \emph{Int. J. Approx. Reason.} \textbf{39}, 151--165 (2005).
+\item\label{slit:shap}Lundberg, S. M. et al. \href{https://doi.org/10.1038/s42256-019-0138-9}{From local explanations to global understanding with explainable AI for trees}. \emph{Nat. Mach. Intell.} \textbf{2}, 56--67 (2020).
+\item\label{slit:gilbert}Gilbert, C., Browell, J. \& Stephen, B. \href{https://doi.org/10.1016/j.segan.2023.100998}{Probabilistic load forecasting for the low voltage network: Forecast fusion and daily peaks}. \emph{Sustain. Energy Grids Netw.} \textbf{34}, 100998 (2023).
+\item\label{slit:amara}Amara-Ouali, Y., Fasiolo, M., Goude, Y. \& Yan, H. \href{https://doi.org/10.1016/j.ijforecast.2022.06.001}{Daily peak electrical load forecasting with a multi-resolution approach}. \emph{Int. J. Forecast.} \textbf{39}, 1272--1286 (2023).
+\item\label{slit:twcrps}Gneiting, T. \& Ranjan, R. \href{https://doi.org/10.1198/jbes.2010.08110}{Comparing density forecasts using threshold- and quantile-weighted scoring rules}. \emph{J. Bus. Econ. Stat.} \textbf{29}, 411--422 (2011).
+\item\label{slit:season}Ziel, F. \& Liu, B. \href{https://doi.org/10.1016/j.ijforecast.2016.01.001}{Lasso estimation for GEFCom2014 probabilistic electric load forecasting}. \emph{Int. J. Forecast.} \textbf{32}, 1029--1037 (2016).
+\item\label{slit:timexer}Wang, Y. et al. \href{https://doi.org/10.52202/079017-0015}{TimeXer: empowering transformers for time series forecasting with exogenous variables}. \emph{Adv. Neural Inf. Process. Syst.} \textbf{37} (2024).
+\item\label{slit:cerra}Copernicus Climate Change Service. \href{https://doi.org/10.24381/cds.622a565a}{CERRA sub-daily regional reanalysis data for Europe on single levels from 1984 to present}. Climate Data Store (2021).
+\end{enumerate}}
+\end{document}

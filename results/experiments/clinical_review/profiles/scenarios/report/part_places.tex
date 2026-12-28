@@ -1,0 +1,23 @@
+\section{Neighbours, surroundings and kriging}
+
+If hospitals in the same area shared unknown causes of energy use, we could use the sites around a hospital to predict it. We tested this with kriging, a method that predicts a value from values nearby and gives its uncertainty. We used all sites in ERIC for two years, held site type, size, age, combined heat and power and temperature fixed, and left out whole trusts. The neighbours of other trusts removed only 0.5 to 1.6\% of the remaining error in electricity use per floor area, and the intervals of both years include zero (Fig.~\ref{fig:places}a). For heat, peak demand, overheating and electrical failures, kriging did not help or made the predictions worse. The 90\% intervals of the method contained 90 to 93\% of the values. The method therefore works correctly, but there is almost nothing to find.
+
+The trust carries more information than the place. When we predicted a site from other sites of its trust, the error in electricity use decreased by 4.2\% (95\% CI, 1.4 to 7.7) in the first year and by 6.4\% (2.6 to 11.2) in the second. For reported overheating it decreased by about 20\% in both years. An apparent spatial pattern is therefore often a pattern of trusts, because the sites of a trust are near each other. This differs from the forecasts (Fig.~\ref{fig:levels}b): sites of the same trust are somewhat more alike in their annual use, but not in their forecast errors.
+
+Demand at other sites also does not give an early warning. After the calendar and temperature are removed, demand at sites of different trusts has a correlation of about 0.05, and it hardly depends on distance. Past readings of all other sites removed 0.0\% ($-$0.3 to 0.4) of the error six hours ahead. Readings at the same moment removed 3.2\% (1.6 to 5.4) when the own meter reported six hours late. Other hospitals can therefore help to fill gaps in the readings, but not to forecast.
+
+\begin{figure}[tbp]
+\panelrow{\panel{a}{kriging_neighbours}\hfill\panel{b}{kriging_trust}}
+\panelrow{\panel{c}{deprivation_percent}\hfill\panel{d}{surroundings_deprivation}}
+\caption{\textbf{Neighbours, trusts and the surroundings of hospitals.}
+\newline\textbf{a}, Error that kriging removes when it predicts sites of left-out trusts from their neighbours in other trusts. Values near zero mean that neighbours give no information. Values below zero mean that the prediction becomes worse.
+\newline\textbf{b}, The same for single left-out sites that are predicted from other sites of their trust. Reports of overheating are the clearest example of a pattern of trusts.
+\newline\textbf{c}, Difference in energy use, peak demand and maintenance backlog when the surroundings are one standard deviation more deprived. Building and region are held fixed. Grey symbols compare only sites of the same trust. All intervals include zero.
+\newline\textbf{d}, Deprivation score of the small area that contains the site and of its surroundings. The dashed line shows the mean of England. The area of an acute hospital is less deprived than its surroundings, and the area of a clinic is more deprived. The own area is therefore a poor measure of the people that a hospital serves.
+\newline Heating fuel excludes two trusts with implausible returns. Lines show 95\% confidence intervals from trusts.}
+\label{fig:places}
+\end{figure}
+
+To see if hospitals in poorer areas have older or less efficient estates, we joined the Index of Multiple Deprivation 2025, the census of 2021 and data on fuel poverty for small areas. We fixed nine hypotheses before we joined the data. The main measure was the mean deprivation within 5\,km, weighted by population. We found no link with electricity use per floor area (0.2\% per standard deviation; $-$3.0 to 3.5), heat (2.0\%; $-$2.0 to 6.1), peak demand, maintenance backlog, overheating or electrical failures (Fig.~\ref{fig:places}c). For electricity, the interval excludes differences of more than about 10\% between the most and least deprived fifths. The intervals for overheating and failures are wide, so a moderate link remains possible. For the 77 metered sites, the reaction to heat and cold showed no link with deprivation either, but this sample could show only large differences.
+
+These data give one result that is useful for method. The small area that contains a hospital does not describe its surroundings: only 34\% of sites fall in the same national fifth of deprivation with both measures. Acute hospitals often stand in areas that are less deprived than their surroundings, and clinics in areas that are more deprived (Fig.~\ref{fig:places}d). Studies that use only the postcode of a hospital can therefore be misleading.

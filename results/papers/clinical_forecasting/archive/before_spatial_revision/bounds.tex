@@ -1,0 +1,48 @@
+\subsection{Partial identification of forecast accuracy with missing meter readings}
+
+Of 1,210,848 potential readings on 25,226 eligible site-days one day ahead, 11,832 (0.98\%) were missing. These gaps comprised 1,739 partly observed days and 20 days with no readings. To determine how much they could change a comparison, we allowed each missing import to take any nonnegative value. We kept both forecasts, the observed imports, eligibility and scaling fixed. This approach requires no assumption about the probability that a meter reports a reading\textsuperscript{\ref{slit:missing}}.
+
+The CRPS of a single forecast can increase without limit. Above both upper endpoints, however, the two scores increase at the same rate and their difference is constant. Let $F$ and $G$ denote the predictive cumulative distribution functions of the reference and alternative forecasts. For a possible import $y$, define the reduction in score as $d(y)=\mathrm{CRPS}(F,y)-\mathrm{CRPS}(G,y)$. From the definition in Methods,
+\[
+ d(y)=d(0)+2\int_0^y\{F(z)-G(z)\}\,\mathrm{d}z.
+\]
+
+Between consecutive distinct predicted quantiles, the difference between the two cumulative probabilities is linear in $z$. We evaluated $d$ at zero, at each distinct predicted quantile of either forecast and at each crossing of the two distribution functions between these values. We used the limits on either side of each jump when a forecast assigned positive probability to a single value. For each missing half-hour, the smallest and largest values of $d$ over these candidates give the two bounds.
+
+We added the minima or maxima to the sum of the observed differences at each site and divided by 48 times the number of eligible days. We then applied the site scales and weights in Methods. For bank holidays we first averaged over sites within dates and gave each date equal weight. Each bound can be attained separately for each comparison because all weights are positive and we impose no restrictions between missing values.
+
+\begin{table}[!ht]
+\caption{\textbf{Extent to which missing observations can change the reduction in CRPS.}
+Observed reductions use available readings. Lower and upper bounds give the smallest and largest possible reductions in percentage points over all eligible half-hours. Positive values favour the alternative. The lead is one day unless specified. The main period runs from 1 June 2025 to 8 May 2026. The earlier holiday comparison starts in January 2023 and the earlier temperature comparison in June 2024. The rows for holidays give equal weight to dates. Other rows give equal weight to sites.}
+\label{tab:bounds}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.105}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr}
+\toprule
+Reference & Alternative & Missing & Observed & Lower & Upper\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Refitted LightGBM with the calendar and Chronos-3 Large with meter readings alone}}\\
+LightGBM, 1 day & Chronos-3 Large & 11,832 & 0.977 & 0.857 & 1.049\\
+LightGBM, 14 days & Chronos-3 Large & 18,003 & 0.883 & 0.692 & 1.023\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{Chronos-3 Large}}\\
+Meter readings, 22 earlier holidays & Calendar & 696 & 7.869 & 7.788 & 7.976\\
+Meter readings, 7 test holidays & Calendar & 552 & 4.958 & 4.669 & 5.035\\
+Meter readings, all test dates & Calendar & 11,832 & 0.110 & 0.099 & 0.123\\
+Calendar & Daily temperature & 11,832 & 0.545 & 0.452 & 0.578\\
+Typical temperature, earlier period & Daily temperature & 9,264 & 0.481 & 0.409 & 0.510\\
+Typical temperature, test period & Daily temperature & 11,832 & 0.500 & 0.420 & 0.533\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{LightGBM fitted once}}\\
+Calendar & Daily temperature & 11,832 & 0.119 & 0.077 & 0.156\\
+Typical temperature & Daily temperature & 11,832 & 0.175 & 0.132 & 0.214\\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\emph{LightGBM refitted every 28 days}}\\
+Calendar & Daily temperature & 11,832 & 0.171 & 0.132 & 0.203\\
+Typical temperature & Daily temperature & 11,832 & 0.208 & 0.166 & 0.240\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All lower bounds in Supplementary Table~\ref{tab:bounds} were positive. For Chronos-3 Large, daily forecasts improved on typical temperatures at 75 sites with observed readings and at 70 to 75 sites across all possible completions. The bounds apply to half-hourly forecasts. They exclude sampling uncertainty and changes in the forecasts or in eligibility that more complete histories could produce.

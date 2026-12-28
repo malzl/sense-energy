@@ -1,0 +1,52 @@
+% Standalone proof with pdfLaTeX. The article can also \input this file inside a table.
+\ifdefined\PaperTitle
+  \let\inventoryend\relax
+\else
+  \documentclass[11pt,a4paper]{article}
+  \usepackage[T1]{fontenc}
+  \usepackage[british]{babel}
+  \usepackage{charter,booktabs,microtype,array}
+  \usepackage[margin=21mm,top=20mm,bottom=22mm]{geometry}
+  \pagestyle{empty}
+  \def\inventoryend{\end{document}}
+  \begin{document}
+  \noindent\textbf{Data for forecasting electricity imports at English NHS sites}\par
+  \vspace{3mm}
+\fi
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{2mm}
+\renewcommand{\arraystretch}{1.12}
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{59mm}>{\raggedright\arraybackslash}p{65mm}@{}}
+\toprule
+Source & Measure and coverage & Use at forecast issue \\
+\midrule
+Smart Energy Data Service (SENSE) &
+Electricity imported in kWh per half hour. 84 meters at 77 clinical sites in 18 trusts, 7 December 2022 to 8 May 2026. &
+We summed readings within each site. Past imports informed the forecast. We compared it with subsequent readings. Separate tests used earlier readings and errors from other sites. \\
+\addlinespace[5pt]
+SENSE clinical services &
+11 acute hospitals, 26 other inpatient sites and 40 other clinical sites across six regions of England. &
+These groups describe the sites and allow comparisons of their profiles. The main forecasting models did not use service class. \\
+\addlinespace[5pt]
+NHS England, Estates Returns Information Collection (ERIC) &
+Annual returns for 2023/24 to 2025/26. The 2023/24 return gave floor area for 62 sites and combined heat and power status for 57. &
+We used estate records to describe the sites and check meter coverage. They did not enter the main forecasts. \\
+\addlinespace[5pt]
+UK Government &
+Weekday bank holidays in England and Wales. Seven fell in the main test period. &
+Calendar dates known in advance. We compared forecasts with and without a holiday indicator. \\
+\addlinespace[5pt]
+European Centre for Medium-Range Weather Forecasts (ECMWF) &
+Air temperature at 2\,m from the control run at the nearest grid point for each site. Six-hourly forecasts were interpolated to local half hours. &
+For day-ahead forecasts we assumed that the 00:00 UTC run was available by 08:00 UTC. We compared it with typical seasonal temperatures at the same site. \\
+\addlinespace[5pt]
+The Oxford Partnership &
+Daily visits estimated from mobile phones in 2024. The descriptive comparison covered 23 study sites. A separate forecast test covered 31 sites in 15 trusts, including these 23. &
+The separate test used counts two and seven days before the target date. We assumed next-day delivery. Visits did not overlap the main test period. \\
+\bottomrule
+\end{tabular}\par
+\smallskip
+\noindent The main forecasts were issued retrospectively at 16:30 local time. We assumed that the meter reading for 16:00--16:30 was then available. The records did not include delivery times.\par
+\endgroup
+\inventoryend

@@ -1,0 +1,29 @@
+\section{Groups of sites in ERIC and KH03}\label{sec:clusters}
+
+To find out whether hospitals fall into groups that our three clinical groups miss, we clustered 1,926 clinical sites in England with 44 variables from ERIC, and 183 trusts with ERIC and the beds in KH03. The variables describe space, age, condition, rooms, meals, laundry, waste, water and cost, but not energy. Clustering always returns groups, also in data that contain none. We therefore accepted a grouping only if other trusts and a second year confirmed it, and if it was clearer than in 100 simulated data sets with the same distributions but no groups (Fig.~\ref{fig:clusters}a).
+
+Only one grouping passed this test: sites without inpatients, small sites with inpatients, and large hospitals (1,106, 528 and 292 sites). Within acute hospitals, within other clinical sites and among acute trusts we found no groups. These estates differ gradually. The grouping also does not explain how the metered sites react to heat or cold, or how well we forecast them. The same variables used as numbers explain much more of the electricity use per floor area in trusts that were left out (17.6 additional percentage points; 95\% CI, 13.6 to 21.7) than the three groups (2.0; 0.8 to 3.3).
+
+However, the grouping points to an error in the official site types that affects this article. Of the 877 sites in England that ERIC lists as community, mental health or other inpatient sites, 28\% (21 to 35) report no single rooms and no meals for inpatients. The meters show the same. At six of our 24 other inpatient sites with a return, weekend demand is only 58\% of demand on weekdays, while it is 92\% at the other 18 sites, and the two ranges do not overlap (Fig.~\ref{fig:clusters}b). These six sites work like clinics. Without them, the mean weekend demand of the group is 91\% instead of 83\%, and its increase above 16\,$^\circ$C is 0.8\% instead of 1.1\% per $^\circ$C. The CRPS hardly changes (9.0\% instead of 9.1\%).
+
+Two further results can guide the discussion of the article. First, newer buildings use more electricity: 7.5\% (6.3 to 8.7) more per floor area for each decade, and 6.4\% (5.3 to 7.5) more when we compare only sites of the same trust. Heat falls by only 1.5\% (0.2 to 2.7) per decade (Fig.~\ref{fig:age}). This is a comparison between sites and does not show the cause. Second, reports of overheating follow the trust, not the place. A report correlates with reports at other sites of the same trust (0.50; 0.43 to 0.57), but not with the nearest sites of other trusts ($-$0.03; $-$0.07 to 0.02). They also show no relation with the measured reaction to heat at 35 sites. The count therefore seems to describe how a trust reports, and we should not use it to rank sites by heat risk.
+
+\begin{figure}[p]
+\panelrow{\panel{a}{cluster_evidence}}
+\panelrow{\panel{b}{sites_without_beds}}
+\caption{\textbf{Groups of sites in the estates data.}
+\newline\textbf{a}, How well other trusts confirm a grouping. We learned the groups in half of the trusts and checked them in the other half. A prediction strength of 1 means that all pairs of sites stay together. Grey areas show the range that data without groups give. Two and three groups of all clinical sites are clearer than this range in both years. Within acute hospitals and other clinical sites, no grouping is.
+\newline\textbf{b}, Sites that ERIC lists as inpatient sites, with and without beds. Sites without beds report no single rooms and no meals for inpatients. The left panel shows the mean demand at weekends for each metered site. The other panels show the annual use of all sites in England per floor area. Sites without beds have the working week and the energy use of clinics.
+\newline Diamonds show means (geometric means for energy use) and lines show 95\% confidence intervals.}
+\label{fig:clusters}
+\end{figure}
+
+\begin{figure}[tbp]
+\panelrow{\panel{a}{building_age}}
+\panelrow{\panel{b}{trust_reports}}
+\caption{\textbf{Building age and reported problems.}
+\newline\textbf{a}, Difference in energy use per floor area from the mean of the clinical group, by the mean building year of the site. Site type, size, region, meals and combined heat and power are held fixed. Electricity increases with newer buildings in all three groups. Heat shows no steady trend.
+\newline\textbf{b}, Similarity of a site with other sites of its trust and with the nearest sites of other trusts. Reported overheating is similar within a trust, but not between neighbours. This pattern suggests that trusts report overheating in different ways.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:age}
+\end{figure}

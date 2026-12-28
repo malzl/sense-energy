@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.93]{helvet}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array,caption,titlesec,placeins}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{lineno}
+\renewcommand\linenumberfont{\normalfont\sffamily\tiny\color{black!55}}
+\usepackage{refcount}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{bookmark}
+% Each document can compile on its own. Local references still use normal LaTeX labels.
+% If you renumber a figure or table, update the display numbers in both preambles.
+\makeatletter
+\newcommand{\DisplayNumber}[2]{%
+  \expandafter\def\csname displaynumber@#1\endcsname{#2}%
+  \AtBeginDocument{%
+    \ifcsname r@#1\endcsname
+      \ifnum\getrefnumber{#1}=#2\relax\else
+        \PackageWarningNoLine{crossrefs}{Update #1 in the preambles of main.tex and supplements.tex to \getrefnumber{#1}}%
+      \fi
+    \fi
+  }%
+}
+\newcommand{\OtherDocumentRef}[1]{%
+  \ifcsname displaynumber@#1\endcsname
+    \csname displaynumber@#1\endcsname
+  \else
+    \PackageWarning{crossrefs}{Add #1 to the preambles of main.tex and supplements.tex}??%
+  \fi
+}
+\makeatother
+\ifdefined\SupplementOnly
+  \newcommand{\paperref}[1]{\OtherDocumentRef{#1}}
+  \newcommand{\suppref}[1]{\ref{#1}}
+\else
+  \newcommand{\paperref}[1]{\ref{#1}}
+  \newcommand{\suppref}[1]{\OtherDocumentRef{#1}}
+\fi
+
+% References to the article
+\DisplayNumber{fig:framework}{1}
+\DisplayNumber{fig:data}{2}
+\DisplayNumber{fig:season}{3}
+\DisplayNumber{fig:benchmark}{4}
+\DisplayNumber{fig:covariates}{5}
+\DisplayNumber{fig:weather}{6}
+\DisplayNumber{fig:storage}{7}
+\DisplayNumber{tab:benchmark}{1}
+\DisplayNumber{tab:temperature}{2}
+\DisplayNumber{tab:window}{3}
+
+% References to the supplementary materials
+\DisplayNumber{fig:coverage}{1}
+\DisplayNumber{fig:weatherhistory}{2}
+\DisplayNumber{fig:spatial}{3}
+\DisplayNumber{fig:trusts}{4}
+\DisplayNumber{tab:profiles}{1}
+\DisplayNumber{tab:contrasts}{2}
+\DisplayNumber{tab:all}{3}
+\DisplayNumber{tab:weights}{4}
+\DisplayNumber{tab:bounds}{5}
+\DisplayNumber{tab:shap}{6}
+\DisplayNumber{tab:peak}{7}
+\DisplayNumber{tab:sharing}{8}
+\DisplayNumber{tab:direct}{9}
+\DisplayNumber{tab:peaktime}{10}
+\DisplayNumber{tab:tails}{11}
+\DisplayNumber{tab:windowchecks}{12}
+\DisplayNumber{tab:native}{13}
+\DisplayNumber{tab:curtailment}{14}
+\DisplayNumber{tab:generation}{15}
+\DisplayNumber{tab:ordered}{16}
+\DisplayNumber{tab:heatchecks}{17}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\PaperTitle}{Forecasting peak electricity imports and scheduling heat storage at English hospitals}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={Nicolas Malz and Siddharth Arora},pdfsubject={Half-hourly electricity imports and probabilistic forecasts at 77 clinical sites in 18 National Health Service trusts}}
+\ifdefined\SupplementOnly
+  \hypersetup{pdftitle={Supplementary materials for \PaperTitle}}
+\fi
+\urlstyle{same}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{3pt}
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\setlength{\bibsep}{1.25pt}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\topfraction}{.96}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.7}
+\renewcommand{\bibfont}{\linespread{1.00}\footnotesize}
+\linespread{1.02}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+% Assembly of multi-panel figures, Nature layout (figure_code/_nature.py).
+% Each panel is one PDF drawn at its print size (81 mm half width, 54 mm third, 168 mm full) and
+% included at its natural size, so that nothing is scaled and figure text prints at 6.5-7 pt.
+% \panel[ignored]{letter}{file}: 8 pt bold lower-case panel letter above the artwork. The optional
+%   width argument of the earlier layout is accepted and ignored.
+% \panelrow{...}: one row of panels across the text width (separate panels with \hfill).
+\newsavebox{\panelbox}
+\newcommand{\panel}[3][]{%
+  \IfFileExists{figures/#3.pdf}{\sbox{\panelbox}{\includegraphics{figures/#3.pdf}}}%
+    {\sbox{\panelbox}{\fbox{\parbox[c][30mm][c]{70mm}{\centering\footnotesize missing panel \detokenize{#3}}}}}%
+  \begin{minipage}[t]{\wd\panelbox}\vspace{0pt}\raggedright
+    {\sffamily\bfseries\fontsize{8}{9.6}\selectfont\strut #2}\par\vspace{0.6pt}%
+    \usebox{\panelbox}%
+  \end{minipage}}
+\newcommand{\panelrow}[1]{\noindent\makebox[\textwidth][c]{#1}\par\vspace{4pt}}
+
+\begin{document}
+
+\thispagestyle{empty}
+\pdfbookmark[1]{Title and abstract}{titleabstract}
+\vspace*{12mm}
+{\noindent\raggedright\fontsize{20}{25}\selectfont\bfseries\PaperTitle\par}
+\vspace{7mm}
+{\noindent\large Nicolas Malz\textsuperscript{1,2,*} and Siddharth Arora\textsuperscript{2,3}\par}
+\vspace{3.5mm}
+{\small\raggedright
+\noindent\textsuperscript{1}Department of Engineering Science, University of Oxford, Oxford OX1 3PJ, UK\par
+\noindent\textsuperscript{2}Sa\"id Business School, University of Oxford, Oxford OX1 1HP, UK\par
+\noindent\textsuperscript{3}Mathematical Institute, University of Oxford, Oxford OX2 6GG, UK\par}
+\vspace{15mm}
+{\noindent\Large\bfseries Abstract\par}
+\vspace{3mm}
+{\fontsize{12}{17}\selectfont\noindent
+A hospital can use stored heat when it expects to draw most power from the grid. Does a more accurate forecast help it reduce that peak? We analysed 4.43 million half-hourly import totals from 77 clinical sites in 18 National Health Service trusts in England. A pretrained model, Chronos-3 Large, outperformed refitted gradient-boosted trees and a neural network at all 77 sites. Its 80\% intervals covered 81.3\% of daily maxima when predicted directly and 69.9\% when estimated from 13 quantiles per half hour. At 11 acute hospitals, four hours chosen a day ahead contained 75.2\% of daily peaks, compared with 68.8\% for fixed hours. We found no clear gain on days with the highest peaks. At six hospitals we simulated electrified heating and a heat store that recharges by midnight. Targeting the most likely peak time reduced daily maxima by 1.68\% on average. Using the same forecasts to maximise expected peak reduction achieved 2.20\%, a gain of 0.52 percentage points (95\% interval, 0.31 to 0.79). A simple forecast based on recent comparable days achieved 2.19\%. In this setting, the choice of scheduling rule mattered more than the accuracy of the import forecast.\par}
+\vfill
+\noindent\rule{\linewidth}{0.4pt}\par
+\vspace{2.5mm}
+{\small\noindent\textsuperscript{*}Correspondence to Nicolas Malz
+(\href{mailto:nicolas.malz@said.oxford.edu}{nicolas.malz@said.oxford.edu})\par}
+\vspace*{4mm}
+\clearpage
+\linenumbers
+
+\section{Introduction}
+\noindent
+A hospital may draw most power from the grid at 09:00 and almost as much at 14:00. An estates team that correctly predicts the morning peak and cuts imports for four hours may then make little difference to the highest reading of the day. If the hospital draws on stored heat, it must also find time to put that heat back. The new peak could occur when the store recharges.
+
+This problem arises as the National Health Service (NHS), the largest public sector consumer of energy in the United Kingdom~\cite{nhsfiveyears}, plans to replace fossil fuel heating~\cite{greenplan,nhsnetzero}. At some hospitals, combined heat and power (CHP) units supply both heat and electricity. Replacing these units with heat pumps would add an electrical load and remove a local source of power. The hours of greatest strain on a grid connection could change even if the hospital continued to provide the same services.
+
+The NHS Estates Returns Information Collection (ERIC) records annual energy use and maximum electrical demand~\cite{eric,eric24,eric25}. These figures give little indication of how often a hospital comes close to its maximum or how long those periods last. Studies of English hospitals have documented differences in electricity use between departments~\cite{morgensterndata,morgenstern2016}. At a grid connection, a meter may serve several departments with different working hours. Its readings reflect both their combined consumption and the electricity generated on site. We call electricity drawn from the grid \emph{imports} throughout.
+
+Short-term load forecasts exploit regularities in the working week, public holidays and weather~\cite{taylor2006,arora2016,arora2018,taylorbuizza2003,ziel2016,ludwig2023}. Forecasts for individual hospitals have also used measures of clinical activity~\cite{bagnasco2015,taha2023,liu2022,li2025}. To estimate the size of tomorrow's peak, a forecaster can predict the maximum directly. To choose a time to intervene, the forecaster needs to know when high imports might occur and which other hours might approach that peak~\cite{gilbert2023}. Studies of battery scheduling suggest that the forecasts with the smallest errors need not yield the largest operating benefits~\cite{koskela2020,jeon2026}.
+
+Here we use half-hourly records from the Smart Energy Data Service (SENSE)~\cite{sense,senseaccess} to examine three questions (Fig.~\ref{fig:framework}). How accurately can we predict imports and daily maxima across 77 clinical sites? At 11 acute hospitals, how much could a four-hour cut in imports reduce the daily peak? Finally, at six hospitals with sufficient energy accounts, how does the answer change when we simulate electrified heating and require a finite heat store to recharge? We compare forecasts and schedules on the same hospital-days to separate the value of more accurate predictions from the value of changing the decision rule.
+\begin{figure}[p]
+\panelrow{\panel{a}{meta_framework_a}\hfill\panel{b}{meta_framework_b}}
+\panelrow{\panel{c}{meta_framework_c}}
+\panelrow{\panel{d}{meta_framework_d}\hfill\panel{e}{meta_framework_e}}
+\caption{\textbf{From half-hourly imports to a day-ahead scheduling decision.}
+\newline\textbf{a}, We linked meter readings from the Smart Energy Data Service (SENSE) to NHS estates returns (ERIC) and local temperature forecasts. Each symbol represents one clinical site. The estates returns identify sites with combined heat and power (CHP) units.
+\newline\textbf{b}, The bars show which readings we used to estimate, validate and test the models. Ticks mark weekday bank holidays. The blue bars show how far back the pretrained models could draw on meter readings for the forecast in \textbf{c}.
+\newline\textbf{c}, We issued forecasts at 16:30 local time for complete calendar days. The example shows Thursday 9 October 2025. The solid and dotted black lines distinguish readings available at issue from subsequent observations. Blue shows the median and central 50\% and 80\% intervals from Chronos-3 Large. The 13 quantiles shown form the common scoring grid at four leads. We also evaluated 103 quantiles one day ahead.
+\newline\textbf{d}, Inputs for the reference forecasts. Filled circles indicate inputs used throughout and open circles indicate separate comparisons. We also fitted two neural networks to the NHS records (Table~\ref{tab:benchmark}).
+\newline\textbf{e}, The continuous ranked probability score (CRPS) integrates the squared gap between the forecast distribution function and the step at the observation. In two of three schematic profiles the peak (triangle) falls within the shaded window. For the bottom profile, using stored heat (black) reduces the morning peak but recharge creates an evening peak above the original maximum (dashed grey).}
+\label{fig:framework}
+\end{figure}
+\clearpage
+
+\section{Results}
+
+\subsection{Morning peaks were more frequent at acute hospitals}
+
+We obtained 4,434,289 valid half-hourly site totals from 84 meters between 7 December 2022 and 8 May 2026. The 77 clinical sites belonged to 18 NHS trusts across six English regions (Fig.~\ref{fig:data}a,b). Ten general hospitals and one specialist hospital formed the acute group. A further 26 sites provided other inpatient care, including 19 mental health sites. The remaining 40 included outpatient clinics, treatment centres and day hospitals. For 15 of these 40, inpatient status was unknown.
+
+The 11 acute hospitals accounted for 72\% of mean imports from June 2023 to May 2025. Larger sites generally imported more power, although some meters may serve only part of a building (Fig.~\ref{fig:data}c). Eight acute hospitals had CHP units. Seven reported positive output in 2025/26, equivalent to a median of 54\% of estimated electricity use (range, 32--79\%). The eighth reported zero output that year and had unusually low mean imports for its size, about 25\,kW across a reported floor area of over 72,000\,m$^2$.
+
+Imports rose on weekday mornings in all three groups. At weekends, median daytime imports fell by 23\% at acute hospitals, 17\% at other inpatient sites and 44\% at the remaining sites (Fig.~\ref{fig:data}d and Supplementary Table~\suppref{tab:profiles}). Most sites imported more on winter weekdays than on summer weekdays (Fig.~\ref{fig:season}a).
+
+On ordinary weekdays from June 2023 to May 2025, 68.0\% of daily peaks at acute hospitals fell between 08:00 and noon, compared with 46.4\% at other inpatient sites (Fig.~\ref{fig:season}b). The difference was 21.6 percentage points (95\% interval across trusts, 6.8 to 33.0). Among acute hospitals, the morning share was 57.5\% at the seven reporting generation and 86.5\% at the other four. Annual output cannot tell us whether a unit ran on a given morning.
+
+\subsection{Visits fell more than imports at weekends}
+
+At 22 of 23 sites with paired observations in 2024, weekend visits estimated from mobile phones fell proportionally more than daily electricity imports. Median reductions were 45\% for visits and 14\% for imports (Fig.~\ref{fig:season}c). The series also diverged in December (Fig.~\ref{fig:season}d). Relative to November, the median change on ordinary weekdays was $+75.3$\% for estimated visits and $-0.2$\% for imports. Visit counts also rose by a median of 81.1\% across 602 other areas, raising the possibility of a change in measurement. We cannot interpret the rise as an increase in clinical activity. In a separate forecast comparison at 31 sites, adding visit counts from two and seven days earlier gave no improvement on average (Supplementary Results).
+
+\begin{figure}[p]
+\panelrow{\panel{a}{fig1a_map}\hfill\panel{b}{fig1b_scale}}
+\panelrow{\panel{c}{fig1c_area}\hfill\panel{d}{fig1c_day_profiles}}
+\caption{\textbf{Clinical services, building size and the weekly pattern of electricity imports at 77 NHS sites.}
+\newline\textbf{a}, Circle area shows how many sites share a location after we rounded postcode centroids to the nearest 10\,km on the British National Grid. White lines mark NHS England regions in January 2024. Boundaries from the Office for National Statistics. Contains OS data \textcopyright{} Crown copyright and database right.
+\newline\textbf{b}, Mean power drawn from the grid at each site from June 2023 to May 2025. Circles denote acute hospitals, squares other inpatient sites and triangles other clinical sites. Open symbols indicate reported combined heat and power units. Filled symbols include 20 sites with unknown status.
+\newline\textbf{c}, Mean power over the same period against gross internal area at the 62 sites with records in the 2023/24 NHS estates returns. Power and area use logarithmic scales.
+\newline\textbf{d}, To compare timing across sites, we divided each daily profile by the mean half-hourly import on ordinary weekdays at that site (dashed line). Lines and bands show the median and interquartile range across 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites, from top to bottom. Each profile runs from midnight to midnight. The comparison covers 506 ordinary weekdays, 105 Saturdays, 100 Sundays and 16 bank holidays.}
+\label{fig:data}
+\end{figure}
+\begin{figure}[p]
+\panelrow{\panel{a}{fig2a_month}\hfill\panel{b}{fig2b_timing}}
+\panelrow{\panel{c}{visits_week}\hfill\panel{d}{visits_month}}
+\caption{\textbf{Seasonal variation in electricity imports, the timing of daily peaks and visits to clinical sites.}
+\newline\textbf{a}, Each point shows the mean daily import on weekdays at one site in one calendar month relative to its weekday mean from June 2023 to May 2025. The three rows show 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites. Shading shows the distribution across sites and bars mark medians. Eight values outside the displayed range of 50--170\% appear at the limits of the axis.
+\newline\textbf{b}, Each bar shows the mean percentage of daily peaks in that hour across sites. We divided the contribution of a day equally among tied half-hours. Panels \textbf{a} and \textbf{b} cover 37,097 complete weekdays across 77 sites and exclude bank holidays.
+\newline\textbf{c,d}, Visits estimated from mobile phone data (purple) and metered imports (grey) on the same dates at 23 sites in 11 trusts in 2024. Points represent sites and bars mark medians. We divided each series by its own weekday mean (dashed line). In December, median visits reached 148\% of this mean and imports reached 106\%. The weekly comparison uses 7,691 site-days and the monthly comparison uses 5,568 ordinary weekdays across sites. March includes 22 sites. The vertical scales differ. Visits can include staff and repeat entries.}
+\label{fig:season}
+\end{figure}
+\clearpage
+
+\subsection{A long meter history improved forecasts at every lead}
+
+We compared forecasts issued at 16:30 for each half hour of the day 1, 2, 7 or 14 days ahead. One day ahead, the models shared 1,199,016 observed half-hours from June 2025 to May 2026. We scored the entire predictive distribution with the continuous ranked probability score (CRPS)~\cite{gneiting2007}. For a single predicted value this score equals absolute error. Lower scores indicate greater accuracy. We expressed each site's mean score as a percentage of its mean import during estimation and gave sites equal weight.
+
+Using the same half hour a week earlier more than halved the one-day score relative to using the latest reading (Table~\ref{tab:benchmark}). A weighted eight-week average improved it further. Models fitted across sites outperformed these simple rules. For LightGBM, extending the predictor history and refitting every 28 days brought the day-ahead score to 9.58\% with calendar information.
+
+We then supplied each site's readings to Chronos-3 Large~\cite{chronos3} without fitting its parameters to NHS records. Extending its history from two weeks to almost two years reduced CRPS by 0.84 percentage points one day ahead and 2.92 points fourteen days ahead. With the longer history, the Base and Large models scored similarly (Fig.~\ref{fig:benchmark} and Supplementary Tables~\suppref{tab:contrasts} and~\suppref{tab:all}).
+
+With the calendar and issued temperature forecasts, Chronos-3 Large scored 7.93\% one day ahead, compared with 9.41\% for refitted LightGBM and 9.74\% for a neural network. It outperformed both at all 77 sites. The advantage over the refitted trees averaged 1.48 points (95\% interval, 1.34 to 1.64). The ranking held when we scored all three at 13 quantiles. With temperature inputs, Chronos produced the narrowest central 80\% interval in Table~\ref{tab:benchmark}, covering 81.23\% of observations.
+
+\begin{table}[!ht]
+\caption{\textbf{Forecasts of half-hourly imports at 77 sites.}
+CRPS, mean absolute error (MAE) of the median and width of the central 80\% interval are percentages of each site's mean import during estimation, averaged equally across sites. Coverage is the percentage of observed half-hours within that interval. The last three columns refer to one day ahead. Dashes indicate comparisons limited to that lead. Weather models include the calendar and use issued temperatures unless labelled typical. The last two rows score the same forecast at different quantile resolutions.}
+\label{tab:benchmark}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{CRPS (\%)}&\multicolumn{3}{c}{One day ahead (\%)}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+Forecast & 1 day & 2 days & 7 days & 14 days & MAE & Coverage & Width\\
+\midrule
+Latest reading & 32.73 & 36.06 & 31.97 & 32.87 & 41.87 & 62.61 & 105.05\\
+Latest matching weekday and half hour & 15.15 & 15.18 & 15.54 & 16.69 & 19.05 & 80.52 & 68.48\\
+Weighted mean over eight weeks & 13.52 & 13.53 & 13.87 & 15.50 & 17.24 & 78.82 & 59.12\\
+Seasonal ARIMA & 14.89 & 15.16 & 15.61 & 16.73 & 18.80 & 80.81 & 68.06\\
+Kernel density, holidays as Sundays & 11.42 & 11.90 & 12.92 & 13.80 & 15.33 & 80.57 & 51.32\\
+\addlinespace[3pt]
+LightGBM, recent readings & 10.27 & 11.15 & 12.25 & 13.21 & 13.87 & 79.62 & 42.81\\
+LightGBM, 52 weeks and calendar & 9.73 & 10.64 & 11.91 & 12.78 & 13.18 & 78.31 & 39.61\\
+LightGBM, 52 weeks and calendar, refitted & 9.58 & 10.50 & 11.74 & 12.55 & 13.00 & 78.71 & 39.08\\
+Chronos-3 Large, readings alone & 8.60 & 9.59 & 10.96 & 11.67 & 11.75 & 84.21 & 40.37\\
+Chronos-3 Large, calendar & 8.49 & 9.47 & 10.83 & 11.54 & 11.59 & 85.46 & 41.30\\
+\addlinespace[3pt]
+Neural network, calendar & 9.91 & -- & -- & -- & 13.39 & 79.61 & 39.46\\
+Neural network, weather & 9.74 & -- & -- & -- & 13.18 & 80.24 & 39.52\\
+LightGBM, weather & 9.61 & -- & -- & -- & 13.01 & 77.53 & 38.75\\
+LightGBM, weather, refitted & 9.41 & -- & -- & -- & 12.76 & 77.88 & 38.00\\
+Chronos-3 Large, typical temperatures & 8.45 & -- & -- & -- & 11.57 & 82.16 & 38.16\\
+Chronos-3 Large, weather, 13 quantiles & 7.95 & -- & -- & -- & 10.85 & 81.23 & 34.87\\
+Chronos-3 Large, weather, 103 quantiles & 7.93 & -- & -- & -- & 10.85 & 81.23 & 34.87\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{figure}[p]
+\panelrow{\panel[0.96]{a}{fig2a_fan}}
+\panelrow{\panel{b}{fig2b_lead}\hfill\panel{c}{fig2c_history}}
+\panelrow{\panel{d}{fig2d_sites}\hfill\panel{e}{fig2e_reliability}}
+\caption{\textbf{How forecast accuracy varies with the forecast lead and the length of the meter record.}
+\newline\textbf{a}, The week that includes the Thursday forecast in Fig.~\ref{fig:framework}c. Black shows observed imports. Blue shows the median and central 50\% and 80\% intervals from Chronos-3 Large one day ahead. We selected the site closest to the median continuous ranked probability score (CRPS) among 37 inpatient sites and the first complete week in October 2025.
+\newline\textbf{b}, Each point compares one forecast with Chronos-3 Large at the same site, with up to 32,768 half-hours of meter readings alone. Positive differences in CRPS favour Chronos-3 Large. Shading shows the distribution across 77 sites and short lines mark medians.
+\newline\textbf{c}, The same comparison for shorter records and for Chronos-3 Base with the longest record.
+\newline\textbf{d}, LightGBM relative to Chronos-3 Large at each site one day ahead. In \textbf{b}--\textbf{d}, diamonds denote means and bars show 95\% intervals from 3,999 paired resamples of 14-day blocks. The vertical axes use an inverse hyperbolic sine scale, which is approximately linear near zero and logarithmic for large differences.
+\newline\textbf{e}, The vertical axis gives the observed percentage minus the forecast probability, in percentage points. The dashed line marks agreement between the forecast probability and the fraction of readings at or below each forecast quantile across 1,199,016 half-hours. LightGBM used 52 weeks of predictors and a single fit throughout this figure.}
+\label{fig:benchmark}
+\end{figure}
+\clearpage
+
+\subsection{The working week indicated where holiday forecasts would help}
+
+Imports at a clinic on a Monday bank holiday may resemble a Sunday more closely than a typical Monday. Chronos-3 Large generally overestimated holiday imports when supplied with readings alone. Adding the holiday calendar reduced CRPS on all seven test holidays, from 12.67\% to 7.71\% on average, a relative improvement of 39\%. On other dates the mean change was only 0.011 percentage points (Fig.~\ref{fig:covariates}a).
+
+The calendar also helped on 21 of 22 earlier holidays. Across all 29 holidays, the improvement was greatest at sites where imports usually fell most at weekends. For each additional 10 percentage points by which daytime imports fell at weekends over the preceding 12 weeks, the calendar reduced holiday CRPS by a further 3.21 points on average (95\% interval, 2.41 to 4.01, Fig.~\ref{fig:covariates}b).
+
+\subsection{Afternoon peaks were more frequent when hot weather was forecast}
+
+We classified days by the local distribution of temperatures forecast the previous day, using the control forecast from the European Centre for Medium-Range Weather Forecasts (ECMWF)~\cite{tigge}. Compared with nearby dates on the same day of the week with moderate forecasts, the median excess in daily imports was 5.7\% on cold days and 4.0\% on hot days. The excess was greatest near 09:00 on cold days and 15:00 on hot days (Fig.~\ref{fig:covariates}c).
+
+At acute hospitals we matched 373 afternoons above the local 90th percentile of forecast temperature to moderate afternoons at the same hospital in the same year, month and day of the week. The share of peaks from noon to 18:00 rose from 23.6\% on moderate days to 46.8\% on hot days. Omitting each hospital in turn gave differences of 20.4 to 26.7 percentage points. The difference was 17.4 points at the seven hospitals reporting generation and 27.5 points at the three without CHP units. A change in CHP output cannot explain the pattern at hospitals without units. Several other loads could respond to temperature, including cooling. For cold mornings, the share of peaks from 08:00 to noon was 5.2 points higher than on matched moderate mornings.
+
+To separate the information in daily forecasts from the annual temperature cycle, we first supplied typical temperatures for the same site, time of year and half hour. Substituting issued temperatures improved one-day CRPS at 75 of 77 sites for Chronos-3 Large. The advantage was greater during spells of at least three consecutive cold or hot days than on moderate days (Fig.~\ref{fig:covariates}d). The sites that benefited most during cold weather tended to be those with the largest excess imports on earlier cold days. Earlier hot days were more informative about gains during hot weather (Supplementary Fig.~\suppref{fig:weatherhistory}).
+
+Weather extremes often coincided across sites. All 77 met the criterion for a hot day on 1 July 2025 and for a cold day on 5 January 2026 (Fig.~\ref{fig:weather}). One fortnight accounted for 64\% of observations during cold spells. The accuracy gain from issued temperatures persisted when we omitted that fortnight.
+
+Temperature forecasts also helped explain why errors coincided across sites. Across 2,924 site pairs, the mean correlation of daily forecast errors fell from 0.098 with the calendar alone to 0.047 with local temperatures. Once forecasts included temperature, adding recent errors from nearby sites did little to improve accuracy (Supplementary Fig.~\suppref{fig:spatial}).
+
+\begin{figure}[p]
+\panelrow{\panel{a}{fig3a_holiday_dates}\hfill\panel{b}{fig3d_working_week}}
+\panelrow{\panel{c}{temperature_imports}\hfill\panel{d}{temperature_crps}}
+\caption{\textbf{When the bank holiday calendar and local temperature forecasts improve forecasts of electricity imports.}
+\newline\textbf{a}, Each line links the mean continuous ranked probability score (CRPS) from meter readings alone (grey) to the score with the calendar (blue) on one holiday. Filled points mark 22 earlier dates and open points mark seven test dates.
+\newline\textbf{b}, The change in CRPS on holidays against the fall in daytime imports at weekends over the preceding 12 weeks. Points show site means. We fitted the line to 2,140 observations across sites and holidays.
+\newline\textbf{c}, Imports on cold and hot days relative to nearby dates of the same weekday with milder forecasts. Lines and bands show medians and interquartile ranges across sites. We scaled differences by the mean half-hourly import at each site during estimation. The matched sample includes 1,658 cold and 2,414 hot site-days.
+\newline\textbf{d}, Change in CRPS when daily forecasts replace typical temperatures. Both forecasts include the calendar. Grey marks compare daily forecasts with the calendar alone. Points represent sites (77, or 76 in cold spells), diamonds show means and bars span the central 95\% of 3,999 estimates with random weights on 14-day blocks. Spells last at least three consecutive cold or hot days, below the local 10th or above the local 90th percentile of forecast temperature, respectively. Negative changes in \textbf{b} and \textbf{d} indicate greater accuracy. All forecasts use Chronos-3 Large one day ahead.}
+\label{fig:covariates}
+\end{figure}
+\begin{figure}[p]
+\panelrow{\panel{a}{weather_maps_hot}}
+\panelrow{\panel{b}{weather_maps_cold}}
+\panelrow{\panel{c}{weather_year}}
+\caption{\textbf{Forecasts of daily mean temperature across Europe and at the 77 clinical sites.}
+\newline\textbf{a,b}, The maps show forecasts for 1 July 2025 and 5 January 2026. The European Centre for Medium-Range Weather Forecasts issued each forecast at 00:00 UTC on the previous day. The first four maps in each row show daily mean air temperature at 2\,m for the control forecast and three of the 50 perturbed forecasts. The last map in each row shows the standard deviation across all 51 forecasts. Black points mark the 48 locations in Fig.~\ref{fig:data}a. Across these locations the control forecast averaged 23.1\,$^\circ$C in \textbf{a} and $-1.6$\,$^\circ$C in \textbf{b}.
+\newline\textbf{c}, The upper panel shows the median and 10th to 90th percentiles of the control forecast across sites. The middle panel shows the percentage of sites with forecasts below the local 10th percentile (cold) or above the local 90th percentile (hot) for June 2023 to May 2025. The lower panel shows the mean spread across sites for the control and ten perturbed forecasts. The median daily spread was 0.39\,K. Dashed lines mark the dates in \textbf{a} and \textbf{b}. Only the control forecast entered the electricity forecasts. Maps use data from the TIGGE archive and boundaries from Natural Earth.}
+\label{fig:weather}
+\end{figure}
+\clearpage
+
+\subsection{Predicting the maximum directly improved peak forecasts}
+
+The highest reading on the Thursday in Fig.~\ref{fig:benchmark}a occurred at 10:30, above the central 80\% interval for that half hour. A reading can exceed its interval at any of 48 times. The probability of a high daily maximum therefore depends on how long errors persist as well as how large they are.
+
+We first reconstructed 28 possible profiles of tomorrow's imports, each following the pattern of forecast errors on one previous day. For example, a day when the forecast consistently underestimated morning imports supplied high ranks for those hours. The largest reading in each profile gave us a possible daily maximum. Across 21,240 complete site-days, central 80\% intervals covered 81.44\% of half-hourly readings but only 69.88\% of daily maxima when we used 13 quantiles (Table~\ref{tab:temperature}).
+
+On 14.20\% of days the observed maximum exceeded even the highest of the 48 half-hourly 95th percentiles. The corresponding shares were 2.13\% for the 99th percentiles and 0.056\% for the 99.9th. These are limits on what a reconstruction could reach if its quantiles stopped at each threshold.
+
+Using all 103 quantiles to form the same 28 profiles increased peak coverage to 78.46\% and widened the intervals. The highest probability sampled by 28 ranks was 0.9821. Subdividing these ranks to generate 560 profiles widened them further and worsened CRPS. More detail in the tails could not resolve uncertainty about which half-hours would be high together.
+
+Chronos-3 Large can also predict the distribution of the maximum over a specified part of its forecast horizon. We asked for the maximum over the next calendar day using the same half-hourly inputs. On a common scoring grid, this direct forecast reduced CRPS by 0.68 percentage points (95\% interval, 0.42 to 1.21) relative to the 13-quantile reconstruction and by 0.38 points (0.18 to 0.75) relative to a calibrated reconstruction. Its 80\% interval covered 81.29\% of maxima. The forecast gives no time of occurrence.
+
+\begin{table}[!ht]
+\caption{\textbf{Day-ahead forecasts of the daily maximum at 77 sites.}
+We scored all distributions at 13 probabilities for comparison. CRPS, median forecast MAE and width are percentages of each site's mean half-hourly import during estimation. Coverage and width refer to central 80\% intervals. Each site has equal weight. The last row uses the maximum forecast from half-hourly inputs. Scoring that forecast at all 103 probabilities gave a CRPS of 12.64\%. The 560 profiles use the same 28 historical days as the smaller ensemble. Supplementary Table~\suppref{tab:native} gives results for acute hospitals.}
+\label{tab:temperature}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Forecast of daily maximum & CRPS (\%) & MAE (\%) & Coverage (\%) & Width (\%)\\
+\midrule
+Chronos, previous daily maxima as input & 16.59 & 22.60 & 82.46 & 74.15\\
+LightGBM, refitted to daily maxima & 14.12 & 19.06 & 74.36 & 58.21\\
+LightGBM, refitted, 28 profiles & 15.83 & 20.98 & 68.57 & 49.09\\
+\addlinespace[3pt]
+Chronos, 13 quantiles, 28 profiles & 13.34 & 17.98 & 69.88 & 43.57\\
+Chronos, 103 quantiles, 28 profiles & 13.37 & 18.28 & 78.46 & 59.45\\
+Chronos, 13 quantiles, 560 profiles & 13.33 & 17.97 & 70.41 & 44.03\\
+Chronos, 103 quantiles, 560 profiles & 14.20 & 18.42 & 84.31 & 89.19\\
+Chronos, normal upper tail and calibration & 13.04 & 17.73 & 79.57 & 53.50\\
+Chronos, direct maximum & 12.66 & 17.26 & 81.29 & 56.59\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\clearpage
+\subsection{Locating a peak left other high readings untouched}
+
+At 11 acute hospitals in seven trusts, we used the 28 forecast profiles to choose the four consecutive hours most likely to contain tomorrow's peak. We compared this with the four hours that had contained the most peaks historically at each hospital. To quantify how much the choice could matter, we cut imports by 10\% throughout the selected hours and recalculated the daily maximum. This first calculation assumed no need to replace the energy.
+
+Across 3,043 hospital-days, the forecast raised the share of peaks inside the window from 68.84\% to 75.24\% (Table~\ref{tab:window}). Mean daily peak reduction rose from 3.79\% to 4.29\%, a gain of 0.49 percentage points (95\% interval, 0.07 to 1.16). Seven hospitals benefited. Windows based on season and day type, the preceding 28 calendar days or refitted LightGBM gave reductions of 3.72\%, 3.95\% and 3.90\%, respectively (Supplementary Table~\suppref{tab:curtailment}).
+
+For the full 10\% reduction, every reading above 90\% of the daily maximum must fit within four hours. Even with hindsight this was possible on only 918 of 3,043 hospital-days (30.17\% pooled, 29.53\% with equal hospital weights). On days above each hospital's historical 90th percentile of peaks, the forecast offered no clear improvement over a fixed schedule. The largest gain occurred on hot afternoons, concentrated in six fortnights. On cold mornings the two schedules located similar shares of peaks.
+
+\begin{table}[!ht]
+\caption{\textbf{A four-hour cut in observed imports at 11 acute hospitals.}
+Capture is the share of peaks within the chosen hours. Reduction is the mean percentage fall in the daily maximum after a 10\% cut inside the window. Fixed hours differ by hospital. Forecast hours use Chronos-3 Large with calendar and issued temperatures. Gain is forecast minus fixed reduction, in percentage points, computed before rounding. Brackets give paired 95\% intervals where at least ten fortnights contributed. Rows overlap. Ten hospitals contributed high peaks. All other rows include eleven.}
+\label{tab:window}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& Hospital- & 14-day &\multicolumn{2}{c}{Capture (\%)} & \multicolumn{2}{c}{Reduction (\%)} & Gain\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Group & days & blocks & Fixed & Forecast & Fixed & Forecast & (points)\\
+\midrule
+All & 3,043 & 23 & 68.84 & 75.24 & 3.79 & 4.29 & 0.49 [0.07, 1.16]\\
+October--March & 1,828 & 14 & 75.54 & 79.34 & 4.21 & 4.57 & 0.36 [$-$0.02, 1.05]\\
+Cold day & 268 & 7 & 79.51 & 79.82 & 4.58 & 4.78 & 0.20\\
+Cold morning & 326 & 8 & 79.49 & 80.36 & 4.65 & 4.84 & 0.19\\
+Hot afternoon & 297 & 6 & 40.18 & 63.18 & 1.85 & 3.35 & 1.50\\
+High peak & 206 & 23 & 79.72 & 77.81 & 4.59 & 4.50 & $-$0.09 [$-$1.22, 1.36]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The overall gain fell to 0.22 points when we weighted hospitals by prior imports and to 0.32 points (95\% interval, $-0.01$ to 0.85) when we excluded the hospital with unusually low imports. At the three hospitals without CHP units the gain was 0.02 points (Supplementary Table~\suppref{tab:generation}).
+
+We identified 316 hospital-days with a sudden and sustained increase in imports. At hospitals reporting generation, the daily maximum exceeded all 48 half-hourly 95th percentile on 42.1\% of flagged days and 6.4\% of other days. A large change in load, generation or metering could each produce such a step. Excluding flagged days left a reduction gain of 0.46 points (0.06 to 1.06).
+\clearpage
+
+\subsection{Accounting for recharge changed the preferred hours}
+
+A four-hour cut in today's imports says little about how much heat a hospital could shift after electrification. Six hospitals in five trusts had sufficiently consistent annual gas, electricity, demand and generation records to model that change. For 1,789 hospital-days, we added electricity for heat pumps serving the weather-dependent share of heat demand and replaced electricity from retired CHP units. The mean daily maximum rose from 975 to 2,022\,kW. The share of peaks from 08:00 to noon fell from 72.7\% to 59.3\%. These are scenario estimates. We did not observe a change of plant.
+
+We simulated a heat store that starts full each day. During four selected hours it can replace heat from the pump, subject to limits on the energy stored, the rate of discharge and the heating load. It then recharges steadily until midnight. On cold days, a 07:30 start covered 80.1\% of peaks and reduced them by 66.8\,kW on average. Starting half an hour later covered almost as many peaks (78.9\%) but saved only 47.9\,kW (Fig.~\ref{fig:storage}a,b).
+
+We first held the forecast profiles fixed and changed only the choice of hours. Selecting the hours most likely to contain the peak reduced the daily maximum by 1.68\% on average. Selecting the hours with the largest expected reduction in kW after recharge raised this to 2.20\%. The gain was 0.52 percentage points (95\% interval, 0.31 to 0.79). Holding the latter objective fixed, replacing a single issued temperature profile with 28 weather scenarios improved the reduction by 0.34 points (0.15 to 0.61). The resulting schedule improved on a seasonal rule at all six hospitals, by 0.46 points on average (0.21 to 0.77).
+
+\subsection{More accurate forecasts often selected similar hours}
+
+We next varied only the forecast of existing imports. On these same hospital-days, mean half-hourly CRPS for the 28 scenarios was 48.8\,kW for Chronos, 63.2\,kW for refitted LightGBM and 107.0\,kW for the last 28 comparable days. After adding simulated heating and lost generation, the respective scores were 76.2, 85.9 and 126.2\,kW. Despite these differences, an average of 3.12 of the four hours selected from comparable days overlapped those selected by Chronos (Supplementary Data~2).
+
+The three schedules reduced daily maxima by 2.20\%, 2.17\% and 2.19\%, respectively (Fig.~\ref{fig:storage}c--e). The Chronos advantage was 0.028 points over LightGBM (95\% interval, $-0.049$ to 0.106) and 0.007 points over comparable days ($-0.146$ to 0.157). Mean reductions in power were 39.0, 39.3 and 41.1\,kW. On 160 cold hospital-days across six fortnights, Chronos and comparable days both reduced peaks by 3.28\% (Fig.~\ref{fig:storage}c). On 163 days with high simulated peaks, Chronos reduced peaks by 0.63 points more than the seasonal schedule (0.08 to 1.38) and 0.20 points less than comparable days (difference, $-0.60$ to 0.11). Repeating the scheduling calculation with all 103 Chronos quantiles gave mean reductions across all days of 2.16\% with 28 profiles and 2.15\% with 560 (Supplementary Data~2).
+
+With a shift every day, the Chronos schedule increased the peak on 25.8\% of days. Allowing it to skip days with no expected benefit left the store idle on 18.0\% of days, reduced the share with higher peaks to 16.5\% of all days and raised mean peak reduction to 2.34\%. Comparable days with the same option also gave 2.34\% (Supplementary Table~\suppref{tab:ordered}). The assumed heat profile mattered. With a compulsory daily shift, the Chronos estimate ranged from 1.13\% using an empirical gas profile to 2.92\% when only boiler heat was converted (Supplementary Table~\suppref{tab:heatchecks}).
+
+\begin{figure}[p]
+\panelrow{\panel{a}{storage_profile}\hfill\panel{b}{storage_start}}
+\panelrow{\panel{c}{storage_rules}\hfill\panel{d}{storage_risk}\hfill\panel{e}{storage_pairs}}
+\caption{\textbf{How the choice of four hours affects the daily peak after simulated electrification.}
+\newline\textbf{a}, Mean grid power and stored heat on 160 cold hospital-days for an illustrative discharge from 08:00 to noon (blue shading), followed by replenishment until midnight.
+\newline\textbf{b}, Share of cold days on which each four-hour period contains the unshifted peak and mean reduction in the daily maximum for that start. Diamonds mark 08:00. We calculated changes in each day's maximum before averaging.
+\newline\textbf{c,d}, Mean reduction and share of days with higher peaks by scheduling rule, across all 1,789 hospital-days and on cold days. The optional rules can skip a shift. Increases count against the average reduction.
+\newline\textbf{e}, Additional reduction with Chronos maximising expected kW savings every day, relative to each other rule on all days. The two Chronos rules targeting peak probability and kW savings use identical scenarios. Diamonds and bars give paired means and 95\% intervals from 3,999 reweightings of trusts and 14-day blocks. All panels give equal weight to the six hospitals.}
+\label{fig:storage}
+\end{figure}
+\clearpage
+\section{Discussion}
+\noindent
+The best forecast of tomorrow's imports gave little additional peak reduction over recent comparable days in our hospital heat-storage simulation. Changing how we used the forecast had a larger effect. With exactly the same profiles of electricity imports and heat demand, a schedule that accounted for the other high readings and the extra power needed for recharge reduced peaks more than a schedule that targeted the most likely peak time. This distinction matters most when the hospital draws close to its maximum for several hours.
+
+The forecast comparison reveals why an accurate distribution for each half hour can still be misleading about a whole day. An upper limit applied separately to each half hour leaves many opportunities to exceed it. In our data, extending the upper tail of the half-hourly forecasts improved coverage of reconstructed maxima. It did little for the overall score. Predicting the maximum directly gave both a lower score and coverage close to the nominal level. This forecast could inform an assessment of how likely imports are to exceed a specified level tomorrow. Deciding when to act still requires information about the rest of the day.
+
+The distinction also applies across sites. In 12 trusts with several monitored sites, the maximum simultaneous import averaged 6.2\% below the sum of individual maxima. Such diversity could matter to a buyer able to pool reserves across connections (Supplementary Fig.~\suppref{fig:trusts}). The monitored sites cover only part of each estate. A lower simultaneous total provides no assurance that any individual connection has spare capacity.
+
+The existing meter records provide a useful warning about interpreting hot days. A forecast of high afternoon temperatures often signalled a later peak, including at hospitals without CHP. But the greatest improvement in locating peaks occurred when there might be little space heating to shift. The smaller gains on cold mornings and the change in timing after simulated electrification both argue for modelling the proposed plant explicitly. At generating hospitals, large sustained increases in imports were particularly hard to predict. Half-hourly imports alone cannot identify a generator trip or separate changes in electricity consumption from changes in generation.
+
+The scheduling results extend evidence from load forecasting for building storage~\cite{koskela2020,jeon2026}. A forecast can reduce errors at many times of day without changing which four hours a hospital selects. Even different choices can leave the same high reading untouched. The close results for the three adaptive schedules leave room for differences at other hospitals or under other operating constraints. They do suggest a practical benchmark. Before investing in a more complex import model, an estates team could compare a schedule based on recent comparable days and local temperature scenarios against its usual operating hours, with the same recharge and power limits for both.
+
+Three limits constrain that interpretation. First, the 77 sites had relatively complete records. Only six qualified for the heat calculation, and many experienced the same weather. Second, annual accounts do not identify half-hourly heat loads or generator operation. Our idealised store has no losses and assumes sufficient capacity to recharge. The risk of raising the daily maximum remained appreciable even under these conditions. Third, a fall in the average daily maximum does not establish a lower annual maximum or a saving on a particular tariff. In the observed-import experiment, the forecast offered no clear benefit on high-peak days. Four hospitals saw no reduction in their largest evaluated peak under the forecast rule. A case for avoiding a connection upgrade would require evidence about the binding limit and the performance of the proposed system when imports approach it.
+
+\clearpage
+\section{Methods}
+\subsection{Design and study population}
+
+We evaluated forecasts retrospectively on a chronological split. We chose the distributional score and developed the peak, calibration and scheduling analyses with access to results from these evaluation dates. The intervals below describe variation within this study. They do not measure uncertainty from choosing analyses or extrapolating to new trusts.
+
+Of 284 NHS sites in SENSE~\cite{sense}, 146 had electricity readings, 134 had usable meters and 117 had a recorded clinical use. We included clinical sites with positive median imports and original readings in at least 85\% of half hours during the estimation period (1 June 2023 to 30 March 2025). This left 84 meters at 77 sites in 18 trusts (Supplementary Fig.~\suppref{fig:coverage}). We grouped sites by the clinical services recorded in SENSE.
+
+We summed imported energy in kWh across the monitored meters at each site. A valid half-hourly total required an original reading from every contributing meter. We excluded supplier estimates, interpolations, outliers and zero readings (Supplementary Methods). Of 4,616,304 possible totals on the local half-hour grid from 7 December 2022 to 8 May 2026, 4,434,289 passed these checks. Removing seven clock-change dates left 4,415,282 totals. Multiplying half-hourly energy by two gives mean power in kW during that interval.
+
+The 2023/24 estates returns~\cite{eric} supplied floor area and information on local generation. We used the 2024/25 and 2025/26 returns~\cite{eric24,eric25} for energy accounting and to distinguish installed CHP from positive annual output. We excluded these descriptors from the import forecasts. We screened for large steps by comparing a half-hourly increase with both the 99.5th percentile of successive half-hourly changes and 25\% of mean imports, both calculated on complete days before June 2025. We required the increase to exceed both thresholds and the elevation to persist for four readings (Supplementary Methods). These flags were used only to describe outcomes.
+
+We compared non-holiday weekdays, weekends and public holidays from June 2023 to May 2025. Daily totals and maxima required all 48 original readings. When several intervals shared the maximum, we divided the day's contribution equally among them. At 23 sites we compared imports with estimated visits on dates in 2024 with both a complete meter record and a visit count from The Oxford Partnership. These estimates can include staff and repeat visits, so they do not measure simultaneous occupancy. We separately tested whether earlier counts improved forecasts at 31 sites (Supplementary Methods).
+
+\subsection{Information available at issue}
+
+We assumed that the reading for 16:00 to 16:30 was available at forecast issue (16:30 local time), as the records gave no delivery times. We required at least 269 original readings in the preceding 336 intervals, including one in the last 48. We carried the latest reading forward for up to two intervals. For longer gaps we used the original reading one week earlier where available, otherwise the most recent reading. We set gaps before the first reading to zero.
+
+Validation ran from 1 April to 30 May 2025 and testing from 1 June 2025 to 8 May 2026. At each lead, validation used only dates that ended before the first test forecast. We scored models on the same observations at each site and lead. One day ahead, these comprised 1,199,016 half-hourly readings in 25,206 daily site records across 340 dates. Comparisons between models reflect differences in both estimation and inputs. We varied inputs within each model to assess their contribution.
+
+Each day-ahead forecast spanned the 15 intervals remaining after issue and the following 48 half hours. We scored only the latter. For direct forecasts of the maximum, we restricted the model's aggregation to those same 48 target intervals. Chronos-3 was released after the observation period. Its developers report a training cut-off of 15 January 2025~\cite{chronos3}. We could not independently verify the full composition of the training data.
+
+\subsection{Statistical and machine learning models}
+
+We first assessed how well a site's own history predicted its imports. Forecasts ranged from the latest reading and weekly averages~\cite{taylor2006,haben2021} to seasonal autoregression and separate autoregressions fitted by the lasso for each half hour (LEAR)~\cite{lago2021}. We converted point forecasts to predictive distributions using quantiles of validation errors. The conditional kernel density method of Arora and Taylor~\cite{arora2016} estimates a distribution directly from similar observations. We treated public holidays either as the corresponding weekday or as a Sunday~\cite{arora2013,arora2018}.
+
+For each of seven quantiles we fitted a LightGBM regression across sites~\cite{lightgbm}. We added calendar information, summaries of up to 52 weeks of imports and readings on earlier holidays to recent meter readings. The models used up to 63 leaves, a learning rate of 0.05 and at least 100 observations per leaf. Validation pinball loss selected the iteration at each quantile, stopping after 100 rounds without improvement or 3,000 rounds. We compared a single fit with refitting every 28 days using the selected iteration counts and all targets that had closed by the first issue in each block. Supplementary Table~\suppref{tab:shap} reports predictor contributions for the median from a single fit with temperature.
+
+We also fitted two feedforward neural networks, with 29 history and calendar predictors or all 37 predictors including temperature. Two hidden layers of 128 and 64 units predicted 13 quantiles jointly by minimising mean pinball loss. We used one initialisation per network and selected the epoch with the smallest validation loss (Supplementary Methods).
+
+We applied the pretrained models Chronos-2 and Chronos-3 Base and Large~\cite{chronos2,chronos3} to each site's history without further estimation on NHS data. To assess the value of a longer record, we gave Chronos-2 and Chronos-3 Large up to 672 or 8,192 half-hourly readings, equivalent to two or about 24 weeks. We also compared the two sizes of Chronos-3 using up to 32,768 intervals, or about 97 weeks, for both.
+
+\subsection{Public holidays and temperature forecasts}
+
+We supplied Chronos-3 Large with an indicator of weekday bank holidays in England and Wales. All 24 such holidays from the start of the record through May 2025 were coded. The earlier holiday comparison began on 2 January 2023, excluding 26 and 27 December 2022. Across the 22 earlier and seven test holidays we regressed the reduction in CRPS on the fall in weekend daytime imports over the preceding 12 weeks, resampling whole holiday periods.
+
+For the weather models, we used the ECMWF control forecast of air temperature at 2\,m from the THORPEX Interactive Grand Global Ensemble (TIGGE) archive~\cite{tigge}. We assumed that forecasts initialised at 00:00 UTC were available eight hours later.
+
+Temperature forecasts reflect both seasonal patterns and departures from them~\cite{ziel2016}. To distinguish the two, we replaced daily forecasts in the history and forecast period with typical temperatures for the same site and half hour. We averaged temperatures over a centred 31-day calendar window in other years. Only earlier years contributed to typical temperatures for test dates. For the comparison from June 2024 to May 2025, these averages could include later years.
+
+We classified a day as cold or hot if the forecast daily mean fell below the local 10th or above the local 90th percentile for June 2023 to May 2025. Moderate days lay between these thresholds. Three or more consecutive cold or hot days defined a spell in the retrospective analysis. We compared each site's import profile on a cold or hot day with profiles on the nearest earlier and later moderate dates of the same weekday. We also examined whether excess imports on earlier cold and hot days predicted subsequent reductions in CRPS (Supplementary Fig.~\suppref{fig:weatherhistory}).
+
+For the descriptive comparison of peak timing at acute hospitals, we applied the corresponding thresholds to forecast means from 08:00 to noon or noon to 18:00. We matched each cold morning or hot afternoon to moderate mornings or afternoons at the same hospital in the same year, month and day of the week.
+
+\subsection{Forecasts of peak size and timing}
+
+We evaluated the distribution of the daily maximum directly from Chronos-3 Large, from models using previous daily maxima and from simulated profiles. Comparison required all 48 original readings and at least 28 earlier complete days of forecast errors in the same period. This left 21,240 site-days on 311 dates from 30 June 2025 to 8 May 2026. We constructed profiles with an empirical copula~\cite{schefzik2013}.
+
+For each half hour we subtracted the forecast median from the observation and divided by the width of the central 80\% interval, with a minimum divisor of 1\% of mean imports during estimation. We ranked these standardised errors separately for each half hour across the 28 most recent complete dates in the same forecast period that had ended before 16:30 on the forecast date. Each earlier date supplied a sequence of 48 ranks. A rank $r$ selected the quantile at probability $(r-0.5)/28$ from the current forecast for that half hour.
+
+Each of the 28 resulting profiles gave a peak magnitude and a peak time. We divided the probability of a profile equally among any intervals tied for its maximum. For the trust analysis we used the same 28 dates across monitored sites to preserve the tendency of sites to peak together. We summed imports across sites at each half hour and took the maximum of the 48 totals as the coincident peak~\cite{bentaieb2021}.
+
+We held the rank sequences fixed when comparing 13 and 103 quantiles. The 28 profiles use probabilities from 0.0179 to 0.9821. To reach further into the tails, we also split each rank into 20 equal strata, permuting them within each half hour and rank to obtain 560 profiles from the same 28 days. We assessed alternative dependence assumptions and calibration of peak location and spread using the preceding year's forecasts (Supplementary Tables~\suppref{tab:peak}--\suppref{tab:tails}). For scheduling we used 28 profiles on the common 13-quantile grid and repeated the comparisons using all 103 quantiles. Each set of 20 subdivisions retained the temperature scenario matched to its original profile.
+
+\subsection{Four-hour cuts in observed imports}
+
+At each hospital, we considered 41 four-hour windows starting every half hour from midnight to 20:00. For each profile we split one unit of probability equally among all times tied for its maximum. We chose the window with the highest mean probability of containing the peak. The fixed rule used peak times on complete days through the preceding 31 May. Other rules used season and day type, the latest 28 calendar days complete by issue, or the predictions of other models. We averaged outcomes over equally good choices.
+
+Let $X_t$ denote power at half hour $t$ and $M(X)=\max_t X_t$. For window $W$ the first calculation sets $X_t^W=0.9X_t$ inside $W$ and leaves other values unchanged. The percentage reduction is $100[M(X)-M(X^W)]/M(X)$. We also calculated the reduction in kW and the change in the largest peak across all evaluated days. High days exceeded the site's 90th percentile of complete historical daily maxima before June 2025. We used the observed high-day indicator only to evaluate schedules. We recomputed the threshold under each heat scenario.
+
+\subsection{Electrification and heat storage}
+
+Six acute hospitals met the energy-accounting checks in Supplementary Methods. We treated 2024/25 accounts as scenario parameters without assuming they were published at forecast issue. We converted gas used outside CHP to useful heat at 85\% efficiency, added usable CHP heat and replaced the annual electricity generated and used locally at constant power. We assigned 52.06\% of annual heat to air-source heat pumps, based on the median weather-dependent fraction estimated from 36 gas meters. Half-hourly heat followed heating degrees below 15.5\,$^\circ$C. We used a domestic heat-pump performance curve~\cite{staffell2012} with a 55\,$^\circ$C flow temperature. Supplementary Table~\suppref{tab:heatchecks} varies these assumptions.
+
+We evaluated heat using ERA5 reanalysis~\cite{hersbach2020}. To schedule it, we added historical forecast errors to the issued temperature profile. At each hospital the 28 most similar issued profiles in 2024/25, by squared distance over the day, supplied the errors. We paired these at random with the 28 import profiles using the same permutation for each model. These scenarios retain dependence within each weather profile but do not model correlation between weather and import errors. The simple alternative to model forecasts used the latest 28 complete days of the same type (weekday, Saturday or Sunday including holidays).
+
+Simulated power before storage equals existing import power plus lost generation and heat-pump demand. The store starts full with one hour of heat at the highest modelled thermal load in 2024/25. Its charge and discharge rates are limited to one quarter of that load. Discharge in each selected interval cannot exceed actual heating requirements or displace more than 10\% of grid power. The thermal deficit at the end of the window determines a constant replenishment rate until midnight. Converting heat to electricity at each interval's coefficient of performance allows the electrical energy required for charging to differ from that displaced.
+
+We considered 33 starts from midnight to 16:00, leaving at least four hours to recharge. For profile $j$, let $X_j^W$ now include both withdrawal and subsequent recharge. The schedule maximising expected reduction in kW selects
+\[
+  W^* \in \arg\max_W \frac{1}{28}\sum_{j=1}^{28}
+     \left[M(X_j)-M(X_j^W)\right].
+\]
+The peak-time rule used the same scenarios and admissible starts. Fixed and seasonal schedules maximised mean kW reduction on prior simulated days. We evaluated each choice against observed imports with the simulated heat load. We retained negative savings and included skipped days as zero when a shift was optional.
+
+\subsection{Forecast accuracy and uncertainty}
+
+For a predictive cumulative distribution function $F$ and an observed import $y$ in kWh, let $\mathbf{1}\{y\leq z\}$ equal one if the observation is at or below an import level $z$ and zero otherwise. The continuous ranked probability score~\cite{gneiting2007} is
+\[
+  \operatorname{CRPS}(F,y)=\int_{-\infty}^{\infty}
+  \left[F(z)-\mathbf{1}\{y\leq z\}\right]^2\,\mathrm{d}z .
+\]
+We integrated a piecewise linear quantile function with constant tails. The common grid has 13 probabilities from 0.05 to 0.95. For Chronos-3 Large with weather we also used all 103 probabilities from 0.001 to 0.999. We measured absolute error at the predictive median and checked empirical coverage and width of central 80\% intervals~\cite{gneiting2007b}. Except where specified, we divided site means of scores, errors and widths by mean half-hourly imports during estimation, multiplied by 100 and averaged equally across sites. On holidays we averaged within each site and date, then across sites and finally across dates.
+
+For the matched storage comparison, we scored the empirical distribution of the 28 half-hourly power values $x_j$ actually supplied to the scheduler. For $m=28$ equally weighted values the score in kW is
+\[
+ \frac{1}{m}\sum_{j=1}^m |x_j-y|-
+ \frac{1}{2m^2}\sum_{j=1}^m\sum_{k=1}^m |x_j-x_k|.
+\]
+We averaged across half-hours and days within hospital, then equally across hospitals. We used this same weighting for daily percentage reductions and for reductions in kW. The two averages need not rank schedules in the same order.
+
+For peak timing, we assigned probabilities to the 48 half hours of the calendar day. At each boundary before midnight, we compared the forecast probability that the peak had occurred by then with the corresponding observed indicator. Summing the squared differences and multiplying by half an hour gave CRPS in hours. When several intervals shared the observed maximum, we averaged the scores over the tied times.
+
+We calculated differences before rounding. For the half-hourly benchmark we used 3,999 paired resamples of 14-day calendar blocks shared across sites. For the direct maximum and scheduling comparisons we used 3,999 independent sets of positive exponential weights on trusts and shared 14-day blocks, multiplying the weights for each observation. We report the central 95\% of paired differences conditional on the fitted models and thresholds. For these latter comparisons we omit intervals with fewer than ten represented blocks or four trusts. Supplementary Methods describe checks based on omitting individual hospitals, trusts and fortnights.
+
+\subsection{Robustness checks}
+
+Meter selection and outlier thresholds used records through 31 May 2025, after the issue of some forecasts at longer leads. We therefore repeated the comparisons using only forecasts issued from 1 June onwards. We also varied the date of meter selection, reinstated zero readings marked as directly metered by the supplier and simulated a reporting delay by withholding readings after midnight on the issue date.
+
+To assess the influence of meters covering only part of a site, we restricted the comparison to 48 sites with at least 80\% coverage in 2023/24 and annualised imports between 65\% and 150\% of ERIC consumption. A further 39-site comparison required agreement in each of the three years through 2025/26.
+
+We varied site weights, trust inclusion, block length and the number of quantiles to assess sensitivity to the sample and scoring procedure. To bound differences in CRPS, we allowed each missing import to take any non-negative value while holding the forecasts and sample fixed (Supplementary Tables~\suppref{tab:weights} and~\suppref{tab:bounds}). We also assessed the value of local temperature and recent readings at other sites (Supplementary Fig.~\suppref{fig:spatial}), alternative assumptions about dependence and the treatment of the upper tail of the forecast distribution.
+\FloatBarrier
+
+\subsection{Use of AI tools}
+
+OpenAI Codex assisted with analysis code, numerical checks, figure preparation and drafting and editing the text.
+
+\section{Data availability}
+The Smart Energy Data Service (SENSE) provides secure access to the NHS meter records and site classifications for approved researchers under the Five Safes framework~\cite{sense,senseaccess}. Researchers can apply through the \href{https://data.sdruk.ukri.org/browser/dataset/597650730879568631/4}{SENSE data catalogue}. \href{https://www.sdruk.ukri.org/find-data/featured-datasets-and-tools/energy-use-in-nhs-hospitals/}{Smart Data Research UK} describes the conditions of access. The Oxford Partnership supplied the estimates of visits under a research licence. Enquiries about access to these estimates can be directed to \href{https://www.sdruk.ukri.org/data/smart-energy-data-service/}{SENSE}. The authors cannot redistribute the meter or visit records.
+
+Public data sources include the \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection}{NHS estates returns for 2023/24 to 2025/26}~\cite{eric,eric24,eric25}, the \href{https://confluence.ecmwf.int/spaces/TIGGE/overview}{weather forecasts in the TIGGE archive}~\cite{tigge}, the \href{https://www.gov.uk/bank-holidays}{UK Government calendar of public holidays}, \href{https://doi.org/10.1002/qj.3803}{ERA5 reanalysis}~\cite{hersbach2020} and postcode centroids from the Office for National Statistics via \href{https://postcodes.io/}{postcodes.io}. Supplementary Data~1 (\texttt{supplementary\_data\_1.csv}) contains the aggregate predictor contributions and their sampling standard errors for Supplementary Table~\suppref{tab:shap}. Supplementary Data~2 (\texttt{supplementary\_data\_2.csv}) gives the matched forecast scores, peak reductions, frequency of increases and overlap of chosen hours at the six hospitals.
+
+\section{Code availability}
+The accompanying Supplementary Software archive contains the study scripts for meter selection, forecasting, statistical analysis, figure preparation and aggregate verification under an MIT licence. Running these scripts requires the study repository and authorised access to the underlying data. The corresponding author handles requests for the full research code.
+\clearpage
+\phantomsection
+\pdfbookmark[1]{References}{paperrefs}
+\bibliographystyle{naturemagnourl}
+\bibliography{references}
+\vspace{5mm}
+
+\section{Acknowledgements}
+UK Research and Innovation supported this work through the Economic and Social Research Council as part of the Smart Data Research UK programme (\href{https://eng.ox.ac.uk/edox/research/sense}{Smart Energy Data Service grant ES/Z504671/1}). The participating NHS trusts provided the meter records through the Smart Energy Data Service (SENSE), which Energy Systems Catapult operates. TIGGE forecasts are copyright \textcopyright{} European Centre for Medium-Range Weather Forecasts (ECMWF) and used under CC BY-NC 4.0.
+
+This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.
+
+\section{Author contributions}
+N.M. and S.A. designed the study and interpreted the results. N.M. curated the data, developed the software, conducted the formal analysis, prepared the figures and wrote the original draft. S.A. supervised the research and reviewed and edited the manuscript.
+
+\section{Competing interests}
+The authors declare no competing interests.
+\end{document}

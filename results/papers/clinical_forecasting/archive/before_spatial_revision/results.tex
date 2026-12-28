@@ -1,0 +1,104 @@
+\section{Results}
+
+\subsection{Electricity imports across six regions of England}
+
+From 7 December 2022 to 8 May 2026, 84 meters at 77 clinical sites in 18 NHS trusts provided 4,434,289 half-hourly observations of electricity imports across six regions of England (Fig.~\ref{fig:data}a). We summed readings from meters at the same site. The resulting observations covered 96.1\% of all half-hours across sites. Where a site generated some of its own electricity, imports represented only part of its electricity use.
+
+We used the service classifications in SENSE to distinguish 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites (Fig.~\ref{fig:data}b). The acute hospitals comprised ten general hospitals and one specialist hospital. Of the other inpatient sites, 19 provided mental health services and four were community hospitals. The remaining clinical sites included clinics, treatment centres and day hospitals. We could not establish whether 15 of these sites had inpatient beds.
+
+We linked 62 sites to the 2023/24 estates returns~\cite{eric}. The 11 acute hospitals accounted for 72\% of mean power imports. From June 2023 to May 2025, the median of the site means was 407\,kW at acute hospitals, 17\,kW at other inpatient sites and 11\,kW at other clinical sites. Across the 62 sites with a recorded floor area, larger sites generally imported more power (Spearman $\rho=0.90$, Fig.~\ref{fig:data}c). Eight acute hospitals reported combined heat and power units.
+
+The 2024/25 and 2025/26 estates returns also recorded annual electricity generation from these units~\cite{eric24,eric25}. In 2025/26, which overlapped ten months of the test period, seven of the eight hospitals reported positive output. At these seven hospitals, annual output was equivalent to a median of 54\% of estimated electricity use on site (range 32--79\%). The eighth reported no output.
+
+\subsection{Daily and seasonal profiles}
+
+Between 08:00 and 18:00, electricity imports at weekends fell relative to ordinary weekdays by a median of 23\% at acute hospitals, 17\% at other inpatient sites and 44\% at other clinical sites (Fig.~\ref{fig:data}d). On bank holidays, the corresponding reductions were 32\%, 16\% and 38\%. Across the 37 sites with recorded inpatient care, the median weekend reduction was 22\%, or 22 percentage points less than at the other 40 sites [95\% confidence interval 4, 33]. The ranking of sites by weekend reduction was similar in both years (Spearman $\rho=0.97$).
+
+On ordinary weekdays, 70 sites imported more electricity in winter than in summer (Fig.~\ref{fig:season}a). The median excess over summer imports was 9\% at acute hospitals, 19\% at other inpatient sites and 26\% at other clinical sites. The daily peak, defined as the largest half-hourly import, occurred between 08:00 and noon on 68\% of weekdays at acute hospitals, compared with 46\% at other inpatient sites and 57\% at other clinical sites (Fig.~\ref{fig:season}b).
+
+To compare electricity imports with activity at the same sites, we used daily estimates of visits that The Oxford Partnership derived from mobile phone data in 2024. At 22 of the 23 sites with a unique match, visits fell proportionally more at weekends than electricity imports. Median visits at weekends were 55\% of the weekday mean, whereas daily electricity imports remained at 86\% (Fig.~\ref{fig:season}c). The monthly profiles also differed, particularly in December (Fig.~\ref{fig:season}d). The single year of visit data limits the comparison of seasonal patterns.
+
+\input{fig1_float}
+\clearpage
+\input{fig_seasons}
+\clearpage
+
+\subsection{Forecasts from past electricity imports}
+
+To assess how accurately the daily and weekly patterns predicted subsequent imports, we reconstructed forecasts at 16:30 local time for each half-hour of the following day (Fig.~\ref{fig:benchmark}a). The test period covered 1,199,016 observations on 340 dates from 1 June 2025 to 8 May 2026. We express the continuous ranked probability score (CRPS)~\cite{gneiting2007} as a percentage of mean half-hourly imports during estimation. Lower scores indicate greater accuracy. Each site receives equal weight.
+
+One day ahead, the reading at the same time one week earlier more than halved mean CRPS relative to the latest reading (Table~\ref{tab:benchmark}). A weighted mean over eight weeks improved accuracy further. Of the models fitted to individual sites, the conditional density forecast that treated bank holidays as Sundays had the lowest CRPS. Gradient boosted trees (LightGBM) fitted across sites improved on this forecast at all four leads (Fig.~\ref{fig:benchmark}b).
+
+One day ahead, mean CRPS was 9.73\% for LightGBM fitted once (Fig.~\ref{fig:benchmark}d), 9.58\% for LightGBM refitted every 28 days and 8.60\% for the pretrained model Chronos-3 Large with meter readings alone~\cite{chronos3}. At this lead, Chronos-3 Large had a lower CRPS than both LightGBM forecasts at all 77 sites. Relative to refitted LightGBM, the mean reduction was 0.98 percentage points [95\% confidence interval 0.83, 1.14] one day ahead and 0.88 points [0.69, 1.09] at 14 days.
+
+The gain from a longer history of meter readings increased with forecast lead (Fig.~\ref{fig:benchmark}c). For Chronos-3 Large, extending the maximum history from two weeks to almost two years reduced mean CRPS by 0.84 percentage points [0.67, 1.09] one day ahead and 2.92 points [2.52, 3.40] at 14 days. The longer history improved forecasts at all 77 sites at each of the four leads. With this history, mean CRPS differed by at most 0.05 points between Chronos-3 Base and Large (Supplementary Table~\suppref{tab:all}).
+
+One day ahead, the central 80\% prediction intervals from Chronos-3 Large covered 84.2\% of observations (Fig.~\ref{fig:benchmark}e). The difference in mean CRPS relative to refitted LightGBM persisted when we varied the weights of sites, allowed for missing observations or restricted forecasts to dates after meter selection (Supplementary Tables~\suppref{tab:weights} and~\suppref{tab:bounds}).
+
+\input{table1_float}
+\clearpage
+\input{fig2_float}
+\clearpage
+
+\subsection{Bank holidays and the working week}
+
+On bank holidays, Chronos-3 Large generally overestimated imports when it used meter readings alone. The calendar improved forecasts on all seven bank holidays in the test period. Mean CRPS fell from 12.67\% to 7.71\% across the four holiday periods (Fig.~\ref{fig:covariates}a). On the 333 other dates, the reduction was 0.011 percentage points [$-0.005$, $0.032$]. Across all 340 dates, the reduction was 0.11 points [0.03, 0.21].
+
+To assess whether the improvement extended to other years, we repeated the comparison on 22 earlier bank holidays between January 2023 and May 2025. The calendar improved forecasts on 21 dates and in 14 of 15 holiday periods (two-sided sign test, $P=0.00098$). Across all 29 holidays, the improvement was greatest at sites where daytime imports fell most at weekends (Figs.~\ref{fig:data}d and~\ref{fig:covariates}b). Each additional 10 percentage points in the weekend reduction over the preceding 12 weeks corresponded to a further reduction in CRPS of 3.21 points [2.41, 4.01].
+
+\subsection{Temperature forecasts on cold and hot days}
+
+We identified cold and hot days at each site from the control forecast of the European Centre for Medium-Range Weather Forecasts (ECMWF)~\cite{tigge} (Fig.~\ref{fig:weather}a,b). To describe the spread of forecasts one day ahead, we calculated the standard deviation of daily mean temperature across the control and ten perturbed forecasts at each site. The daily average across the 77 sites had a median of 0.39\,K (Fig.~\ref{fig:weather}c).
+
+We compared imports on each cold or hot day with imports on nearby days of the same weekday with more moderate forecasts. Median daily imports were 5.7\% higher on cold days [4.1, 8.4] and 4.0\% higher on hot days [2.4, 6.7]. The largest median differences occurred at 09:00 on cold days and at 15:00 on hot days (Fig.~\ref{fig:covariates}c).
+
+One day ahead, mean CRPS for Chronos-3 Large fell from 8.60\% with meter readings alone to 8.49\% with the bank holiday calendar and 7.95\% with the calendar and daily temperature forecasts (Table~\ref{tab:temperature}). Together, the two predictors improved accuracy at all 77 sites. The mean reduction was 0.65 percentage points [0.54, 0.78], or 7.6\% relative to meter readings alone.
+
+With typical temperatures for the site, time of day and time of year, mean CRPS was 8.45\%. Daily forecasts improved on the calendar alone by 0.54 points [0.46, 0.64] and on typical temperatures by 0.50 points [0.41, 0.60]. The latter improvement extended to 75 sites. The temperature inputs included both the history and the forecast for the following day.
+
+The reduction was similar in a retrospective comparison from June 2024 to May 2025 (0.48 points [0.41, 0.55]). In the test period, the reduction lay between 0.42 and 0.53 points for any nonnegative values of the missing imports, with forecasts held fixed (Supplementary Table~\suppref{tab:bounds}).
+
+The reduction relative to typical temperatures reached 0.75 points in cold spells and 0.78 points in hot spells, compared with 0.42 points on days between the local 10th and 90th percentiles estimated before the test period (Fig.~\ref{fig:covariates}d). A single fortnight accounted for 64\% of observations in cold spells. When we omitted that fortnight, the reduction in cold spells was 1.08 points (Supplementary Results).
+
+The earlier import profiles indicated where daily temperature forecasts added most to the calendar. On cold days, mean CRPS fell by 0.25 points in the fifth of sites with the smallest excess in imports on earlier cold days and by 2.24 points in the highest fifth (Supplementary Fig.~\suppref{fig:weatherhistory}). Across 72 sites, the earlier excess correlated with the later reduction in CRPS for cold days ($\rho=0.65$) and, separately, for hot days ($\rho=0.64$). The excess on cold days gave little indication of the gain on hot days, or vice versa.
+
+For LightGBM refitted every 28 days, daily temperature forecasts reduced CRPS by 0.21 points [0.13, 0.29] relative to typical temperatures. With daily temperature forecasts, Chronos-3 Large had a lower CRPS than refitted LightGBM at all 77 sites one day ahead (mean difference 1.46 points [1.32, 1.62]). When we weighted sites by mean imports, daily forecasts still improved on typical temperatures for both models. For LightGBM, the interval for the improvement relative to the calendar alone included zero under these weights (Supplementary Table~\suppref{tab:weights}).
+
+\input{fig_covariates}
+
+\input{fig_weather}
+\clearpage
+
+\subsection{Forecasts of daily peaks at individual sites}
+
+A forecast of the daily peak must account for the variation in its timing (Fig.~\ref{fig:season}b). We first assumed that imports occupied the same rank in the forecast distribution at every half-hour. Under this assumption, the median daily peak equals the largest of the 48 forecast medians. We then allowed the rank to vary within the day according to the ranks of forecast errors on 28 earlier dates.
+
+For Chronos-3 Large with daily temperature forecasts, the use of earlier errors reduced mean CRPS for the peak from 17.84\% to 13.33\% across 21,240 site-days. The reduction was 4.50 percentage points [4.22, 4.80] when both forecasts used the same 28 probabilities (Supplementary Table~\suppref{tab:peak}). With the ranks of earlier errors, daily forecasts reduced CRPS by 0.77 points [0.57, 0.99] relative to typical temperatures. For refitted LightGBM the corresponding reduction was 0.25 points [0.10, 0.41] (Table~\ref{tab:temperature}).
+
+To isolate the contribution of dependence between half-hours, we kept the temperature forecasts fixed and permuted the 28 dates independently at each half-hour. Mean CRPS rose to 17.40\%. When we kept the errors from the same date together within each six-hour period, mean CRPS was 13.79\%. Preserving the association between errors within these periods therefore accounted for most of the improvement over independent half-hours (Supplementary Table~\suppref{tab:peak}).
+
+With the ranks of earlier errors, the prediction intervals for the peak narrowed as we added information on temperature. Coverage of the central 80\% interval fell from 74.2\% with the calendar to 70.9\% with typical temperatures and 69.9\% with daily temperature forecasts. On the same days, the corresponding intervals for individual half-hours covered 81.4\% of observations with daily temperature forecasts. Coverage for individual half-hours therefore gave little indication of the shortfall in coverage for the daily peak.
+
+\input{table2}
+\clearpage
+
+\subsection{Coincident peaks within NHS trusts}
+
+To assess how often high imports coincided within a trust, we summed imports across the participating sites at each half-hour. We refer to the largest of these 48 totals as the coincident peak. Of 4,104 potential trust-days at 71 sites in 12 trusts, 1,924 had complete readings and sufficient earlier observations. On these dates, the coincident peak was on average 6.2\% [5.9, 6.6] below the sum of the individual daily peaks (Fig.~\ref{fig:trusts}a). The difference was largest in trusts with seven or more participating sites.
+
+To forecast the coincident peak, we used the ranks of errors on the same 28 dates at all sites in a trust. At every half-hour each profile for the trust equalled the sum of its site profiles. For Chronos-3 Large, daily temperature forecasts reduced CRPS relative to typical temperatures by 0.53 percentage points [0.40, 0.67] for the half-hourly total and 0.47 points [0.21, 0.75] for the coincident peak (Fig.~\ref{fig:trusts}b). The central 80\% intervals covered 79.6\% of half-hourly totals and 73.3\% of coincident peaks (Fig.~\ref{fig:trusts}c). For refitted LightGBM, the interval for the reduction in peak CRPS included zero ($-0.03$ points [$-0.44$, $0.35$]).
+
+To distinguish dependence across sites from dependence within a day, we paired complete daily profiles at random across sites. Mean CRPS for the coincident peak rose by 0.05 percentage points [0.02, 0.09]. When we assigned a common rank to all sites and half-hours at the same 28 probabilities, CRPS rose by 2.11 points [1.50, 2.75]. Thus, most of the gain in accuracy remained when we preserved the sequence of errors within a day at each site. The gain from daily relative to typical temperature forecasts persisted when we varied the number of earlier dates from 14 to 56 (Supplementary Results).
+
+\subsection{Geographical proximity and forecast errors across sites}
+
+We examined whether sites close together also drew more electricity than forecast at the same time. For each site, we compared the four nearest sites with the four whose forecast errors correlated most closely with its own in the preceding year. When imports at the first site exceeded the forecast 90th percentile, imports at the nearest sites exceeded their respective 90th percentiles in 10.7\% of matched half-hours. At sites selected by earlier errors, this proportion was 11.9\% (difference 1.14 percentage points [0.67, 1.60]). To assess whether this association was useful at the time of forecast, we used kriging to estimate recent errors from observations at nearby sites up to 16:30. These estimates did not improve forecasts for the following day (Supplementary Results).
+
+\subsection{Calibration of daily peaks across sites and trusts}
+
+To assess whether information from other sites could improve forecasts of daily peaks, we examined how errors in these forecasts varied with the predicted daily profile. The five predictors included the difference between the median daily peak and the highest of the 48 half-hourly medians. We fitted common coefficients for the five predictors across sites and separate adjustments for the level and spread at each site. We repeated the analysis for trusts.
+
+With this calibration, mean CRPS fell from 13.33\% to 13.09\% for site peaks and from 11.57\% to 11.29\% for coincident peaks. The central 80\% intervals widened and covered 78.0\% and 79.9\% of peaks, respectively. To isolate the contribution of other trusts, we estimated the common coefficients from the other trusts alone and retained the local adjustments. Relative to the local adjustments alone, CRPS fell by a further 0.05 points [0.02, 0.08] for site peaks and 0.14 points [0.05, 0.23] for coincident peaks in this exploratory comparison (Supplementary Table~\suppref{tab:sharing}).
+
+\input{fig_trusts}
+\clearpage

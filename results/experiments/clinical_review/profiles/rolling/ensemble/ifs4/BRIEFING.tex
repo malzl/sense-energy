@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[british]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{charter}
+\usepackage[scaled=0.93]{helvet}
+\usepackage[a4paper,margin=21mm,top=18mm,bottom=19mm,footskip=10mm]{geometry}
+\usepackage{microtype,booktabs,xcolor,array,amsmath,hyperref}
+\hypersetup{hidelinks,pdftitle={Weather calibration and hospital electricity demand},pdfauthor={Hospital electricity forecasting study}}
+\definecolor{ink}{HTML}{183348}
+\definecolor{teal}{HTML}{08635E}
+\definecolor{muted}{HTML}{475B69}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.17}
+\newcommand{\heading}[1]{\par\addvspace{7pt}{\sffamily\bfseries\color{ink}\large #1\par}\nobreak}
+\newcommand{\topline}[1]{{\sffamily\small\color{teal}\textbf{NHS electricity demand}\hfill #1\quad /\quad 25 December 2026\par}
+\vspace{5pt}{\color{teal}\hrule height .7pt}\vspace{9pt}}
+\newcommand{\headline}[1]{{\sffamily\bfseries\fontsize{20}{23}\selectfont\color{ink}#1\par}}
+\newcommand{\note}[1]{{\small\color{muted}#1\par}}
+\begin{document}
+\topline{Research briefing}
+\headline{Weather calibration and hospital demand}
+\textbf{Keep the original weather forecasts in the main analysis.} Add a short robustness check to the supplement. With either temperature input, Chronos-3 Large improved on the calendar forecast at all 77 sites. The size of the additional gain from irradiance depended more on how we prepared the weather forecasts.
+
+\heading{Temperature helped Chronos-3 Large at every site}
+We issued a new seven-day forecast each day at 16:30 UK time. The calendar model used meter readings and calendar data. We added either the original local temperature forecast or a mean of four calibrated forecasts. We kept the same sites, issue times and half-hourly targets.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Chronos-3 Large inputs} & \textbf{Original} & \textbf{Calibrated} & \textbf{Change [95\% CI]} & \textbf{Sites improved}\\
+\midrule
+Temperature & 9.175 & 9.148 & $-0.027$ [$-0.040$, $-0.013$] & 60 of 77\\
+Temperature and irradiance & 9.078 & 9.114 & $+0.036$ [$+0.021$, $+0.049$] & 36 of 77\\
+All five weather variables & 9.134 & 9.179 & $+0.046$ [$+0.026$, $+0.063$] & 26 of 77\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\vspace{-5pt}
+\note{The continuous ranked probability score (CRPS) measures forecast error across the demand distribution. Scores are percentages of each site's mean demand during estimation. Changes are percentage points, calculated before rounding. Negative changes favour the calibrated inputs. CI denotes a confidence interval. The last column compares the two weather inputs in each row.}
+
+The calendar forecast scored 9.790\%. Adding the original temperature forecast reduced CRPS by 0.616 points. Adding the calibrated temperature forecast reduced it by 0.642 points. Both comparisons improved all 77 sites. When we compared the two temperature forecasts directly, the calibrated forecast gave a lower demand CRPS at 60 sites. The original forecast gave a lower score at the other 17 sites.
+
+\heading{The difference was larger at the end of the week}
+On day one, changing the temperature input reduced CRPS by 0.007 points. The 95\% confidence interval included zero. On day seven, the reduction was 0.099 points, and 65 sites improved. The reduction was 0.092 points larger on day seven than on day one (paired 95\% CI 0.052 to 0.131). This result concerns temperature alone.
+
+\heading{Why irradiance needs a qualification}
+Adding irradiance to temperature reduced CRPS by 0.096 points in the original analysis. With calibrated inputs, the reduction was 0.033 points. The gain therefore fell by 0.063 points (95\% CI 0.048 to 0.076). In both analyses, this input combination gave the lowest average error among the three rows above.
+
+We compared the weather inputs with ERA5 at 842,149 site and forecast times on the six-hour grid. The mean absolute error of the temperature forecast fell from 1.32 to 1.19\,$^\circ$C. The error of the irradiance input rose from 24.24 to 26.72\,W/m$^2$. The original irradiance forecast averaged 51 members. Replacing it with a mean of four calibrated members changed both ensemble size and processing. The comparison cannot separate these effects.
+
+\heading{What this means for the paper}
+The main finding concerns the value of local temperature information. The choice of temperature forecast had a much smaller effect on weekly demand accuracy. Report the lead-time result in the supplement. Keep the claim about all 77 sites specific to the weekly score for Chronos-3 Large.
+
+\newpage
+\topline{Manuscript guidance}
+\headline{How to report the robustness check}
+\heading{Suggested sentence for the main Results}
+A second test used the mean of four calibrated temperature forecasts. With this input, Chronos-3 Large again improved on the calendar forecast at all 77 sites.
+
+\heading{Suggested supplementary results}
+We tested whether the choice of temperature forecast changed the accuracy of the electricity demand forecasts. We replaced the control forecast with the mean of four calibrated forecasts. The three pretrained models again gave more accurate demand forecasts when we added temperature to the calendar. We found no clear gain for LightGBM. For TimeXer, the mean CRPS increased.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Calendar} & \textbf{With temperature} & \textbf{Change [95\% CI]} & \textbf{Sites improved}\\
+\midrule
+Chronos-3 Large & 9.79 & 9.15 & $-0.64$ [$-0.81$, $-0.51$] & 77 of 77\\
+Chronos-3 Base & 9.80 & 9.18 & $-0.62$ [$-0.75$, $-0.51$] & 76 of 77\\
+Chronos-2 & 11.21 & 10.57 & $-0.63$ [$-0.75$, $-0.53$] & 67 of 77\\
+LightGBM & 12.49 & 12.50 & $+0.01$ [$-0.03$, $+0.05$] & 36 of 77\\
+TimeXer & 11.40 & 11.60 & $+0.19$ [$+0.05$, $+0.41$] & 19 of 77\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\vspace{-5pt}
+\note{Weekly CRPS (\%) with and without the calibrated temperature forecast. All models used meter readings. A negative change indicates a smaller error with temperature. Counts show the number of sites with a lower weekly score. They do not indicate statistical significance at individual sites.}
+
+For Chronos-3 Large, the calibrated temperature input reduced CRPS by a further 0.027 percentage points relative to the control forecast. This difference was small compared with the improvement from adding either temperature forecast. Irradiance improved the weekly score under both sets of inputs. The improvement was smaller with the calibrated forecasts.
+
+\heading{Suggested supplementary methods}
+We used members 1 to 4 of the ECMWF Integrated Forecasting System ensemble. We selected the nearest grid point for each site. We used the 00:00 UTC run from 08:00 UTC onwards. We calibrated temperature, irradiance, wind speed, relative humidity and precipitation separately.
+
+We fitted ensemble model output statistics (EMOS) at each grid point and for each range of lead times. The model used the ensemble mean, ensemble variance and time of day. Every 30 days, we updated the fit with up to 365 days of earlier forecasts and matching ERA5 values. We allowed 100 days after each valid time for the final ERA5 data to become available. We averaged the calibrated forecasts at the 12.5th, 37.5th, 62.5th and 87.5th percentiles. Each variable supplied one input series to the demand model.
+
+We scored 9,584,082 half-hourly site forecasts per model across 399 daily issues. The test covered 1 April 2025 to 8 May 2026. We gave each site equal weight. We calculated paired 95\% confidence intervals with 3,999 sets of random weights on 14-day blocks of issue dates. All sites and models shared the same weights in each draw.
+
+\heading{Editorial note}
+Place this check after the supplementary table on other inputs for seven-day forecasts. Keep the existing main figure. Qualify the Methods statement about ERA5 to cover its use in this check. Ensemble copula coupling (ECC) only changes member order. The mean is invariant to that order, so this test cannot assess ECC or the value of separate weather paths.
+\end{document}

@@ -1,0 +1,33 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr}
+\toprule
+&\multicolumn{4}{c}{CRPS (\%)}&\multicolumn{2}{c}{80\% interval at one day}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Forecast & 1 day & 2 days & 7 days & 14 days & Coverage (\%) & Width (kWh)\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Reference forecasts}}\\
+Latest reading & 32.73 & 36.06 & 31.97 & 32.87 & 62.6 & 48.9\\
+Historical mean by weekday and half-hour & 20.78 & 20.78 & 20.88 & 21.01 & 55.5 & 35.9\\
+Latest matching weekday and half-hour & 15.15 & 15.18 & 15.54 & 16.69 & 80.5 & 48.6\\
+Weighted mean over eight weeks & 13.52 & 13.53 & 13.87 & 15.50 & 78.8 & 45.2\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{Statistical models fitted to each site}}\\
+Seasonal ARIMA & 14.89 & 15.16 & 15.61 & 16.73 & 80.8 & 47.0\\
+Regression by half-hour (LEAR) & 11.61 & 12.48 & 13.62 & 14.73 & 78.1 & 28.7\\
+Kernel density by day of week & 11.65 & 12.13 & 13.18 & 14.03 & 83.1 & 39.1\\
+Kernel density with holidays as Sundays & 11.42 & 11.90 & 12.92 & 13.80 & 80.6 & 37.6\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{LightGBM fitted across sites}}\\
+Recent readings & 10.27 & 11.15 & 12.25 & 13.21 & 79.6 & 22.6\\
+Recent readings and calendar & 9.76 & 10.69 & 11.98 & 12.94 & 78.5 & 19.7\\
+Additional predictors from 52 weeks & 9.73 & 10.64 & 11.91 & 12.78 & 78.3 & 20.9\\
+Same predictors, refitted every 28 days & 9.58 & 10.50 & 11.74 & 12.55 & 78.7 & 20.4\\
+\addlinespace[5pt]
+\multicolumn{7}{@{}l}{\emph{Pretrained models with meter readings alone}}\\
+Chronos-2, 672 half-hours & 9.92 & 11.13 & 12.64 & 13.90 & 76.5 & 21.0\\
+Chronos-2, 8,192 half-hours & 9.32 & 10.40 & 12.10 & 13.29 & 77.5 & 18.2\\
+Chronos-3 Base, 32,768 half-hours & 8.65 & 9.61 & 10.95 & 11.67 & 83.9 & 22.2\\
+Chronos-3 Large, 672 half-hours & 9.44 & 10.62 & 12.77 & 14.59 & 86.4 & 24.3\\
+Chronos-3 Large, 8,192 half-hours & 8.92 & 9.95 & 11.51 & 12.55 & 84.1 & 22.7\\
+Chronos-3 Large, 32,768 half-hours & 8.60 & 9.59 & 10.96 & 11.67 & 84.2 & 23.1\\
+\bottomrule
+\end{tabular*}

@@ -1,0 +1,16 @@
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{geography_sites}\hfill\panel{b}{places_national}}
+\panelrow{\panel{c}{geography_curves}}
+\panelrow{\panel{d}{places_temperature}\hfill\panel{e}{places_power}\hfill\panel{f}{places_crps}}
+\panelrow{\includegraphics{figures/places_key.pdf}}
+\caption{\textbf{Electricity demand and forecast accuracy across England.}
+\newline\textbf{a}, We divided the 77 metered sites into thirds by latitude (colour). Shapes indicate clinical service. We rounded positions to 10\,km and separated overlapping symbols.
+\newline\textbf{b}, London stood out among 1,736 NHS sites in the 2024/25 estates returns. On the left, boxes show the middle half of sites, vertical lines the median and horizontal lines the central 80\%. On the right, positive values mean higher use per floor area in the first place of each pair, as reported (open) and after accounting for site type, floor area, age, combined heat and power and realised temperature (filled). The last two pairs exclude London.
+\newline\textbf{c}, Metered demand followed a similar daily pattern in the three latitude groups. Thick lines and bands show the median and middle half of sites. Thin lines repeat the other two medians. Each site's ordinary weekday mean is 100 in \textbf{c,d}.
+\newline\textbf{d}, Grouping days by the same 3\,$^\circ$C intervals compares demand at similar realised temperatures.
+\newline\textbf{e}, The northern third drew more power on weekdays than the southern third. Matching the mix of clinical services reduced this difference more than matching the realised weather.
+\newline\textbf{f}, Continuous ranked probability score (CRPS) of Chronos-3 Large with meter history alone. Higher scores mean larger errors. Points are offset for clarity.
+\newline Bars in \textbf{b,e,f} and bands in \textbf{d} show 95\% intervals from reweighting trusts. Metered data cover June 2023 to May 2025 in \textbf{c,e}, June 2023 to May 2026 in \textbf{d} and April 2025 to May 2026 in \textbf{f}. Boundaries from the Office for National Statistics. Contains OS data \textcopyright{} Crown copyright and database right and modified Copernicus Climate Change Service information (ERA5).}
+\label{fig:geography}
+\end{figure}

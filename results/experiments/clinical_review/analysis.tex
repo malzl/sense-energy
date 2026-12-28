@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=18mm,bottom=19mm,footskip=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tgheros,booktabs,xcolor,graphicx,microtype,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,pdfauthor={Research analysis},pdftitle={Hospital electricity peaks in England}]{hyperref}
+\definecolor{ink}{HTML}{18334A}
+\definecolor{ocean}{HTML}{006889}
+\definecolor{light}{HTML}{E8F3F4}
+\definecolor{note}{HTML}{425A6A}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{note}NHS electricity imports \quad / \quad Additional analyses \quad / \quad 14 December 2026}
+\fancyfoot[R]{\footnotesize\color{note}\thepage\quad / \quad 4}
+\setlength{\parskip}{6.5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\heading}[2]{{\footnotesize\bfseries\color{ocean}#1\par}\vspace{-2pt}{\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\large\bfseries\color{ocean}#1\par}\vspace{-3pt}}
+\newcommand{\figtext}[1]{{\fontsize{9.4}{11.7}\selectfont\color{note}#1\par}}
+\newcommand{\lead}[1]{\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\fontsize{11.5}{14.5}\selectfont #1}}\par\endgroup}
+\begin{document}
+\color{ink}
+\raggedright
+\heading{01 \quad OBSERVED IMPORTS AND DAY-AHEAD FORECASTS}{When do hospital electricity imports peak?}
+\lead{At 11 acute hospitals in England, the daily peak occurred in the afternoon about twice as often on hot afternoons as on comparable days with moderate temperatures. The temperature forecast helped predict when the peak would occur.}
+
+Across ordinary weekdays from June 2023 to May 2025, 68.0\% of daily maxima at acute hospitals occurred between 08:00 and noon. The share was 21.6 percentage points higher than at 26 other inpatient sites (95\% interval across trusts, 6.9 to 33.0). The difference remained positive after we omitted each trust in turn. On the highest 1\% of days at each site, the difference was less certain at 11.2 points ($-9.6$ to 30.1). The largest observed import occurred in the morning at 7 and 8 of the 11 hospitals in the two complete June to May years, respectively. In the shorter test period it did so at 5 hospitals.
+
+\includegraphics[width=\linewidth]{checks/peak_time.pdf}
+\figtext{\textbf{Figure 1. Weather and the time of peak imports at acute hospitals.} \textbf{a}, We matched non-holiday dates by hospital, year, month and day of week. The points show the share of peaks from noon to 18:00 on hot and moderate afternoons, and from 08:00 to noon on cold and moderate mornings. History covers June 2023 to May 2025. \textbf{b}, We scored the forecast distribution of the half-hour of maximum import. The earlier forecasts cover June 2024 to May 2025. Both panels use the test period from June 2025 to 8 May 2026. A lower continuous ranked probability score (CRPS) indicates a more accurate forecast.}
+
+\sub{Afternoon peaks were more frequent on hot days}
+In the test period, 46.8\% of peaks occurred in the afternoon on hot afternoons, compared with 23.6\% on matched moderate afternoons. The difference was 23.2 percentage points (7.5 to 39.5). The earlier difference was 26.4 points (19.2 to 36.6). Cold mornings differed little from matched moderate mornings. These comparisons use the local upper or lower tenth of issued temperatures for the relevant hours. They cannot isolate the contribution of cooling or other end uses.
+
+\sub{The weather forecast helps predict the time of the peak}
+Adding issued temperature to Chronos-3 Large with calendar information lowered CRPS for peak time at all 11 acute hospitals in both periods. In the test period the score fell from 1.46 to 1.34 hours over 3,043 hospital days. The decrease was 0.112 hours (0.067 to 0.169) with joint variation across dates and trusts. The score measures the accuracy of the predicted distribution over the 48 half-hours of the day.
+
+On the 297 hospital days with hot afternoons, the forecast probability of an afternoon peak rose from 42.0\% to 47.9\%. The observed frequency was 47.8\%. CRPS for peak time fell by 16.3\% in this subset and by 12.9\% in the earlier year. Both reductions survived omission of individual trusts, but the joint intervals for this subset included zero.
+
+\newpage
+\heading{02 \quad CHANGES TO HEAT SUPPLY}{How much could peak grid imports rise?}
+\lead{At six acute hospitals with comparable records in both years, the median increase in peak imports was 2.20 MW in 2024/25 and 2.03 MW in 2025/26 under a scenario that replaces weather sensitive heating with heat pumps and retires combined heat and power (CHP).}
+
+Six of the eleven acute hospitals met the criteria for comparison with the annual NHS estates returns. They belonged to five trusts. We required at least 90\% meter coverage, annualised imports between 65\% and 150\% of reported electricity use, and a measured peak within 20\% of the reported peak. Two hospitals already exceeded the reported contracted capacity even at unity power factor. We assessed new crossings at the remaining four hospitals, which all reported CHP and belonged to three trusts.
+
+\includegraphics[width=\linewidth]{electrification/capacity.pdf}
+\figtext{\textbf{Figure 2. Conditional changes in maximum half-hourly imports.} \textbf{a}, Points show each hospital and open diamonds show the median. Retirement alone replaces CHP electricity at its annual mean and leaves heat to another non-electric source. Heating alone retains CHP. The joint change also replaces weather sensitive heat from CHP. All heat includes the constant portion of the heat proxy. \textbf{b}, The upper and lower rows for each hospital show 2024/25 and 2025/26. The dashed line marks the sum of contracted capacities at unity power factor. Both scenarios retire CHP. Storage holds six hours at the maximum thermal demand.}
+
+\sub{Timing of local generation}
+The returns give annual CHP generation and the electrical rating of the plant. They do not give output at the time of a peak. We therefore varied the timing of generation across all schedules that respect these two quantities. In the joint scenario, the median increase ranged from 1.71 to 2.33 MW in 2024/25 and from 1.57 to 2.45 MW in 2025/26. These limits apply to observed intervals and a fixed heat profile. In each year, the measured maximum fell on one of the coldest 10\% of days at three of six hospitals. The model placed the maximum on those days at all six. This change reflects the assumed temperature response.
+
+All four hospitals exceeded their reported capacity under every schedule in the central joint scenario. Retirement alone did not guarantee a crossing at any hospital. In 2025/26, even if we ignored lost generation entirely, the time above the limit varied from 9 to 1,197 hours across hospitals. A peak in a few intervals and a sustained excess would call for different assessments of flexibility.
+
+\sub{What the capacity records tell us}
+Contracted capacity is the sum of agreements across connections. Unity power factor gives the highest possible real power for the stated kVA. The records do not show how loads are distributed between connections, the use of reserve supplies or available network capacity. These comparisons identify sites for further assessment. They cannot establish a need for reinforcement.
+
+\newpage
+\heading{03 \quad HEAT DEMAND AND FLEXIBILITY}{How sensitive are the capacity comparisons?}
+\lead{The peak estimates depend on how much heat the pumps must supply. At two hospitals with concurrent gas and electricity readings, the assumed end use of gas determines whether the model predicts an excess above contracted capacity.}
+
+We used the site returns and data definitions from the NHS Estates Returns Information Collection for \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/summary-page-and-dataset-for-eric-2024-25}{2024/25} and \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection/summary-page-and-dataset-for-eric-2025-26}{2025/26}. Gas use includes fuel for CHP. We subtracted this fuel before we applied a boiler efficiency of 85\%. We then added useful CHP heat after we subtracted rejected heat and exports. The result is a proxy for heat demand. It can include gas for processes that would remain outside an electric heating system.
+
+The central case assigns 52\% of this proxy to weather sensitive heat, based on the existing regression analysis of 36 gas meters. The model allocates this heat to each half-hour in proportion to the difference between 15.5\,$^\circ$C and outdoor temperature when this difference is positive. We used ERA5 temperatures and the \href{https://doi.org/10.1039/C2EE22653G}{air source efficiency curve of Staffell et al.} at a flow temperature of 55\,$^\circ$C. The curve describes domestic equipment. No site measurements establish the performance of heat pumps at these hospitals.
+
+\sub{The role of the assumed heating load}
+Table 1 compares the joint case with a lower heating requirement. In the latter we used a 30\% share of useful heat, boiler efficiency of 75\%, daily temperatures below 17\,$^\circ$C and a flow temperature of 45\,$^\circ$C. We used constant CHP output in each retirement scenario.
+
+{\small\textbf{Table 1.} Median paired increase at six hospitals and new crossings at four hospitals.\par}
+{\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Peak increase (MW)}&\multicolumn{2}{c}{Above capacity}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Heat supply & 2024/25&2025/26&2024/25&2025/26\\
+\midrule
+Lower heat requirement, CHP retained&0.43&0.36&2/4&1/4\\
+Lower heat requirement, CHP retired&0.86&0.79&4/4&3/4\\
+Central heat requirement, CHP retained&1.52&1.26&4/4&4/4\\
+Central heat requirement, CHP retired&2.20&2.03&4/4&4/4\\
+\bottomrule
+\end{tabular*}\par}
+\sub{A check against metered gas}
+At two hospitals, gas and electricity meters overlapped for 82\% and 80\% of 2024/25. We subtracted the median gas reading at the same time of day on warm days in 2023/24. If heat pumps met all positive differences and no local electricity was lost, imports exceeded capacity on 14 and 12 days. If heat pumps met half the difference, the excess fell to zero and one half-hour, respectively. Changes in CHP output can also change the gas readings. Neither case measures usable heat directly.
+
+\sub{An ideal store reduces the peak}
+With perfect foresight and no losses, six hours of storage reduced the median peak by 0.86 and 0.88 MW relative to the joint scenario without storage. The median store capacities were 21.7 and 26.2 MWh of heat. All four sites remained above the contracted limit in both years with constant CHP replacement. Heat meters, plant operating records and separate connection data would help assess these scenarios.
+
+\newpage
+\heading{04 \quad PROBABILISTIC FORECASTS}{How well can we predict peak imports?}
+\lead{Chronos-3 Large with historical ranks reduced CRPS by 5.55\% relative to the strongest direct forecast, refitted LightGBM (95\% interval, 3.71 to 7.67\%). Its central 80\% interval covered only 69.9\% of daily maxima. }
+
+We compared the same 21,240 complete site days at 77 sites across 311 dates, from 30 June 2025 to 8 May 2026. Each forecast was issued at 16:30 on the preceding day. Historical ranks use the order of errors within each half-hour across 28 earlier days to reconstruct 28 daily paths. Each path gives one maximum. Direct forecasts predict the maximum from earlier observations.
+
+{\small\textbf{Table 2.} Accuracy of daily peak forecasts. The difference is relative to the first row.\par}
+{\fontsize{9.1}{11.7}\selectfont\renewcommand{\arraystretch}{1.06}\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Forecast & CRPS & Difference [95\% interval] & Cover (\%) & Width & High\\
+\midrule
+\csname @@input\endcsname checks/table.tex 
+\bottomrule
+\end{tabular*}\par}
+\figtext{CRPS and interval width are percentages of each site mean half-hourly import before the test period. Sites receive equal weight. Intervals use 3,999 paired resamples of 14-day calendar blocks. High gives the portion of CRPS above the historical 95th percentile of daily maxima at each site. All days enter this score. The last two forecasts adapt the daily models of \href{https://doi.org/10.1016/j.segan.2023.100998}{Gilbert et al.} and \href{https://doi.org/10.1016/j.ijforecast.2022.06.001}{Amara-Ouali et al.} to the available information.}
+
+The direct Chronos-3 forecast uses 112 completed daily maxima. It cannot observe the current daily maximum at issue. Direct LightGBM uses readings up to issue, calendar variables and the same temperature forecasts as the half-hourly models. Within LightGBM, direct prediction reduced CRPS by 10.81\% relative to reconstruction from half-hourly forecasts with the same refit schedule. The performance of the two approaches depends on the model.
+
+\includegraphics[width=\linewidth]{calibration/peak_diagnostics.pdf}
+\figtext{\textbf{Figure 3. Dependence and interval coverage.} \textbf{a}, Six-hour blocks retain 88.7\% of the CRPS gain from full days over independent half-hours. \textbf{b}, The two ends of the interval respond differently to dependence and the upper tail. \textbf{c}, The correction to spread and level did not yield a consistent CRPS gain across periods.}
+
+The observed peak exceeded all 48 forecast 95th percentiles on 14.25\% of site days. With a cap at these percentiles, even the most favourable ordering of the paths cannot achieve the nominal upper miss rate of 10\%. A normal extension and calibration of the peak distribution raised coverage to 79.6\% and reduced CRPS to 13.04. In the earlier retrospective check, coverage rose from 70.7\% to 78.2\%, while CRPS rose from 15.16 to 15.19. The meter archive ends on 8 May 2026. Neither period provides independent confirmation.
+\end{document}

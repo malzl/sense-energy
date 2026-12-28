@@ -1,0 +1,125 @@
+\section*{Extreme weather and hospital electricity demand: first the data, then the forecasts}
+This report has two steps. The first step uses only the meter readings, the weather and the estates returns (ERIC). The second step uses the forecasts, which can answer questions that the readings cannot. The study has 77 sites in 18 trusts. Values in brackets are 95\% confidence intervals. Changes are in percent of the mean demand of a site. Sections 5 and 6 are new: they show how much of the demand comes from past warming, and who is at risk. Figures~\ref{fig:extremes} and~\ref{fig:extremesmore} show the scenarios for past extremes and for the 2030s and 2040s from the earlier draft. The live article is unchanged.
+
+\subsection*{1. What the data show (Fig.~\ref{fig:data})}
+\textbf{Heat and cold act on different hospitals.} On the five hottest days of a summer, demand increases by 8.6\% [5.1, 13.8] at an average site. On the five coldest days of a winter, it increases by 12.6\% [8.0, 17.9]. The sum of all sites shows the opposite order: 18.4\% [9.9, 30.3] for heat and 5.8\% [$-$0.8, 13.5] for cold. The cause is eight acute hospitals with combined heat and power (CHP) units, which take 43\% of the total demand. Without them, heat and cold increase the total by about the same amount (6.4\% and 6.8\%).
+
+\textbf{The highest demand usually comes with cold weather.} Of the days with the highest demand in a year, 43\% [36, 49] are among the coldest 10\% of days and only 10\% [7, 15] are among the hottest 10\%.
+
+\textbf{Heat adds up from day to day, but cold does not.} At the same temperature, demand is 3.7\% [0.2, 6.6] higher on the third hot day than on the first. It also stays higher on the day after a heatwave (3.6\% [1.8, 5.6]). A warm night before a hot day adds 4.7\% [2.5, 6.3]. For cold spells, we find no increase from day to day, but demand is still 3.9\% [1.9, 5.7] higher on the day after.
+
+\textbf{Part of the CHP effect comes from the CHP units.} The meter shows only the electricity from the grid. These eight hospitals generate about twice as much as they buy. A small decrease in their own generation on hot days therefore looks like a large increase in demand. If their total use increased as at acute hospitals without CHP units, this would explain about two thirds of the increase.
+
+\subsection*{2. What only the forecasts show (Fig.~\ref{fig:forecast})}
+\textbf{The difference between a site and the total also holds in weather that we have not measured.} All six models give a larger increase in winter than in summer for an average site. For the sum of all sites, five of the six models give the opposite order.
+
+\textbf{Extreme seasons bring more days with high demand, but not much higher demand on these days.} With the weather of the winter of 2010 to 2011, the share of days with high demand increases from 5\% to 10\% [6, 15] with Chronos-3 Large. The mean excess on these days stays at about 9\%. With the summer of 2026, the share increases from 5\% to 9\% [7, 11] and the excess from 7\% to 9\%. The linear regression also gives a larger excess.
+
+\textbf{The hospital and the model matter more than the climate scenario.} For heat in the 2040s, the emission scenarios differ by 0.5 percentage points and the 12 climate models by 1.2. The six forecasting models differ by 5.7 and the sites by 28.
+
+\textbf{The upper limits are too low when it is hotter than in the training data.} On hot days that the weather forecast shows in advance, 1.9\% [1.0, 2.6] of readings are above the 99\% quantile of Chronos-3 Large, instead of 1\%. If the measured temperature is beyond the training data, the share is 4.0\% [2.0, 6.3], but this result comes from only six dates. LightGBM is much worse (9\% and 15\%). A correction that we learned from other heatwaves and other trusts repairs this only in part.
+
+%SPELLS%
+
+\subsection*{3. What hospitals learn from each other, and which sites are neglected (Fig.~\ref{fig:groups})}
+\textbf{Acute hospitals learn from acute hospitals.} We trained LightGBM on one group of sites and tested it on trusts that it had not seen. For acute hospitals, training on the few other acute hospitals is as good as training on all sites ($-$0.2 [$-$1.0, 0.9] percentage points of CRPS). It is much better than training on the same number of random sites ($-$1.9 [$-$3.0, $-$0.6]). Other clinical sites also learn best from their own group. Other inpatient sites are too different from each other to form a useful group.
+
+\textbf{Fifteen well-chosen sites are almost as good as all sites.} For acute hospitals, sites with similar ERIC data are the best choice. For other clinical sites, sites with a similar weekly profile are the best choice. The nearest sites are not better than random sites, except for other inpatient sites.
+
+\textbf{The reaction to heat depends on the training sites.} A model that was trained only on other inpatient sites gives almost no increase for acute hospitals in the summer of 2026 (0.5\%). A model that was trained on acute hospitals gives 7.4\%.
+
+\textbf{Old buildings are the neglected group.} Sites that were built before 1965 have 2.5 times [1.5, 3.9] the severe maintenance backlog of comparable sites, but they spend only 0.7 times [0.6, 0.9] as much for each pound of backlog. London sites have 1.9 times [1.4, 2.6] the severe backlog. Sites in deprived areas are not neglected in this way. Their severe backlog is lower than at sites of the same type and size (0.7 times [0.5, 0.9]), but a stricter test, which also allows for age and region, finds no clear link with deprivation. PFI (private finance), leased and non-inpatient sites have less backlog, but more floor area without LED lights.
+
+\textbf{No single measure explains the sites that do well.} Only 9\% of 660 sites are in the lowest third for both electricity and heat in both years. These sites are more often in southern England or leased, and less often PFI. LED lights and heat pumps make no clear difference. The sites that do well do not cluster in the same trusts.
+
+\subsection*{4. The financial ``opportunity'' in ERIC}
+ERIC for 2025 to 2026 has no field with this name. NHS England compares trusts with the median of the sector, so we used the same idea: the energy bill above the level of comparable sites (same type and size, no CHP), at the price that each site pays.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Bill of & Use above & Use above the & Price above \\
+\pounds\ million a year & these sites & the median & best quarter & the median \\
+\midrule
+Electricity (839 sites) & 261 & 30 & 72 & 7 \\
+Gas (1,405 sites) & 152 & 25 & 49 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The gaps last for years.} About three quarters of the electricity gap of a site is still there one year later, and about half after three years. The largest sums are at acute hospitals. The largest relative gaps are at sites without inpatients (33\% of the electricity bill). The values are an upper limit for savings, because activity and equipment also differ between sites.
+
+\textbf{The backlog is much larger than the energy bill.} All sites paid \pounds698 million for electricity and \pounds416 million for gas. The maintenance backlog was \pounds17.4 billion, and \pounds9.7 billion of it is high or significant risk. Trusts spent \pounds1.65 billion on it. The quarter of sites with the most severe backlog spent only 5\% of their backlog, compared with 14\% in the lowest quarter.
+
+\textbf{Extreme days cost little.} The extra electricity on the hottest 5\% of summer days is only about 0.1 to 0.2\% of the annual use. Extremes are therefore a question of capacity and reliability. The money is in the use during the full year.
+
+%ATTRIBUTION%
+
+%RISK%
+
+\subsection*{7. Corrections after the review}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The earlier check of the forecasts beyond the training data counted up to seven forecasts of the same day as seven days. With separate dates, eight sites remain. The measured increase is 7.0\% [$-$1.9, 10.2] (earlier 10.6\%), and the forecasts of Chronos-3 Large are 3.7 points [$-$7.3, 1.6] too low (earlier 6.4). The underestimate is thus not proven by this check.
+\item For cold, only one date is beyond the training data. We withdraw this result.
+\item We withdraw the advice to plan reserves with the 99\% quantile, because this quantile is too low on hot days.
+\end{itemize}
+
+\subsection*{8. Which results are strongest for the article}
+We suggest four results. First, a site and the total react in opposite order to heat and cold, and the readings and five of six models agree. Second, extreme seasons mainly bring more days with high demand. Third, acute hospitals learn from each other, so a new hospital needs similar hospitals more than many hospitals. Fourth, past warming has moved high demand from winter to summer. This result is the easiest to explain to a general reader. The results on money and backlog are descriptive and fit better in a separate paper. The analyses in this report were chosen after we had seen earlier results, so they need a test with new data.
+\clearpage
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{rep_d_hours}}
+\panelrow{\panel{b}{rep_d_contrasts}\hfill\panel{c}{rep_d_top}}
+\panelrow{\panel{d}{rep_d_spells}\hfill\panel{e}{rep_d_nights}\hfill\panel{f}{rep_d_sun}}
+\panelrow{\includegraphics{figures/rep_key_groups.pdf}}
+\caption{\textbf{What the data show: weather and electricity demand without any forecast.}
+\newline All panels use the meter readings from 2023 to 2026 and compare each site with itself.
+\newline\textbf{a}, Demand by time of day and daily temperature, compared with days of 12 to 14\,$^\circ$C at the same site. The mean of each group is shown. Acute hospitals with CHP units react most to heat in the afternoon. Other clinical sites react most to cold in working hours. The colours include all other changes with the season, such as daylight. Grey areas have fewer than seven days.
+\newline\textbf{b}, Demand on the five hottest days of each summer and the five coldest days of each winter, compared with other days of the same month. With equal weights, each site counts the same. With demand weights, the values describe the sum of the sites.
+\newline\textbf{c}, Share of the days with the highest demand (top 5\% of a year) that are among the hottest or coldest 10\% of days. The dashed line shows the share without any relation to the weather.
+\newline\textbf{d}, Demand during and after hot and cold spells at the same temperature. During a spell, the values compare each day with the first day. After a spell, they compare with usual days. Demand increases during heatwaves but not during cold spells.
+\newline\textbf{e}, Demand after a warm night compared with a cool night (17.9 and 12.9\,$^\circ$C) for equally hot days, without acute hospitals with CHP units.
+\newline\textbf{f}, Change in daytime demand for each 100\,W\,m$^{-2}$ of irradiance at the same temperature. Sites with solar panels buy less electricity on bright days, mainly in winter.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:data}
+\end{figure}
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{rep_f_estate}\hfill\panel{b}{rep_f_spells}}
+\panelrow{\panel{c}{rep_f_often}\hfill\panel{d}{rep_f_sources}}
+\panelrow{\panel{e}{rep_f_tails}}
+\panelrow{\includegraphics{figures/rep_key_models.pdf}}
+\caption{\textbf{What only the forecasts show: weather that the hospitals have not yet had.}
+\newline\textbf{a}, Change in demand on the five most extreme dates of past summers and winters, the same dates at all sites. Large symbols show Chronos-3 Large, short lines show all six models. With equal weights, cold increases demand most. With demand weights, heat does, because of eight acute hospitals with CHP units.
+\newline\textbf{b}, Effect of long spells and warm nights at the same temperature on the day of the forecast. The black lines show the closest comparison in the meter readings (Fig.~\ref{fig:data}d,\,e). LightGBM uses only the weather of the same day and therefore cannot show an effect of earlier days.
+\newline\textbf{c}, Share of days with high demand, and by how much they exceed the limit. The limit is the level that each model exceeds on 5\% of days with the weather forecast of the time. Extreme seasons mainly increase the number of these days.
+\newline\textbf{d}, Range of the change in demand on the hottest and coldest 5\% of days when only one source varies. For hospitals, the bar shows 80\% of the sites. Differences between hospitals are much larger than differences between climate scenarios.
+\newline\textbf{e}, Share of the meter readings above the upper quantiles in summer, and error for high demand. Hot days are the hottest 5\%, and days beyond the range are hotter than all days in the training data. We selected the days with the weather forecast or, on the right, with the measured temperature. The dashed lines show the correct share. All models underestimate the upper limit in extreme heat. Acute hospitals with CHP units are not included.
+\newline Lines in \textbf{b}, \textbf{c} and \textbf{e} show 95\% confidence intervals.}
+\label{fig:forecast}
+\end{figure}
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{rep_e_transfer}\hfill\panel{b}{rep_e_teachers}\hfill\panel{c}{rep_e_heat}}
+\panelrow{\includegraphics{figures/rep_key_groups.pdf}}
+\panelrow{\panel{d}{rep_e_neglect}\hfill\panel{e}{rep_e_money}}
+\panelrow{\panel{f}{rep_e_repeat}\hfill\panel{g}{rep_e_backlog}}
+\caption{\textbf{What hospitals learn from each other, and which sites are neglected.}
+\newline\textbf{a}, Forecast error of LightGBM for trusts that it has not seen, compared with training on all sites. Each row is one training group, and each column is one test group. Acute hospitals need other acute hospitals.
+\newline\textbf{b}, The same difference when a model learns from only 15 sites of other trusts, for different ways to select these sites. ERIC data include the type, size, age, energy use and backlog of a site.
+\newline\textbf{c}, Change in demand on the hottest days of summer 2026 by training group. The reaction to heat comes from the training sites.
+\newline\textbf{d}, Severe backlog, spending for each pound of backlog, and floor area without LED lights, compared with NHS sites of the same type and size (ERIC, 2025 to 2026). Filled symbols show differences that are clear in both of the last two years.
+\newline\textbf{e}, Energy bill above the median and above the best quarter of comparable sites without CHP units.
+\newline\textbf{f}, Properties of 660 sites with low or high use of electricity and heat in both years, compared with all other sites.
+\newline\textbf{g}, Spending on the backlog in one year. The sites with the most severe backlog spend the smallest share.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:groups}
+\end{figure}
+
+%ATTRIBUTIONFIGURE%
+
+%RISKFIGURE%

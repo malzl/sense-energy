@@ -1,0 +1,220 @@
+\begin{document}
+\pagestyle{plain}
+\noindent{\fontsize{19}{23}\selectfont\bfseries Hospital electricity demand in extreme heat and cold\par}
+\vspace{2mm}
+\noindent{\large Results for the third part of the article, with a proposal for its framing and title\par}
+\vspace{1.5mm}
+\noindent{\small Draft for discussion, 23 December 2026. The article has not been changed.\par}
+\vspace{3mm}
+
+\section{Summary}
+
+\noindent Demand at the 77 sites rises in heat and in cold, and it rose fastest on the hottest days that the meters recorded. Even the most accurate forecast was too low on such days. For this reason, extreme days matter more for the plans of a site than the average warming of the climate.
+
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item \textbf{Readings.} Above 20\,$^\circ$C, daily demand increased by 2.3\% per $^\circ$C at other inpatient sites and by 2.7\% at other clinical sites. This is almost three times the increase between 16 and 20\,$^\circ$C (Fig.~\ref{fig:relation}).
+\item \textbf{Forecasts.} With the temperature forecast, Chronos-3 Large was 6.5\% too low on the coldest days and 5.7\% too low on the hottest days. Without it, the values were 13.0\% and 9.3\%. Chronos-3 follows temperature better than the other models, but it also reacts too weakly to large changes (Fig.~\ref{fig:forecasts}).
+\item \textbf{Extreme weather.} On the hottest days of a summer like 2026, the readings imply 8 to 14\% more demand than in the weather of our test period. On the coldest days of a winter like that of 2010 to 2011, they imply 10 to 33\% more. These ranges exclude acute hospitals with combined heat and power (CHP), for which the values are uncertain (Fig.~\ref{fig:scenarios}, Table~\ref{tab:events}).
+\item \textbf{Warmer climate.} Global warming of 4\,$^\circ$C would change yearly demand by only about 1\% at sites other than acute hospitals with CHP. The hottest days of a summer like 2026, however, would need a further 8\% of mean demand (Fig.~\ref{fig:summer}).
+\item \textbf{Sites.} The differences between sites come from the way in which each site reacts to temperature, and hardly from the warming at its location. The mean reaction of a group also applies to hospitals that we left out, but a single hospital needs its own readings (Table~\ref{tab:newhospital}).
+\item \textbf{Test.} The readings of summer 2026 can show if demand keeps rising in heat that a site has not had before. We can publish the prediction before we receive them.
+\end{enumerate}
+
+\subsection{Proposed title and framing}
+
+\noindent\textbf{Title:} \emph{Anticipating hospital electricity demand in extreme heat and cold.} The word ``anticipating'' covers both the forecasts for the next week and the scenarios. The title also names the condition in which demand changes most.
+
+\noindent\textbf{Framing:} The article answers three questions in this order. When does demand change (readings)? How well can a site anticipate these changes one week ahead (forecasts)? What happens in weather that the readings contain on only a few days (scenarios)? Temperature connects the three parts. It has the strongest relation with demand, its forecast makes the demand forecast more accurate at all 77 sites, and it decides how demand changes on extreme days. We should not claim to rank the resilience of sites, because the data do not support this.
+
+\noindent\textbf{Proposed end of the abstract,} in place of the note on part three: \emph{``Even the most accurate forecast was too low on the hottest and coldest days. If the measured relation with temperature continues, demand on the hottest days of summer 2026 was about 14\% higher than on other summer days at most sites. By contrast, 4\,$^\circ$C of global warming would change yearly demand by only about 1\%.''}
+
+\subsection{Decisions}
+
+\begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item Do we use the proposed title?
+\item Do we freeze the prediction for summer 2026 and publish it with the test plan and the code? This is only useful before the new readings arrive.
+\item Do we use Figs.~\ref{fig:forecasts} and~\ref{fig:scenarios} as the two main figures of part three and move the other figures to the supplementary materials? The article already has eight figures and three tables, so the tables would also have to move to stay within the ten display items of the journal.
+\end{enumerate}
+
+\noindent\textbf{Not finished:} the runs of the three Chronos models with changed irradiance and in a warmer climate. They will complete Fig.~\ref{fig:netzero}a and add the forecast models to the results for 4\,$^\circ$C. We do not expect them to change the points above, because these points use the meter readings, the test period and the extreme weather events, which are complete for all models.
+
+\section{How we construct demand in weather that did not occur}
+
+A forecast model gives an answer for any temperature that we enter, but this answer is not evidence. The model learned to predict demand, and it can react too weakly or too strongly to weather that it has rarely seen. We therefore construct each scenario from the meter readings first and use the forecast models as a second, independent answer. For the first answer, we compare days with different realised temperatures at the same site, in the same month and on the same type of day. These comparisons exclude differences between sites, seasons and weekdays. They describe the effect of temperature if the weather within a month does not depend on other causes of demand. The relation has separate slopes below 4\,$^\circ$C, from 4 to 12\,$^\circ$C, from 12 to 16\,$^\circ$C, from 16 to 20\,$^\circ$C and above 20\,$^\circ$C. Demand in a scenario is the demand that we observed plus the change that these slopes give for the new temperature. Buildings, equipment and clinical services stay as they were. Each comparison has its own baseline (Table~\ref{tab:baselines}).
+
+\begin{table}[t]
+\caption{\textbf{Baseline and counterfactual of each comparison.} The baseline is the weather with which we compare, and the counterfactual is the weather that replaces it. The site, the date and the relation with temperature are the same on both sides, so the difference in demand comes only from the temperature.}
+\label{tab:baselines}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}p{58mm}>{\raggedright\arraybackslash}p{68mm}@{}}
+\toprule
+Comparison & Baseline & Counterfactual\\
+\midrule
+Extreme weather (Fig.~\ref{fig:scenarios}c) & Weather of the test period & Weather of the same dates in 2022, 2026 or the winter of 2010 to 2011\\
+Warmer climate (Fig.~\ref{fig:scenarios}d) & Weather of the test period, which stands for 1.5\,$^\circ$C of global warming & The same days, warmer by the change that climate models give between 1.5 and 2, 3 or 4\,$^\circ$C\\
+Summer 2026 in other climates (Fig.~\ref{fig:summer}a) & Summer 2026 as it occurred & The same summer without the warming since 1950 to 1969, or in a climate of 2, 3 or 4\,$^\circ$C\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The readings suggest that the relation becomes steeper in heat. At other inpatient sites, demand increased by 0.8\% per $^\circ$C (95\% CI, 0.5 to 1.0) from 16 to 20\,$^\circ$C and by 2.3\% (1.5 to 2.9) above 20\,$^\circ$C. At other clinical sites, the values were 1.0\% (0.7 to 1.3) and 2.7\% (1.9 to 3.3). The difference between the two slopes was 1.5 percentage points (0.6 to 2.3) at all sites except acute hospitals with CHP. In cold weather, the relation also became steeper below 4\,$^\circ$C. At the three acute hospitals without CHP, demand did not increase further above 22\,$^\circ$C (Fig.~\ref{fig:relation}a), but only 20 daily values contribute to this result. A steeper relation in heat means that demand on a very hot day cannot be estimated from usual summer days.
+
+To check if this method can predict an unusual season, we hid one season at a time and predicted it from the remaining readings. For 2024 and 2025 we used only earlier readings, so the test had the same difficulty as a real prediction. In summer 2025, demand on the hottest days was 10.2\% higher than on other days of the same month. A relation with one slope above 16\,$^\circ$C predicted only 5.4\%, and the relation with a second slope predicted 7.6\% (Fig.~\ref{fig:relation}b). Two methods from causal machine learning, double machine learning and a causal forest, predicted 8.2\% and 8.7\%. They were not better in all seasons, and they were much less accurate for acute hospitals. We therefore use the simple relation for the scenarios. All methods were too low for the summers of 2024 and 2025, and most were too low for the last two winters. The scenarios below are thus more likely to be too low than too high. We added two parts of the relation after we had seen these results. The slope above 20\,$^\circ$C made the prediction for summer 2025 better. The slope below 4\,$^\circ$C made the predictions for the last two winters better, but the prediction for the first winter worse. Only new readings can test these two additions independently.
+
+\begin{figure}[t]
+\panelrow{\panel{a}{response_steps}}
+\panelrow{\panel{b}{test_rehearsal}\hfill\panel{c}{test_rehearsal_cold}}
+\caption{\textbf{Relation between temperature and demand, and its test on hidden seasons.}
+\newline\textbf{a}, Change in demand for each additional 1\,$^\circ$C, in six ranges of temperature. We compared days at the same site, in the same month and on the same type of day. Values below zero mean that demand decreases when it becomes warmer, because less heating is necessary. Values above zero mean that demand increases, because more cooling is necessary. At other inpatient and other clinical sites, the increase is largest on the hottest days. Acute hospitals with CHP are not shown, because their own generators change the demand from the grid.
+\newline\textbf{b}, Prediction of hidden summers. The black line shows how much higher demand was on the hottest 5\% of days than on other days of the same month. The symbols show predictions from readings that exclude this summer. A symbol below the line means that the method predicted too little. For summer 2023, no earlier summer was available, so we used later readings.
+\newline\textbf{c}, The same test for the coldest 5\% of days in three winters. Most methods predicted too little for the last two winters. The relation in this test did not yet have a separate slope below 4\,$^\circ$C.
+\newline Demand is a percentage of the mean demand of each site. Panels \textbf{b,c} include all sites except acute hospitals with CHP. Vertical lines show 95\% confidence intervals.}
+\label{fig:relation}
+\end{figure}
+
+\section{Forecasts on the hottest and coldest days}
+
+A site needs an accurate forecast most on the days on which its demand is unusual. To determine how forecasts perform on such days, we selected the hottest and coldest 5\% of days of each site and compared all eleven methods of the article at each lead time. Our results suggest that a temperature forecast removes up to half of the difference between the forecast and the readings, but not all of it. With the calendar alone, the median forecast of Chronos-3 Large was 13.0\% of mean demand too low on the coldest days (95\% CI, 4.8 to 16.7) and 9.3\% too low on the hottest days (8.2 to 10.1). With the temperature forecast, these values decreased to 6.5\% (2.1 to 8.6) and 5.7\% (5.0 to 6.5). The difference increased with lead time and reached 7.5\% and 7.6\% on day seven (Fig.~\ref{fig:forecasts}a). LightGBM received the same temperature forecast and was 13.5\% and 10.2\% too low. An operator who uses such a forecast should therefore expect demand above the median forecast on extreme days.
+
+The problem was larger in heat that a site had not had before. In the test period, there were 11 dates on which the temperature at a site exceeded all of its earlier readings. Demand was then 7.4\% above the forecast of Chronos-3 Large (2.5 to 11.6), and 13 to 14\% above the forecasts of LightGBM and TimeXer (Fig.~\ref{fig:forecasts}b). When we gave Chronos-3 Large the realised temperature, demand was still 6.1\% above the forecast (0.2 to 11.2). Errors in the temperature forecast thus explain only a small part of this difference. Most of it comes from the reaction of the model to heat.
+
+To verify this reaction, we compared the models with the meter readings in two ways. First, we measured the relation between temperature and demand in the forecasts and divided it by the relation in the readings. Chronos-3 Large and Chronos-3 Base showed about 75\% of the measured reaction to heat, and LightGBM and TimeXer showed less than 25\% (Fig.~\ref{fig:forecasts}c). Second, we replaced the temperature forecast with the realised temperature and determined if the demand forecast moved by the correct amount. We had decided before the test that a model passes if the confidence interval includes 1 and excludes 0. Over the full year, all models passed. In summer, only the linear regression and the two Chronos-3 models passed (Fig.~\ref{fig:forecasts}e). For the daily peak in summer, the two Chronos-3 models moved by more than the readings support (slope 0.74; 0.55 to 0.91 for Chronos-3 Large). These models thus follow the usual errors of a temperature forecast well. For a much larger change, such as 8\,$^\circ$C in summer, Chronos-3 Large gave only about half of the change in demand that the readings imply at sites other than acute hospitals. We therefore do not use a forecast model alone to describe weather that was not measured.
+
+\begin{figure}[t]
+\panelrow{\panel{a}{response_days}\hfill\panel{b}{response_record}}
+\panelrow{\panel{c}{response_heat}\hfill\panel{d}{response_cold}\hfill\panel{e}{response_exchange}}
+\panelrow{\includegraphics{figures/response_key.pdf}}
+\caption{\textbf{Demand forecasts in extreme heat and cold.}
+\newline\textbf{a}, Median forecast of Chronos-3 Large minus observed demand on the coldest and hottest 5\% of days of each site. Values below zero mean that the forecast was too low. The temperature forecast (filled symbols) removes half of the difference on cold days and more than a third on hot days. The remaining difference increases with lead time. The grey line shows all other days in the same seasons.
+\newline\textbf{b}, Observed demand minus the median forecast on days that were hotter than all earlier days in the readings of a site. All models received the temperature forecast, and all were too low. The panel excludes acute hospitals with CHP. There were 11 such dates in five fortnights, so the confidence intervals are wide.
+\newline\textbf{c,d}, Relation between temperature and forecast demand, as a percentage of the relation in the meter readings. At 100\%, a forecast would react to heat (\textbf{c}) or cold (\textbf{d}) as strongly as the sites did. All models react too weakly.
+\newline\textbf{e}, Test in which we replaced the temperature forecast with the realised temperature. A value of 1 means that the demand forecast moved by the correct amount, and a value of 0 means that the movement did not make the forecast more accurate.
+\newline Vertical lines in \textbf{a,b,e} show 95\% confidence intervals. The legend at the bottom applies to panels \textbf{b}--\textbf{e}.}
+\label{fig:forecasts}
+\end{figure}
+
+\FloatBarrier
+\section{Demand in extreme weather and in a warmer climate}
+
+To quantify what extreme weather would mean for the 77 sites, we gave each date of the test period the weather of the same date in another year. We used the summers of 2022 and 2026 and the winter of 2010 to 2011, because these seasons had longer or stronger extremes than the test period (Fig.~\ref{fig:scenarios}b). On the hottest 5\% of days in the weather of 2026, the readings imply that mean demand increases by 7.7\% at acute hospitals without CHP, by 13.1\% at other inpatient sites and by 13.9\% at other clinical sites. The daily peak increases more, by 9.3\%, 23.5\% and 29.5\% (Table~\ref{tab:events}). On the coldest days of the winter of 2010 to 2011, the increase is larger still, particularly at other clinical sites (33.4\%). Many of these sites use electricity for heating. Chronos-3 Large gives similar values of mean demand for acute hospitals without CHP, and about 50 to 70\% of the change at the other sites. This agrees with its weaker reaction in the previous section.
+
+\begin{table}[t]
+\caption{\textbf{Change in demand on the most extreme 5\% of days, compared with the weather of the test period.} The first value in each pair comes from the meter readings and the second from Chronos-3 Large. All values are percentages of the mean demand of the site, with 95\% confidence intervals in brackets. If the two values agree, two independent methods support the result.}
+\label{tab:events}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& \multicolumn{2}{c}{Hottest days, summer 2026} & \multicolumn{2}{c}{Coldest days, winter 2010 to 2011}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Clinical group & Readings & Chronos-3 Large & Readings & Chronos-3 Large\\
+\midrule
+%TABLE%
+\bottomrule
+\end{tabular}
+\end{table}
+
+Acute hospitals with CHP need a separate reading. Our estimate for their hottest days is 32.9\%, with a confidence interval from 4.9 to 59.8\%. The meters measure only the electricity from the grid. If a generator operates at a constant output, the grid must supply the full increase, and we divide this increase by a small mean demand. We cannot separate these causes without records of the CHP output. We therefore report the value, but we do not base a conclusion on it.
+
+A warmer climate changes demand in both directions, because warmer summers need more cooling and warmer winters need less heating. To estimate the result, we used 12 climate models from the NEX-GDDP-CMIP6 archive~[1] and the periods in which each model reaches 2, 3 and 4\,$^\circ$C of global warming. We compared them with 1.5\,$^\circ$C, which stands for the present climate. At 4\,$^\circ$C, summer demand increases by about 4\% at sites other than acute hospitals with CHP, and winter demand decreases by 1 to 3\% (Fig.~\ref{fig:scenarios}d). Over the full year, the two effects almost cancel (+0.8\% at acute hospitals without CHP, $-$0.5\% at other inpatient sites and $-$1.1\% at other clinical sites). In the scenarios of the Intergovernmental Panel on Climate Change (IPCC), the best estimate for global warming in 2041 to 2060 is between 1.7\,$^\circ$C (SSP1-2.6) and 2.4\,$^\circ$C (SSP5-8.5). In 2081 to 2100 it is between 1.8 and 4.4\,$^\circ$C~[2]. Our value for 2\,$^\circ$C thus applies to the middle of this century in most scenarios, and 4\,$^\circ$C is a high case for its end. An annual total would hide the change that matters most, because the increase occurs on a small number of hot days.
+
+\begin{figure}[p]
+\vspace*{-6mm}
+\panelrow{\panel{a}{scenario_maps}\hfill\panel{b}{scenario_weather}}
+\panelrow{\panel{c}{scenario_spells}}
+\panelrow{\panel{d}{scenario_climate}\hfill\panel{e}{scenario_sites}}
+\caption{\textbf{Demand in extreme weather and in a warmer climate.}
+\newline\textbf{a}, Change in the temperature of the hottest summer days and the coldest winter nights at 2, 3 and 4\,$^\circ$C of global warming, compared with the present climate (median of the climate models). Hot days warm more than cold nights, and at 3 and 4\,$^\circ$C the hot days warm most in central England.
+\newline\textbf{b}, Daily mean temperature at the 77 sites in the test period and in the scenarios. Dark boxes contain half of all days, light boxes contain 90\% and lines show the full range.
+\newline\textbf{c}, Change in mean demand on the hottest and coldest 5\% of days, compared with the weather of the test period. Black circles show the change that we expect from the meter readings. The other symbols show forecast models that received the same weather. Most models give smaller changes than the readings, so a forecast model alone would underestimate extreme weather.
+\newline\textbf{d}, Change in mean demand at 2, 3 and 4\,$^\circ$C of global warming. Lines show the range of the climate models. Increases in summer and decreases in winter almost cancel over the full year, except at acute hospitals with CHP.
+\newline\textbf{e}, Change in summer demand at 4\,$^\circ$C for each site: as projected, with the same warming at all sites, and with the same reaction at all sites of a group. The differences between sites almost disappear only in the last case. They therefore come from the sites and not from their locations.
+\newline Vertical lines in \textbf{c} show 95\% confidence intervals.}
+\label{fig:scenarios}
+\end{figure}
+
+\FloatBarrier
+\section{Which sites react most}
+
+To plan support, a trust needs to know if some locations are more exposed than others. We find that location explains little. At 4\,$^\circ$C of global warming, the summer temperature increases by 2.6 to 3.1\,$^\circ$C at all 77 sites. The increase in summer demand, by contrast, ranges from a small decrease to about 30\%, with the highest values at acute hospitals with CHP. If all sites had the same warming, these differences would stay almost the same ($r^2=0.97$; Fig.~\ref{fig:scenarios}e). Sites near each other did not react more similarly than distant sites (Moran's $I=-0.03$, $p=0.59$).
+
+The reaction of a site was stable. The rank correlation between its reaction to heat in the earlier readings and in the test period was 0.85. However, the annual returns do not explain it. Floor area, year of construction, energy use per square metre, maintenance backlog and reports of overheating had no clear relation with the reaction to heat. For cold, sites that used less gas in proportion to electricity reacted more strongly ($\rho=-0.44$, $p=0.001$), which is consistent with electric heating. We do not show a ranking of sites, because the values for single sites are too uncertain.
+
+To check if the relation can be used at a hospital that is not in our data, we left out one hospital at a time and estimated the relation from the other hospitals of its clinical group. Hospitals of the same trust can be similar, so we also left out the complete trust, and finally the trust and the season together. The mean of the group stayed accurate in the strictest test. Without any reading from the same trust or season, the predicted increase on the hottest days was 6.2\%, and the measured increase was also 6.2\% (difference 0.0; 95\% CI, $-$1.7 to 2.7; Table~\ref{tab:newhospital}). For a single hospital, by contrast, the prediction was hardly better than the assumption that demand does not react to heat. The mean absolute error was 7.5\% with the relation from other trusts and 8.2\% without any reaction. With the readings of the hospital from other seasons, it was only 2.8\%. These results suggest that our values for a clinical group can also describe similar hospitals outside our data, but that a plan for one hospital needs its own meter readings.
+
+\begin{table}[t]
+\caption{\textbf{Prediction of the reaction to temperature at a hospital that was left out.} Each row uses different readings to estimate the relation. The mean of all sites shows if the relation is correct on average, and the error shows how far the prediction is from the readings of a single site (mean absolute error). The mean stays close to the readings in all rows, but the error for a single site is small only if its own readings are available. All values are percentages of mean demand and compare the hottest or coldest 5\% of days with other days of the same month. The table excludes acute hospitals with CHP.}
+\label{tab:newhospital}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Hottest days, three summers} & \multicolumn{2}{c}{Coldest days, three winters}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Readings used for the relation & Mean & Error for one site & Mean & Error for one site\\
+\midrule
+%NEWHOSPITAL%
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Summer 2026: a prediction that can be tested}
+
+Our readings end on 8 May 2026, before a summer that was provisionally the hottest on record in the United Kingdom~[3]. At 93\% of the hottest days, the temperature at a site was higher than on any earlier day in its readings. This summer therefore shows if the relation continues in heat that the sites had not had before. If it continues, we expect demand on the hottest days to be 13.7\% higher than on other days of the same month (95\% CI, 10.2 to 16.8), and the daily peak to be 27.4\% higher (19.4 to 33.7). If demand stops rising at the earlier maximum, the values are 10.0\% and 20.3\%. These two cases are too close for a clear test, because summers differ from each other. With the errors for the three hidden summers included, the interval for the first case is $-$1 to 28\%.
+
+We therefore propose a sharper test, which uses only the slope above the earlier maximum temperature of each site. If demand keeps rising, this slope is about 2.5\% per $^\circ$C. If it stops rising, the slope is about zero. We simulated both cases with the real temperatures of 2026 and the variation of demand in earlier summers. The test distinguished the two cases in all simulations for mean demand and in 96\% of simulations for the daily peak (Fig.~\ref{fig:summer}b). The variation in very hot weeks could be larger than in these simulations, so the real test can be weaker.
+
+To estimate how much of the increase comes from climate change that has already occurred, we also placed the same summer in the climate of 1950 to 1969. The hottest days were then 1.9\,$^\circ$C cooler, and demand on these days was 4.6\% of mean demand lower (0.7 to 8.8). The other days of this summer would also have been cooler. Relative to these days, the increase would have been 10.0\% instead of 13.7\%, so the warming since 1950 to 1969 explains about one quarter of it (27\%; 95\% CI, 3 to 55). This value includes all causes of warming in the climate models. It does not show how much more likely such a summer has become. In a climate that is 4\,$^\circ$C warmer than before industry, demand on the same days is 7.7\% higher (4.6 to 10.3), and the daily peak is 14.9\% higher (8.6 to 20.2; Fig.~\ref{fig:summer}a). Only one of 240 simulated summers of the present climate had hottest days as hot as those of 2026. The climate models may be too cool, but the result shows that 2026 is already suitable as a severe case.
+
+\begin{figure}[t]
+\panelrow{\panel{a}{summer_climates}\hfill\panel{b}{test_power}}
+\caption{\textbf{Summer 2026 in other climates, and the test with its meter readings.}
+\newline\textbf{a}, Change in demand on the hottest 5\% of days of summer 2026 if the same summer occurred in an earlier or a warmer climate. Values below zero for 1950 to 1969 mean that demand would have been lower without the warming since that time. The daily peak changes about twice as much as mean demand.
+\newline\textbf{b}, Expected result of the test with the readings of summer 2026. The slope shows how demand changes above the highest temperature that a site had before. The two cases hardly overlap, so the readings can show which case is correct. The panel excludes acute hospitals with CHP.
+\newline Lines show 95\% confidence intervals in \textbf{a} and 95\% of the simulations in \textbf{b}. The intervals in \textbf{a} include the differences between climate models.}
+\label{fig:summer}
+\end{figure}
+
+\FloatBarrier
+\section{Net zero, new cooling and irradiance}
+
+The NHS plans to replace gas heating, and this change is much larger than the effect of weather on present equipment. To compare the two, we replaced the gas for heating with heat pumps at sites without CHP and calculated the highest peak of the year. With present equipment, extreme weather increased this peak by only 3\% at the median site. With heat pumps, it was 1.9 times as high as today in the weather of the test period and 2.1 times as high in extreme weather (Fig.~\ref{fig:netzero}b). Of the 21 sites with a known connection capacity, seven would exceed it in the weather of the test period and eight in extreme weather. No site exceeds it today. These values assume that the heat pumps supply all heat without storage, so they show an upper case. Warming does not solve this problem. At 4\,$^\circ$C, the peak with heat pumps is still 1.7 times as high as today.
+
+New cooling could change our results for summer. We cannot predict where it will be installed, but we can show its possible size. If every site reacted to heat as strongly as the strongest quarter of its clinical group, the increase on the hottest days of summer 2026 would be 26\% instead of 11\%. Both values are means of single sites, so the second is lower than the 14\% above. This is an example and not a projection.
+
+Irradiance has a different relation with demand than temperature. At the same temperature, demand from the grid was lower on sunny days than on cloudy days in all groups (Fig.~\ref{fig:netzero}a). Less lighting, heat from the sun and solar panels at some sites can all contribute, and we cannot separate them. LightGBM and TimeXer did not reproduce this relation. The results for the Chronos models will follow. The readings therefore give no sign that strong sun in addition to heat increases demand from the grid.
+
+\begin{figure}[t]
+\panelrow{\panel{a}{extra_irradiance}}
+\panelrow{\panel{b}{extra_heatpumps}}
+\caption{\textbf{Irradiance and heat pumps.}
+\newline\textbf{a}, Difference in mean demand between a sunny and a cloudy day at the same temperature. Sunny and cloudy days are the 90th and 10th percentiles of irradiance for the month and site. Values below zero mean that a site takes less electricity from the grid on a sunny day. The two models shown here do not reproduce the measured difference. The Chronos models are still in progress. Vertical lines show 95\% confidence intervals.
+\newline\textbf{b}, Highest peak of the year at the median site with gas heating and without CHP, as a percentage of the present peak. Extreme weather combines summer 2026 with the winter of 2010 to 2011, and 2 to 4\,$^\circ$C are levels of global warming. The replacement of gas by heat pumps increases the peak much more than the weather does.}
+\label{fig:netzero}
+\end{figure}
+
+\FloatBarrier
+\section{Limitations}
+
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item \textbf{Few hot periods.} The readings contain three summers. Record heat occurred on 11 dates in five fortnights. More summers could change the slope above 20\,$^\circ$C.
+\item \textbf{Relations, not proven causes.} The comparison within a month removes many other causes but not all of them. Humidity and hot nights are not separate inputs.
+\item \textbf{Choices made after we saw data.} We added the slopes above 20\,$^\circ$C and below 4\,$^\circ$C after the first version had predicted too little for hidden seasons. We also selected extreme days after they had occurred, and any forecast looks worse on such days.
+\item \textbf{Acute hospitals.} Only three acute hospitals have no CHP. We can describe these three, but not acute hospitals in general.
+\item \textbf{Present equipment.} The scenarios do not include new cooling, new buildings or energy efficiency.
+\item \textbf{Fewer runs for the Chronos models.} In the scenarios, these models used every eighth time of issue for a changed climate and every third for the events. LightGBM, TimeXer and the regression used all 399 times.
+\item \textbf{High warming.} Only five of the 12 climate models reach 4\,$^\circ$C early enough for a complete period, and ten reach 3\,$^\circ$C.
+\end{itemize}
+
+\section{Earlier work}
+
+We found no study that measured the daily demand of many hospitals in named heat waves and cold spells, or that published such a prediction before the readings arrived. This statement rests on two literature searches and does not prove that no such study exists. Several studies are close and must be cited. Liu et al.\ projected a 10.2\% increase in the electricity use of one hospital in Brisbane by 2090 from monthly data~[4]. Gennis projected the electricity for cooling at one English hospital in a doctoral thesis~[5]. Leach et al.\ used weather forecast models to place a heat wave in an earlier and a warmer climate~[6]. Our comparison with the climate of 1950 to 1969 uses the same idea with a simpler method. We have not yet read [4] to [6] in full and must do so before we cite them.
+
+\section{Sources}
+{\footnotesize\raggedright
+\noindent[1] Thrasher, B. et al. NASA global daily downscaled projections, CMIP6. \emph{Sci. Data} \textbf{9}, 262 (2022).\par
+\noindent[2] IPCC. Summary for Policymakers. In \emph{Climate Change 2021: The Physical Science Basis}, Table SPM.1. \url{https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/}\par
+\noindent[3] Met Office. Summer 2026 provisionally hottest on record for the UK. \url{https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/summer-2026-provisionally-hottest-on-record-for-the-uk}\par
+\noindent[4] Liu et al. \emph{Buildings} \textbf{12}, 1116 (2022). \url{https://doi.org/10.3390/buildings12081116}\par
+\noindent[5] Gennis. Doctoral thesis, University of Manchester (2020).\par
+\noindent[6] Leach et al. \emph{Nat. Commun.} (2024). \url{https://doi.org/10.1038/s41467-024-48280-7}\par
+\noindent Weather of past years: ERA5 reanalysis. Definitions, tables and test plan: PROTOCOL.md, SUMMER\_2026\_TEST.md and LITERATURE.md in the folder of this report.\par}
+\end{document}

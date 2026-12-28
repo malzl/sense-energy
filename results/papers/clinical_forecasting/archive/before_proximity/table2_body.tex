@@ -1,0 +1,16 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr}
+\toprule
+& &\multicolumn{2}{c}{All half-hours}&\multicolumn{2}{c}{Daily peak at site}&\multicolumn{2}{c}{Peak across sites}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Model & Information & CRPS & Coverage & CRPS & Coverage & CRPS & Coverage\\
+\midrule
+LightGBM & Calendar & 9.58 & 78.7 & 15.91 & 68.7 & 13.14 & 71.3\\
+ & Typical temperature & 9.62 & 78.0 & 16.08 & 68.9 & 13.22 & 71.2\\
+ & Daily temperature & 9.41 & 77.9 & 15.83 & 68.6 & 13.25 & 68.9\\
+\addlinespace[5pt]
+Chronos-3 Large & Meter readings & 8.60 & 84.2 & 14.72 & 72.4 & 12.26 & 75.5\\
+ & Calendar & 8.49 & 85.5 & 14.21 & 74.2 & 11.99 & 77.4\\
+ & Typical temperature & 8.45 & 82.2 & 14.10 & 70.9 & 12.04 & 74.2\\
+ & Daily temperature & 7.95 & 81.2 & 13.33 & 69.9 & 11.57 & 73.3\\
+\bottomrule
+\end{tabular*}

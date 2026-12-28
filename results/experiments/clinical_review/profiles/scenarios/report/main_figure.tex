@@ -1,0 +1,36 @@
+\begin{figure}[p]
+\thisfloatpagestyle{empty}\vspace*{-8mm}
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{main_maps}\hfill\begin{minipage}[t]{103mm}\vspace{0pt}\panel{b}{main_temperatures}\par\vspace{3pt}\panel{c}{main_often}\end{minipage}}
+\panelrow{\panel{d}{main_groups}\hfill\panel{e}{main_models}\hfill\panel{f}{main_light}}
+\panelrow{\includegraphics{figures/main_key.pdf}}
+\panelrow{\panel{g}{main_quantiles}\hfill\panel{h}{main_hours}\hfill\panel{i}{main_explained}}
+\caption{\textbf{Hospital electricity demand in extreme weather and in the 2030s and 2040s.}
+\newline We gave each model the weather of a past extreme or of a future decade and changed nothing else. The change in demand compares this forecast with the usual forecast for the same days. The hottest and coldest days are the most extreme 5\% of days at each site.
+\newline\textbf{a}, Temperature on the hottest days of summer 2026 and the coldest days of the winter of 2010 to 2011 (top). Share of days in the 2040s that are as hot or as cold as the most extreme 5\% of days in the present climate, with intermediate emissions (bottom).
+\newline\textbf{b}, Daily temperature at the 77 sites. Dark areas show the hottest and coldest days.
+\newline\textbf{c}, Share of days that are as extreme as the most extreme 5\% of days in the present climate. Symbols show the median of 12 climate models and lines show their range, for low (SSP1-2.6), intermediate (SSP2-4.5) and very high (SSP5-8.5) emissions. Hot days become more frequent and cold days less frequent. Wet, bright and dark days hardly change.
+\newline\textbf{d}, Change by clinical group with Chronos-3 Large. Heat increases demand most at acute hospitals and cold at other clinical sites. The climate of the 2040s changes these results only slightly.
+\newline\textbf{e}, Change with six models. All models give an increase, but its size depends on the model.
+\newline\textbf{f}, Change if only rain or only irradiance is as on the most extreme 5\% of days. In the meter readings, rain has almost no effect and demand is lower on bright winter days. The Chronos models show about one third of this decrease.
+\newline\textbf{g}, Change in each quantile of the daily peak with Chronos-3 Base. The highest quantiles increase most, so demand becomes higher and less certain.
+\newline\textbf{h}, Change by time of day with Chronos-3 Large. Heat acts most in the afternoon and cold in the morning.
+\newline\textbf{i}, Share of the differences between sites that we can predict for trusts that were left out. The clinical group, the place and the estates data (ERIC) explain little, so a hospital needs its own readings.
+\newline Bars and shaded areas in \textbf{d--i} show 95\% confidence intervals. Results from fewer than four fortnights have no interval.}
+\label{fig:extremes}
+\end{figure}
+% second figure
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{main_week}\hfill\panel{b}{main_beyond}}
+\panelrow{\panel{c}{main_decades}\hfill\panel{d}{main_heating}}
+\panelrow{\panel{e}{main_traits}\hfill%UNSEEN%}
+\caption{\textbf{Further results for extreme weather.}
+\newline\textbf{a}, Forecast of Chronos-3 Large for one week in June 2025 with the weather of the test period (grey) and of summer 2026 (red and blue), as the mean of 11 acute hospitals. The upper limit increases more than the median.
+\newline\textbf{b}, Demand compared with a day as hot as the hottest day in the training data, without acute hospitals with CHP units. The black line shows the meter readings and the grey area shows temperatures outside the training data. Up to this day, the readings increase faster than the forecasts. There are not enough hotter days to check the forecasts in the grey area.
+\newline\textbf{c}, Change in demand in a typical year of the 2030s and 2040s, compared with 2025 to 2026, with Chronos-3 Large. Symbols show intermediate emissions and lines show the range from low to very high emissions. These changes are much smaller than the effect of one extreme summer or winter.
+\newline\textbf{d}, Measured increase for each $^\circ$C colder in the test period. Ten of the 40 other clinical sites react strongly, mainly in working hours.
+\newline\textbf{e}, Relation of single properties with the reaction to heat and cold, with the clinical group held fixed. For properties above the grey line, the values compare sites with and without the property. For the others, they show the effect of one standard deviation. Open symbols are not clear after correction for the number of tests.%UNSEENCAPTION%
+\newline Bars and shaded areas in \textbf{b}, \textbf{d} and \textbf{e} show 95\% confidence intervals.}
+\label{fig:extremesmore}
+\end{figure}

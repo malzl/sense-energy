@@ -1,0 +1,243 @@
+\clearpage
+\subsection{Comparison with supervised models and repeatability of forecasts}
+
+Validation of the seven LightGBM regressions with temperature selected 1,063, 1,327, 1,516, 2,782, 1,608, 467 and 353 iterations in ascending quantile order. Repeating estimation reproduced the half-hourly forecasts to single precision. We also trained two feedforward networks on the same scaled target, using either the 29 calendar and history predictors or all 37 predictors including temperature. We standardised each input using the training data, clipped values at eight standard deviations, filled missing entries with zero and appended missingness indicators. Two hidden layers (128 and 64 units, SiLU activation) predicted 13 quantiles jointly by minimising mean pinball loss. We sorted the outputs and set negative predictions to zero. Each network used one initialisation (seed 413), AdamW, a learning rate of 0.002 and batches of 8,192. Training stopped after five epochs without improvement or 40 epochs. Validation loss selected epochs 17 and 10, respectively.
+
+We repeated inference with Chronos-3 Large using up to 32,768 readings, public holidays and the issued temperature forecast. Its 103 output probabilities comprise 0.001, 0.005, every hundredth from 0.01 to 0.99, 0.995 and 0.999. Across 1,199,016 half hours, mean CRPS was 7.93\% using all levels and 7.95\% using the common 13. The full forecast improved on the network with temperature (9.74\%) by 1.81 points [1.68, 1.95] and on periodically refitted LightGBM (9.41\%) by 1.48 [1.34, 1.64], with lower scores at all 77 sites in both comparisons. These intervals use the half-hourly block bootstrap.
+
+\subsection{How the half-hourly quantiles affect forecasts of the maximum}
+
+The model's direct forecast of the maximum aggregates only the final 48 of the 63 forecast half hours. It gives no time of occurrence. To construct paths instead, we evaluated the half-hourly quantiles at the 28 historical error ranks. A second calculation subdivided each rank interval into 20 equal parts and independently permuted their midpoints within each interval at each half hour (seed 413). Both sets of quantiles used the same permutations. The resulting 560 paths introduce an assumption about dependence within ranks and draw on the same 28 dates.
+
+\begin{table}[!ht]
+\caption{\textbf{Daily peak forecasts with different numbers of quantiles and paths.}
+All rows use the same 13 probabilities to score the peak distribution, interpolated from sorted path maxima where applicable. CRPS and width are percentages of each site's historical mean half-hourly imports. Coverage (\%) and width refer to central 80\% intervals. Sites have equal weight. The calibrated forecast uses the normal extension and common slopes in Supplementary Table~\ref{tab:tails}.}
+\label{tab:native}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{77 sites, 21,240 days} & \multicolumn{3}{c}{11 acute hospitals, 3,043 days}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Forecast of the maximum & CRPS & Coverage & Width & CRPS & Coverage & Width\\
+\midrule
+13 quantiles, 28 paths & 13.34 & 69.88 & 43.57 & 21.81 & 74.80 & 68.07\\
+103 quantiles, 28 paths & 13.37 & 78.46 & 59.45 & 22.21 & 80.71 & 108.70\\
+13 quantiles, 560 paths & 13.33 & 70.41 & 44.03 & 21.81 & 75.42 & 68.66\\
+103 quantiles, 560 paths & 14.20 & 84.31 & 89.19 & 23.77 & 85.98 & 155.95\\
+Calibrated paths & 13.04 & 79.57 & 53.50 & 21.21 & 80.35 & 80.38\\
+Direct maximum & 12.66 & 81.29 & 56.59 & 19.78 & 80.17 & 90.27\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Using all 103 probabilities to score the direct maximum gave CRPS of 12.64\% across sites and 19.79\% at acute hospitals. On the common grid, its advantage over 28 paths with 13 quantiles was 0.68 points [0.42, 1.21] and 2.03 [0.60, 4.41], respectively. Across sites, the daily peak exceeded all 48 marginal 95th percentiles on 14.20\% of days, all 99th percentiles on 2.13\% and all 99.9th percentiles on 0.06\%. Extending the tails increased both coverage and width. Scoring the paths from 103 quantiles at all 103 probabilities gave CRPS of 13.35\% for 28 paths and 14.16\% for 560 paths across sites, and 22.17\% and 23.69\% at acute hospitals. On the common grid, the direct maximum improved on the calibrated paths by 0.38 points [0.18, 0.75] across sites and 1.43 [0.44, 3.04] at acute hospitals.
+
+With batches of 24, requesting 13 or 103 levels gave identical predictions at all common levels on two sets of 64 site-days. Changing batch size affected numerical results with bfloat16 arithmetic. Batches of 32 reproduced 110 of the 128 original predictions exactly. The repeat calculation used batches of 24 for the 3,043 acute hospital-days and for all incomplete days, and 48 for other complete days. Peak capture at acute hospitals changed from 75.76\% to 75.24\%. The following schedules use 13 quantiles from the repeat calculation unless specified.
+
+\clearpage
+\subsection{Peak reductions from a four-hour intervention at acute hospitals}
+
+We evaluated 3,043 complete hospital-days from 30 June 2025 to 8 May 2026 at 11 acute hospitals in seven trusts. For each of 41 half-hourly starts from midnight to 20:00, let $P_{\rm in}$ and $P_{\rm out}$ be the highest half-hourly mean power inside and outside the next four hours. A proportional cut $r$ throughout that period reduces the daily peak $P$ by a fraction
+\[
+  1-\frac{\max\{(1-r)P_{\rm in},P_{\rm out}\}}{P},
+  \qquad P=\max\{P_{\rm in},P_{\rm out}\}.
+\]
+Thus a schedule can capture the peak yet achieve little if another half hour has nearly the same import. A full 10\% reduction requires every reading above $0.9P$ to fit inside the period. This was possible on 918 of 3,043 days (30.17\%), rising to 1,382 (45.42\%) if the eight half hours could be chosen separately.
+
+The fixed schedule maximised historical capture at each hospital using complete days through 31 May 2025. We repeated this within meteorological season and day type (weekday, Saturday or Sunday, with holidays treated as Sundays). For target day $D$, the rolling rules used either complete days in $D-29$ to $D-2$ or the last 28 complete days through $D-2$. Each forecast model used its own recent error ranks to generate 28 daily paths. We divided peak probability equally among tied half hours and averaged outcomes over equally good starts. The alternative objective used mean reduction in kW across paths for a 10\% cut. Hindsight used the observed day to maximise the same reduction.
+
+\begin{table}[!ht]
+\caption{\textbf{Peak capture and simulated reductions in observed daily peaks.}
+Capture is the percentage of peak probability within the selected period. The three cut columns give the resulting reduction as a percentage of the original daily maximum, keeping the schedule fixed across cuts. For a 10\% cut, rebound redistributes all displaced electricity evenly over the other 40 half hours. The last two columns give the percentage of days achieving a full 10\% reduction and mean kW saved, both without rebound. Hospital means have equal weight.}
+\label{tab:curtailment}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Peak reduction (\%)} & \multicolumn{3}{c}{10\% cut}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Choice of four hours & \shortstack{Capture\\(\%)} & 5\% cut & 10\% cut & 20\% cut & \shortstack{Rebound\\(\%)} & \shortstack{Full cut\\(\%)} & \shortstack{Saved\\(kW)}\\
+\midrule
+Fixed for each hospital & 68.84 & 2.73 & 3.79 & 4.43 & 2.28 & 12.04 & 31.44\\
+Season and day type & 69.38 & 2.67 & 3.72 & 4.37 & 2.19 & 11.87 & 30.32\\
+Last 28 calendar days & 70.56 & 2.80 & 3.95 & 4.68 & 2.44 & 13.36 & 31.76\\
+Last 28 complete days & 70.45 & 2.80 & 3.96 & 4.69 & 2.44 & 13.44 & 31.81\\
+Refitted LightGBM & 69.57 & 2.76 & 3.90 & 4.64 & 2.37 & 13.21 & 31.56\\
+Network with temperature & 68.29 & 2.73 & 3.87 & 4.60 & 2.36 & 13.56 & 31.32\\
+Chronos, peak probability & 75.24 & 3.00 & 4.29 & 5.10 & 2.76 & 14.79 & 33.77\\
+Chronos, expected kW saved & 72.59 & 2.99 & 4.37 & 5.24 & 2.87 & 16.07 & 35.52\\
+Hindsight & 99.64 & 4.17 & 6.42 & 8.01 & 5.03 & 29.53 & 54.15\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For a 10\% cut, selecting the most probable period with Chronos improved on the fixed schedule by 0.49 percentage points [0.07, 1.16] and on the last 28 complete days by 0.33 [0.03, 0.71]. Choosing the largest expected reduction in kW instead gained a further 0.09 points [$-0.09$, 0.31] over the probability rule. On 206 days above each hospital's historical 90th percentile of peak imports the difference between the probability rule and the fixed schedule was $-0.09$ points [$-1.22$, 1.36]. These high days were identified from outcomes only.
+
+Using all 103 quantiles with 28 paths changed peak capture from 75.24\% to 74.70\%, peak-time CRPS from 1.35 to 1.36 hours and the simulated peak reduction from 4.29\% to 4.24\%. With 560 paths and all 103 quantiles the corresponding values were 75.53\%, 1.37 hours and 4.34\%.
+
+We also calculated the maximum over all evaluated days at each hospital. With independent random choices among tied starts on different days, its cumulative distribution is the product of the daily cumulative distributions. Averaging over those choices, the fixed schedule reduced the period maximum by 1.27\%, the Chronos probability rule by 1.63\%, the expected kW rule by 2.63\% and hindsight by 4.07\%. The probability rule left the period maximum unchanged at four hospitals. Missing days and incomplete annual coverage limit interpretation of this outcome.
+
+\clearpage
+\subsection{Local generation and abrupt increases in grid imports}
+
+Of eight acute hospitals with combined heat and power (CHP) units, seven reported positive electrical output in 2025/26. The eighth, which had the lowest mean imports, reported output in 2024/25 and none in 2025/26. We therefore compared hospitals by both annual output and installed equipment. These classifications describe the hospitals retrospectively. Neither determined their schedules.
+
+Loss of generation can cause an abrupt rise in grid imports. To locate such changes, we defined a threshold for each hospital as the larger of the 99.5th percentile of successive half-hourly changes and 25\% of mean imports, using complete days before June 2025. We flagged a day if an upward change exceeded this threshold and the first four readings from the change each exceeded the preceding four-reading mean by more than 75\% of the threshold. Checks crossing midnight required complete neighbouring days. The screen covered 99.54\% of half hours. Pairing the 99th percentile with a 15\% floor flagged 634 days, compared with 316 under the principal definition and 91 at the 99.9th percentile with a 50\% floor.
+
+\begin{table}[!ht]
+\caption{\textbf{Forecast accuracy, simulated peak reduction and sustained upward changes at acute hospitals.}
+CRPS (\% of historical mean imports) uses all 103 Chronos quantiles for individual half hours and for the direct daily maximum. Gain is the additional percentage reduction in the peak, in points, from using the Chronos probability rule instead of a fixed period for a 10\% cut. CRPS and gain weight hospitals equally. The last two columns pool hospital-days within each group and give the percentage of observed peaks exceeding all 48 forecast 95th percentiles on days with and without a flagged change.}
+\label{tab:generation}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{CRPS (\%)} & & & \multicolumn{2}{c}{Exceedances (\%)}\\
+\cmidrule(lr){4-5}\cmidrule(l){8-9}
+Group & Sites & Days & \shortstack{Half\\hour} & Peak & Gain & \shortstack{Flagged\\days} & Flagged & Other\\
+\midrule
+All acute hospitals & 11 & 3,043 & 10.18 & 19.79 & 0.49 & 316 & 34.81 & 7.55\\
+\addlinespace[2pt]
+CHP output & 7 & 1,809 & 13.86 & 28.25 & 0.45 & 209 & 42.11 & 6.44\\
+No reported output & 4 & 1,234 & 3.73 & 4.97 & 0.56 & 107 & 20.56 & 9.14\\
+\addlinespace[2pt]
+CHP installed & 8 & 2,111 & 13.28 & 26.44 & 0.67 & 305 & 35.08 & 6.92\\
+No CHP unit & 3 & 932 & 1.89 & 2.04 & 0.02 & 11 & 27.27 & 8.79\\
+\addlinespace[2pt]
+Lowest importer excluded & 10 & 2,741 & 10.27 & 20.39 & 0.32 & 220 & 41.36 & 7.30\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The flags and daily maxima both depend on observed imports. Increased demand or a meter change could also explain a step, and no outage was independently verified. Removing flagged days left a gain of 0.46 points [0.06, 1.06] on 2,727 days and $-0.19$ [$-1.18$, 1.60] on 109 high days. Excluding the lowest importer gave 0.32 points [$-0.01$, 0.85]. Weighting hospitals by historical mean import gave 0.22 points and weighting individual days by measured kWh gave 0.19 points.
+
+\subsection{Weather comparisons and uncertainty}
+
+For a separate timing comparison from June 2025, we matched 373 of 433 hot afternoons to days at the same hospital in the same year, month and day of the week with forecasts between the local 10th and 90th percentiles. We averaged all matching dates for each hot day and weighted hospitals equally. We excluded holidays and clock changes but included dates before 28 error profiles were available. Afternoon peaks occurred on 47.0\% of matched hot days versus 29.6\% of comparison days at hospitals reporting generation (208 hot days), and 40.4\% versus 12.9\% at those without a CHP unit (126 hot days).
+
+Paired intervals for the peak and scheduling comparisons in Supplementary Tables~\ref{tab:native}--\ref{tab:heatchecks} use 3,999 draws of independent exponential weights for trusts and shared 14-day blocks. We weighted days within sites, then sites by their trust weight and took the central 95\% of differences. With fewer than ten blocks or four trusts we examined deletions instead. Dropping each represented block in turn and averaging over remaining hospitals gave gains of 1.02--1.85 points on hot afternoons (six blocks), 0.01--0.35 on cold days (seven) and 0.09--0.29 on cold mornings (eight).
+
+\clearpage
+\subsection{Hospital accounts and the electrification of heating}
+
+We simulated a change in heat supply at six of the 11 acute hospitals, covering five trusts and 1,789 complete hospital-days across 311 dates. The hospitals met three requirements for alignment of meters with the 2024/25 Estates Returns Information Collection (ERIC). Meter coverage was at least 90\%, annualised metered imports were between 0.65 and 1.50 times reported electricity consumption, and the measured peak was within 20\% of reported maximum demand. We also required positive gas consumption and known CHP status. Independently applying the same criteria and accounting checks in 2025/26 selected the same six hospitals. We used only 2024/25 quantities as scenario parameters. We make no assumption that published accounts were available when each forecast was issued.
+
+Four hospitals had CHP units. We required complete non-negative fuel, output, purchase, export, rejected heat and capacity records, with zero non-gas CHP fuel, purchased CHP energy and exports. CHP gas input could not exceed total site gas use, combined outputs could not exceed fuel input, and rejected heat could not exceed thermal output. Annual electrical generation could not exceed 8,760 hours at rated output.
+
+\subsection{From annual energy to half-hourly power}
+
+Let $B$ be annual gas consumption after subtracting CHP gas input, $U$ useful CHP heat after subtracting rejected and exported heat, and $G$ CHP electricity used on site, all in kWh. We approximated useful annual heat by $Q=0.85B+U$, assuming 85\% boiler efficiency. The main scenario retires CHP, replaces the lost electricity at a constant $G/8{,}760$ kW and supplies a fraction $f=0.5206$ of $Q$ with an air-source heat pump. Other sources supply the remaining heat. For sites without CHP, or when retaining CHP and converting boiler heat alone, we set both $U$ and $G$ to zero in the calculation.
+
+The fraction $f$ is one minus the median temperature-independent share of gas use in a separate analysis of estate gas meters. Daily regressions retained 36 of 39 meters with $R^2>0.3$. This common fraction is uncertain because gas may also serve process loads. For outdoor temperature $T_t$ in degrees Celsius and the 17,520 half hours in the reference year $\mathcal{Y}$, we defined the heating requirement $d_t$ and thermal power $H_t$ in kW as
+\[
+  d_t=\max(15.5-T_t,0),\qquad
+  H_t=\frac{2fQ\,d_t}{\sum_{s\in\mathcal{Y}} d_s}.
+\]
+We held the denominator fixed when applying the model to other dates. For a flow temperature of 55\,$^\circ$C, the temperature lift $L_t$ in kelvin and coefficient of performance $C_t$ follow a curve for domestic heat pumps\textsuperscript{\ref{slit:staffell}},
+\[
+  L_t=\min(60,\max(15,55-T_t)),\qquad
+  C_t=6.81-0.121L_t+0.000630L_t^2 .
+\]
+If $E_t$ is observed or forecast import in kWh over half an hour, simulated grid power before storage is $X_t=2E_t+G/8{,}760+H_t/C_t$ in kW. The factor of two converts half-hourly energy to average power. The formula holds all other loads and sources of local electricity fixed. Actual CHP dispatch and heat-pump performance at the hospitals are unknown.
+
+\subsection{Temperature uncertainty at the time of scheduling}
+
+We linearly interpolated hourly ERA5 air temperatures\textsuperscript{\ref{slit:era5}} to half hours to calculate historical profiles and evaluate outcomes. For each hospital and target date we ranked ordinary-length dates in 2024/25 by the mean squared difference between their issued temperature profiles and the current forecast over the 48 half hours. For each of the 28 nearest dates we added its complete ERA5 minus forecast error profile to the current forecast. This retains the sequence of errors within a day.
+
+A random permutation for each date (seed 413 plus the hospital index for each series of permutations) paired these 28 equally weighted temperature trajectories with 28 import paths. All models used the same temperature trajectories. Pairing this way leaves any association between import and temperature forecast errors unmodelled. A comparison used the unadjusted issued temperature for all 28 demand paths.
+
+\clearpage
+\subsection{A finite thermal store with recharge after the selected period}
+
+For each hospital let $H_*$ be the largest modelled thermal power in 2024/25. The store starts full at midnight, holds one hour of heat at $H_*$ and can charge or discharge at up to $R=H_*/4$. We considered 33 starts from midnight to 16:00 for a single four-hour intervention. During each of the eight selected half hours, the store supplies thermal power
+\[
+  W_t=\min\{R,H_t,0.10X_t C_t\}.
+\]
+Grid power falls to $X_t-W_t/C_t$. This limits the cut both to heat-pump electricity and to 10\% of total imports. The thermal deficit $A=\frac12\sum_{t\in\mathcal{W}} W_t$ in kWh over the selected period $\mathcal{W}$ is known at the end of the intervention. For the $m$ remaining half hours, the store then charges at a constant thermal rate $2A/m$ and imports rise to $X_t+2A/(m C_t)$. Because $m\geq 8$, charging never exceeds $R$. Daily thermal energy balances exactly. Electrical consumption can change as the coefficient of performance varies.
+
+The fixed schedule maximised mean simulated kW saved on complete days before June 2025. The seasonal rule repeated this by season and day type. The daily rules maximised mean kW saved across the 28 paired import and temperature trajectories. The comparable-days rule used actual imports on the last 28 complete days of the same type through $D-2$. LightGBM and Chronos used 28 paths from their half-hourly quantiles and past error ranks. A separate Chronos rule maximised the probability that the simulated peak would occur in the period. Optional schedules skipped the shift when the best expected kW saving was non-positive.
+
+\begin{table}[!ht]
+\caption{\textbf{Effects of recharging the thermal store after a four-hour shift.}
+Hospital means across 1,789 days at six hospitals have equal weight. Savings compare simulated daily peaks before and after the shift. Selection and increases are percentages of all days, including days skipped. The last column subtracts each rule's mean percentage saving from that of daily Chronos scheduling with temperature errors and a required shift. Positive differences favour that Chronos rule. Brackets give paired 95\% intervals.}
+\label{tab:ordered}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Schedule & \shortstack{Saving\\(\%)} & \shortstack{Saving\\(kW)} & \shortstack{Shift selected\\(\%)} & \shortstack{Peak rose\\(\%)} & \shortstack{Difference\\(percentage points)}\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Shift every day}}\\
+Fixed for each hospital & 1.71 & 30.54 & 100 & 25.08 & 0.488 [0.205, 0.839]\\
+Season and day type & 1.73 & 30.59 & 100 & 27.95 & 0.464 [0.210, 0.773]\\
+Chronos, peak probability & 1.68 & 28.34 & 100 & 29.63 & 0.518 [0.309, 0.785]\\
+Chronos, single temperature path & 1.85 & 31.30 & 100 & 29.64 & 0.342 [0.153, 0.614]\\
+Comparable days & 2.19 & 41.09 & 100 & 25.12 & 0.007 [$-0.146$, 0.157]\\
+Refitted LightGBM & 2.17 & 39.31 & 100 & 26.27 & 0.028 [$-0.049$, 0.106]\\
+Chronos & 2.20 & 39.02 & 100 & 25.83 & ---\\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Optional shift}}\\
+Season and day type & 1.76 & 31.37 & 95.66 & 25.72 & 0.434 [0.165, 0.759]\\
+Comparable days & 2.34 & 43.81 & 82.16 & 15.14 & $-0.143$ [$-0.314$, 0.038]\\
+Refitted LightGBM & 2.29 & 42.17 & 82.02 & 17.18 & $-0.098$ [$-0.229$, 0.029]\\
+Chronos & 2.34 & 42.53 & 82.03 & 16.55 & $-0.142$ [$-0.221$, $-0.065$]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The daily Chronos rule improved on the seasonal schedule at all six hospitals. Omitting each trust in turn gave gains of 0.40--0.58 percentage points, compared with $-0.03$ to 0.09 against comparable days. Allowing Chronos to skip days increased its mean percentage saving by 0.14 points [0.06, 0.22].
+
+On 163 days when the simulated peak exceeded its hospital's historical 90th percentile, the daily Chronos rule gained 0.63 points [0.08, 1.38] over the seasonal schedule and $-0.20$ [$-0.60$, 0.11] over comparable days. On 160 cold days, its gain over the seasonal schedule was 0.55 points (0.44--0.68 after omitting each of six blocks in turn). Even with perfect knowledge of the simulated day, a required shift raised the peak on 13.19\% of days. Allowing that hindsight rule to skip days increased mean peak reduction from 3.49\% to 3.68\%.
+
+For the comparison in Supplementary Data~2 we also applied the same schedules using the 103 half-hourly quantiles. With 28 profiles the mean reduction was 2.155\% when maximising expected kW and 1.662\% when targeting peak probability. With 560 profiles it was 2.146\% and 1.813\%, respectively. We retained each of the 28 temperature scenarios for all 20 subdivisions of its paired import profile. The extra profiles do not provide additional historical weather observations.
+
+\clearpage
+\subsection{Sensitivity to the timing of heat demand and charging}
+
+Across the six hospitals, mean observed daily peak imports were 975\,kW. Replacing weather-dependent boiler heat alone raised the simulated mean to 1,456\,kW. Retiring CHP and replacing both its electricity and its share of weather-dependent heat raised it to 2,022\,kW. We varied the assumed profile of heat demand because annual fuel accounts cannot establish when a hospital needs heat.
+
+We estimated a common daily profile from three gas meters at two sites without CHP. For each half hour we regressed gas use from June 2023 to May 2024 on positive heating degrees calculated from daily mean temperature. We set negative slopes to zero, divided the 48 slopes by their mean, took medians within sites and then across sites and rescaled the profile to mean one. In the heat equation we replaced $d_t$ by daily heating degrees times the corresponding half-hourly profile value, including in the annual denominator. The finite store and its power limit were sized again for this profile.
+
+We also considered a daily energy balance with no limit on store volume or charging power. During the selected period we removed the lesser of the heat-pump load and 10\% of total grid power. We distributed the corresponding heat equally over all 40 remaining half hours, converting it back to electricity at each charging interval's coefficient of performance. This allows all 41 starts. Charging before the selected period would require advance knowledge of actual withdrawal, so this calculation serves only as a sensitivity analysis.
+
+\begin{table}[!ht]
+\caption{\textbf{Daily peaks and simulated savings under alternative heating assumptions.}
+All schedules require a shift each day and maximise expected kW savings. Peak is mean daily maximum power before storage. Reductions are percentages of each simulated daily maximum. The last column gives the percentage of days on which the Chronos schedule increased the peak. Means give equal weight to six hospitals (1,789 hospital-days). The joint scenario converts weather-dependent boiler and CHP heat and replaces lost CHP electricity. Each variant changes one assumption.}
+\label{tab:heatchecks}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Peak reduction (\%)} & \\
+\cmidrule(lr){3-6}
+Heat supply & \shortstack{Peak\\(kW)} & \shortstack{Season and\\day type} & \shortstack{Comparable\\days} & \shortstack{Refitted\\LightGBM} & Chronos & \shortstack{Peak rose\\(\%)}\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Finite store, recharge after withdrawal}}\\
+Joint scenario & 2,022 & 1.733 & 2.190 & 2.169 & 2.196 & 25.83\\
+Boiler heat only & 1,456 & 2.473 & 2.889 & 2.886 & 2.921 & 22.21\\
+Profile from gas meters & 1,954 & 0.875 & 1.117 & 1.060 & 1.126 & 27.97\\
+\addlinespace[2pt]
+\multicolumn{7}{@{}l}{\textit{Daily energy balance, charging in all other half hours}}\\
+Joint scenario & 2,022 & 1.713 & 2.342 & 2.322 & 2.389 & 32.39\\
+Boiler heat only & 1,456 & 2.422 & 3.136 & 3.080 & 3.132 & 29.75\\
+Profile from gas meters & 1,954 & 1.324 & 1.429 & 1.451 & 1.488 & 30.72\\
+Weather-dependent share 30\% & 1,772 & 1.893 & 2.149 & 2.187 & 2.257 & 30.15\\
+Weather-dependent share 70\% & 2,234 & 1.510 & 2.322 & 2.276 & 2.334 & 33.92\\
+Flow temperature 45\,$^\circ$C & 1,893 & 1.821 & 2.317 & 2.271 & 2.401 & 30.05\\
+Heat-led CHP operation & 2,063 & 1.818 & 2.520 & 2.536 & 2.583 & 33.63\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The heat-led variant assigned lost CHP power in proportion to $3+d_t$, capped at rated electrical capacity, with the multiplier chosen to reproduce annual generation. For the finite store under the joint scenario, seasonal scheduling, comparable days and Chronos reduced peaks by 1.23\%, 1.62\% and 1.56\% at the four hospitals reporting generation (1,168 days). The corresponding reductions at two hospitals without CHP were 2.74\%, 3.33\% and 3.46\% (621 days).
+
+With the finite store, the Chronos gain over the seasonal schedule fell from 0.46 to 0.25 points [0.08, 0.52] when we used the gas profile. Under the daily energy balance in the joint scenario, Chronos gained 0.68 points [0.38, 1.03] over the seasonal schedule and 0.05 [$-0.09$, 0.19] over comparable days.
+
+Both storage calculations assume no standing losses, adequate charging capacity, control of the heat source and access in real time to the load before intervention. The intervals for schedule comparisons condition on these assumptions. The simulations cannot establish installed flexibility, compliance with a network limit or savings under an electricity tariff.
+\clearpage
