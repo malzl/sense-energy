@@ -28,8 +28,8 @@ def main():
         meters.loc["covariance"],
     ]
     labels = [
-        "local vs mean\ntemperature",
-        "local vs permuted\ntemperature",
+        "local vs mean\ntemperature forecast",
+        "local vs permuted\ntemperature forecast",
         "add nearby\nmeter readings",
         "add readings by\npast covariance",
     ]

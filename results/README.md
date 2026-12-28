@@ -2,11 +2,14 @@
 
 The [forecasting handoff](../HANDOFF.md) accompanies the [hospital briefing](briefings/hospital_forecasting_deck/hospital_forecasting_deck.pdf) and records the experiments completed since the manuscript draft.
 
-The current hospital electricity forecasting paper is the starting point for the study of 77 English NHS sites. The source package includes the LaTeX, figure programs and plotted summaries. [Manuscript](papers/hospital_forecasting/main.pdf) · [Editable source](papers/hospital_forecasting/manuscript_source.zip) · [Figure 1, the data](papers/hospital_forecasting/figures/data_atlas.pdf) · [Figure 2, the method](papers/hospital_forecasting/figures/forecast_framework.pdf)
+The [hospital manuscript](experiments/clinical_review/profiles/revision/main.pdf) covers 77 English NHS sites. Continue from the [current LaTeX source](experiments/clinical_review/profiles/revision/main.tex) and [supplement](experiments/clinical_review/profiles/revision/supplements.tex). [Figure pages](experiments/clinical_review/profiles/revision/figures_1-6.pdf) · [Overleaf package](experiments/clinical_review/profiles/revision/nhs_hospital_forecasting_overleaf.zip) · [Analysis notes](experiments/clinical_review/profiles/README.md)
+
+The [earlier manuscript](papers/hospital_forecasting/main.pdf) and [its source package](papers/hospital_forecasting/manuscript_source.zip) remain available for comparison.
 
 | To find | Open |
 |---|---|
-| The paper’s scores, forecasts and calibration experiments | [Main cohort](experiments/hospital_forecast/main/) · [2024 mobility cohort](experiments/hospital_forecast/mobility/) |
+| Current benchmark, forecasts and calibration | [Study design](experiments/clinical_review/profiles/rolling/README.md) · [Calibration checks](experiments/clinical_review/profiles/rolling/recalibration/README.md) |
+| Earlier forecast experiments | [Main cohort](experiments/hospital_forecast/main/) · [2024 mobility cohort](experiments/hospital_forecast/mobility/) |
 | Earlier benchmark reports and workbooks | [Forecast benchmarks](reports/hospital_forecast/hospital_forecasting_extended.pdf) · [Lead times](reports/hospital_forecast/horizon_report.pdf) · [Feature engineering](reports/hospital_forecast/feature_engineering_report.pdf) · [Cross-site dependence](reports/hospital_forecast/copula_report.pdf) · [Benchmark reports and workbooks](reports/hospital_forecast/README.md) |
 | The earlier whole-trust transfer study | [Transfer paper](papers/trust_transfer/transfer_paper.pdf) · [Word draft](papers/trust_transfer/transfer_paper.docx) · [Experiment outputs](experiments/trust_transfer/) |
 | Programme findings and subject reports | [Illustrated results site](site/index.html) · [Findings and corrections](reports/findings_map.md) · [Research directions](reports/research_directions.md) |

@@ -9,7 +9,7 @@ sites, to support procurement, flexibility/DSR participation, and net-zero repor
 
 The [forecasting handoff](HANDOFF.md) brings together the model comparisons, trust-peak experiments, verification lessons from the Pinson lectures and links to the briefing.
 
-The current paper, earlier studies and technical outputs each have one entry in the [research results index](results/README.md). [Hospital forecasting manuscript](results/papers/hospital_forecasting/main.pdf) · [Illustrated reports](results/site/index.html)
+The current paper, earlier studies and technical outputs each have one entry in the [research results index](results/README.md). [Hospital forecasting manuscript](results/experiments/clinical_review/profiles/revision/main.pdf) · [Illustrated reports](results/site/index.html)
 
 ## Repository layout
 

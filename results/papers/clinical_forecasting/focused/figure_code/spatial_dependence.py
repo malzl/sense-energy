@@ -18,7 +18,7 @@ def main():
     fig, axes = F.axes_row("half", 54, 2, left=16, top=8.5, bottom=11, gap=5, right=3.0)
     out = []
     for ax, key, label in zip(
-        axes, ("flag", "temp"), ("Calendar", "Calendar and\ntemperature"), strict=True
+        axes, ("flag", "temp"), ("Calendar", "Calendar and\ntemperature forecast"), strict=True
     ):
         frame = df.loc[key].loc[ROWS].copy()
         assert frame.pairs.to_list() == [117, 464, 2343, 2924]

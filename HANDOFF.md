@@ -1,5 +1,37 @@
 # NHS hospital electricity forecasting handoff
 
+## Continue on another machine · 28 December 2026
+
+The repository is public. It contains all code, text, protocols and LaTeX sources. It does not contain data, results about single hospitals or keys. To continue elsewhere, clone the branch `feature/nhs-data-cleaning` and copy the parts below from the original machine with an encrypted connection (e.g., `rsync` over `ssh`), never through this repository.
+
+| Copy | Size | Needed for |
+|---|---|---|
+| `code/data/` | 21 GB | every analysis (meter readings, estates returns, weather, boundaries) |
+| `results/experiments/hospital_forecast_v2/` | 8 GB | list of the 77 sites, inputs and stored forecasts of the comparison |
+| `results/experiments/clinical_review/profiles/revision/` | 16 MB | figures and tables of the current manuscript (`main.tex` compiles only with `figures/`) |
+| `results/experiments/clinical_review/profiles/scenarios/` | 160 MB | results and figure report on extreme weather, places and buildings |
+| `results/experiments/clinical_review/profiles/rolling/` | 97 GB | stored forecasts of the daily test; can be computed again with GPUs |
+| `.env` | | keys; `.env.example` lists the names |
+
+Environments: `code/configs/environments/main.txt` (analysis, LightGBM, figures) and `code/configs/environments/chronos3.txt` (Chronos on a GPU). Both are lists of exact versions for `uv pip install -r`.
+
+| Thread | Start here |
+|---|---|
+| Hospital manuscript | `results/experiments/clinical_review/profiles/revision/README.md`, code in `code/scripts/hospital_rolling`, figures in `results/experiments/clinical_review/profiles/figure_agent` |
+| Extreme weather, attribution to past warming, risk map | `results/experiments/clinical_review/profiles/scenarios/README.md` and `PROTOCOL.md`, code in `code/scripts/hospital_extremes`, `hospital_places`, `hospital_clusters`, `hospital_hierarchy`. Nothing of this is in the manuscript yet |
+| Forecast updates (ICML draft) | `results/papers/icml_forecast_audit/`, code in `code/scripts/icml_comparison` |
+
+Compiled PDF files above 1 MB stay local, because a commit check rejects them. They can be built from the LaTeX sources.
+
+## Current manuscript · 22 December 2026, 17:13 UTC
+
+Continue from [main.tex](results/experiments/clinical_review/profiles/revision/main.tex) and [supplements.tex](results/experiments/clinical_review/profiles/revision/supplements.tex) in `profiles/revision`. [Article](results/experiments/clinical_review/profiles/revision/main.pdf) · [Supplement](results/experiments/clinical_review/profiles/revision/supplements.pdf) · [Overleaf package](results/experiments/clinical_review/profiles/revision/nhs_hospital_forecasting_overleaf.zip) · [Build guide](results/experiments/clinical_review/profiles/revision/BUILD.md)
+
+The figure agent integrated the revised Figures 3 and 4, their captions, Results and Methods. On page 9, Figure 3c,d cover reported CHP and day type. On page 10, Figure 4c–e cover direct daily peak forecasts, earlier peak variation and exceedances of the 99th percentile. Supplementary Figure 7 contains two panels. The former ratio comparison stays in the supplement text. The [editorial notes](results/experiments/clinical_review/profiles/README.md) record the current study design. Earlier proof folders and `backup_before_figures34` are historical. The integration scripts have already run.
+
+## Earlier handoffs and experiment notes
+
+
 11 December 2026 (benchmark sections of 7 December) · Paper one · Working tree on `feature/nhs-data-cleaning`, based on `34d499c`.
 
 **Start with the [updated slides](results/briefings/hospital_forecasting_deck/hospital_forecasting_deck.pdf) and the [five-lead scorecard](results/experiments/hospital_forecast/main/classic_benchmark/proper_scores/scores.csv).** The final verification covers 20 forecast configurations at each of five leads. All 50 foundation-model, history-length and lead combinations have complete native quantile archives. The [archive manifest](results/experiments/hospital_forecast/main/classic_benchmark/proper_scores/native_manifest.csv) gives their dimensions, paths and SHA-256 digests. The [manuscript](results/papers/hospital_forecasting/main.pdf) is the earlier Chronos-2-led draft. The new Chronos-3 and EpICL tables and slides supply the evidence for its next revision. Paper two remains parked.

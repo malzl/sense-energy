@@ -4,8 +4,11 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # Snapshots stay byte for byte as they were run; all other checks cover them.
       - id: trailing-whitespace
+        exclude: ^(results/(experiments|papers/(icml_[^/]*|clinical_forecasting/archive))/|code/scripts/(icml_comparison|icml_path_pilots|icml_routes|hospital_(peaks|profiles|rolling|transformer|weather_profiles))/)
       - id: end-of-file-fixer
+        exclude: ^(results/(experiments|papers/(icml_[^/]*|clinical_forecasting/archive))/|code/scripts/(icml_comparison|icml_path_pilots|icml_routes|hospital_(peaks|profiles|rolling|transformer|weather_profiles))/)
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files

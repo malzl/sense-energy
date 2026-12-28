@@ -69,7 +69,7 @@ def causal_fill(y):
     return frame.ffill(limit=2).fillna(frame.shift(336)).ffill().fillna(0).to_numpy("float32")
 
 
-def main():
+def main(*, return_clean_meters=False):
     OUT.mkdir(parents=True, exist_ok=True)
     ledger = {}
     sites_meta = pd.read_parquet(DATA / "interim/sites.parquet").set_index("site_code")
@@ -135,6 +135,9 @@ def main():
     ledger["outlier_readings_pretest_thresholds"] = int(outlier.sum())
     ledger["outlier_readings_in_test"] = int(outlier[~pretest].sum())
     clean = np.where(flagged | outlier, np.nan, values)
+    if return_clean_meters:
+        # Same membership, duplicate screen, flags and outlier masks as the site benchmark.
+        return wall, members.site_code.to_numpy(), clean
 
     # Type-1 exact zeros from the source extract, for the zero-retained variant.
     z = (

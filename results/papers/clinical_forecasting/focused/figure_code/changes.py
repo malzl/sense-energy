@@ -29,11 +29,14 @@ import _nature as N  # noqa: E402
 # (first forecast, second forecast) -> row label, top to bottom. Line 1: what is tested;
 # line 2: against what.
 ROWS = {
-    ("chronos_temperature_empirical", "chronos_flag_empirical"): "daily temperature\nvs calendar",
+    (
+        "chronos_temperature_empirical",
+        "chronos_flag_empirical",
+    ): "temperature forecast\nvs calendar",
     (
         "chronos_temperature_empirical",
         "chronos_climatology_empirical",
-    ): "daily temperature\nvs typical",
+    ): "temperature forecast\nvs typical",
     (
         "chronos_temperature_empirical",
         "chronos_temperature_shared_exact",

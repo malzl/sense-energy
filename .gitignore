@@ -96,8 +96,33 @@ Thumbs.db
 !/results/experiments/clustering/gas_site_ward_linkage.npy
 !/results/experiments/latent_pfn/decoder.pt
 
+# Authored code and text of the experiments are kept, so that work can continue on another machine. Figures, tables, arrays and
+# everything about single hospitals stay local (see HANDOFF.md, "Continue on another machine").
+!/results/experiments/**/*.py
+!/results/experiments/**/*.sh
+!/results/experiments/**/*.md
+!/results/experiments/**/*.tex
+!/results/experiments/**/*.bib
+!/results/experiments/**/*.bst
+!/results/experiments/**/*.cpp
+!/results/experiments/**/*.yml
+/results/experiments/**/private/
+/results/experiments/**/library/
+/results/experiments/**/build/
+/results/experiments/**/preview/
+/results/experiments/**/_old/
+/results/experiments/**/backup_before*/
+/results/experiments/clinical_review/editorial/archive/
+lightning_logs/
+/epicl.pdf
+
 # These are authored readouts and handovers. Their supporting site files and
 # the manifest containing site-coded filenames remain in the local archive.
+/results/experiments/clinical_review/editorial/archive/2026-12-21_standalone/
+!/results/experiments/clinical_review/profiles/revision/main.tex
+!/results/experiments/clinical_review/profiles/revision/supplements.tex
+!/results/experiments/clinical_review/profiles/revision/references.bib
+!/results/experiments/clinical_review/profiles/revision/build.py
 !/results/experiments/updated_mobility/readout.md
 !/results/experiments/updated_mobility/spatial_readout.md
 !/results/experiments/updated_mobility/weather_mobility_traffic_demand.md
@@ -110,3 +135,38 @@ Thumbs.db
 /results/papers/clinical_forecasting/focused/figure_code/_old/
 /results/papers/**/*.aux
 /results/papers/**/*.log
+
+# Compiled documents above 1 MB (built from the sources next to them)
+/results/briefings/hospital_forecasting_deck/hospital_forecasting_deck.pdf
+/results/briefings/hospital_forecasting_summary/hospital_forecasting_summary.pdf
+/results/papers/clinical_forecasting/archive/before_abstract_review/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_abstract_review/main.pdf
+/results/papers/clinical_forecasting/archive/before_debnath_review/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_debnath_review/main.pdf
+/results/papers/clinical_forecasting/archive/before_prose_revision/focused/figure_code/preview/fig_weather.pdf
+/results/papers/clinical_forecasting/archive/before_prose_revision/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_prose_revision/main.pdf
+/results/papers/clinical_forecasting/archive/before_proximity/focused/figure_code/preview/fig_weather.pdf
+/results/papers/clinical_forecasting/archive/before_proximity/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_proximity/main.pdf
+/results/papers/clinical_forecasting/archive/before_shap_expansion/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_shap_expansion/main.pdf
+/results/papers/clinical_forecasting/archive/before_spatial_revision/journal_order.pdf
+/results/papers/clinical_forecasting/archive/before_spatial_revision/main.pdf
+/results/papers/clinical_forecasting/focused/journal_order.pdf
+/results/papers/clinical_forecasting/focused/main.pdf
+/results/papers/clinical_forecasting/journal_order.pdf
+/results/papers/clinical_forecasting/main.pdf
+/results/papers/hospital_forecasting/figures/data_atlas.pdf
+/results/papers/hospital_forecasting/main.pdf
+/results/papers/icml_forecast_audit/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_bias_first_20261225/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_claims_review_20261227/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_factors_revision_20261223/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_fifth_round_20261223/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_optimism_revision_20261222/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_pivot_20261223/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_regime_revision_20261222/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_searches_20261225/forecast_updates.html
+/results/papers/icml_forecast_audit_archive/before_studies_O_P_20261228/forecast_updates.html
+/results/papers/trust_transfer/transfer_paper.docx

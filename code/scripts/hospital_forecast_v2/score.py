@@ -1,18 +1,19 @@
 """Scores, site-scaled aggregation and paired block bootstrap for the v2 benchmark.
 
-    .venv/bin/python code/scripts/hospital_forecast_v2/score.py table      # all models, all leads
-    .venv/bin/python code/scripts/hospital_forecast_v2/score.py pairs      # paired contrasts
+    .venv/bin/python code/scripts/hospital_forecast_v2/score.py native  # full Chronos-3 distributions
+    .venv/bin/python code/scripts/hospital_forecast_v2/score.py table   # original common-grid table
+    .venv/bin/python code/scripts/hospital_forecast_v2/score.py pairs   # original WIS contrasts
 
-Primary score: WIS from the 7 quantiles 0.05..0.95 (twice the mean pinball loss), per scored slot.
-A site's score is its mean WIS over scored slots divided by its fixed pre-test mean import
-(roster.scale_kwh), in percent; sites count equally. CRPS uses all 13 levels.
+CRPS integrates the supplied quantile function, including both tails. Report WIS at the
+original seven fixed probabilities as a separate diagnostic. Scale losses by each site's
+fixed pre-test mean import (roster.scale_kwh) and give sites equal weight.
 """
 
 import argparse
 
 import numpy as np
 import pandas as pd
-from common import LEADS, LEVELS, MEDIAN, OUT, WIS_INDEX, WIS_LEVELS, load_cases, load_panel
+from common import LEADS, LEVELS, OUT, WIS_LEVELS, load_cases, load_panel
 
 DRAWS = 3999
 
@@ -67,20 +68,38 @@ class Panel:
         self.block = ((pd.to_datetime(self.day) - d0).days // block_days).to_numpy()
         self.sites = np.unique(self.site)
 
-    def losses(self, q):
-        """Per-slot losses of a (cases, 48, 13) forecast on this panel."""
-        q = np.asarray(q)[self.mask].astype("float64")
-        if np.any(np.diff(q, axis=1) < -1e-6):
-            raise ValueError("crossed quantiles")
-        lo, hi = q[:, 1], q[:, -2]  # 0.10 and 0.90
+    def losses(self, q, levels=LEVELS):
+        """Per-slot losses. Never infer a quantile's probability from its column number."""
+        levels = np.asarray(levels, dtype=float)
+        if (
+            levels.ndim != 1
+            or q.shape != (*self.mask.shape, len(levels))
+            or not np.all(np.diff(levels) > 0)
+            or not 0 < levels[0] < levels[-1] < 1
+        ):
+            raise ValueError("Invalid levels or incompatible forecast shape")
+        ix = np.searchsorted(levels, WIS_LEVELS)
+        if ix[-1] >= len(levels) or not np.array_equal(levels[ix], WIS_LEVELS):
+            raise ValueError("Missing quantiles for WIS, median or central 80% interval")
+        # Bound working memory for million-row, 103-level panels.
+        crps = np.empty_like(self.y)
+        q7 = np.empty((len(self.y), len(ix)))
+        for start in range(0, len(self.y), 32768):
+            s = slice(start, start + 32768)
+            part = q[self.case[s], self.slotpos[s]].astype(float)
+            if not np.isfinite(part).all() or np.any(np.diff(part, axis=1) < -1e-6):
+                raise ValueError("Missing or crossed quantiles")
+            crps[s] = crps13(self.y[s], part, levels)
+            q7[s] = part[:, ix]
+        lo, median, hi = q7[:, [1, 3, 5]].T
         return {
-            "wis": wis(self.y, q[:, WIS_INDEX]),
-            "crps": crps13(self.y, q, LEVELS),
-            "ae": np.abs(q[:, MEDIAN] - self.y),
-            "bias": q[:, MEDIAN] - self.y,
+            "wis": wis(self.y, q7),
+            "crps": crps,
+            "ae": np.abs(median - self.y),
+            "bias": median - self.y,
             "cover80": ((lo <= self.y) & (self.y <= hi)).astype(float),
             "width80": hi - lo,
-            "q90": pinball(self.y, q[:, -2], 0.9),
+            "q90": pinball(self.y, hi, 0.9),
         }
 
     def site_means(self, v):
@@ -93,8 +112,8 @@ class Panel:
         scale = pd.Series(self.scale).groupby(self.site).first().reindex(self.sites).to_numpy()
         return 100 * np.mean(self.site_means(v) / scale)
 
-    def summary(self, q):
-        L = self.losses(q)
+    def summary(self, q, levels=LEVELS):
+        L = self.losses(q, levels)
         out = {k: self.scaled(L[k]) for k in ("wis", "crps", "ae", "bias", "q90")}
         out["cover80"] = 100 * L["cover80"].mean()
         out["width80_kwh"] = L["width80"].mean()
@@ -141,6 +160,101 @@ def test_cases(lead):
 def available(lead):
     folder = OUT / "forecasts" / f"d{lead:02d}"
     return sorted(p.stem for p in folder.glob("*.npy") if not p.stem.endswith(".tmp"))
+
+
+def native_forecast(lead, name, cases):
+    """Read complete native output or the original matched temperature replay."""
+    path = OUT / "forecasts_native" / f"d{lead:02d}" / f"{name}.npz"
+    keys = cases[["j", "first", "last"]].to_numpy()
+    if path.exists():
+        with np.load(path) as f:
+            np.testing.assert_array_equal(f["keys"], keys)
+            levels, q = f["levels"], f["raw"]
+        q.sort(axis=-1)
+        np.maximum(q, 0, out=q)
+    elif lead == 1 and name == "large_c32768_temp":
+        cache = OUT.parent / "clinical_review/revision/private"
+        np.testing.assert_array_equal(np.load(cache / "keys.npy"), keys)
+        q = np.full((len(cases), 48, 103), np.nan, np.float32)
+        seen = np.zeros(len(cases), bool)
+        for part in ("clinical_slots", "partial0", "partial1"):
+            with np.load(cache / f"{part}.npz") as f:
+                ids = f["ids"]
+                if part == "clinical_slots":
+                    levels = f["levels"]
+                np.testing.assert_array_equal(levels, f["levels"])
+                if seen[ids].any() or len(np.unique(ids)) != len(ids):
+                    raise ValueError(f"Duplicate rows in {part}")
+                q[ids] = f["q"]
+                seen[ids] = True
+        np.testing.assert_array_equal(seen, (cases.observed > 0) & ~cases.clock_change)
+    else:
+        raise FileNotFoundError(path)
+    if len(levels) != 103 or levels[0] != 0.001 or levels[-1] != 0.999:
+        raise ValueError(f"{name} does not contain the full Chronos-3 distribution")
+    return q, levels
+
+
+def native(args):
+    """Score only complete native archives, never substitute interpolated predictions."""
+    a, roster = load_panel()
+    rows, pairs_out = [], []
+    for lead in args.lead:
+        folder = OUT / "forecasts_native" / f"d{lead:02d}"
+        names = {p.stem for p in folder.glob("*.npz") if not p.stem.endswith(".tmp")}
+        if lead == 1:
+            names.add("large_c32768_temp")
+        if not names:
+            continue
+        cases = test_cases(lead)
+        panel = Panel(cases, a, roster, block_days=args.block)
+        losses = {}
+        for name in sorted(names):
+            q, levels = native_forecast(lead, name, cases)
+            row, metrics = panel.summary(q, levels)
+            del q
+            losses[name] = metrics["crps"]
+            ci = panel.paired(losses[name], np.zeros_like(panel.y))
+            rows.append(
+                dict(
+                    lead=lead,
+                    model=name,
+                    levels=len(levels),
+                    crps_lo=ci["lo"],
+                    crps_hi=ci["hi"],
+                    cover80_site=100 * panel.site_means(metrics["cover80"]).mean(),
+                    width80=panel.scaled(metrics["width80"]),
+                    **row,
+                )
+            )
+            print(lead, name, len(levels), row["crps"], flush=True)
+        for arm, ref in [
+            ("flag", "none"),
+            ("tempclim", "flag"),
+            ("temp", "tempclim"),
+            ("temp", "flag"),
+            ("temp", "none"),
+        ]:
+            new, base = (f"large_c32768_{x}" for x in (arm, ref))
+            if new in losses and base in losses:
+                pairs_out.append(
+                    dict(
+                        lead=lead,
+                        model=new,
+                        reference=base,
+                        levels=103,
+                        **panel.paired(losses[new], losses[base]),
+                    )
+                )
+    if not rows:
+        raise FileNotFoundError("No complete native forecasts for the requested leads")
+    dest = OUT / "scores"
+    dest.mkdir(exist_ok=True)
+    for stem, data in [("native", rows), ("native_pairs", pairs_out)]:
+        if data:
+            tmp = dest / f"{stem}.tmp.csv"
+            pd.DataFrame(data).to_csv(tmp, index=False)
+            tmp.replace(dest / f"{stem}.csv")
 
 
 def table(args):
@@ -204,10 +318,11 @@ def pairs(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["table", "pairs"])
+    p.add_argument("what", choices=["native", "table", "pairs"], default="native", nargs="?")
+    p.add_argument("--lead", type=int, nargs="+", default=LEADS)
     p.add_argument("--common", action="store_true")
     p.add_argument("--zeros", action="store_true")
     p.add_argument("--block", type=int, default=14)
     p.add_argument("--pairs", nargs="*", default=[])
     args = p.parse_args()
-    {"table": table, "pairs": pairs}[args.what](args)
+    {"native": native, "table": table, "pairs": pairs}[args.what](args)

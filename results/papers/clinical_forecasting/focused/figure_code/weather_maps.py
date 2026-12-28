@@ -122,7 +122,9 @@ def draw(kind: str, with_bars: bool):
             extendfrac=0.03,
         )
         cb.set_label(
-            "Day-ahead daily mean 2-m temperature (°C)", fontsize=N.FONT["label"], labelpad=1.5
+            "Day-ahead forecast of daily mean 2-m temperature (°C)",
+            fontsize=N.FONT["label"],
+            labelpad=1.5,
         )
         x_s = (LEFT + 4 * (MAP_W + GAP)) / width
         sax = fig.add_axes([x_s + 0.06 * MAP_W / width, y, 0.88 * MAP_W / width, hh])

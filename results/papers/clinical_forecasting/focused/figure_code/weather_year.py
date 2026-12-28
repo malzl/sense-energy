@@ -41,7 +41,7 @@ STRIPS = [
 GAP = 2.2  # mm between strips
 SHARE_LABEL = "Sites (%)"
 SPREAD_LABEL = "Spread (K)"
-TEMP_LABEL = "Temperature (°C)"
+TEMP_LABEL = "Temperature\nforecast (°C)"
 
 
 def issued():
@@ -89,7 +89,7 @@ def main():
     spread = spread.reindex(x)
     assert spread.notna().all()
 
-    fig, ax0 = N.panel("full", HEIGHT, legend_rows=1)
+    fig, ax0 = N.panel("full", HEIGHT, legend_rows=1, left=N.MARGIN["left"] + 3.0)
     m = fig._nature_margins
     w, h = fig._nature_size
     ax0.remove()
@@ -128,7 +128,7 @@ def main():
         ax.xaxis.set_major_locator(MonthLocator())
         if key != "spread":
             ax.tick_params(axis="x", labelbottom=False)
-        ax.yaxis.set_label_coords(-0.055, 0.5)
+        ax.yaxis.set_label_coords(-0.045, 0.5)
     axes["spread"].xaxis.set_major_formatter(DateFormatter("%b"))
     axes["spread"].set_xlabel(N.LABELS["date"] + " (June 2025 to May 2026)")
 

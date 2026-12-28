@@ -27,8 +27,8 @@ import _nature as N  # noqa: E402
 # (model, arm, method) -> row label, top to bottom (wording as in panel b).
 ROWS = {
     ("chronos", "flag", "empirical"): "calendar,\npast ranks",
-    ("chronos", "temperature", "empirical"): "daily temperature,\npast ranks",
-    ("chronos", "temperature", "shared_exact"): "daily temperature,\ncommon rank",
+    ("chronos", "temperature", "empirical"): "temperature forecast,\npast ranks",
+    ("chronos", "temperature", "shared_exact"): "temperature forecast,\ncommon rank",
     ("ridge", "temperature", "sites"): "site ridge",
     ("ridge", "temperature", "direct"): "direct ridge",
 }
@@ -46,7 +46,7 @@ def main():
     assert np.round(df.loc[(*main_row, "half_hour"), "estimate"], 1) == 79.6
     assert np.round(df.loc[(*main_row, "daily_peak"), "estimate"], 1) == 73.3
 
-    fig, axes = F.axes_row("half", F.FIG6_ROW2, 2, left=F.FACET_LEFT, top=F.FACET_TOP)
+    fig, axes = F.axes_row("half", F.FIG6_ROW2, 2, left=F.FACET_LEFT + 4.0, top=F.FACET_TOP)
     out = []
     for ax, (target, header) in zip(axes, F.TARGET_FACETS.items(), strict=True):
         x = df.loc[[(*k, target) for k in ROWS]]

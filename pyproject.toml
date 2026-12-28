@@ -69,7 +69,21 @@ where = ["code/src"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["code/third_party"]
+# Vendored code, dated snapshots with checksums and research code of closed studies stay as they were run.
+extend-exclude = [
+    "code/third_party",
+    "code/scripts/hospital_peaks",
+    "code/scripts/hospital_profiles",
+    "code/scripts/hospital_rolling",
+    "code/scripts/hospital_transformer",
+    "code/scripts/hospital_weather_profiles",
+    "code/scripts/icml_comparison",
+    "code/scripts/icml_path_pilots",
+    "code/scripts/icml_routes",
+    "results/experiments",
+    "results/papers/clinical_forecasting/archive",
+    "results/papers/icml_*",
+]
 target-version = "py311"
 src = ["code/src", "code/tests"]
 
