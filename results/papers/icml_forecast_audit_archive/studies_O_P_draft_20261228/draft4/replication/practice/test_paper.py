@@ -211,20 +211,35 @@ def test_three_scores():
 def test_scores_of_repeated_fits():
     """Study O: the fits repeated with every forecast kept, and the bias under three scores (keep/three_scores.py)."""
     rep = pd.read_csv(T.DATA / "scores_reproduction.csv")
-    fits = rep[~rep.pretrained]
-    assert rep.identical.all() and rep.same_checkpoint.all() and (rep.largest_difference == 0).all()
+    gpu, cpu = rep[rep.device == "gpu"], rep[rep.device == "cpu"]
+    fits, new = gpu[~gpu.pretrained], cpu[~cpu.pretrained]
+    assert len(gpu) + len(cpu) == len(rep) and gpu.identical.all() and gpu.same_checkpoint.all() and (gpu.largest_difference == 0).all()
     assert (fits.study == "main").sum() == 320 and (fits.study == "domains").sum() == 760
-    says(SUPP, f"All {len(rep):,} repeated fits returned the stored scores to the last digit and chose the same checkpoint")
+    says(SUPP, f"All {len(fits):,} fits repeated on graphics cards returned the stored scores to the last digit and chose the same checkpoint")
+    # Chronos-Bolt Tiny on five datasets: new fits on a processor, compared with the first fits by the mean CRPS of the chosen checkpoint
+    far = new.mean_difference_pct.abs()
+    assert len(new) == 200 and set(new.model) == {"bolt"} and (new.groupby("src").size() == 40).all() and new.src.nunique() == 5 and not cpu.identical.any()
+    assert cpu[cpu.pretrained].mean_difference_pct.abs().max() < 0.1 and not new.same_checkpoint[far.idxmax()]
+    says(SUPP, f"the {len(new)} fits ran on a processor", rf"Of the {len(new)}, {new.same_checkpoint.sum()} chose the same checkpoint as the first fit and {(far < 1).sum()} had a mean CRPS within 1\% of it",
+         rf"The median distance was {far.median():.1f}\%, and the largest was {far.max():.1f}\%, in a fit that chose another checkpoint",
+         rf"at least 180 have a mean CRPS within 1\% of the first fit and at least 150 choose the same checkpoint & Held in part: {(far < 1).sum()} and {new.same_checkpoint.sum()}")
+    assert (far < 1).sum() < 180 and new.same_checkpoint.sum() >= 150  # the first part of the prediction failed, the second held
     d, own = T.score_cases(), T.score_cases("score")
     cases = d.loc["crps", "early"].index
-    done = len(cases)
-    assert done == 19 and sorted(m for s, m in cases if m == "bolt") == ["bolt"] * 3 and not d.duplicated().any()
-    says(SUPP, f"The script for Chronos-Bolt Tiny stopped after three datasets, which leaves {done} of the 24 cases")
-    says(MAIN, f"The comparison of three scores covers the main experiment and {done} of the 24 cases on eight datasets",
+    done, again = len(cases), pd.MultiIndex.from_frame(new[["src", "model"]].drop_duplicates())
+    assert done == 24 and len(again) == 5 and not d.duplicated().any()
+    says(SUPP, f"They cover the main experiment and {done - len(again)} of the {done} cases on eight datasets", f"In all {done} cases it was positive under each score",
+         f"Left, the {done} cases of three models on eight datasets", f"Eight datasets, {done} cases")
+    says(MAIN, f"In the comparison of three scores, {WORDS[len(again)]} of the {done} cases on eight datasets come from new fits on other hardware",
          "the bias was about the same under the pinball loss and under the absolute error of the median")
     ref = B.pick(B.ALL, study="domains", setting="selected").set_index(["trained", "src", "model"])  # the published CRPS bias of the same cases
     for arm in ("early", "both"):
-        np.testing.assert_allclose(d.loc["crps", arm].value, ref.loc[arm].bias.loc[d.loc["crps", arm].index], rtol=2e-5, atol=2e-5)
+        got, pub = d.loc["crps", arm], ref.loc[arm].loc[d.loc["crps", arm].index]
+        same = ~got.index.isin(again)
+        np.testing.assert_allclose(got.value[same], pub.bias[same], rtol=2e-5, atol=2e-5)  # repeated fits: the published bias
+        assert ((got.value >= pub.bias_lo) & (got.value <= pub.bias_hi))[~same].all() and (~same).sum() == 5  # new fits: inside its interval
+    says(SUPP, "In each of the five cases the bias under the CRPS lay inside the interval of the first fits",
+         rf"With the first fits of all 24 cases, the median under the CRPS is {ref.loc['early'].bias.median():.1f}\%")
     med = {}
     for k in T.SCORES:
         e, a = d.loc[k, "early"], d.loc[k, "both"]
@@ -1105,8 +1120,8 @@ def test_library_grid():
 
 def test_predictions():
     """The table of written predictions: its caption counts the outcomes in its last column."""
-    table = SUPP[SUPP.index(r"\label{tab:plans}"):]
-    rows = [r.split("&") for r in table[table.index(r"\midrule"):table.index(r"\bottomrule")].replace(r"\midrule", "").split(r"\\") if "&" in r]
+    table = SUPP[SUPP.index(r"\label{tab:plans}"):]  # a table over two pages: the rows follow the head that is repeated on the second
+    rows = [r.split("&") for r in table[table.index(r"\endhead"):table.index(r"\bottomrule")].split(r"\\") if "&" in r]
     held = [r[2].strip() for r in rows]
     assert all(len(r) == 3 for r in rows)
     part = [h for h in held if h.startswith("Held in") or "failed" in h]

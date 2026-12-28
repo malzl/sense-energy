@@ -1,5 +1,5 @@
 \documentclass{article}
-\usepackage{microtype,graphicx,booktabs,array,placeins}
+\usepackage{microtype,graphicx,booktabs,array,placeins,longtable}
 \usepackage[hyperfootnotes=false]{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 \usepackage{icml2027}
@@ -231,7 +231,7 @@ All origins at which a model will be used should be treated alike. Training shou
 Twelve of 15 forecasting libraries train on random or on all origins by default, but the default search of one of them undid this protection in 56 of 60 runs (Appendix~\ref{app:libraries}). Publications often leave the setting out. An AI agent coded 30 studies and 16 tutorials for us, once and from their texts, and found no statement of the training origins in 11 of the studies and 12 of the tutorials. None compares two origins for the same target, so the audit documents incomplete reporting and not how often such a backtest is run. Studies should report the spacing of their training windows and the time of day at which they start. In-sample errors give a hint at most. They dip at the training origin, but so can held-out errors (Appendix~\ref{app:checks}).
 
 \paragraph{Limitations.}
-The default searches cover one library, three networks and two datasets, and daily windows did not cost accuracy at noon in all of them. We changed the validation objective of these searches but not their step budgets. The comparison of three scores covers the main experiment and 19 of the 24 cases on eight datasets. The proposition is exact only for ridge regression with fixed inputs, independent noise and a fresh draw of the outcome, and it allows a bias in either direction. That the bias favoured the training origin is a finding of the experiments, and its size depends on the model, the data and the training budget. Whether series seen in pretraining bias such comparisons remains open, because our one test, a small model trained from random weights, was inconclusive (Appendix~\ref{app:context}).
+The default searches cover one library, three networks and two datasets, and daily windows did not cost accuracy at noon in all of them. We changed the validation objective of these searches but not their step budgets. In the comparison of three scores, five of the 24 cases on eight datasets come from new fits on other hardware. The proposition is exact only for ridge regression with fixed inputs, independent noise and a fresh draw of the outcome, and it allows a bias in either direction. That the bias favoured the training origin is a finding of the experiments, and its size depends on the model, the data and the training budget. Whether series seen in pretraining bias such comparisons remains open, because our one test, a small model trained from random weights, was inconclusive (Appendix~\ref{app:context}).
 
 \section{Conclusion}
 

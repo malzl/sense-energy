@@ -18,7 +18,7 @@ nice -n 10 python -B practice/figures.py           # figures {fig:librarygrid}, 
 | Figure {fig:librarygrid}a,b,d, Appendix {app:example}, Table {tab:example} | `library_example.py`, `library_report.py` | `library.csv`, `library_searches.csv`, `library_validation.csv` |
 | Figure {fig:librarygrid}c to h, Table {tab:librarygrid} | `library_example.py` with `--network` and `--data`, `library_queue.py`, `library_report.py` | `library_grid.csv`, `library_grid_searches.csv`, `library_grid_validation.csv`, `library_grid_predictions.csv`, `library_grid_omitted.csv` |
 | Table {tab:matched}, last paragraph of Appendix {app:example} | `library_matched.py`, `library_matched_report.py` | `library_matched.csv`, `library_matched_summary.csv`, `library_matched_candidates.csv` |
-| Table {tab:scores}, Appendix {app:score} | `../keep/keep.py`, `../keep/keep_main.py`, `../keep/three_scores.py` | `scores_domains.csv`, `scores_main.csv`, `scores_reproduction.csv` |
+| Table {tab:scores}, Appendix {app:score} | `../keep/keep.py`, `../keep/keep_main.py`, `../keep/bolt_cpu.py`, `../keep/three_scores.py` | `scores_domains.csv`, `scores_main.csv`, `scores_reproduction.csv` |
 | Figure {fig:specialise}, Table {tab:skill} | `skill_curves.py`, `saved_curves.py` | `skill_curves_*.csv`, `saved_curves_*.csv` |
 | Figure {fig:transfer}, Table {tab:layout}, Appendix {app:ridge} | `ridge.py`, `saved_curves.py` | `ridge_*.csv`, `saved_curves_*.csv`, `positions.csv` |
 | Proposition 1, Table {tab:terms} | `ridge_terms.py` | `ridge_terms_*.csv` |

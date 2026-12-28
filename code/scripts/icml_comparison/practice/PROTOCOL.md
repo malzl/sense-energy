@@ -484,3 +484,29 @@ same checkpoint. One fit took 104 s on one core, from which we expect about eigh
 
 **Rule for the paper.** The sentence on identical repetitions stays restricted to the 1,100 fits on the card. The table of three scores
 marks the five cases whose fits are new. If O7 fails for a case, the paper says so and gives both values.
+
+## Outcomes of the 200 fits without a GPU (28 December, 23:45 UTC)
+
+The queue ran from 22:28 to 23:42 UTC on 16 processes with one thread each (eight of them at the lowest priority), none failed. One fit
+took 9 to 12 minutes for SENSE and Portugal, about twice the pilot, because other jobs filled the machine from 22:34. All 24 cases are
+now complete: 19 from fits repeated on the card, five from these new fits (`keep/three_scores.py`, `keep/tables/`).
+
+- O1, in part. The 1,080 fits repeated on the cards equal the first run to the last digit (760 of the eight-dataset study, 320 of the
+  main experiment, and 19 scorings of pretrained models). The 200 fits on the processor are new fits and equal it in no case, as expected.
+- O6, in part. Same checkpoint as the first run in 173 of 200 (predicted at least 150: held). Mean CRPS of the chosen checkpoint within
+  1% in 170 of 200 (predicted at least 180: failed). The median distance is 0.22% and the largest 9.6%; with the same checkpoint the
+  largest is 2.5% (COVID-19 cases) and the median 0.16%, so the larger distances come from another choice of checkpoint. At equal
+  checkpoints the mean difference over the 40 fits of a case is within 0.3% of zero for every checkpoint and origin, so there is no
+  shift between the devices. The five pretrained means lie within 0.04% (predicted 0.1%: held).
+- O7 held. Bias under CRPS after training at the earlier origin, new fits against published: admissions 1.51 against 1.36, COVID-19
+  cases 9.66 against 9.39, transactions 4.26 against 4.28, SENSE 4.58 against 4.46, Portugal 4.65 against 4.78, each inside the
+  published interval. The same holds after alternating (0.08, 3.60, -1.07, 1.45, 1.05 against 0.10, 3.57, -1.12, 1.55, 0.95).
+- O2 held on all 24 cases: positive under each score, every interval above zero.
+- O3 held: median bias 9.42% (CRPS), 9.35% (pinball loss), 9.60% (absolute error of the median). With the first fits of all 24 cases
+  the median under CRPS is 9.3%; the difference comes from the five new fits.
+- O4 held: alternating reduced the absolute bias in 24 of 24 under each score (median absolute bias 1.15, 1.21, 1.60%).
+- Not planned: with the checkpoint chosen by the score itself, the medians are 9.44% (pinball loss) and 9.34% (median error).
+
+**Consequence for the paper.** The table of three scores covers all 24 cases and marks the five whose fits are new. The sentence on
+identical repetitions refers to the 1,080 fits on the cards. An exact repetition of the five cases on a card remains possible
+(`keep.py domains/bolt.py sense uci favorita cases admissions` after moving the processor files aside).

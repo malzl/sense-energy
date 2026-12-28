@@ -40,24 +40,24 @@ The forecast for each target is a discrete distribution with ordered support $q_
 For electricity, we multiplied by 100 and divided by the mean of the available readings for the series through 30 May 2025 in SENSE and 30 December 2013 in Portugal. This fixed normalisation affects scoring only. The nine support points are the sorted deciles. For TinyTimeMixer we gave the point forecast unit mass, so the score was the absolute error.
 
 \paragraph{Other scores.}
-This score is the CRPS of a distribution on nine points. It is not twice the mean pinball loss of the nine deciles, which is often used in its place, and the two give different numbers for the same forecast. Our fits had stored the CRPS of each target and not the forecasts. To score them in other ways, we repeated the fits of the main experiment (Appendix~\ref{app:half}) and of the eight-dataset comparison (Appendix~\ref{app:domains}) with the same scripts, seeds and data, and kept the nine deciles of every forecast. All 1,100 repeated fits returned the stored scores to the last digit and chose the same checkpoint, so the kept forecasts are those behind the results of this paper. The repetition of the eight-dataset comparison is incomplete. The script for Chronos-Bolt Tiny stopped after three datasets, which leaves 19 of the 24 cases.
+This score is the CRPS of a distribution on nine points. It is not twice the mean pinball loss of the nine deciles, which is often used in its place, and the two give different numbers for the same forecast. Our fits had stored the CRPS of each target and not the forecasts. To score them in other ways, we repeated the fits of the main experiment (Appendix~\ref{app:half}) and of the eight-dataset comparison (Appendix~\ref{app:domains}) with the same scripts, seeds and data, and kept the nine deciles of every forecast. All 1,080 fits repeated on graphics cards returned the stored scores to the last digit and chose the same checkpoint, so their kept forecasts are those behind the results of this paper. They cover the main experiment and 19 of the 24 cases on eight datasets. For Chronos-Bolt Tiny on the other five datasets, the 200 fits ran on a processor. Dropout draws other random numbers there, so these are new fits and not copies of the first ones. Of the 200, 173 chose the same checkpoint as the first fit and 170 had a mean CRPS within 1\% of it. The median distance was 0.2\%, and the largest was 9.6\%, in a fit that chose another checkpoint. In each of the five cases the bias under the CRPS lay inside the interval of the first fits (Table~\ref{tab:domainbenefits}).
 
-We scored the kept forecasts with the CRPS, with twice the mean pinball loss of the nine deciles as issued, and with the absolute error of the median (Table~\ref{tab:scores}). The bias was about the same under all three. In the 19 cases it was positive under each score after training at the earlier origin, with every interval above zero, and alternation reduced it in every case. Its median was 9.6\% under the CRPS, 9.4\% under the pinball loss and 10.3\% under the absolute error. In the main experiment, the bias after training at 16:30 was 4.6, 4.5 and 4.6\% in SENSE and 6.0, 5.8 and 5.7\% in Portugal, and after training at midnight it was negative under each score. We had written these outcomes down as predictions for all 24 cases before the fits (Table~\ref{tab:plans}). Each fit kept the checkpoint that it had chosen by its validation CRPS. With the checkpoint chosen by the score itself, a variant that we had not planned, the median bias was 9.9\% under the pinball loss and 11.1\% under the absolute error.
+We scored the kept forecasts with the CRPS, with twice the mean pinball loss of the nine deciles as issued, and with the absolute error of the median (Table~\ref{tab:scores}). The bias was about the same under all three. In all 24 cases it was positive under each score after training at the earlier origin, with every interval above zero, and alternation reduced it in every case. Its median was 9.4\% under the CRPS, 9.4\% under the pinball loss and 9.6\% under the absolute error. With the first fits of all 24 cases, the median under the CRPS is 9.3\%. In the main experiment, the bias after training at 16:30 was 4.6, 4.5 and 4.6\% in SENSE and 6.0, 5.8 and 5.7\% in Portugal, and after training at midnight it was negative under each score. We had written these outcomes down as predictions before the fits (Table~\ref{tab:plans}). Each fit kept the checkpoint that it had chosen by its validation CRPS. With the checkpoint chosen by the score itself, a variant that we had not planned, the median bias was 9.4\% under the pinball loss and 9.3\% under the absolute error.
 
 \begin{table}[htbp]
 \centering\footnotesize
-\caption{\textbf{The bias is about the same under three scores.} Bias of the in-sample backtest against the update, in per cent of the held-out error of the early forecast, for the same forecasts scored in three ways. Left, the 19 complete cases of three models on eight datasets: in how many the bias after training at the earlier origin is positive and in how many its 95\% interval lies above zero, its median and range, and the median absolute bias after alternating. Right, the main experiment with Chronos-Bolt Tiny after training at 16:30 or at midnight, with 95\% intervals.}
+\caption{\textbf{The bias is about the same under three scores.} Bias of the in-sample backtest against the update, in per cent of the held-out error of the early forecast, for the same forecasts scored in three ways. Left, the 24 cases of three models on eight datasets: in how many the bias after training at the earlier origin is positive and in how many its 95\% interval lies above zero, its median and range, and the median absolute bias after alternating. Five of these cases come from new fits (see text). Right, the main experiment with Chronos-Bolt Tiny after training at 16:30 or at midnight, with 95\% intervals.}
 \label{tab:scores}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
 \toprule
-& \multicolumn{3}{c}{Eight datasets, 19 cases} & \multicolumn{2}{c}{SENSE, trained at} & \multicolumn{2}{c}{Portugal, trained at}\\
+& \multicolumn{3}{c}{Eight datasets, 24 cases} & \multicolumn{2}{c}{SENSE, trained at} & \multicolumn{2}{c}{Portugal, trained at}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Score & Positive, clear & Median (range) & Alternating & 16:30 & Midnight & 16:30 & Midnight\\
 \midrule
-CRPS & 19, 19 & $9.6$ ($1.2$ to $21.5$) & $1.2$ & $4.6$ [$3.1$, $6.7$] & $-2.9$ [$-5.1$, $-1.7$] & $6.0$ [$3.6$, $9.8$] & $-4.8$ [$-9.2$, $-1.5$]\\
-Pinball loss & 19, 19 & $9.4$ ($1.1$ to $21.0$) & $1.3$ & $4.5$ [$3.0$, $6.6$] & $-2.8$ [$-5.1$, $-1.6$] & $5.8$ [$3.5$, $9.6$] & $-4.6$ [$-8.8$, $-1.5$]\\
-Median error & 19, 19 & $10.3$ ($1.1$ to $21.1$) & $1.6$ & $4.6$ [$3.0$, $7.1$] & $-2.8$ [$-5.7$, $-1.5$] & $5.7$ [$3.4$, $9.8$] & $-4.3$ [$-7.9$, $-1.6$]\\
+CRPS & 24, 24 & $9.4$ ($1.2$ to $21.5$) & $1.2$ & $4.6$ [$3.1$, $6.7$] & $-2.9$ [$-5.1$, $-1.7$] & $6.0$ [$3.6$, $9.8$] & $-4.8$ [$-9.2$, $-1.5$]\\
+Pinball loss & 24, 24 & $9.4$ ($1.1$ to $21.0$) & $1.2$ & $4.5$ [$3.0$, $6.6$] & $-2.8$ [$-5.1$, $-1.6$] & $5.8$ [$3.5$, $9.6$] & $-4.6$ [$-8.8$, $-1.5$]\\
+Median error & 24, 24 & $9.6$ ($1.1$ to $21.1$) & $1.6$ & $4.6$ [$3.0$, $7.1$] & $-2.8$ [$-5.7$, $-1.5$] & $5.7$ [$3.4$, $9.8$] & $-4.3$ [$-7.9$, $-1.6$]\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -75,15 +75,18 @@ The participating trusts consented to the use of meter records for research \cit
 
 Table~\ref{tab:plans} lists the predictions that we had written down before the fits, and what became of them. Table~\ref{tab:unplanned} lists the experiments and analyses for which we had written none. The plans are in the replication package. We dated them ourselves and did not register them publicly. Except for the confirmation, each plan was written with the results of earlier experiments on the same data in view, so a prediction that held there is weaker evidence than one that held in the confirmation. The predictions about the bias refer to the difference between the two percentage benefits (Appendix~\ref{app:gap}), except for those on the searches in Appendix~\ref{app:example} and on the three scores in Appendix~\ref{app:score}, which we wrote after adopting the bias of Equation~\eqref{eq:bias}. We adopted the bias of Equation~\eqref{eq:bias} after the results, because that difference has no upper limit. The outcomes agree for both measures except where the table says otherwise.
 
-\begin{table}[!htbp]
-\centering\footnotesize
-\caption{\textbf{Of 41 written predictions, 28 held, nine held in part and four failed.} All were written before the fits that they concern, and the dates are those of the plans in December 2026. In the confirmation, the first three predictions were the primary ones. Three predictions on the scores held in every case that was run, but five of their 24 cases were not run.}
-\label{tab:plans}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\ragged}p{0.24\linewidth}>{\ragged}p{0.49\linewidth}>{\ragged}p{0.225\linewidth}@{}}
+{\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{@{}>{\ragged}p{0.24\linewidth}>{\ragged}p{0.5\linewidth}>{\ragged}p{0.225\linewidth}@{}}
+\caption{\textbf{Of 43 written predictions, 31 held, eight held in part and four failed.} All were written before the fits that they concern, and the dates are those of the plans in December 2026. In the confirmation, the first three predictions were the primary ones. For the predictions on the scores, five of the 24 cases come from fits on a processor, which are new fits and not repetitions.}\label{tab:plans}\\
 \toprule
 Experiment & Prediction & Outcome\\
 \midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small\textit{Table~\thetable.} Continued.}\\[3pt]
+\toprule
+Experiment & Prediction & Outcome\\
+\midrule
+\endhead
 Main experiment, Chronos-Bolt Tiny (App.~\ref{app:half}), 20~Dec. & In-sample and later benefits have opposite signs after training at 16:30 & Held\\
  & The bias stays positive with all 63 leads in the loss & Held\\
  & Retraining at midnight gains more than updating alone & Held\\
@@ -128,19 +131,21 @@ Five further cases of network and dataset (App.~\ref{app:example}), 23~Dec. & Th
 \addlinespace[2pt]
 Norm term in networks (App.~\ref{app:gradients}), 23~Dec. & Three named cases lose a larger estimated share of optimism than the median case, and estimate and measurement are positively correlated & Held\\
 \addlinespace[2pt]
-Three scores, fits repeated with all forecasts kept (App.~\ref{app:score}), 27~Dec. & Every repeated fit returns the stored CRPS of each target to within 0.1\% and chooses the same checkpoint & Held\\
- & Under the pinball loss and the error of the median, the bias is positive in all 24 cases after training at the earlier origin, with at least 22 intervals above zero & Held in the 19 cases that were run\\
- & The median bias lies within one point of the median under the CRPS for the pinball loss and within three for the error of the median & Held in the 19 cases that were run\\
- & Alternating reduces the absolute bias in at least 22 of 24 cases under both scores & Held in the 19 cases that were run\\
+Three scores, fits repeated with all forecasts kept (App.~\ref{app:score}), 27~Dec. & Every repeated fit returns the stored CRPS of each target to within 0.1\% and chooses the same checkpoint & Held in the 1,080 fits on graphics cards, not in the 200 on a processor\\
+ & Under the pinball loss and the error of the median, the bias is positive in all 24 cases after training at the earlier origin, with at least 22 intervals above zero & Held\\
+ & The median bias lies within one point of the median under the CRPS for the pinball loss and within three for the error of the median & Held\\
+ & Alternating reduces the absolute bias in at least 22 of 24 cases under both scores & Held\\
  & In the main experiment the bias is positive after training at 16:30 and negative after training at midnight under both scores & Held\\
+\addlinespace[2pt]
+Five cases fitted again on a processor (App.~\ref{app:score}), 28~Dec. & Of the 200 new fits, at least 180 have a mean CRPS within 1\% of the first fit and at least 150 choose the same checkpoint & Held in part: 170 and 173\\
+ & In each of the five cases the bias under the CRPS lies inside the interval of the first fits & Held\\
 \addlinespace[2pt]
 Default searches with one objective (App.~\ref{app:example}), 27~Dec. & By the objective of the library, the new fits select the configuration of the search in at least 50 of 60 runs and daily windows in at least 50 & Held\\
  & Scored at every hour, the selection has hourly windows in at least 50 of 60 runs and in at least eight of ten in five of the six combinations & Held\\
  & Scored at midnight and noon, the selection has hourly windows in at least 40 of 60 runs & Held\\
  & On later days, the selection at every hour has a lower error at noon than the selection of the library in at least four combinations and a higher error at midnight in at least three & Held\\
 \bottomrule
-\end{tabular*}
-\end{table}
+\end{longtable}}
 
 \begin{table}[htbp]
 \centering\footnotesize

@@ -25,4 +25,4 @@ tex() { pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build
 tex; BIBINPUTS=.: BSTINPUTS=.: bibtex build/main > build/bib.out; tex; tex; tex; cp build/main.pdf main.pdf
 for f in part_*.exit; do [ "$(cat $f)" = 0 ] || { echo "FAILED $f"; tail -25 "${f%.exit}.log"; }; done
 grep -h -E "[0-9]+ passed|[0-9]+ failed" part_tests*.log
-echo "expected test files: $(echo $tests | wc -w)"; echo "overfull: $(grep -c Overfull build/main.log)"; grep "undefined\|Output written" build/main.log | tail -3
+echo "expected test files: $(echo $tests | wc -w)"; echo "overfull: $(grep -c Overfull build/main.log)"; echo "floats too large for a page: $(grep -c "Float too large" build/main.log)"; grep "undefined\|Output written" build/main.log | tail -3

@@ -3,7 +3,7 @@
 # final_build4.sh install    The same, then install the result, fill the guides and pack the two archives.
 set -euo pipefail
 S=/tmp/claude-1018/s/717772030210/scratchpad/audit; P=/home/malzn/sense-energy/results/papers/icml_forecast_audit; A=${P}_archive
-PY=/home/malzn/sense-energy/.venv/bin/python; F=$S/final4; B=$A/before_studies_O_P_20261228
+PY=/home/malzn/sense-energy/.venv/bin/python; F=$S/final4; B=$A/before_cpu_fits_20261228
 export PYTHONDONTWRITEBYTECODE=1; mkdir -p $F
 PACKAGE_DIR=$S/draft4/replication/practice $PY -B $A/package_practice.py
 bash $S/stage4.sh
@@ -14,6 +14,7 @@ W=$(grep -m1 "^build folder:" $F/build.log | cut -d' ' -f3); echo "$W" > $F/last
 [ "${1:-}" = install ] || exit 0
 grep -q "FAILED\| failed" $F/build.log && { echo "not installed: a step failed"; exit 1; }
 grep -q "^overfull: 0$" $F/build.log || { echo "not installed: overfull boxes"; exit 1; }
+grep -q "^floats too large for a page: 0$" $F/build.log || { echo "not installed: a float runs off its page"; exit 1; }
 OWN="main.tex supplements.tex references.bib Makefile main.pdf STATUS.md CLAIMS.md forecast_updates.html"
 (cd $P && sha256sum --quiet -c $S/installed.sha256) || { echo "not installed: the files above changed since the last install"; exit 1; }
 [ -f $B/main.tex ] || { echo "no backup of the installed version"; exit 1; }
