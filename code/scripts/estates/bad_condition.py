@@ -61,6 +61,13 @@ def load(year):
     d = d[d.mean_build_year.notna() & d.severe.notna()].reset_index(drop=True)
     d["condition"] = d.severe / d.area
     d["risk"] = rank((rank(d.condition) + rank(-d.mean_build_year)) / 2)
+    share = lambda v, by: (  # noqa: E731
+        100 * pd.Series(np.asarray(v, float)).groupby(by).rank(pct=True).to_numpy()
+    )
+    d["alike"] = (
+        share((share(d.condition, d.kind) + share(-d.mean_build_year, d.kind)) / 2, d.kind)
+        > 200 / 3
+    )  # within the kind of site
     d["bad"], d["poor"], d["old"] = (
         d.risk > 200 / 3,
         rank(d.condition) > 200 / 3,
@@ -139,6 +146,48 @@ def quality(years):
     return pd.DataFrame(rows, columns=["year", "what", "value"])
 
 
+def reporting(d):
+    """Do trusts that report backlog also report more incidents? Incidents at sites in good condition, by trust."""
+    good, inc = (
+        ~d.poor,
+        (
+            d["clinical incidents, critical risk"].fillna(0)
+            + d["clinical incidents, other"].fillna(0)
+        )
+        > 0,
+    )
+    t = pd.DataFrame(dict(t=d.trust_code, zero=d.severe == 0, inc=inc, good=good))
+    share = t.groupby("t").zero.transform("mean")
+    k = good & (d["size"] >= 1)
+    rows = [
+        (n, int((k & q).sum()), 100 * inc[k & q].mean())
+        for n, q in (
+            ("trust reports severe backlog at most sites", share <= 0.5),
+            ("trust reports none at most sites", share > 0.5),
+        )
+    ]
+    # The comparison inside trusts: the same trust reports both kinds of sites.
+    m = pd.DataFrame(dict(t=d.trust_code, s=d.stratum, p=d.poor.astype(float), i=inc.astype(float)))
+    for c in ("p", "i"):
+        m[c] -= m.groupby(["t"])[c].transform("mean")
+    X = pd.get_dummies(m.s, dtype=float)
+    X = (X - X.groupby(m.t).transform("mean")).to_numpy()
+    r = [v - X @ np.linalg.lstsq(X, v, rcond=None)[0] for v in (m.p.to_numpy(), m.i.to_numpy())]
+    W = trust_draws(d.trust_code)
+    b = 100 * (W @ (r[0] * r[1])) / (W @ r[0] ** 2)
+    rows.append(
+        (
+            "difference in the share of sites with an incident, highest third against others, inside trusts (points)",
+            len(m),
+            b[0],
+        )
+    )
+    out = pd.DataFrame(rows, columns=["what", "sites", "value"])
+    out["lo"], out["hi"] = np.nan, np.nan
+    out.loc[2, ["lo", "hi"]] = np.percentile(b[1:], [2.5, 97.5])
+    return out
+
+
 def where(d, W):
     region = d.commissioning_region.astype(str).str.title().str.replace(" Commissioning Region", "")
     tenure = d.tenure.astype(str)
@@ -154,7 +203,7 @@ def where(d, W):
     rows = []
     for k, s in sets.items():
         s = s.to_numpy(float)
-        for flag in ("bad", "poor", "old"):
+        for flag in ("bad", "poor", "old", "alike"):
             r = 100 * (W @ (d[flag].to_numpy(float) * s)) / np.maximum(W @ s, 1e-9)
             rows.append((k, int(s.sum()), flag, r[0], *np.percentile(r[1:], [2.5, 97.5])))
     return pd.DataFrame(rows, columns=["group", "sites", "measure", "share", "lo", "hi"])
@@ -183,7 +232,7 @@ def consequences(years):
             "sites with a clinical incident": ("any clinical incident", "one"),
         }
         for name, (top, base) in tests.items():
-            for flag in ("bad", "poor", "old"):
+            for flag in ("bad", "poor", "old", "alike"):
                 if d[top].notna().sum() > 200:
                     rows.append((y, name, flag, *ratio(d, flag, top, base, W)))
     return pd.DataFrame(rows, columns=["year", "what", "measure", "ratio", "lo", "hi", "sites"])
@@ -197,6 +246,7 @@ if __name__ == "__main__":
         "quality": quality(years),
         "where": where(now, trust_draws(now.trust_code)),
         "consequences": consequences(years),
+        "reporting": reporting(now),
     }.items():
         t.to_csv(OUT / f"condition_{name}.csv", index=False)
         print("\n", name, "\n", t.round(2).to_string())

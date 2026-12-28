@@ -1,5 +1,5 @@
 \section*{Extreme weather and hospital electricity demand: first the data, then the forecasts}
-This report has two steps. The first step uses only the meter readings, the weather and the estates returns (ERIC). The second step uses the forecasts, which can answer questions that the readings cannot. The study has 77 sites in 18 trusts. Values in brackets are 95\% confidence intervals. Changes are in percent of the mean demand of a site. Sections 5 and 6 are new: they show how much of the demand comes from past warming, and who is at risk. Figures~\ref{fig:extremes} and~\ref{fig:extremesmore} show the scenarios for past extremes and for the 2030s and 2040s from the earlier draft. The live article is unchanged.
+This report has two steps. The first step uses only the meter readings, the weather and the estates returns (ERIC). The second step uses the forecasts, which can answer questions that the readings cannot. The study has 77 sites in 18 trusts. Values in brackets are 95\% confidence intervals. Changes are in percent of the mean demand of a site. Sections 5 and 6 show how much of the demand comes from past warming, and who is at risk. Sections 7 and 8 are new: they add the heat of cities and examine the sites in bad condition. Figures~\ref{fig:extremes} and~\ref{fig:extremesmore} show the scenarios for past extremes and for the 2030s and 2040s from the earlier draft. The live article is unchanged.
 
 \subsection*{1. What the data show (Fig.~\ref{fig:data})}
 \textbf{Heat and cold act on different hospitals.} On the five hottest days of a summer, demand increases by 8.6\% [5.1, 13.8] at an average site. On the five coldest days of a winter, it increases by 12.6\% [8.0, 17.9]. The sum of all sites shows the opposite order: 18.4\% [9.9, 30.3] for heat and 5.8\% [$-$0.8, 13.5] for cold. The cause is eight acute hospitals with combined heat and power (CHP) units, which take 43\% of the total demand. Without them, heat and cold increase the total by about the same amount (6.4\% and 6.8\%).
@@ -7,6 +7,8 @@ This report has two steps. The first step uses only the meter readings, the weat
 \textbf{The highest demand usually comes with cold weather.} Of the days with the highest demand in a year, 43\% [36, 49] are among the coldest 10\% of days and only 10\% [7, 15] are among the hottest 10\%.
 
 \textbf{Heat adds up from day to day, but cold does not.} At the same temperature, demand is 3.7\% [0.2, 6.6] higher on the third hot day than on the first. It also stays higher on the day after a heatwave (3.6\% [1.8, 5.6]). A warm night before a hot day adds 4.7\% [2.5, 6.3]. For cold spells, we find no increase from day to day, but demand is still 3.9\% [1.9, 5.7] higher on the day after.
+
+\textbf{The daily mean is the best single measure of temperature.} The daily maximum explains less of the variation in summer demand than the daily mean (6.9 points less [2.8, 10.5] at acute hospitals without CHP units and 1.3 points less [0.5, 2.1] at other clinical sites). In winter, the maximum is as good as the mean. A possible reason for the summer result is that buildings store heat and react to the full day (Fig.~\ref{fig:buildings}d). The course of the temperature within the day adds a little, mainly in winter (2.2 points [1.2, 3.2] at other inpatient sites) and for the daily peak of acute hospitals. The forecasting models already use this course: they receive the forecast temperature for every sixth hour, with linear values between.%DETAIL%
 
 \textbf{Part of the CHP effect comes from the CHP units.} The meter shows only the electricity from the grid. These eight hospitals generate about twice as much as they buy. A small decrease in their own generation on hot days therefore looks like a large increase in demand. If their total use increased as at acute hospitals without CHP units, this would explain about two thirds of the increase.
 
@@ -57,14 +59,18 @@ Gas (1,405 sites) & 152 & 25 & 49 & 5 \\
 
 %RISK%
 
-\subsection*{7. Corrections after the review}
+%CITY%
+
+%BUILDINGS%
+
+\subsection*{9. Corrections after the review}
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item The earlier check of the forecasts beyond the training data counted up to seven forecasts of the same day as seven days. With separate dates, eight sites remain. The measured increase is 7.0\% [$-$1.9, 10.2] (earlier 10.6\%), and the forecasts of Chronos-3 Large are 3.7 points [$-$7.3, 1.6] too low (earlier 6.4). The underestimate is thus not proven by this check.
 \item For cold, only one date is beyond the training data. We withdraw this result.
 \item We withdraw the advice to plan reserves with the 99\% quantile, because this quantile is too low on hot days.
 \end{itemize}
 
-\subsection*{8. Which results are strongest for the article}
+\subsection*{10. Which results are strongest for the article}
 We suggest four results. First, a site and the total react in opposite order to heat and cold, and the readings and five of six models agree. Second, extreme seasons mainly bring more days with high demand. Third, acute hospitals learn from each other, so a new hospital needs similar hospitals more than many hospitals. Fourth, past warming has moved high demand from winter to summer. This result is the easiest to explain to a general reader. The results on money and backlog are descriptive and fit better in a separate paper. The analyses in this report were chosen after we had seen earlier results, so they need a test with new data.
 \clearpage
 
@@ -123,3 +129,7 @@ We suggest four results. First, a site and the total react in opposite order to 
 %ATTRIBUTIONFIGURE%
 
 %RISKFIGURE%
+
+%CITYFIGURE%
+
+%BUILDINGFIGURE%

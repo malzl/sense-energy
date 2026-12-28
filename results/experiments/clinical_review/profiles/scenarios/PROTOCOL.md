@@ -238,3 +238,8 @@ Otherwise the comparison stays as it is.
 **D. Buildings in bad condition.** Condition alone (severe backlog per m2) and age alone, next to the combined measure; ranks within the kind of site as a check,
 because acute hospitals report more backlog per m2. Incidents, floods, overheating, energy use and spending against sites of the same kind and size.
 For the metered sites: rise of demand per deg C in heat and cold by condition and age, within the clinical group.
+
+**Changes after the first tables (28 December 2026, 22:45 UTC).** The rank within the kind of site ("alike") became the main comparison for D, because three quarters of the acute
+hospitals are in the worst third of all sites. Added after the first results: a test of different ways of reporting (sites of the same trust; trusts that report backlog at most or at few sites),
+the risk map with buildings ranked within their kind, and the share of people whose nearest acute hospital is hot, old and in bad condition with the local temperature.
+The forecasts of part B were not finished when this was written. `score_paths.py` applies rule C.
