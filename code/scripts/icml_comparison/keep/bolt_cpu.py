@@ -69,7 +69,12 @@ class Engine(tr.Engine):
 
 def on_cpu(src):
     (x, sc, *_), (z, j, sz, *_) = prepare(src)
-    return torch.as_tensor(x.reshape(-1, x.shape[-1])), sc.repeat(2), torch.as_tensor(z.reshape(-1, z.shape[-1])[: len(j)]), sz
+    return (
+        torch.as_tensor(x.reshape(-1, x.shape[-1])),
+        sc.repeat(2),
+        torch.as_tensor(z.reshape(-1, z.shape[-1])[: len(j)]),
+        sz,
+    )
 
 
 def run(eng, src, rep, folds, base_only):
@@ -119,8 +124,27 @@ def run(eng, src, rep, folds, base_only):
             eng.model.load_state_dict(state)
             np.testing.assert_allclose(score(xscore, sc), scores[best], rtol=1.0e-6)
             future = score(zscore, scz) if best else later
-            tr.save(path, cr=np.stack(scores), best=best, epochs=fit.EPOCHS, future=future, train=train, val=val, test=test, seed=seed, loss=trace, device="cpu")
-            print(path.name, "epoch", fit.EPOCHS[best], round(time.monotonic() - t, 2), time.strftime("%H:%M:%S"), flush=True)
+            tr.save(
+                path,
+                cr=np.stack(scores),
+                best=best,
+                epochs=fit.EPOCHS,
+                future=future,
+                train=train,
+                val=val,
+                test=test,
+                seed=seed,
+                loss=trace,
+                device="cpu",
+            )
+            print(
+                path.name,
+                "epoch",
+                fit.EPOCHS[best],
+                round(time.monotonic() - t, 2),
+                time.strftime("%H:%M:%S"),
+                flush=True,
+            )
 
 
 if __name__ == "__main__":
@@ -133,4 +157,10 @@ if __name__ == "__main__":
     assert a.base != (a.rep is not None) and not torch.cuda.is_available()
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "1")))
     torch.set_float32_matmul_precision("highest")
-    run(Engine(a.dataset in DAILY), a.dataset, a.rep, range(5) if a.fold is None else [a.fold], a.base)
+    run(
+        Engine(a.dataset in DAILY),
+        a.dataset,
+        a.rep,
+        range(5) if a.fold is None else [a.fold],
+        a.base,
+    )

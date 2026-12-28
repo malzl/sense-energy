@@ -455,3 +455,32 @@ Everything below refers to the 19 complete cases (`keep/three_scores.py`, tables
 validates. What stays open: the candidates and their numbers of steps are those of the library, in which a daily window is passed
 about 24 times as often, and the selection was repeated over stored candidates, not the search itself with a new objective.
 
+
+## O, the 200 missing fits without a GPU (written 28 December, 22:28 UTC, before any of these fits)
+
+**Why.** The user asked for the missing Chronos-Bolt Tiny fits (SENSE, Portugal, transactions, COVID-19 cases, admissions) on the
+processor only: eight cores, more at low priority.
+
+**What is run.** `keep/bolt_cpu.py` through `keep/keep.py`, started by `keep/cpu_queue.sh`. Data, split, order of batches, seeds,
+optimiser, training step and checkpoint rule are those of `domains/bolt.py`. Three things differ from the first run: dropout draws its
+random numbers from the generator of the processor, forecasts are computed in 32-bit floats (the first run used bfloat16 on the card),
+and no CUDA graph is recorded. These 200 fits are therefore new fits, not copies of the stored ones. The check of `domains/bolt.py`
+against an earlier study (tolerance 2e-5) cannot hold and is left out; `keep.py` stores how far every fit is from the first run. The
+score files carry `device = cpu`. The pretrained scores of SENSE that the card had written before the script stopped are moved to
+`keep/domains_gpu_partial/` and computed again, so that the fits and the pretrained scores of a case come from one device.
+
+**Pilot (22:23 UTC, scratch folder, a case that the card had finished: cloud workload, repetition 0, fold 0, both schedules).**
+Pretrained model: mean CRPS within 0.03% of the first run. Two fits: mean CRPS of each checkpoint within 0.5%, later period within 0.2%,
+same checkpoint. One fit took 104 s on one core, from which we expect about eight core hours for the 200 fits.
+
+**Predictions.**
+- O1 as written fails for these 200 fits by construction (other random numbers). Its rule applies: the paper reports these fits under
+  all three scores and says how far their CRPS is from the stored one.
+- O6. For at least 180 of the 200 fits, the mean CRPS of the chosen checkpoint over all earlier targets and both origins lies within 1%
+  of the first run. At least 150 choose the same checkpoint. The five pretrained means lie within 0.1%.
+- O7. In each of the five cases, the bias under CRPS after training at the earlier origin lies inside the published 95% interval of
+  that case (admissions 0.66 to 2.19, COVID-19 cases 6.10 to 12.55, transactions 1.77 to 8.21, SENSE 3.17 to 6.37, Portugal 2.63 to 7.90).
+- O2 to O4 stand as written and are now evaluated on all 24 cases, 19 from repeated fits and five from these fits.
+
+**Rule for the paper.** The sentence on identical repetitions stays restricted to the 1,100 fits on the card. The table of three scores
+marks the five cases whose fits are new. If O7 fails for a case, the paper says so and gives both values.
