@@ -1,0 +1,565 @@
+\section{Peak reductions and forecasts of the required capacity}\label{app:derivations}
+
+Let $T\ge 2$ and let $\Delta>0$ denote the length of one period in hours. For power $C>0$ and energy $B>0$, the feasible schedules are
+\[
+ \mathcal U=\{u\in[0,C]^T : \Delta\textstyle\sum_i u_i\le B\}.
+\]
+In the experiments $C=0.20$ and $B=0.40$ in units of mean demand and mean demand times one hour, respectively. We call $d\in\mathcal U$ saturated if $\max_i d_i=C$ or $\Delta\sum_i d_i=B$. For a nonnegative trajectory $x$ write $R_u(x)=(\max_i(x_i-u_i))_+$, $G_u(x)=R_0(x)-R_u(x)$ and $m(x)=\min_{u\in\mathcal U}R_u(x)$. The largest absolute change is $A(x)=\max_{i<T}|x_{i+1}-x_i|$.
+
+\subsection{Which features determine every peak reduction?}
+
+For any proposed capacity $q\ge0$, the least discharge in each period that keeps the import at or below $q$ is $(x_i-q)_+$. Thus $m(x)\le q$ if and only if $(x-q\mathbf 1)_+\in\mathcal U$. This discharge rule uses only the current demand and the proposed capacity. Whenever a schedule can meet the limit, the rule also meets it. To compute the smallest limit, write $x_{(1)}\ge\cdots\ge x_{(T)}$ for the ordered readings. The sum of the positive excesses equals the largest of the partial sums $\sum_{j=1}^k(x_{(j)}-q)$ for $0\le k\le T$. Consequently,
+\[
+ m(x)=\max\left\{0,\ x_{(1)}-C,\ \max_{1\le k\le T}\frac{\sum_{j=1}^k x_{(j)}-B/\Delta}{k}\right\}.
+\]
+The vector $d=D(x)=(x-m(x)\mathbf 1)_+$ belongs to $\mathcal U$. If $m(x)>0$, then $d$ is saturated. Otherwise continuity would allow a smaller limit.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gains}]
+Write $s=\max_i d_i=R_0(x)-m(x)$. For any feasible $u$, the remaining peak cannot fall below $m(x)$. Therefore
+\[
+ R_u(x)=m(x)+\max_i(d_i-u_i)_+,
+ \qquad G_u(x)=s-\max_i(d_i-u_i)_+ .
+\]
+Conversely, let $V=\max_{u\in\mathcal U}G_u(x)$ and $V_i=\max_{u\in\mathcal U,\,u_i=0}G_u(x)$. The schedule $u=d$ gives $V=s$. When $u_i=0$, the residual above $m(x)$ is at least $d_i$. Setting the $i$th component of $d$ to zero while retaining the other components attains that bound. Hence $d_i=V-V_i$. The two maps are continuous in the uniform norm, so each joint law determines the other. The identities also hold at $m(x)=0$.
+\end{proof}
+
+
+\begin{corollary}\label{cor:smaller}
+The same construction preserves the reductions for any smaller limits $0\le C'\le C$ and $0\le B'\le B$. Write $m'$ and $D'$ for the corresponding capacity and discharge vector. If $D(y)=D(x)=d$, then
+\[
+ m'(y)-m'(x)=m(y)-m(x),
+ \qquad D'(y)=D'(x).
+\]
+\end{corollary}
+\begin{proof}
+The feasible schedules under the smaller limits form a subset $\mathcal U'$ of $\mathcal U$. All their reductions are preserved. Minimising the remaining peak over this subset gives
+\[
+ m'(x)=m(x)+\min_{u\in\mathcal U'}\max_i(d_i-u_i)_+
+      =m(x)+m'(d).
+\]
+Since $m'(d)\ge0$, it follows that $D'(x)=(d-m'(d)\mathbf 1)_+$. The same equations hold for $y$. Thus the shift of the required capacity is common across all smaller systems. This identity concerns the forecast trajectories and does not imply calibration under the smaller limits.
+\end{proof}
+
+\begin{corollary}\label{cor:marginalgains}
+The separate distributions of $G_u(X)$ for all $u\in\mathcal U$ determine the joint law of $D(X)$ and hence the joint law of all peak reductions.
+\end{corollary}
+
+\begin{proof}
+Put $D=D(X)$, $S=\max_iD_i$ and $W_v=(D-(S-v)\mathbf 1)_+$ for $v>0$. By the formula for $G_u$,
+\[
+ \Pr\{G_u(X)\ge v\}=\Pr\{S\ge v,\ W_v\le u\}.
+\]
+Inequalities between vectors are coordinatewise. We therefore know the measure of $W_v$ on $\{S\ge v\}$ restricted to the region $\mathcal U^\circ=\{w\in[0,C)^T : \Delta\sum_iw_i<B\}$. Indeed, every lower box $[0,u]$ with $u\in\mathcal U^\circ$ has a feasible upper corner. These boxes determine the measure on that region, which is covered by countably many such boxes. If $S>v$, every positive entry of $D$ decreases in $W_v$, so $W_v\in\mathcal U^\circ$.
+
+For a nonnegative vector $z$, let $J(z)=\{i:z_i>0\}$. Recover the distribution on each nonempty support $J$ in order of decreasing cardinality. Suppose that the law on all larger supports is known and subtract its contribution to the measures above. Since $J(W_v)\subseteq J(D)$ on $\{S\ge v\}$, the remaining mass with $J(W_v)=J$ must have $J(D)=J$. For such vectors, the gaps $h_i=S-D_i$ for $i\in J$ satisfy $h_i=v-W_{v,i}$.
+
+Fix $r>0$ and a Borel set $H\subset[0,r)^J$. For any $t\ge r$, use levels $v\downarrow t$ with $v>t$ and restrict the remaining measure to $J(W_v)=J$ and $(v-W_{v,i})_{i\in J}\in H$. Its limit is
+\[
+ \Pr\{J(D)=J,\ (h_i)_{i\in J}\in H,\ S>t\}.
+\]
+In fact each trajectory with $S>t$ and these gaps has $S>v$ for all sufficiently close $v$, so it lies in the observed region and retains all entries of $J$. Trajectories with $S\le t$ contribute nothing. Thus the tail probabilities identify the joint law of the gaps and $S$ on $\{J(D)=J,\ \max_{i\in J}h_i<r<S\}$. Since $D_i=S-h_i$ on $J$, this identifies $D$ there. The regions for positive rational $r$ cover all trajectories with support $J$. The induction starts with the full support, and the remaining probability after the last step belongs to $D=0$.
+\end{proof}
+
+\subsection{The exact range of compatible capacities}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint}]
+Fix a pair $(d,a)$ that occurs as $(D(x),A(x))$. If $D(y)=d$ and $m(y)=q$, then
+\begin{equation}\label{eq:levelset}
+ y_i=q+d_i\quad(d_i>0),\qquad 0\le y_i\le q\quad(d_i=0).
+\end{equation}
+For saturated $d$, these conditions suffice for every $q\ge0$. At capacity $q$ the discharge vector is $d$. Any smaller nonnegative limit increases every positive entry and violates at least one binding constraint. If $d$ is unsaturated, the only possible capacity is zero and the only trajectory is $y=d$.
+
+For saturated $d$, the map $z\mapsto(z-q)_+$ is 1-Lipschitz, so $a\ge A(d)$. If $a=A(d)$, the trajectory $q\mathbf 1+d$ works for every $q\ge0$. If $a>A(d)$, an adjacent pair with change $a$ must have a lower endpoint $i$ with $d_i=0$. Otherwise both entries are fixed above $q$ and the change is at most $A(d)$. Define
+\[
+ \rho(d)=\max_{i:d_i=0}\ \max_{j:|j-i|=1} d_j,
+ \qquad
+ L(d,a)=
+ \begin{cases}
+ 0 & a=A(d),\\
+ a-\rho(d) & a>A(d).
+ \end{cases}
+\]
+Here $\rho$ is needed only in the second case, where a zero entry exists. The upper endpoint is at most $q+\rho(d)$ and the lower endpoint is nonnegative, so $q\ge L(d,a)$. Conversely, choose an adjacent pair $(i,j)$ that attains $\rho(d)$, with $d_i=0$. Since $\rho(d)\le A(d)<a$, one may lower entry $i$ of $q\mathbf 1+d$ to $q-(a-\rho(d))$ whenever $q\ge L(d,a)$. Its change with $j$ is exactly $a$, and the change with any other neighbour is at most $a$. All other changes remain at most $A(d)$. This proves that the feasible set is exactly $[L(d,a),\infty)$.
+
+Now hold fixed the joint distribution of $(D,A)$ with saturated $D$ almost surely. Let $K$ denote the cumulative distribution function of $L(D,A)$. A nonnegative capacity distribution $F$ is compatible if and only if
+\[
+ F(t)\le K(t)\qquad(t\ge0).
+\]
+Necessity follows from $q\ge L$. For sufficiency, let $Z$ be uniform on $[0,1]$ and independent of $(D,A)$. With $L=L(D,A)$ and generalised inverses defined on $(0,1)$, set
+\[
+ U=K(L-)+Z\{K(L)-K(L-)\},\qquad Q=F^{-1}(U).
+\]
+The variable $U$ is uniform, with $K^{-1}(U)=L$ almost surely. The CDF inequality implies $Q\ge L$. The preceding construction, with ties resolved by index, gives a measurable trajectory with this capacity and the prescribed $(D,A)$.
+\end{proof}
+
+\paragraph{Projection under the continuous ranked probability score.}
+Let $F_0$ be a desired capacity distribution supported on $[0,\infty)$. Assume that $F_0$ and $K$ have finite first moments. For a target $Z_0\sim F_0$, the expected excess score satisfies
+\[
+ \mathbb E\{\mathrm{CRPS}(F,Z_0)-\mathrm{CRPS}(F_0,Z_0)\}
+ =\int_0^\infty (F(t)-F_0(t))^2\,dt .
+\]
+This identity follows by expanding the squared difference between the forecast CDF and $\mathbf 1\{Z_0\le t\}$ and taking expectations. At each $t$, the nearest admissible value to $F_0(t)$ is $\min\{F_0(t),K(t)\}$. This minimum is itself a CDF with finite first moment. It is the unique optimum because two right-continuous CDFs that differ at any point differ on an interval. For equally weighted samples of the same size, sort the thresholds and desired capacities separately, pair entries of equal rank and take the larger value in each pair. The resulting empirical CDF is precisely the pointwise minimum.
+
+\paragraph{Trajectories with zero capacity.}
+Unsaturated $D$ forces $m=0$ and $A=A(D)$. If this event has probability $p$, set $L=0$ there and let $K$ include this mass. The full compatibility condition becomes $p\le F(t)\le K(t)$ for $t\ge0$. Assign zero capacity on the unsaturated event. For $p<1$, the remaining CDFs $(F-p)/(1-p)$ and $(K-p)/(1-p)$ on $[0,\infty)$ satisfy the preceding inequality, so the construction applies conditionally. If $p=1$, all capacities are zero. The same pointwise argument gives the optimal CDF $\max\{p,\min\{F_0(t),K(t)\}\}$ for $t\ge0$, with value zero on the negative half-line.
+
+\subsection{The smallest change to each reading under fixed endpoints}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Write $m=m(x)$, $a=A(x)$ and $\delta=q-m$. Assume $m>0$ and $q\ge0$. Let $P$ contain all $i$ with $x_i\ge m$ and both endpoints of one adjacent pair that attains $a$. Require $y_j=x_j+\delta$ for $j\in P$, $0\le y_i\le q$ elsewhere and $|y_{i+1}-y_i|\le a$ throughout. A necessary condition is $q\ge m-\min_{j\in P}x_j$, since all prescribed values must be nonnegative. It is also sufficient. Under this condition the sequence $(x_i+\delta)_+$ meets all requirements because truncation at zero cannot increase a difference. All feasible trajectories have $A(y)=a$ by the prescribed pair and satisfy Eq.~\eqref{eq:levelset}. Therefore $m(y)=q$, $D(y)=D(x)$ and $G_u(y)=G_u(x)$ for every feasible schedule.
+
+To find the closest reading at each time, define $c_i=x_i+\delta$ for $i\in P$ and $c_i=q$ elsewhere. Every feasible trajectory satisfies $\ell_i\le y_i\le b_i$, where
+\[
+ \ell_i=\max\left\{0,\max_{j\in P}(x_j+\delta-a|i-j|)\right\},
+ \qquad b_i=\min_{1\le j\le T}\{c_j+a|i-j|\}.
+\]
+The bounds follow from the adjacent differences. They agree on $P$ and cannot cross because a feasible trajectory exists. The sequences $\ell$, $b$ and $x$ each have adjacent changes at most $a$. Pointwise minima and maxima preserve that bound. Consequently
+\[
+ y_i=\min\{b_i,\max\{\ell_i,x_i\}\}
+\]
+is feasible. It minimises $|y_i-x_i|$ separately at every index since it is the closest point of the corresponding interval. This optimality holds with the specified endpoints fixed.
+
+Initialise the upper bounds at $c_i$ and the lower bounds at the prescribed values on $P$ and zero elsewhere. In a forward pass, update $b_i$ to $\min\{b_i,b_{i-1}+a\}$ and $\ell_i$ to $\max\{\ell_i,\ell_{i-1}-a\}$. The first pass accounts for all indices to the left. A reverse pass with the next index in place of the previous index includes those to the right. Thus the construction costs $O(T)$ once $m$ is known.
+\end{proof}
+
+The restriction to fixed endpoints can raise the required capacity above the sharp lower bound. For example, take $\Delta=1$, $C=0.20$, $B=0.40$ and $x=(1.20,1.00,0.50,1.00)$. Here $m=1$, $D=(0.20,0,0,0)$ and $A=0.50$. The smallest compatible capacity is $0.30$, attained by $(0.50,0,0.30,0.30)$. Preserving the original pair that attains the largest change requires at least $0.50$.
+
+\subsection{Optimal assignment of a finite capacity forecast}\label{app:pairing}
+
+Consider $n$ trajectories $x^1,\ldots,x^n$ of equal probability with positive capacities $m_i=m(x^i)$. For each trajectory specify the fixed indices of Theorem~\ref{thm:local}. Let $l_i=\max\{0,m_i-\min_{j\in P_i} x^i_j\}$ be the resulting lower bound. Let $q_{(1)}\le\cdots\le q_{(n)}$ be the ordered capacities of a proposed forecast with $n$ equally weighted members, and let $l_{(k)}$ be the $k$th smallest lower bound.
+
+\begin{corollary}\label{cor:pairing}
+The closest feasible capacity distribution in expected CRPS has ordered values $b_k=\max\{q_{(k)},l_{(k)}\}$. To minimise $\sum_{i=1}^n\|y^i-x^i\|_\infty^2$ subject to that distribution and the prescribed indices, process $b_k$ in ascending order. Assign $b_k$ to the remaining trajectory with the smallest $m_i$ among those with $l_i\le b_k$. Apply Theorem~\ref{thm:local} to each assigned pair.
+\end{corollary}
+
+\begin{proof}
+The distribution follows from the CDF projection with the fixed indices. For any feasible assignment of $b_k$ to $i$, the prescribed entries change by $b_k-m_i$. The trajectory $(x^i+(b_k-m_i)\mathbf 1)_+$ is feasible and changes each entry by at most $|b_k-m_i|$. The closest trajectory in Theorem~\ref{thm:local} thus has maximum absolute change from the original trajectory exactly $|b_k-m_i|$.
+
+At step $k$, at least $k$ original trajectories have lower bound at most $b_k$, so a choice is always available. Suppose an optimal assignment gives $b_k$ to $j$ and $b_h$ with $h\ge k$ to the proposed trajectory $i$. The exchange is feasible because $l_i\le b_k$ and $l_j\le b_k\le b_h$. Its reduction in total squared distance is
+\[
+ (b_k-m_j)^2+(b_h-m_i)^2-(b_k-m_i)^2-(b_h-m_j)^2
+ =2(b_h-b_k)(m_j-m_i)\ge0 .
+\]
+An optimal assignment therefore exists with the proposed first choice. Induction gives the stated result. A priority queue ordered by $m_i$ and an initial sort by $l_i$ give a cost of $O(n\log n)$ for the assignment. If ordinary rank matching is feasible, this procedure gives the same pairing up to ties.
+\end{proof}
+
+\paragraph{Fixed zero capacities.}
+When $k$ of the $n$ trajectories have zero capacity and must remain unchanged, reserve the first $k$ positions of the ordered forecast for zeros. Apply the assignment to the remaining $n-k$ trajectories and the largest $n-k$ proposed values. If $k=n$, return the original ensemble. This procedure gives exactly the pointwise CDF projection with a required atom of at least $k/n$ at zero and the lower bounds of the positive trajectories. Each fixed trajectory has zero displacement and contributes nothing to the assignment cost.
+\subsection{The closest trajectory for a prescribed capacity and ramp}\label{app:exact}
+
+An adjustment of the ramp can change the location of the largest change in demand. We therefore allow any adjacent pair to attain the proposed ramp. The following construction gives the smallest possible maximum change to any reading when both the new capacity $q\ge0$ and the new ramp $a\ge0$ are specified.
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Let $d=D(x)$. If $d$ is unsaturated, the only trajectory with this discharge vector is $x=d$. In that case the only feasible pair is $(0,A(d))$ and the minimum distance is zero. Suppose from now on that $d$ is saturated.
+
+\emph{Feasible capacity and ramp.}
+By Eq.~\eqref{eq:levelset}, a trajectory $y$ has $D(y)=d$ and $m(y)=q$ if and only if $\ell\le y\le h$, where
+\[
+ [\ell_i,h_i]=
+ \begin{cases}
+ [q+d_i,q+d_i] & d_i>0,\\
+ [0,q] & d_i=0.
+ \end{cases}
+\]
+If every $d_i$ is positive, the only trajectory is $q\mathbf 1+d$ and its ramp is $A(d)$. Otherwise the exact range of ramps is
+\[
+ A(d)\le a\le \max\{A(d),q+\rho(d)\}.
+\]
+Indeed, truncation above the capacity cannot increase the ramp. The path $q\mathbf 1+d$ attains the lower bound. If a change exceeds $A(d)$, its lower endpoint must have $d_i=0$, so the change is at most $q+\rho(d)$. For any $a$ above $A(d)$ in this range, lower one such endpoint with a neighbour of value $\rho(d)$ in $d$ to $q+\rho(d)-a$ and leave the other entries of $q\mathbf 1+d$ unchanged. The change to that neighbour is exactly $a$ and no change is larger.
+
+\emph{A bound on the ramp.}
+Fix a feasible pair $(q,a)$. Call $v$ admissible for the ramp bound if $|v_i-v_j|\le a|i-j|$ for all $i,j$, or equivalently $A(v)\le a$. For any vector $w$ define
+\[
+ M(w)_i=\max_j\{w_j-a|i-j|\},\qquad N(w)_i=\min_j\{w_j+a|i-j|\}.
+\]
+These are the smallest admissible majorant and largest admissible minorant of $w$, respectively. For example, each term in the maximum satisfies the ramp bound, and any admissible vector above $w$ must dominate every term. The argument for the minimum follows from $N(w)=-M(-w)$.
+
+Write $P=M(\ell)$, $H=N(h)$, $S=M(x)$ and $V=N(x)$. To impose $\|y-x\|_\infty\le r$, intersect the intervals above with $[x_i-r,x_i+r]$. The tight lower and upper bounds under $A(y)\le a$ become
+\[
+ L(r)=\max\{P,S-r\mathbf 1\},\qquad U(r)=\min\{H,V+r\mathbf 1\},
+\]
+with componentwise maxima and minima. This follows by distributing $M$ over the two lower bounds and $N$ over the two upper bounds. The intersection contains an admissible trajectory precisely when $L(r)\le U(r)$, since in that case $L(r)$ itself is feasible. Feasibility of $(q,a)$ implies $P\le H$. The remaining inequalities and $r\ge0$ give the smallest radius for a ramp \emph{at most} $a$,
+\begin{equation}\label{eq:boundradius}
+ r_0=\max\left\{0,\ \max_i(P_i-V_i),\ \max_i(S_i-H_i),\ \tfrac12\max_i(S_i-V_i)\right\}.
+\end{equation}
+
+\emph{An exact ramp.}
+Consider an ordered adjacent pair $(i,j)$, so $|i-j|=1$, and require $y_i-y_j=a$. For $r\ge r_0$, the extra requirement is equivalent to
+\begin{equation}\label{eq:attainedge}
+ U_i(r)-L_j(r)\ge a .
+\end{equation}
+Necessity follows from the coordinate bounds. To see sufficiency, abbreviate $L=L(r)$ and $U=U(r)$. Choose $t\in[L_j,U_i-a]$ and prescribe $y_j=t$ and $y_i=t+a$. Since $L_i\le L_j+a$ and $U_i-a\le U_j$, both prescribed values lie within their respective bounds. They satisfy the ramp bound with equality and extend to all other coordinates by the construction below.
+
+Expanding Eq.~\eqref{eq:attainedge} first requires $H_i-P_j\ge a$. For each pair that satisfies this condition, the smallest radius that allows the pair to attain the ramp is
+\[
+ r_{ij}=\max\left\{r_0,\ a+P_j-V_i,\ a+S_j-H_i,\ \tfrac12(a+S_j-V_i)\right\}.
+\]
+Indeed, the three new terms are exactly the remaining comparisons between the two upper bounds at $i$ and the two lower bounds at $j$. The smallest distance for the exact ramp is therefore
+\begin{equation}\label{eq:exactradius}
+ r_* = \min_{|i-j|=1,\ H_i-P_j\ge a} r_{ij}.
+\end{equation}
+Both orientations are included. Every trajectory with ramp $a$ attains this change on at least one ordered pair, so the set in Eq.~\eqref{eq:exactradius} is nonempty and no smaller distance is possible.
+
+\emph{A trajectory that attains the minimum.}
+Set $L=L(r_*)$ and $U=U(r_*)$. Among the minimising pairs choose one with the largest original difference $x_i-x_j$ and resolve remaining ties by index. For a closed interval $[v,w]$, define $\operatorname{clip}(z,v,w)=\min\{w,\max\{v,z\}\}$. Prescribe
+\[
+ t=\operatorname{clip}\left(\frac{x_i+x_j-a}{2},L_j,U_i-a\right),
+ \qquad p_j=t,\qquad p_i=t+a .
+\]
+This choice of $t$ minimises $(t-x_j)^2+(t+a-x_i)^2$ over the allowed interval for the selected pair. To impose the two values at all distances, form
+\[
+ L'_k=\max\left\{L_k,\max_{b\in\{i,j\}}(p_b-a|k-b|)\right\},
+ \qquad
+ U'_k=\min\left\{U_k,\min_{b\in\{i,j\}}(p_b+a|k-b|)\right\}.
+\]
+For each prescribed value, $L_b\le p_b\le U_b$. The ramp bounds on $L,U$ imply $L_k\le p_b+a|k-b|$ and $p_b-a|k-b|\le U_k$. In addition, $|p_i-p_j|=a|i-j|$, so the triangle inequality puts every new lower bound below every new upper bound. Hence $L'\le U'$ and the two bounds agree at both prescribed indices.
+
+The sequence $w=(S+V)/2$ satisfies the ramp bound because both $S$ and $V$ do. The pointwise minimum or maximum of two sequences with this bound also satisfies it. Thus the trajectory
+\[
+ y_k=\operatorname{clip}(w_k,L'_k,U'_k)
+\]
+has no adjacent change above $a$, and the selected pair attains $a$. It lies in the prescribed intervals and within distance $r_*$ of $x$. This proves optimality. The choice of the pair and the midpoint sequence select one minimiser when several exist.
+
+Each evaluation of $M$ uses one forward pass that replaces each entry by the larger of that entry and its updated predecessor minus $a$, then one reverse pass with the successor. Each pass propagates the bounds from one direction. The identity $N(w)=-M(-w)$ gives the same cost for $N$. After the four evaluations, the search examines $2(T-1)$ ordered pairs. The final bounds and the trajectory each take one further pass. The total cost is $O(T)$ once $d$ is known.
+\end{proof}
+
+\clearpage
+\section{Data and forecast comparisons}\label{app:design}
+
+\subsection{Data sources and forecast dates}
+
+Table~\ref{tab:dates} separates the period used to estimate each calibration map from the subsequent forecasts. All dates refer to the target period. A case is one series observed over one week. There are 279 test weeks in Ontario and 228 in Brazil. Weeks shared by several series contribute repeated observations of the same calendar conditions. We account for this dependence in the paired comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Forecast periods and available observations. Each calibration period precedes the first test week. Test dates span the first through the last day of the selected weeks. The final column counts fortnight blocks for uncertainty estimates. The last two rows share one calibration sample. The Portuguese dates denote calendar years subject to the exclusions below.}
+\label{tab:dates}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Panel & Fit start & Fit end & Cases & Test start & Test end & Cases & Blocks\\
+\midrule
+GEFCom 2012 & 23 Apr 2007 & 20 Apr 2008 & 572 & 21 Apr 2008 & 29 Jun 2008 & 110 & 5\\
+GEFCom 2014 & 30 Jan 2014 & 13 Aug 2014 & 28 & 14 Aug 2014 & 31 Dec 2014 & 20 & 10\\
+GEFCom 2017 & 30 Jan 2017 & 13 Aug 2017 & 224 & 14 Aug 2017 & 31 Dec 2017 & 160 & 10\\
+ERCOT & 15 Apr 2020 & 13 Apr 2021 & 408 & 14 Apr 2021 & 31 Aug 2021 & 160 & 10\\
+ENTSO-E & 14 Aug 2018 & 12 Aug 2019 & 312 & 13 Aug 2019 & 30 Dec 2019 & 120 & 10\\
+Great Britain & 19 Aug 2019 & 16 Aug 2020 & 52 & 17 Aug 2020 & 16 Aug 2026 & 313 & 157\\
+14 countries & 17 Aug 2015 & 14 Aug 2016 & 728 & 15 Aug 2016 & 24 Mar 2019 & 1,816 & 68\\
+\midrule
+Ontario & 19 Aug 2019 & 16 Aug 2020 & 468 & 17 Aug 2020 & 28 Dec 2025 & 2,511 & 140\\
+Brazil & 17 Aug 2020 & 15 Aug 2021 & 208 & 16 Aug 2021 & 28 Dec 2025 & 912 & 114\\
+\midrule
+Clinical sites & Jun 2024 & May 2025 & 3,173 & 2 Jun 2025 & 3 May 2026 & 2,841 & 24\\
+Portugal, 64 & Jan 2013 & Dec 2013 & 3,136 & Jan 2014 & Dec 2014 & 3,136 & 26\\
+Portugal, 258 & \multicolumn{3}{c}{Same 64 meters} & Jan 2014 & Dec 2014 & 12,630 & 26\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Public development panels.}
+We used the five weekly electricity tasks from fev-bench with the forecast origins of version 0.10.0 \citep{fev}. We extended the sequence of nonoverlapping weeks backwards from the first test origin. Each input contains four weeks of hourly readings. The next 28 weeks supply the first set of historical errors for the Chronos-2 comparison. We used the clock in each archive, filled missing inputs from the preceding week where available and excluded incomplete targets from the historical errors and calibration sample. We kept the same weeks for the trajectory and reference forecasts. We do not report performance on the full benchmark.
+
+For Great Britain we used national demand from \citet{neso}. We converted settlement periods to UTC and averaged consecutive pairs of half hours. For the archive of \citet{lu} we retained the hourly clock as supplied and excluded Belgium, Germany, Hungary and the Netherlands because they occurred in the ENTSO-E panel. The remaining series cover Croatia, Denmark, Finland, France, Ireland, Italy, Latvia, Lithuania, Norway, Poland, Romania, Slovenia, Sweden and Switzerland. Each contributes between 124 and 136 complete test weeks.
+
+\paragraph{Ontario and Brazil.}
+We used annual reports of hourly zonal demand from the Independent Electricity System Operator \citep{ieso} for 2019 to 2025. Ontario uses Eastern Standard Time throughout the year. We excluded aggregate columns and the Bruce zone, which had three negative readings before the test period. A missing hour on 1 May 2025 excluded that week as an outcome and as a source of historical errors. When this hour occurred in a later input, we used demand one week earlier. For Brazil, we used the hourly mean power field in the annual reports of the Operador Nacional do Sistema El\'etrico \citep{ons} from 2020 to 2025. We kept the reported times and separated the North, Northeast, South and Southeast/Central-West subsystems. Each series has 52,608 consecutive hourly observations.
+
+We recorded the comparison locally before inspecting either set of forecast scores. It specifies the capacity map, device, outcomes, reference forecasts and uncertainty calculation. The archived demand and model forecasts already existed. The evaluation measures geographic transfer of the procedure to panels with their own earlier calibration data. The separate tests of the joint revision, reweighting, other ensemble sizes and fixed schedules were exploratory.
+
+\paragraph{Clinical imports.}
+The restricted SENSE sample contains 11 acute, 26 other inpatient and 40 other clinical sites \citep{sense,sdruk}. At each site we required a reading from every associated meter for each target half hour. We excluded estimates, interpolated values, source zeros coded as missing and extreme readings identified from past data. We summed each pair of half hours to obtain hourly energy, which has the same numerical value as average power over that hour in the corresponding power unit. The input required a positive mean, observations for at least 80\% of the preceding hours and at least one complete hour on Sunday. We carried the last available half hour forward for at most two intervals and used the value one week earlier where available. We filled remaining gaps with the preceding available value and leading gaps with zero.
+
+We excluded weeks with a change of clock and required at least 20 eligible earlier weeks for the historical error comparison. These criteria left 46 test weeks across sites. The estimation and test samples contain 75 and 76 sites, respectively. All 18 trusts occur in both samples. To assess transfer between trusts we removed every site in the test trust before estimating the calibration maps. Each test site retained its own historical inputs to PathFM.
+
+\paragraph{Portuguese meters.}
+The UCI archive contains 370 meters \citep{uci}. After exclusion of clock changes, 323 had complete records and a positive mean over the first 90 days of 2012. We sorted identifiers by their SHA-256 digest and used the first 64 meters to estimate the maps in 2013. Each calendar year supplied 51 complete Monday to Sunday weeks. Two weeks with clock changes were excluded from outcomes and previous error histories. We repeated the most recent hourly input across gaps. In 2014 the original 64 meters contributed 3,136 cases. Of 259 other meters, one had no eligible week. A zero mean over the preceding four weeks removed 61 of 12,691 potential cases, which left 12,630 weeks at 258 meters.
+
+\subsection{Forecast specifications}
+
+\paragraph{Path forecasts.}
+PathFM-125M \citep{pathfm} receives 672 unscaled hourly values for one series at a time. We used the parallel sampler with stratified noise, one Euler step and 112 draws. We supplied no external covariates and disabled information exchange across series. The random seed is 42 with distinct streams by panel, period and batch. We checked that changing other histories in the first batch of each split left the first forecast unchanged. We use the empirical distribution of the ensemble, with probability $1/112$ on each member before any adjustment.
+
+All forecasts are retrospective. We assume access to the preceding demand readings at each origin. This assumption can differ from publication arrangements for public archives. Demand revisions and historical publication delays cannot be recovered from these snapshots. The published training descriptions for PathFM and Chronos-2 do not identify the Ontario and Brazil reports by operator. They cannot rule out indirect overlap. The Portuguese data correspond to an electricity archive listed in the training sources \citep{chronos2,pathfm}. Access to the clinical records requires a separate licence.
+
+\paragraph{Chronos-2 and historical errors.}
+Chronos-2 \citep{chronos2} receives the same 672 hours. We request quantiles at $(j-1/2)/28$ for $j=1,\ldots,28$. For each hour we sort the predictions and truncate negative values at zero. Write $q_{ji}$ for these ordered forecasts at hour $i$ of an earlier week and $b$ for the mean demand before that forecast. With observed demand $v_i$, the standardised error is
+\[
+ e_i=\frac{v_i-(q_{14,i}+q_{15,i})/2}{\max\{q_{25,i}-q_{4,i},\,0.01b\}}.
+\]
+At each hour we assign the current quantiles according to the rank of these errors in the 28 most recent complete eligible weeks, with chronological order for ties. If 20 to 27 weeks are available, we take empirical quantiles of their chronological indices at the same 28 midpoint probabilities. Completed weeks can enter the subsequent histories. Each forecast uses the mean of its own input period for normalisation.
+
+\paragraph{Separate reference forecasts.}
+The rolling climatology assigns equal weight to up to 28 recent complete observations of each quantity, normalised at the corresponding historical origins. If no earlier case is available for that series we use the estimation panel. We also fit a separate forest of 128 extremely randomised trees per target and panel. Inputs summarise the hourly medians, standard deviations, their changes, the fourth and twenty-fifth order statistics and the required capacity of the median profile. Each split considers 75\% of the features. Each terminal node contains at least six observations. The predictive distribution assigns equal weight to trees and to the observations in each selected leaf. All fitting uses the earlier cases in Table~\ref{tab:dates}.
+
+\paragraph{Alternatives for capacity alone.}
+Resampling selects complete trajectories at the recalibrated capacity ranks. The other three alternatives below use the same assigned capacities $q$ as the capacity revision. A uniform shift replaces $x_i$ by $(x_i+q-m)_+$. For a positive capacity, rescaling multiplies all readings by
+\[
+ \min\left\{\frac{q+C}{x_{(1)}},\min_{k:\sum_{j=1}^k x_{(j)}>0}
+ \frac{kq+B}{\sum_{j=1}^k x_{(j)}}\right\},
+\]
+which follows from Eq.~\eqref{eq:capacity}. The third alternative shifts every reading at or above $m$ by $q-m$ and clips each other reading at $q$. It preserves $D$ but can change the ramp. Theorem~\ref{thm:local} also shifts the endpoints of one largest change and constrains all neighbouring readings. In the numerical implementation an ordered scan finds the first eligible member for each capacity. The priority queue in Corollary~\ref{cor:pairing} gives the same assignment up to ties.
+
+\paragraph{Alternatives for joint revision.}
+For a positive original ramp, the affine comparison scales $x$ by $a/A(x)$ to obtain $w$. It then returns $(w+q-m_s(w)\mathbf 1)_+$, where $m_s$ is Eq.~\eqref{eq:capacity} without the outer maximum with zero. This step admits a positive shift even if the scaled trajectory can be fully discharged. Truncation at zero can prevent exact attainment of the target ramp. At the clinical sites, 1.66\% of the resulting ramps differ from the separately calibrated target, compared with 0.27\% under the joint revision. We compare the scores of the resulting trajectories. The joint algorithm holds original members with $m=0$ fixed and clips any proposed ramp to the feasible range for the assigned capacity. It leaves the times of the largest changes unrestricted.
+
+For reweighting, let $F_m^*,F_A^*$ be the two recalibrated CDFs before feasibility adjustments. Let $F_{z,w}$ denote the CDF of quantity $z$ on the unmodified trajectories with probability vector $w$. We minimise
+\[
+ \sum_{z\in\{m,A\}}\int_{\mathbb R}
+             \{F_{z,w}(v)-F_z^*(v)\}^2\,dv
+ \quad\text{over}\quad w\ge0,\quad\textstyle\sum_i w_i=1 .
+\]
+This objective uses only the forecasts available at issue. The integral is a sum over gaps between consecutive ordered predictions. We start at uniform probabilities and use accelerated projected gradient descent. For gradient $g$ and objective value $f$ at $w$, the tangent plane gives the lower bound $f-w^\top g+\min_i g_i$. Every 20 steps we compare the best attained value with the largest lower bound. We stop at a gap of $10^{-9}$ in normalised units or after 6,000 steps. The largest panel mean bound on residual optimisation error was below $3\times10^{-7}$ in reported score units.
+
+\clearpage
+\section{Development experiments}\label{app:development}
+\subsection{Choice of trajectory forecast}
+
+Table~\ref{tab:smoothing} compares direct trajectory forecasts with forecasts that assign the same hourly marginal predictions to different trajectories. The latter started with 28 Chronos-2 members. In each hour we fixed all readings at or above the required capacity of their original trajectory and reassigned lower readings in descending order. Each reading went to the eligible trajectory with highest preference for that reading. An eligible trajectory had an unassigned value in that hour and a capacity above the reading. This preserves $m$, $D$ and the hourly distributions. The score for the ramp can change.
+
+A smoothing pass used the sum of neighbouring readings as the preference, with an additional weight of 12, 3 or 0 on the original reading. We updated odd hours before even hours. The nine candidates comprised the original trajectories, three single passes, a second pass with zero additional weight and four alternative preferences. These were independent standard normal values, the original trajectory peak, the original reading plus Gaussian noise with half its hourly ensemble standard deviation, and the original reading plus 1.5 times the trajectory peak. We fitted nonnegative weights that sum to one to minimise the average of the scores for mean demand and ramp, each divided by its original mean score in the earlier sample.
+
+We repeated the comparison directly on PathFM trajectories in four groups of 28. We scored all 112 members together. The eight candidates were the original forecast, one, two, four or eight smoothing passes with zero additional weight, and the three alternatives based on the peak, independent noise or a perturbed reading. We fitted a mixture to ramp CRPS alone. In this experiment a fitted mixture beat the unmodified PathFM forecast on only three panels. Both comparisons were available during development. Their scores describe the choice of reference forecast.
+
+\begin{table}[htbp]\centering\small
+\caption{Ramp CRPS on the seven development panels. History assigns Chronos-2 quantiles by past errors. Fit 1 revises this forecast. The last three columns revise PathFM using two or eight smoothing passes, or the fitted mixture (Fit 2).}\label{tab:smoothing}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+Panel & 28 weeks & Forest & History & Fit 1 & PathFM & Two & Eight & Fit 2\\ \midrule
+GEFCom 2012 & 3.947 & 4.124 & 5.260 & 4.049 & 3.892 & 5.050 & 5.133 & 3.838\\
+GEFCom 2014 & 1.164 & 1.202 & 0.866 & 0.564 & 0.399 & 0.408 & 0.412 & 0.400\\
+GEFCom 2017 & 1.271 & 1.013 & 1.576 & 0.993 & 0.804 & 0.812 & 0.815 & 0.800\\
+ERCOT & 0.788 & 0.649 & 1.571 & 0.874 & 0.600 & 0.636 & 0.641 & 0.606\\
+ENTSO-E & 2.084 & 1.263 & 1.696 & 1.389 & 1.071 & 1.163 & 1.179 & 1.078\\
+Great Britain & 1.566 & 1.045 & 1.572 & 1.042 & 1.005 & 1.018 & 1.024 & 1.015\\
+14 countries & 1.273 & 0.889 & 1.101 & 0.928 & 0.888 & 0.947 & 0.958 & 0.883\\
+\bottomrule\end{tabular*}\end{table}
+\begin{table}[htbp]\centering\small
+\caption{CRPS before and after the joint revision. Each pair of columns gives PathFM first and the joint revision second. The last column gives the percentage of ensemble members for which the attained ramp differs from the scalar target by more than $10^{-8}$ normalised units. The two Portuguese groups use the same calibration maps.}\label{tab:all}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Panel & Capacity & Revised & Ramp & Revised & Hourly & Revised & Clipped (\%)\\ \midrule
+GEFCom 2012 & 13.093 & 12.290 & 3.892 & 3.889 & 8.297 & 8.235 & 0.000\\
+GEFCom 2014 & 3.064 & 3.049 & 0.399 & 0.430 & 3.094 & 3.087 & 0.000\\
+GEFCom 2017 & 5.761 & 5.635 & 0.804 & 0.790 & 5.210 & 5.196 & 0.017\\
+ERCOT & 5.654 & 5.014 & 0.600 & 0.609 & 4.825 & 4.795 & 0.000\\
+ENTSO-E & 2.227 & 2.235 & 1.071 & 1.067 & 3.136 & 3.136 & 0.007\\
+Great Britain & 3.215 & 3.138 & 1.005 & 1.009 & 4.505 & 4.491 & 0.009\\
+14 countries & 2.533 & 2.423 & 0.888 & 0.885 & 2.953 & 2.943 & 0.087\\
+\midrule
+Ontario & 4.530 & 4.487 & 1.437 & 1.427 & 5.048 & 5.042 & 0.002\\
+Brazil & 2.108 & 1.994 & 0.874 & 0.873 & 2.753 & 2.742 & 0.089\\
+\midrule
+Clinical sites & 18.869 & 18.256 & 15.155 & 14.298 & 10.783 & 10.785 & 0.272\\
+Portugal, 64 & 11.101 & 11.030 & 8.058 & 7.780 & 7.419 & 7.419 & 0.826\\
+Portugal, 258 & 13.025 & 12.995 & 10.622 & 10.360 & 7.724 & 7.729 & 0.735\\
+\bottomrule\end{tabular*}\end{table}
+
+The joint revision also changes the hourly distributions. Table~\ref{tab:all} reports all three scores on every panel. In Great Britain the upper tail of the ramp forecast became less accurate. The frequency above the 90th percentile rose from 7.7\% to 17.6\%. In contrast, the capacity exceedance rate fell from 20.4\% to 10.9\%. The two calibration maps can therefore have different uses even within one panel.
+
+\clearpage
+\section{Calibration, uncertainty and numerical checks}\label{app:checks}
+\subsection{Quantiles and import limits}
+
+Table~\ref{tab:cover} shows empirical exceedance frequencies for the original and revised forecasts. We use the smallest forecast value whose cumulative probability reaches the nominal level. The event is a strict exceedance. Discreteness of the predictive distribution and ties can affect the attainable rates. An average close to nominal need not imply calibration conditional on a specific site, region or week. Table~\ref{tab:ctl} reports the corresponding cost and reliability measures. The proposed limit is chosen before the week begins. The controller responds to observed demand in each hour and uses only the remaining energy.
+
+\begin{table}[htbp]\centering\small
+\caption{Percentage of observations above four forecast percentiles. Each pair of columns compares PathFM with the joint revision (Rev.). Nominal frequencies are 50, 20, 10 and 5\%, respectively. Peak denotes maximum demand before discharge.}\label{tab:cover}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}\toprule
+Panel & Target & 50th & Rev. & 80th & Rev. & 90th & Rev. & 95th & Rev.\\ \midrule
+Ontario & Capacity & 58.9 & 49.4 & 29.1 & 17.0 & 17.0 & 10.3 & 10.3 & 6.0\\
+ & Ramp & 56.9 & 54.2 & 25.4 & 23.5 & 13.7 & 10.5 & 7.0 & 6.3\\
+ & Peak & 58.5 & 51.0 & 29.1 & 18.1 & 17.7 & 10.6 & 10.0 & 6.8\\
+\midrule
+Brazil & Capacity & 66.6 & 50.1 & 30.8 & 20.8 & 16.4 & 9.8 & 8.7 & 6.0\\
+ & Ramp & 46.7 & 49.6 & 20.6 & 20.6 & 12.1 & 9.5 & 7.5 & 6.9\\
+ & Peak & 63.0 & 48.0 & 27.7 & 18.3 & 14.7 & 9.4 & 7.8 & 4.6\\
+\midrule
+Clinical sites & Capacity & 60.1 & 47.6 & 29.9 & 20.0 & 18.7 & 9.6 & 10.9 & 4.9\\
+ & Ramp & 61.7 & 47.8 & 33.6 & 19.6 & 20.8 & 9.9 & 13.1 & 6.9\\
+ & Peak & 60.5 & 49.8 & 31.4 & 20.8 & 19.3 & 10.1 & 11.2 & 5.6\\
+\midrule
+Portugal, 64 & Capacity & 56.5 & 49.9 & 25.9 & 20.7 & 15.5 & 9.8 & 8.6 & 5.2\\
+ & Ramp & 61.6 & 49.1 & 31.3 & 20.6 & 19.5 & 10.5 & 11.7 & 5.8\\
+ & Peak & 57.0 & 51.7 & 27.6 & 22.6 & 16.5 & 11.7 & 9.9 & 5.5\\
+\midrule
+Portugal, 258 & Capacity & 55.1 & 47.7 & 24.5 & 19.0 & 13.9 & 8.9 & 7.8 & 4.3\\
+ & Ramp & 61.3 & 49.0 & 30.9 & 20.4 & 19.2 & 10.4 & 11.8 & 5.4\\
+ & Peak & 55.6 & 49.2 & 25.4 & 20.2 & 14.7 & 10.4 & 8.4 & 4.8\\
+\bottomrule\end{tabular*}\end{table}
+\begin{table}[htbp]\centering\small
+\caption{Consequences of setting the import limit at the 90th percentile. Failure rates are percentages. Other quantities use points of recent mean demand. The last two columns report the capacity revision minus PathFM and the paired interval.}\label{tab:ctl}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Panel & Quantity & PathFM & Revised & Difference & 95\% interval\\ \midrule
+Ontario & Mean limit & 125.666 & 129.113 & $3.448$ & $[2.863,4.048]$\\
+ & Failure rate & 17.045 & 10.275 & $-6.770$ & $[-8.908,-4.931]$\\
+ & Mean overrun & 2.214 & 1.390 & $-0.824$ & $[-1.054,-0.625]$\\
+ & Quantile loss & 1.795 & 1.727 & $-0.068$ & $[-0.192,0.033]$\\
+\midrule
+Brazil & Mean limit & 118.014 & 119.339 & $1.324$ & $[0.973,1.864]$\\
+ & Failure rate & 16.447 & 9.759 & $-6.689$ & $[-9.691,-4.225]$\\
+ & Mean overrun & 1.107 & 0.665 & $-0.442$ & $[-0.680,-0.285]$\\
+ & Quantile loss & 0.697 & 0.671 & $-0.026$ & $[-0.106,0.019]$\\
+\midrule
+Clinical sites & Mean limit & 218.805 & 238.770 & $19.965$ & $[16.806,25.554]$\\
+ & Failure rate & 18.715 & 9.552 & $-9.164$ & $[-12.549,-6.262]$\\
+ & Mean overrun & 7.476 & 3.884 & $-3.592$ & $[-5.472,-2.390]$\\
+ & Quantile loss & 8.207 & 7.508 & $-0.700$ & $[-2.031,0.198]$\\
+\bottomrule\end{tabular*}\end{table}
+
+\subsection{Comparison of trajectory corrections}
+
+Table~\ref{tab:method} separates changes to hourly readings from recalibration of the scalar forecasts. All capacity corrections agree on the distribution of required capacity on these three panels. A change to the path can therefore be assessed without a change in its capacity score. Resampling pairs members by the ordering of original capacity. For comparison with the joint revision we also report the affine correction, which uses both recalibrated targets. The mean absolute change averages the absolute difference from the original hourly forecast across members and hours before aggregation across cases.
+
+\begin{table}[htbp]\centering\small
+\caption{Forecast scores and changes to readings. The first three numeric columns are CRPS. Change denotes the mean absolute change in points of recent demand. Edited is the percentage of hourly predictions that change by more than numerical tolerance ($10^{-9}$ for capacity comparisons and $10^{-8}$ for joint comparisons).}\label{tab:method}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Panel & Method & Capacity & Ramp & Hourly & Change & Edited (\%)\\ \midrule
+Ontario & PathFM & 4.530 & 1.437 & 5.048 & 0.000 & 0.0\\
+ & Resample members & 4.487 & 1.444 & 5.045 & 7.193 & 98.2\\
+ & Uniform shift & 4.487 & 1.437 & 5.042 & 1.958 & 98.2\\
+ & Rescale & 4.487 & 1.435 & 5.017 & 1.575 & 98.2\\
+ & Change high values & 4.487 & 1.414 & 5.042 & 0.149 & 8.4\\
+ & Capacity revision & 4.487 & 1.437 & 5.040 & 0.177 & 9.8\\
+ & Affine correction & 4.487 & 1.427 & 5.023 & 1.686 & 99.6\\
+ & Joint revision & 4.487 & 1.427 & 5.042 & 0.155 & 9.6\\
+\midrule
+Brazil & PathFM & 2.108 & 0.874 & 2.753 & 0.000 & 0.0\\
+ & Resample members & 1.994 & 0.882 & 2.683 & 3.663 & 96.4\\
+ & Uniform shift & 1.994 & 0.874 & 2.696 & 1.373 & 96.4\\
+ & Rescale & 1.994 & 0.887 & 2.685 & 1.159 & 96.4\\
+ & Change high values & 1.994 & 0.907 & 2.742 & 0.136 & 10.3\\
+ & Capacity revision & 1.994 & 0.874 & 2.740 & 0.170 & 11.7\\
+ & Affine correction & 1.994 & 0.873 & 2.699 & 1.478 & 99.0\\
+ & Joint revision & 1.994 & 0.873 & 2.742 & 0.155 & 11.6\\
+\midrule
+Clinical sites & PathFM & 18.869 & 15.155 & 10.783 & 0.000 & 0.0\\
+ & Resample members & 18.256 & 14.494 & 10.920 & 17.421 & 98.2\\
+ & Uniform shift & 18.256 & 15.155 & 13.038 & 12.651 & 98.2\\
+ & Rescale & 18.256 & 14.542 & 11.153 & 5.569 & 98.1\\
+ & Change high values & 18.256 & 14.574 & 10.776 & 0.300 & 3.9\\
+ & Capacity revision & 18.256 & 15.155 & 10.799 & 1.390 & 5.1\\
+ & Affine correction & 18.256 & 14.289 & 11.374 & 8.637 & 99.7\\
+ & Joint revision & 18.256 & 14.298 & 10.785 & 0.852 & 5.0\\
+\bottomrule\end{tabular*}\end{table}
+
+To check whether the adjustment transfers to a smaller battery, we reduced power and energy together, without refitting. Table~\ref{tab:device} shows the change in CRPS relative to PathFM for the corresponding device. The schedule set for each smaller device is a subset of the original set, so Corollary~\ref{cor:smaller} applies. At zero power and energy, the required capacity equals the original demand peak before discharge.
+
+\begin{table}[htbp]\centering\small
+\caption{Difference in required capacity CRPS for smaller devices, capacity revision minus PathFM. Percentages denote fractions of the original power and energy limits. Only the last device was used to fit the calibration map.}\label{tab:device}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Panel & No battery & 25\% & 50\% & 75\% & 100\%\\ \midrule
+Ontario & $-0.062$ & $-0.053$ & $-0.049$ & $-0.046$ & $-0.043$\\
+Brazil & $-0.080$ & $-0.107$ & $-0.114$ & $-0.115$ & $-0.114$\\
+Clinical sites & $-0.658$ & $-0.657$ & $-0.652$ & $-0.636$ & $-0.613$\\
+\bottomrule\end{tabular*}\end{table}
+
+\clearpage
+\subsection{The number of trajectories}
+
+We tested the sensitivity to ensemble size with one random permutation of the 112 members per forecast. We used the first 14, 28, 56 or all members without replacement, restored their original order and re-estimated the calibration maps at each size. Table~\ref{tab:sizes} compares the joint revision with whole-trajectory reweighting on the same members. The effective number of members is $1/\sum_i w_i^2$ for fitted probabilities $w_i$. The intervals condition on the random subsets. The 112-member comparison reproduced the full analysis for each panel.
+
+\begin{table}[htbp]\centering\small
+\caption{Comparison with whole-trajectory reweighting. The first four numeric columns give ensemble size, effective size after reweighting, and squared CDF distances to the two target distributions summed and multiplied by 100 for each method. The final three columns give differences in CRPS on observations, joint revision minus reweighting.}\label{tab:sizes}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Panel & Size & Effective & Reweighted & Joint & Capacity & Ramp & Hourly\\ \midrule
+Ontario & 14 & 11.4 & 0.0091 & 0.0000 & $0.007$ & $-0.004$ & $-0.046$\\
+ & 28 & 21.0 & 0.0036 & 0.0000 & $0.003$ & $-0.001$ & $-0.035$\\
+ & 56 & 37.9 & 0.0011 & 0.0000 & $0.001$ & $0.000$ & $-0.015$\\
+ & 112 & 71.7 & 0.0003 & 0.0000 & $0.000$ & $0.000$ & $-0.004$\\
+\midrule
+Brazil & 14 & 10.5 & 0.0063 & 0.0000 & $0.004$ & $-0.004$ & $0.029$\\
+ & 28 & 19.2 & 0.0036 & 0.0000 & $0.005$ & $-0.002$ & $0.053$\\
+ & 56 & 35.3 & 0.0022 & 0.0000 & $0.004$ & $-0.002$ & $0.055$\\
+ & 112 & 58.6 & 0.0004 & 0.0001 & $0.000$ & $0.000$ & $0.061$\\
+\midrule
+Clinical sites & 14 & 10.8 & 0.0450 & 0.0248 & $0.002$ & $-0.059$ & $-0.198$\\
+ & 28 & 20.5 & 0.0280 & 0.0185 & $-0.036$ & $-0.013$ & $-0.178$\\
+ & 56 & 38.9 & 0.0060 & 0.0068 & $0.001$ & $-0.022$ & $-0.100$\\
+ & 112 & 72.7 & 0.0055 & 0.0264 & $-0.018$ & $-0.044$ & $-0.075$\\
+\bottomrule\end{tabular*}\end{table}
+
+A small proportion of incompatible ramp targets need not imply a small distance to the desired CDFs. At clinical sites with 112 members, only 0.27\% of ramp targets changed. Reweighting nevertheless achieved a smaller distance to the proposed CDFs than the joint revision. This discrepancy measures agreement with the separately calibrated forecasts, not accuracy against observations. At 14 members the hourly score difference between the joint revision and reweighting was $-0.198$ points ($[-0.326,-0.055]$) at clinical sites. At 112 members it was $-0.075$ ($[-0.197,0.060]$).
+
+\subsection{Calendar blocks and recurring sites}
+
+For a paired score difference $z_{st}$ at series $s$ and week $t$, draw one independent exponential weight of mean one for each calendar block and one for each series cluster. Denote the weights assigned to week $t$ and series $s$ by $v_t$ and $w_s$. For observed weeks $\mathcal T_s$ the replicate is
+\[
+  \frac{1}{\sum_s w_s}\sum_s w_s
+  \frac{\sum_{t\in\mathcal T_s}v_t z_{st}}{\sum_{t\in\mathcal T_s}v_t}.
+\]
+All regions in a given panel share the calendar weights. All sites in a trust share the cluster weight. For other panels we draw one cluster weight per series. We use the empirical 2.5th and 97.5th percentiles over 3,999 paired draws. The intervals are pointwise. With only four Brazilian subsystems, uncertainty about performance in other systems is especially difficult to estimate.
+
+\begin{table}[htbp]\centering\small
+\caption{Sensitivity to calendar dependence. The score difference is joint revision minus PathFM. Each interval uses the same series clusters and the indicated length of contiguous calendar blocks.}\label{tab:block}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Panel & Target & Difference & Two weeks & Four weeks & Eight weeks\\ \midrule
+Ontario & Capacity & $-0.043$ & $[-0.181,0.081]$ & $[-0.179,0.082]$ & $[-0.175,0.089]$\\
+ & Ramp & $-0.010$ & $[-0.032,0.007]$ & $[-0.031,0.007]$ & $[-0.032,0.006]$\\
+Brazil & Capacity & $-0.114$ & $[-0.215,-0.024]$ & $[-0.221,-0.023]$ & $[-0.209,-0.033]$\\
+ & Ramp & $-0.002$ & $[-0.008,0.004]$ & $[-0.008,0.004]$ & $[-0.008,0.004]$\\
+Clinical sites & Capacity & $-0.613$ & $[-1.625,0.311]$ & $[-1.503,0.169]$ & $[-1.464,0.258]$\\
+ & Ramp & $-0.856$ & $[-1.914,-0.118]$ & $[-1.895,-0.146]$ & $[-1.864,-0.152]$\\
+\bottomrule\end{tabular*}\end{table}
+
+Table~\ref{tab:block} compares three block lengths. The interval for capacity in Brazil and that for ramp at clinical sites remain below zero. When the test trust is excluded from calibration, ramp CRPS at the clinical sites changes from 15.15 to 14.33 ($-0.83$, $[-1.86,-0.09]$) and hourly CRPS changes by $-0.001$ ($[-0.015,0.011]$).
+
+\subsection{A second source of trajectories}
+
+To assess how the input trajectories affect the results, we repeated the joint revision with the 28 Chronos-2 members. Table~\ref{tab:second} shows why the initial comparison matters. Where the original ensemble overstates ramps, recalibration can give larger reductions in CRPS than it gives for PathFM. At the clinical sites it increases capacity CRPS for the Chronos-2 ensemble. This comparison varies both the model and the way in which trajectories are obtained.
+
+\begin{table}[htbp]\centering\small
+\caption{Joint correction of Chronos-2 quantiles combined with ranks of earlier errors. Each pair of columns gives CRPS before and after the joint revision on the same observations.}\label{tab:second}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Panel & Capacity & Revised & Ramp & Revised & Hourly & Revised\\ \midrule
+Ontario & 4.685 & 4.608 & 2.340 & 1.734 & 5.115 & 5.107\\
+Brazil & 2.132 & 2.053 & 1.484 & 1.056 & 2.779 & 2.765\\
+Clinical sites & 19.840 & 19.994 & 15.919 & 15.654 & 10.883 & 10.881\\
+\bottomrule\end{tabular*}\end{table}
+
+\subsection{Independent numerical checks}
+
+We enumerated 2,401 integer trajectories with four readings, power limit 2 and energy limit 4. All 50 feasible integer schedules gave the reductions in Theorem~\ref{thm:gains}. The observed sets of attainable integer capacities agreed with Theorem~\ref{thm:joint} on the tested grid. The fixed endpoint construction passed 12,770 comparisons of feasibility and pointwise distance. For Theorem~\ref{thm:exact}, we compared the minimum distance with a separate linear program for each directed adjacent pair. The 4,048 programs covered 438 specifications with two to nine observations, including infeasible values. The maximum difference between the analytic and numerical optima for feasible cases was below $10^{-12}$. These finite checks complement the proofs.
+
+
+\clearpage
+\section{Peak reductions from a schedule chosen in advance}\label{app:schedules}
+
+The controller in Section~\ref{sec:experiments} reacts to current demand. Here we consider a separate decision that must be taken before the week begins. We choose a single block of two hours at 20\% or four hours at 10\% of recent mean demand. These alternatives require the same energy. We allow all 167 and 165 respective starting times for which the block fits in the week. We maximise the forecast mean reduction in peak demand, with ties within $10^{-12}$ resolved first by shorter duration and then by earlier start.
+
+The fixed schedule maximises average realised reduction in the estimation period for each series. One clinical site without an earlier outcome uses the pooled choice. The hindsight comparison takes the best of the same 332 blocks on the observed week. We calculate realised reductions by direct subtraction from observed demand. Table~\ref{tab:schedules} reports the average reduction and the percentage of schedule choices that differ from PathFM. All forecast comparisons use identical observations.
+
+\begin{table}[htbp]\centering\small
+\caption{Simulated reductions in points of recent mean demand. Switches are the percentage of forecasts with a different schedule from PathFM. Absolute change is the mean absolute difference in realised reduction. The last two columns give the signed mean difference from PathFM and its paired interval.}\label{tab:schedules}
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Panel & Schedule & Reduction & Switches (\%) & Abs. change & Difference & 95\% interval\\ \midrule
+Ontario & Fixed by series & 0.507 & -- & -- & -- & --\\
+ & PathFM & 0.578 & -- & -- & -- & --\\
+ & Joint revision & 0.578 & 0.0 & 0.000 & $0.000$ & $[0.000,0.000]$\\
+ & Affine correction & 0.576 & 0.8 & 0.004 & $-0.002$ & $[-0.012,0.004]$\\
+ & Resample members & 0.518 & 36.9 & 0.256 & $-0.059$ & $[-0.143,0.017]$\\
+ & Reweight members & 0.522 & 35.7 & 0.236 & $-0.055$ & $[-0.126,0.007]$\\
+ & Hindsight & 2.778 & -- & -- & -- & --\\
+\midrule
+Brazil & Fixed by series & 0.124 & -- & -- & -- & --\\
+ & PathFM & 0.275 & -- & -- & -- & --\\
+ & Joint revision & 0.275 & 0.0 & 0.000 & $0.000$ & $[0.000,0.000]$\\
+ & Affine correction & 0.275 & 0.8 & 0.000 & $0.000$ & $[-0.000,0.001]$\\
+ & Resample members & 0.266 & 44.5 & 0.130 & $-0.009$ & $[-0.061,0.054]$\\
+ & Reweight members & 0.276 & 42.1 & 0.121 & $0.001$ & $[-0.049,0.055]$\\
+ & Hindsight & 1.326 & -- & -- & -- & --\\
+\midrule
+Clinical sites & Fixed by series & 1.145 & -- & -- & -- & --\\
+ & PathFM & 1.340 & -- & -- & -- & --\\
+ & Joint revision & 1.340 & 0.0 & 0.000 & $0.000$ & $[0.000,0.000]$\\
+ & Affine correction & 1.328 & 6.9 & 0.069 & $-0.012$ & $[-0.057,0.039]$\\
+ & Resample members & 1.283 & 42.1 & 0.650 & $-0.056$ & $[-0.224,0.139]$\\
+ & Reweight members & 1.248 & 47.4 & 0.685 & $-0.092$ & $[-0.304,0.224]$\\
+ & Hindsight & 8.264 & -- & -- & -- & --\\
+\bottomrule\end{tabular*}\end{table}
+
+We verified equality of every block reduction before and after the joint revision for each member of each of the 6,264 forecasts. The largest absolute discrepancy was below $10^{-12}$ in normalised units. This verifies the implementation of Theorem~\ref{thm:gains}. The measured effects of alternative choices are smaller than the difference from the best block in hindsight. In particular, changing the choice in a given week can increase or decrease the realised reduction. The absolute and signed changes in Table~\ref{tab:schedules} distinguish these two effects.
+
+\section{Data and code availability}
+
+The accompanying archive contains the analysis code, the protocol for the two geographic comparisons, instructions to obtain public data, numerical checks, aggregate tables and code to reproduce the figures. The development panels use \href{https://huggingface.co/datasets/autogluon/fev_datasets/tree/d3e7e720f4158eab03ebcb021f1cce779cd92acc}{archived fev-bench data}, \href{https://www.neso.energy/data-portal/historic-demand-data}{NESO open data} and the \href{https://github.com/hkuedl/Heat-Cold_Wave_Load_Forecasting/tree/0036608424c12597a4dbebf564842593831d0b54}{European archive}. Ontario inputs are available from the \href{https://reports-public.ieso.ca/public/DemandZonal/}{Independent Electricity System Operator}. Brazilian inputs are hourly subsystem loads from the \href{https://dados.ons.org.br/dataset/curva-carga}{Operador Nacional do Sistema El\'etrico} (CC BY), combined across annual files, divided into weeks and normalised by preceding mean demand. The Portuguese inputs come from the \href{https://doi.org/10.24432/C58C86}{UCI electricity archive}. The models are \href{https://huggingface.co/autogluon/pathfm-125m}{PathFM-125M} and \href{https://huggingface.co/amazon/chronos-2/tree/29ec3766d36d6f73f0696f85560a422f50e8498c}{Chronos-2}. The SENSE observations require authorised access \citep{sense,sdruk}. Only aggregate empirical results for clinical sites are distributed.
+

@@ -1,0 +1,109 @@
+SAMPLING RULE AND CODEBOOK, VERSION 1
+Fixed before any candidate title, abstract or text was read. The exact strings are in strings.json.
+
+SAMPLE A: PAPERS, target 30
+---------------------------
+Sources
+  arXiv     export.arxiv.org/api/query, sortBy=relevance, descending, submittedDate 2023-01-01 to 2026-12-22.
+  Journals  DOAJ (doaj.org/api/search/articles), default relevance order, bibjson.year 2023 to 2026.
+            DOAJ lists only open-access journals.
+
+Strata and quotas (30 papers)
+  F  Fine-tuning of a time series foundation model in one of the six domains: 12 papers
+     (8 from arXiv, 4 from DOAJ).
+  D  Six domains, 3 papers each = 18:
+     D1 day-ahead electricity load, D2 day-ahead electricity price, D3 renewable generation,
+     D4 hospital or emergency demand, D5 retail demand, D6 road traffic.
+     In each domain: 1 from the general arXiv string, 1 from the arXiv string restricted to gradient-boosted
+     trees, direct models or forecast origins, 1 from the DOAJ string.
+
+Order of work
+  Strings are processed in the order listed in strings.json. Within a string, results are screened from rank 1
+  downwards in the order the service returns, first on title and abstract, then on full text. The first papers
+  that meet all inclusion criteria fill the quota. Nothing is skipped without a logged reason.
+  A paper found by two strings counts for the first one processed.
+  At most 100 results are screened per string. If a quota is not filled:
+     F_doaj is topped up from F_arxiv; a tree string from the general arXiv string of the same domain;
+     a general arXiv string from the DOAJ string of the same domain; a DOAJ string from the general arXiv
+     string of the same domain. If that also fails the cell stays empty and is reported.
+
+Inclusion (all must hold)
+  I1  First public version or publication date from 2023-01-01 to 2026-12-22.
+  I2  The authors themselves train or fine-tune at least one forecasting model on data from one of the six domains
+      and report its accuracy. The abstract or title names that domain as an application, not only as a benchmark set.
+  I3  Day or week scale: the horizon is at least 12 hours ahead, or the target is a daily or weekly total.
+      (This stands for "a fixed daily or weekly issue time". Whether an issue time is STATED is an outcome and is
+      not used for inclusion.)
+  I4  Full text in English is open and can be read by an automated client.
+  I5  Stratum F only: a pretrained time series foundation model is fine-tuned (full, partial, LoRA, adapter or head)
+      on the task data by the authors.
+
+Exclusion codes for the log
+  E1  survey, review, position paper, data set paper without a trained model, or zero-shot use only
+  E2  duplicate, or another version of a paper already included
+  E3  horizon under 12 hours only, or not day or week scale; or monthly or yearly horizon only
+  E4  full text not open or not retrievable
+  E5  domain outside the six, or the domain appears only as a benchmark set
+  E6  no forecasting model is trained by the authors (forecast taken as given)
+  E7  first author already has a paper in the sample (at most one paper per first author)
+  E8  date outside the range
+
+Reading
+  For each included paper I read the data, method, training and experiment sections and search the whole text,
+  appendices included, for: window, sliding, stride, rolling, sample, origin, issue, gate, midnight, noon, split,
+  train, test, fold, shuffle, random, lead, horizon, update, intraday, recalibrat, retrain.
+  Only the text is coded. Code repositories are not consulted for sample A, because the question is what the
+  paper states.
+
+CODEBOOK
+--------
+1  domain; model; model_class = tsfm_finetune / neural_scratch / gbt / statistical / mixed (main or proposed model);
+   data resolution; horizon.
+
+2  train_origin
+   fixed       The text, equations included, defines training samples by day (or week) with ONE issue time: one
+               window or one set of rows per day, a stride of one day, or inputs known at one daily gate.
+   sliding     Training windows start at every step, with a step shorter than a day, or at random positions; or the
+               text says "sliding window" without a step (then stride_given = no). For daily or weekly data: windows
+               advance by one step and the horizon has several steps, so that each target is trained at several leads.
+   not_stated  The text does not say how training windows or rows are placed in time.
+   Subcode origin_reason for "fixed":
+     gate      data are finer than daily and one issue time is used although others exist
+     grid      data are daily or weekly and the horizon is one step, so that only one origin per target exists
+   A training origin is never inferred. A day-ahead TASK alone does not make the training origin "fixed".
+
+3  evaluation (main reported accuracy)
+   later       every scored date lies after the training data of the model that made the forecast (chronological
+               split, or rolling / expanding re-fit)
+   cv          test dates are held out but are not all later than the training dates (k-fold, random or blocked days)
+   overlap     scored target times also occur in the training data of the scored model: in-sample scores, or a random
+               split of overlapping windows
+   not_stated  dates or order of the split are not given. A share such as "80/20" without an order is not_stated.
+   Extra flag in_sample_scores = yes if training-period scores are also reported next to held-out ones.
+
+4  compares
+   none        no comparison of lead times or issue times
+   lead        accuracy for two or more horizons or lead times
+   origin      two or more issue times for the same target, or an updated forecast against an earlier one
+   both
+   model_scheme (only if compares is not "none"): one_model / per_origin_or_lead / mixed / not_stated
+
+5  Verbatim quotes of at most 40 words for items 2 and 3, with section or page and URL. If the code is not_stated
+   the closest statement is quoted, or the field says that no statement was found.
+
+SAMPLE B: FINE-TUNING TUTORIALS, target about 15
+------------------------------------------------
+  B-model   For each of the 12 named models (Chronos, Chronos-Bolt, Chronos-2, TimesFM, Moirai, TTM, Lag-Llama, MOMENT,
+            TimeGPT, Time-MoE, TiRex, Toto): the first fine-tuning notebook, script or section reached from the official
+            repository README; if none, from the repository's notebook or example folders in alphabetical order; if none,
+            from the official model card; if none, from the vendor documentation. If a model has none, that is recorded
+            and the row is left out of the denominators. One tutorial shared by two models is one row.
+  B-vendor  For each of AutoGluon, AWS, Google, IBM, Salesforce, Datadog, Nixtla: the first web search result for
+            "<vendor> fine-tune time series foundation model forecasting tutorial", restricted to the vendor's own
+            domains, that shows fine-tuning and is not already in the sample. If none, recorded as none.
+  B-named   The AWS post on Decathlon is included because the brief names it. It is marked so that it can be left out of
+            the counts.
+  Coding    Items 1 to 5 as above. Two further codes:
+            origin_stated     what the tutorial text or its own code says about where training windows start
+            library_default   if the tutorial leaves this to a library, what the library source does (file and line)
+            eval_on_finetune_period = yes / no / no_evaluation / not_stated

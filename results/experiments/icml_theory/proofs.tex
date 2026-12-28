@@ -1,0 +1,130 @@
+\section{Information required for a decision}
+\label{app:spanproofs}
+
+We condition on $X$ throughout and use the same physical units for demand and capacity. The window $W$ is a nonempty interval of indices in $\{1,\ldots,T\}$ of length at most $H<T$. A feasible action replaces each $Y_t\geq 0$ in $W$ by $\max(0,Y_t-d)$ and leaves all other entries unchanged. There are $N=TH-H(H-1)/2$ windows. Let $\mathcal I$ consist of these intervals and an additional state $\top$ for any longer interval. We order the intervals by inclusion and put $\top$ above all of them.
+
+\subsection{Which forecasts determine all expected reductions?}
+
+Write $M=\max_t Y_t$, $G_W=M-\max_{t\notin W} Y_t$ and $R(W,d)=\min(d,G_W)$. This is the actual reduction in the maximum under the specified action. If any maximiser lies outside $W$, both terms in the difference that defines $G_W$ coincide. Otherwise the new maximum is the larger of $M-d$ and the outside maximum. The latter is nonnegative, so clipping at zero does not change $R$.
+
+For $s>0$, define $I_s$ as the interval from the first to the last index with $Y_t>M-s$. Replace it by $\top$ if its length exceeds $H$. Given endpoints $0=d_0<\cdots<d_B=D$, let $S_b$ be uniform on $(d_{b-1},d_b]$, independently of the profile. Write $\Delta_b=d_b-d_{b-1}$, $p_b$ for the law of $I_{S_b}$ and $V(W,d)=\mathbb E[R(W,d)\mid X]$.
+
+\begin{theorem}[Exact representation and dimension]\label{thm:spanvalues}
+The $BN$ expected reductions $V(W,d_b)$ determine all the laws $p_b$ and conversely. The attainable laws are precisely the node marginals of probability distributions on nested sequences in $\mathcal I$. Any vector of real numbers that determines all the values for arbitrary profile laws and depends continuously on the mixing weights on every finite support needs at least $BN$ coordinates. The same bound holds if this vector must support an optimal choice for every vector of known action costs with a free option to abstain.
+\end{theorem}
+
+\begin{proof}
+For $s>0$, $G_W\geq s$ if and only if $I_s\subseteq W$, where $\top$ fits in no window. The strict comparison with $M-s$ includes the equality case for the gap. Integration over a band gives
+\[
+ C_b(W):=\frac{V(W,d_b)-V(W,d_{b-1})}{\Delta_b}
+ =\sum_{u\subseteq W}p_b(u).
+\]
+Write $C_b(i,j)=C_b([i,j])$, with value zero on empty intervals. Subtract the masses of intervals missing the left or right endpoint and add back their intersection. This gives
+\[
+ p_b([i,j])=C_b(i,j)-C_b(i+1,j)-C_b(i,j-1)+C_b(i+1,j-1).
+\]
+The remaining mass is $p_b(\top)$. This is the finite interval form of identification by containment probabilities \citep{psMolchanov2017}. The same formula applied to one realised profile gives exact band labels.
+
+The spans of each path are nested. Conversely, fix a nested sequence $u_1,\ldots,u_B$ and replace $\top$ by the full horizon. If $t$ first enters in band $b$, assign $Y_t=D-d_{b-1}$, and assign zero to indices that never enter. The maximum is $D$ and the span on the whole of band $b$ equals $u_b$ after truncation. Mixtures of these profiles realise any distribution on nested sequences.
+
+Omit the overflow probability in each band. Consider the all-overflow sequence and, for each ordinary interval $u$ and each $r=1,\ldots,B$, the sequence with $u$ in the first $r$ bands and overflow thereafter. Their $BN+1$ probability vectors are affinely independent. Successive differences give the coordinate basis. The interior of the simplex of mixing weights thus gives an open subset of $\mathbb R^{BN}$ on which the report must be injective. A continuous injection into fewer coordinates contradicts invariance of domain \citep[Theorem 2B.3]{psHatcher2002}, since padding the smaller vector with zeros would give an image with empty interior. The $BN$ ordinary span probabilities attain the bound. If two values differ for some action, a cost strictly between them and costs above $D$ for all other actions force different choices between that action and abstention.
+\end{proof}
+
+This dimension concerns a report that supports all the specified values. A fixed decision or a restricted class of profile laws can require less information. The argument does not bound the number of network parameters or the dimension needed for approximate decisions. These distinctions also arise in the study of elicitation complexity \citep{psFrongillo2021}.
+
+\subsection{Which dependence information can be missing?}
+
+Fix one capacity $d>0$ and one window length $k$. A decision rule observes a collection of exact population summaries, chooses a window and may randomise. Its regret is the difference from the largest expected reduction under the true law, averaged over any randomisation. Minimax regret is the infimum over these rules of the supremum of regret over all laws. The following comparison distinguishes local forecasts from joint forecasts at nonadjacent times. We impose no max-stability assumption, which would restrict the possible laws of subset maxima \citep{psStrokorb2015}.
+
+\begin{theorem}[Local and nonlocal information]\label{thm:spanparity}
+In both parts the rule knows the joint law of peak height and first peak time, and separately the law of the sorted readings.
+\begin{enumerate}
+\item For $T\geq5$ and $k=2$, even given all proper contiguous subvector laws and all pairwise laws, minimax regret is at least $9d/80$.
+\item For $1\leq k\leq T/2$, given every proper subvector law, including noncontiguous ones, minimax regret lies between $d\,2^{-T-2}$ and $kd\,2^{2-T}$. These bounds still hold if the rule also knows the individual distribution of the maximum on every nonempty subset.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the first part take $d=10$ and draw three bits $(A,B,C)$ uniformly from even parity in one population and odd parity in the other. Put the following entries at positions $1,2,3,4,T$ and zero elsewhere,
+\[
+ (90+9A,\ 90+9B,\ 100,\ 99-9B,\ 90+9C).
+\]
+Every proper contiguous segment omits at least one endpoint. Its law therefore depends on at most two bits. Every pair of bits has the same uniform law in both populations. Sorting removes the dependence on $B$ and the peak is always 100 at index 3. The only two useful windows start at 2 or 3. Both give a reduction of one unless $A=C=0$, an event of probability $1/4$. On that event $B$ determines which window gives ten and which gives one. The preferred window reverses between the two laws, with advantage $9/4$. A randomised rule loses at least half that advantage in one population. Multiplying the readings by $d/10$ proves the claim.
+
+For the second part take $d=2$. For a uniform bit vector of length $T$ conditional on parity $a\in\{0,1\}$, add two to the first $k$ entries. Denote the resulting law by $P_a$ and its time reversal by $P_a^R$. Compare the two mixtures
+\[
+ \tfrac12(P_0+P_1^R),\qquad \tfrac12(P_1+P_0^R).
+\]
+Every proper bit subvector is uniform under either parity. Only the first $k$ bits before reversal determine the peak and its first time in each component. Sorting makes reversal immaterial, so both mixtures give the same distribution of sorted readings. These facts also imply agreement of all individual subset maximum laws.
+
+Under $P_a$, selecting the first $k$ indices gives two except when all first $k$ bits are zero and some other bit is one, in which case it gives one. The expectation is $2-2^{-k}+{\bf 1}\{a=0\}2^{1-T}$. The opposite endpoint gives zero. Every interior window misses at least one high position in each component. Relief is zero if that missed bit is one and at most one otherwise. Its expectation is at most $1/2$, below either endpoint average. Hence the optimal endpoint reverses with advantage $2^{-T}$. Taking half the advantage and rescaling by $d/2$ gives the lower bound.
+
+For the upper bound integrate over $z\geq0$ the difference between the indicators that the maximum after and before reduction is at most $z$. Expand this difference of products by shifting the $k$ thresholds in $W$ one at a time from $z$ to $z+d$. Each summand is
+\[
+ {\bf 1}\{z<Y_i\leq z+d\}\prod_{j\ne i} A_j(z),
+\]
+where $A_j$ tests the original or shifted threshold. Expand the product by writing $A_j=1/2+(A_j-1/2)$. Every term except the product of all centred factors omits at least one coordinate. Its expectation is known. The discarded term has absolute integral at most $d\,2^{1-T}$ since the first indicator has support of length at most $d$. Thus every value has an approximation with error at most $kd\,2^{1-T}$. Maximising the approximations costs at most twice that error.
+\end{proof}
+
+\section{Estimation, regret and computation}
+\label{app:spanest}
+
+\subsection{Likelihood and decision regret}
+
+Let $q_b$ be estimated span probabilities. Compute $\widehat V$ from these probabilities as in Theorem~\ref{thm:spanvalues} and interpolate linearly between capacity endpoints. Subtract any known action costs from both true and predicted values. Let $\mathcal R$ be the true net value of an optimal action minus that of a predicted optimum. All logarithms are natural.
+
+\begin{theorem}[Regret from forecast error]\label{thm:spanregret}
+At the grid capacities,
+\[
+ \mathcal R\leq D\sqrt{2L},\qquad
+ L=\sum_{b=1}^B\frac{\Delta_b}{D}\operatorname{KL}(p_b\Vert q_b).
+\]
+For arbitrary capacities in $[0,D]$, add at most $\max_b\Delta_b/4$ to this bound. For the nested model one may replace $L$ by its excess conditional negative log likelihood per sequence relative to unrestricted node scores.
+\end{theorem}
+
+\begin{proof}
+Every containment probability differs by at most the total variation distance between the corresponding span laws. The maximum absolute value error is at most $\sum_b\Delta_b\operatorname{TV}(p_b,q_b)$. Maximisation costs at most twice this amount. The inequality of Pinsker and concavity of the square root give the claim. On a band $[a,b]$ the chord of $\min(d,g)$ lies below the function. Its largest shortfall is zero for $g$ outside the band and $(g-a)(b-g)/(b-a)$ otherwise, at most $(b-a)/4$. The same one-sided bound holds in expectation, so interpolation adds this error only once.
+
+Write $Q_h$ for the law on nested sequences $u=(u_1,\ldots,u_B)$ with mass proportional to $\exp\{\sum_b h_b(u_b)\}$. Its expected negative log likelihood is the log normaliser minus $\sum_{b,v}p_b(v)h_b(v)$. The exact profile labels therefore suffice for training. Let $P^*$ maximise entropy among distributions on nested sequences with marginals $p_b$. The expected loss equals
+\[
+ \operatorname{Ent}(P^*)+\operatorname{KL}(P^*\Vert Q_h).
+\]
+For completeness, if the constraints allow full support, the maximiser has full support since moving towards a positive distribution gives an infinite positive entropy derivative at a zero mass. The Lagrange multiplier equations give precisely the additive scores above. For boundary marginals, mix $P^*$ with a fraction $\varepsilon$ of uniform mass over valid sequences and maximise entropy at the mixed marginals. The resulting models converge to $P^*$ by compactness, continuity and uniqueness of the entropy maximum. On the finite support the displayed divergence tends to zero. This proves that the conditional infimum over node scores is $\operatorname{Ent}(P^*)$, including on the boundary \citep[see also][]{psWainwright2008}. Marginalisation cannot increase relative entropy, hence $L\leq\operatorname{KL}(P^*\Vert Q_h)$. If the loss averages over bands, multiply its excess by $B$ before using this last bound.
+\end{proof}
+
+This argument concerns the best scores at a fixed $X$. It does not assert that a finite network can attain them or that the fitted sequence law recovers the true coupling between bands.
+
+\subsection{A sampling bound independent of the horizon}
+
+The following benchmark assumes independent draws from a single conditional law. The empirical value averages $R(W,d)$ over these draws. Neither assumption about independent sampling nor access to repeated draws at one $X$ is needed for the representation theorem.
+
+\begin{theorem}[Independent profiles]\label{thm:spansampling}
+Given $n$ independent profiles at fixed $X$, the expected supremum of the absolute error of empirical values over all windows and all $0\leq d\leq D$ is at most $C D/\sqrt n$ for a universal constant $C$. Empirical maximisation over any menu with known costs has expected regret at most $2CD/\sqrt n$. Even for two singleton windows at capacity $D$, every rule has expected regret at least $D/(16\sqrt n)$ for some profile law.
+\end{theorem}
+
+\begin{proof}
+Attach to each profile an independent $S$ uniform on $(0,D]$. If $L_S,R_S$ are the endpoints of its untruncated span, $R([i,j],d)/D$ is the conditional probability given the profile of
+\[
+ -L_S\leq-i,\qquad R_S\leq j,\qquad S\leq d .
+\]
+Taking conditional expectations cannot increase the expected supremum error. It suffices to bound the empirical process of these three-dimensional lower orthants.
+
+Subtract an independent copy of the empirical mean in place of its expectation and apply Jensen's inequality. Swapping the two observations within each independent pair with probability one half, then applying the triangle inequality, bounds this error by twice the expected supremum of absolute signed empirical means, with independent uniform signs. For fixed observations sort the three coordinates separately, breaking ties arbitrarily. Each orthant intersects three prefixes. Round each prefix length down to a multiple of $m2^{-r}$, where $m$ is the smallest power of two at least $n$ and $0\leq r\leq\log_2 m$. The last approximation is exact. Level zero contributes at most $1/\sqrt n$ in expectation since only the empty or the full sample is possible. At level $r\geq1$ there are at most $(2^r+1)^3$ possible increments because the finer prefix lengths determine the coarser ones. Each increment contains at most $3m2^{-r}$ observations. For $K$ signed sums of at most $l$ terms the expected maximum absolute sum is at most $\sqrt{2l\log(2K)}$ by the exponential moment bound $\cosh x\leq e^{x^2/2}$. After division by $n$ the series is bounded by a constant times $\sum_{r\geq1}\sqrt{(r+1)2^{-r}/n}$. This proves the upper bounds.
+
+For the converse put a single peak $D$ at time one with probability $1/2\pm\eta$ and at time two otherwise, with $\eta=1/(8\sqrt n)$. The relative entropy between the two sample laws is $2n\eta\log((1+2\eta)/(1-2\eta))\leq 16n\eta^2=1/4$. Their total variation distance is below $1/2$. Thus the mean probability of the wrong choice under equal prior weights is at least $1/4$. Its cost is $2D\eta$.
+\end{proof}
+
+\subsection{Linear cost in the number of interval states}\label{app:spanfast}
+
+The forward recursion sums the preceding weights over all subintervals of each current interval, then multiplies by its local exponential score. The backward recursion uses the transpose. For ordinary weights $f_{k,i}$ on lengths $k$ and starts $i$, compute in increasing $k$
+\[
+ L_{k,i}=L_{k-1,i}+f_{k,i},\qquad
+ F_{k,i}=L_{k,i}+F_{k-1,i+1}.
+\]
+The first term includes subintervals starting at $i$ and the second includes all later starts. Set invalid entries to zero. The overflow output sums all inputs. For the transpose on weights $g$, compute in decreasing $k$
+\[
+ U_{k,i}=g_{k,i}+U_{k+1,i-1},\qquad
+ A_{k,i}=U_{k,i}+A_{k+1,i}.
+\]
+Here $U_{k,i}$ collects superintervals with the same right endpoint. Add $g(\top)$ to every ordinary output $A_{k,i}$ and return $g(\top)$ at overflow. Both transforms use only additions. All band probabilities take $O(BTH)$ operations and $O(BTH)$ storage when retaining all forward messages. Prefix and suffix maxima give every observed gap in $O(T+N)$ time. The four-term inversion thus also gives all training labels in $O(BTH)$ time.
+

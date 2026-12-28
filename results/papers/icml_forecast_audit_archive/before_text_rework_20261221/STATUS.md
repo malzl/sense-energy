@@ -1,0 +1,142 @@
+# Backtests of Time Series Foundation Models Can Underestimate the Value of New Observations
+
+## ICML 2027 review draft of 21 December 2026
+
+[Anonymised paper](main.pdf) · [Overleaf](overleaf.zip) · [Replication](replication.zip) · [Interactive comparisons](forecast_updates.html) · [Evidence](CLAIMS.md)
+
+This local draft contains seven pages of main text, two pages of declarations and references, and four appendices. The figures and tables are numbered within a single document. No upload or submission has been made.
+
+## What changes in practice
+
+An evaluation on new dates answers how much the incumbent model gains at midnight. To decide whether to train for that time, compare the two midnight forecasts with the same early forecast on the same subsequent dates. For Chronos-Bolt Tiny at the 77 SENSE sites, the midnight update reduced CRPS by 3.2%. With retraining the reduction reached 7.4%. In Portugal the reductions were 1.2% and 6.0%. The smaller Portuguese estimate has an interval that includes zero. For Chronos-2 in SENSE the existing model already captured most of the benefit.
+
+All 19,950 subsequent SENSE site-days postdate the verified Chronos-Bolt Tiny weights. Both datasets were analysed retrospectively. The article distinguishes documented use of forecast updates from the unmeasured prevalence of evaluation on training records. The forecasts at 16:30 and midnight describe the study design.
+
+## Changes after review
+
+We reanalysed saved scores from 320 fits and the separate 5,600 fits. No new training was required. For the matched comparison the two training schedules had identical target counts and a common validation choice of rate and epoch. All 28 absolute gaps narrowed. For the eight Chronos-Bolt comparisons the median fell from 6.3 to 0.5 points and each change in the mean training gain was under 0.05 scaled CRPS units. These are descriptive summaries on shared data.
+
+Joint resampling included the four complete repetitions, organisations and 14-day periods. With only four repetitions, the resulting intervals are sensitivity estimates. A preference for the early forecast on training records and for midnight on withheld records occurred in 92.5% of the draws in SENSE and 74.0% in Portugal. The 0.5% improvement in early CRPS in SENSE when issue times varied has an interval that includes zero.
+
+Figures 1 to 4 now show the operational comparison, results on different dates, transfer across half hours and matched exposure. Appendix D examines prolonged training, positions and the limits of an explanation based on index distance. The original theoretical material and earlier experiments remain in the [archived draft](archive/2026-12-20-review.zip) and research files.
+
+## Reproduction
+
+The two new analyses reproduced the Portuguese rows exactly from the public input and saved fold losses. Both archives together rebuild all 19 pages without new training. The 106 automated tests passed. The standalone Overleaf archive gave the same rendering on every page. The original score files and individual results remain private. The authors should review the changes and disclosure before submission.
+
+## Notes on earlier drafts
+
+The remaining notes describe previous versions, including experiments that are no longer in the paper. Figure numbers, page counts and archive checks below refer to those versions.
+
+## Predicting the gap from one randomised fit
+
+The model generally favoured the setting it saw on each training date. The four scores from a fit with equal shares predicted how much the benefit of changing settings differed between training dates and the same dates held out. The reversal of the preferred issue time illustrates one consequence of a large gap.
+
+[Figure 3](figures/gap_comparison.pdf) on page 5 reports all 90 comparisons with a prediction from an equal share fit and an estimate from five refits. Across 70 unequal shares, the prediction gave the direction of the gap in 66, with a mean absolute error of 1.21 percentage points compared with 4.43 points when assuming no gap. With the share fixed at 70%, the corresponding errors across 40 comparisons were 0.77 and 3.39 points. The 20 comparisons with equal shares all have a prediction of zero by construction. The averages describe repeated measurements of the same training runs and dates.
+
+The [figure data](replication/tables/gap_comparison.csv), [mean scores](replication/tables/preference.csv) and [calculation](replication/gap_comparison.py) use existing experiments. This revision added no training runs, models or benchmarks. All four means and both measured gains were recalculated from saved scores for both datasets. Low-rank adaptation has a measured gap only. There was no separate randomised fit with equal shares.
+
+## Why the preference arises
+
+[Figure 9](figures/score_reuse.pdf) compares the 40 measurements at a 70% share with the two results for low-rank adaptation. We calculated the percentage reduction in mean CRPS from the scores on dates held out to the scores on those same dates in training. Each setting received equal weight before taking the ratio. The Pearson correlation with the measured gap was 0.94 for SENSE and 0.89 for Portugal. The two axes share scores and the observations at successive passes share training runs. See the [aggregate inputs](replication/tables/score_reuse.csv), [figure script](replication/score_reuse.py) and [checks](replication/test_score_reuse.py).
+
+The four issue time experiments saved mean scores by group, fold and assignment. They did not save the fitted weights or masked predictions. This prevents a separate evaluation with the new readings removed at 17:00 and 20:00 without refitting. Figure 5 documents the change in the gain from exposure when input and output positions use the target day as a common reference. It does not isolate a causal effect of moving the input positions alone. No models were fitted for this revision.
+
+## When to expect a reversal
+
+The opening distinguishes pretraining from fine-tuning. The 22% reduction in mean error in SENSE compares the model fine-tuned with equal shares against the initial model on later dates. The 3.9% increase and 4.6% reduction compare the two issue times at 70% early forecasts on the same target dates under different training status. The comparison measures forecast accuracy. It does not estimate the operational cost of delaying a decision.
+
+The training share alone predicted the direction of the gap in 67 of the 70 comparisons with unequal shares. The practical question is how often the estimated gap is large enough to change a choice. Section 5.3 compares the ranking at equal weights with that at the proposed weights using the existing four scores. In 40 comparisons with 70% or 90% early forecasts, this predicted a change of ranking in 13. After refitting, the ranking changed in 11 of those 13 and one of the other 27. In the other 20 comparisons of issue times and ten of history lengths at unequal shares, both evaluations agreed. These descriptive counts use repeated measurements of the same models. They do not estimate the prevalence of reversals in practice. Appendix E and `replication/test_gap_comparison.py` give the calculation.
+
+The evidence is strongest when an organisation repeatedly fine-tunes a model at fixed issue times and then chooses settings on the same records. The effect appears before the full 16 passes. Training dates understated the benefit of updating after four passes in both electricity datasets. Appendix G.3 distinguishes learning rates for full fine-tuning from those for low-rank adaptation, as well as examples processed from repeats of the same input.
+
+At the documented low-rank settings with fixed issue times, both evaluations favoured midnight. Training dates understated the benefit by 0.48 percentage points in SENSE (95% interval 0.17–1.07) and 0.78 in Portugal (0.25–1.71). Relative to the initial model, the mean CRPS across issue times on dates held out fell by 23.6% and 7.5%. The procedures differ in sampling, loss and budget as well as trainable weights. See [the aggregate results](replication/tables/lora.csv).
+
+With the library sampler, increasing history length from 336 to 2,048 half hours reduced CRPS by 20.1% and 20.0% in the earlier and later periods in SENSE. The reductions were 15.3% and 15.9% in Portugal. Across both history comparisons, both datasets and the two ways of choosing forecast origins, all eight intervals for the change in the difference between periods included zero. See Appendix G.5, Table 20 and the [sampling procedure](replication/history/README.md).
+
+Five of ten fev-bench tasks with declared overlap and five of the other 90 reversed with a margin above 5% at both time steps. The first five tasks come from three sources. These task counts describe sensitivity to the representation. A dataset declaration cannot identify training on individual dates.
+
+## Current structure
+
+Sections 3 and 4 introduce the random assignment and the experiments. Sections 5.1–5.5 present the preference on training dates, the reversal, the prediction across models and settings, reasons for a larger or smaller preference and a short comparison of released models. Section 6 discusses scope and limitations. The guide on page 11 links each part of the argument to the corresponding appendix.
+
+Figure 3 replaces the previous plot of the share of pairs that favoured the trained setting. Those results remain in Appendix C. Figure 4 shows changes in the gap across shares after 16 passes. Table 1 compares input schedules and positions at different issue times. Figure 5 reports means for the trained and other times below each group of estimates.
+
+## Choosing settings for one model
+
+The comparison concerns how much history to supply, when to issue the forecast and how to represent each observation. The paper recommends comparing these settings on the same dates after the last observation used for pretraining or fine-tuning. Section 5.5 distinguishes the input time step from the frequency at which observations were collected. Repeating half-hourly wind readings reduced CRPS by 84.4% on the full KDD turbine comparison and increased it by 9.4% on later British wind data. The overlap declaration for KDD refers to ten-minute data. It cannot establish exposure to individual dates.
+
+## The hospital decision
+
+Evaluation on training dates reversed the preferred issue time in the two electricity datasets. For history length, seven days still gave lower mean CRPS than two, although the estimated gain fell by 7.8 percentage points in SENSE and 8.3 in Portugal when the model used two days for 70% of training forecasts. Across 77 clinical sites and 80 Portuguese customers, we compared forecasts at 16:30 with midnight updates. At 70% early training examples and 16 passes, the update increased mean CRPS by 3.9% in SENSE and 7.2% in Portugal on training dates. Withholding the same dates gave reductions of 4.6% and 5.1%. This reversal makes the 70% comparison more informative about the choice of forecast than the 90% comparison, where the withheld estimates are close to zero.
+
+With equal training shares, reuse understated the benefit of updating by 1.03 percentage points in SENSE and 0.96 in Portugal, with both intervals spanning zero. At 90% early examples the corresponding differences were 18.32 and 23.27 percentage points. At 10% early examples reuse overstated the benefit by 12.78 and 11.90 percentage points. Figure 4 and Table 11 give all five training shares.
+
+One model trained with equal shares per panel correctly anticipated the preferred forecast on training dates at 10%, 30%, 70% and 90% early examples. The eight comparisons are retrospective. The direct calculation used five folds at each of five shares, which required 25 refits per panel. The balanced fit alone does not estimate accuracy on new dates.
+
+## Evidence across issue times and released forecasts
+
+Figure 5 compares the four forecasts for each date with the forecasts from models that did not train on the corresponding group. With both inputs and outputs indexed relative to midnight, the extra advantage of the assigned time falls by 78.3% on SENSE and 80.8% in Portugal. The mean paired reductions in scaled CRPS on later dates were 0.100 points in SENSE (95% interval −0.029 to 0.230) and 0.094 in Portugal (−0.265 to 0.454). Both intervals include zero. They address variation over three random assignments and fits on fixed records. See Appendix F.5. See [the four-time experiment](replication/issue_times/README.md) for all 96 balanced fits. The primary two-task comparison uses 77 clinical sites. The four-time experiment uses 72 in training and all 77 on later dates.
+
+With about 70% of forecasts issued at 16:30, keeping positions fixed relative to midnight reduced the difference between estimates on dates held out and training dates of the update benefit from 16.8 to 7.9 percentage points in SENSE and from 19.7 to 5.6 in Portugal. The pooled estimates still favoured 16:30 on training dates and midnight on dates held out. Table 18 reports the 48 additional fits. Both training schedules used the same numerical precision throughout.
+
+[The new comparison](replication/benchmarks/README.md) covers 19,934 cases on 100 fev-bench tasks and 5,139 cases on 97 GIFT-Eval tasks. On the ten fev-bench tasks for which TimesFM 2.5 reports overlap, CRPS relative to TimesFM 3 went from 27.4% lower to 4.0% higher after tripling each reading. Five rankings in this group reversed with score ratios above 1.05 in both directions, as did five among the other 90 tasks. Only 13 of 32 reversals on tasks that permitted a split by date recurred in both halves. Neither the order of the models nor its sensitivity to repetition establishes access to particular dates.
+
+[The separate research note](../../experiments/icml_comparison/followup/README.md) also covers the other experiments. The simulation of procurement timing remains separate from the manuscript.
+
+## Evidence for the revised interpretation
+
+The [GIFT-Eval study](https://arxiv.org/pdf/2410.10393) considers four history lengths for Moirai in Appendix A. Table 23 shows a reversal between Large and Small on Seattle traffic at 480 and 720 steps across training corpora. It does not report a Seattle winner by history length. The related work section uses history selection as motivation and Appendix E.4 reports the corresponding experiment in the electricity data.
+
+At 70% early training after 16 passes, seven balanced fits predict a mean gap of 9.4 points in SENSE (sample SD 0.5) and 10.3 in Portugal (0.3). The four fivefold estimates average 8.0 (2.2) and 9.2 (2.1). For issue time, the mean absolute error across eight schedules was 3.03 for the full calculation and 3.97 for the simpler approximation. For history length, the approximation came closer in both panels, at 7.83 in Portugal and 6.17 in SENSE. Only the full calculation was specified as the primary prediction before the history refits.
+
+The SENSE comparison with variable inputs uses a common training weight across issue times and a different order of examples. Its baseline is 9.39 points. Compare it with 2.10 under variable inputs. The 8.54 estimate uses the original schedule. With fixed inputs and extra earlier dates, 55 of 77 sites had positive gap even though the pooled estimate was −0.78 points.
+
+## Checks from the third review
+
+The [four schedules](replication/README_vary_fold.md) use the same selected dates and 16 exposures per date. When only the selected dates enter training, varying history length and issue time at the same training volume reduces gap by 7.29 points in SENSE [4.17, 12.31] and 8.61 in Portugal [3.30, 15.78]. The reduction is positive at 63 of 77 clinical sites and 63 of 80 customers. Both comparisons vary history and issue time together.
+
+For fixed examples alone the gap was 9.39 points in SENSE and 12.53 in Portugal with the common loss rule. With variable history lengths, issue times and nine additional earlier windows per example it was 0.37 and 0.32 points. The reductions were 9.02 [5.38, 14.43] and 12.21 [5.02, 22.86]. The changes persisted after omitting any one trust or customer from scoring. The contribution of each change is less certain. With the earlier records held fixed, the difference between fixed and variable examples was 3.41 points in Portugal but sensitive to one trust in SENSE. See Figure 8 and Table 16.
+
+The primary [recorded prediction](replication/history_prediction.json) concerned Portugal after 16 passes with 70% two-day and 30% seven-day histories. The prediction file was recorded on 19 December at 13:40:46 UTC and its SHA-256 digest appeared in the working conversation before the ten Portuguese and ten English refits. The digest verifies the contents. It does not provide an independent public timestamp. Both panels had been studied previously. For future predictions, obtain an independent timestamp for a digest of a non-identifying file before the comparison fits and retain the verification receipt. A timestamp obtained now could not verify the order of the existing experiment.
+
+| Panel | Predicted gap | Measured gap with conditional 95% interval | Measured minus predicted |
+| --- | ---: | ---: | ---: |
+| Portugal | 7.20 | 8.27 [3.30, 15.46] | 1.08 |
+| SENSE | 5.54 | 7.81 [0.57, 11.92] | 2.27 |
+
+Values are percentage points. Rounding follows the calculation. Seven days remained preferable in both evaluations. The predictions overestimated the benefit on training dates by 4.00 and 2.90 points. The simpler approximation with a fixed denominator was closer on this comparison. The issue time experiment in Figure 4 is still retrospective.
+
+For issue time we added six full balanced fits and three new fivefold assessments per panel. Every balanced fit predicted that the 16:30 forecast would win on training dates at 70% early training after 16 passes. The measured gap ranged from 4.86 to 9.90 points in SENSE and from 7.60 to 12.32 in Portugal. The [training repeat results](replication/README_refits.md) concern the same dates and are separate from the conditional intervals. Figure 7 and Table 14 give the full comparison.
+
+The KDD repetition result did not recur on data after the release of TimesFM 2.5. CRPS increased by 9.37% on national wind generation and by an estimated 0.92% on SENSE in kWh. The interval included zero for SENSE in kWh. Scaling by the historical site mean gave an increase of 11.45%. The comparison cannot identify the original training windows. See [the control results](replication/tables/released_control.csv) and Table 22.
+
+## Checks from the second review
+
+We repeated the comparison at 70% early training with full fine-tuning of Chronos-2. At 16 passes and a learning rate of 0.000001, reuse understated the benefit by 1.35 percentage points in SENSE and 3.68 in Portugal. The mean score favoured midnight in both evaluations. At 0.00001 the estimates were 9.36 and 10.13 percentage points, compared with predictions of 8.56 and 9.93 from the balanced fits. Mean scores favoured 16:30 on training dates and midnight on dates held out. In SENSE the interval for the training comparison included zero. Table 19 reports both rates, including earlier checkpoints.
+
+The earlier training stage matters. At four passes the fixed Chronos-Bolt Tiny comparisons show gaps of 3.19 and 5.52 percentage points at a 70% early share. In a separate matched fivefold check with variable histories and issue times plus nine new historical windows per selected date, estimates were 0.40 and 0.73. Both intervals include zero. At four passes, the differences between these three schedules also include zero with 28-day periods. This check limits generalisation to other sampling schemes.
+
+On the same withheld dates, both early and midnight forecasts had lower average error after 16 passes than before training at a 90% early share. The early forecast improved more. Table 10 separates this relative change from deterioration between four and 16 passes. Figure 6 gives the direction of gap by series.
+
+Proposition I.1 establishes exactly when optimally clipped scores give the distance in Theorem 3.1. A flat interval at the cutoff can separate strict excesses without changing equality. The stronger condition proposed in the comments fails even for the four-entry example in Appendix I.1. Only six of 108 primary assessments yielded a strict gap.
+
+Appendix H verifies the released-model example from archived forecasts. The KDD wind results compare two representations of identical readings. Sequence length, forecast steps and output aggregation change together. Neither that comparison nor different benchmark rankings establish training exposure.
+
+## Limits of the prediction
+
+The mean advantage of the assigned tasks specifies how a pooled comparison changes when the fitted forecasts stay fixed and the two assignment groups receive different weights. Predicting how the comparison changes after retraining requires additional assumptions. This part of the study is retrospective. The two extreme shares informed development of the calculation. One balanced fit per panel correctly predicted the direction of gap at all eight unequal schedules after 16 passes, with a mean absolute error of 3.03 percentage points. A prediction of zero gap gives 12.46 percentage points. These schedules share data and describe two panels. The method is a sensitivity analysis, with no guarantee of correction after retraining.
+
+The simultaneous randomisation bound covers the comparisons enumerated in Appendix B. It concerns a change in relative accuracy within pairs. Appendix I.1 connects the bound to the change in sensitivity when large contrasts are clipped. Intervals for reuse versus withholding describe variation across groups and periods conditional on the fitted models. The analyses do not attribute any examples to original pretraining.
+
+When only one in ten examples came from the dates selected for evaluation, with variable issue times and histories over one or two passes, recovery ranged from 49.4% to 52.1%. None of twelve assessments crossed the threshold. In the corresponding fixed schedule three crossed. TinyTimeMixer also showed small changes. Repeated presentation of fixed examples to Chronos-Bolt is the setting in which the large differences were measured.
+
+## Checks and access
+
+The preceding revision added ten Chronos-2 fits for fixed issue times and two for random forecast origins on GPU 0. The assignment vectors, folds, target dates and sites for all ten fits matched the earlier full fine-tuning experiment. The public scripts reproduced the five Portuguese assignments, histories and forecast origins from the original UCI archive. An independent pass through the sampler reproduced the recorded locations of all 64,000 draws across the continuous series. We recalculated the reported gains from the saved scores. Only aggregates for SENSE are in the archives.
+
+The third revision ran 40 fits for the four training schedules, 22 for history length, 12 additional balanced fits for issue time and 30 additional fivefold refits on GPU 0. The repeated sampling experiments matched all 394,740 individual scores previously recorded at passes 1, 2 and 4. The second revision added 24 Chronos-2 fits and 30 fivefold fits with matched window schedules on GPU 0. The earlier revision added 52 fits for the share and replay comparisons, 12 for common loss weights and 12 for random historical windows. The repeated 90% folds and balanced models matched their original scores at the shared checkpoints. The 472 public rows in ten tables matched calculations from saved forecasts exactly. A separate check verified the arithmetic and threshold decisions for 164 public comparisons of the two tests.
+
+Both archives passed clean extraction. The anonymous source rebuilt without unresolved references or overfull boxes. All 62 tests passed, including the checks of forecast rankings and Figure 9. The two additional experiments require `peft==0.22.0`, now listed in `replication/requirements.txt`. I ran the tests with this package isolated from the shared environment. PEFT emitted one deprecation warning about future support for PyTorch 2.5.1. The ten existing figures were unchanged. Figure 9 reproduced byte for byte, and Table 1 and the 19 generated appendix tables matched the LaTeX from the replication scripts. The new benchmark results were checked from their task scores. The estimates and fold summaries for the four issue times matched a separate calculation from the original output files. This verification used saved results and did not repeat all training from fresh downloads.
+
+The clinical records require separate [SENSE access](https://www.sdruk.ukri.org/find-data/featured-datasets-and-tools/energy-use-in-nhs-hospitals/). The anonymous packages contain only aggregate clinical results. Clinical observations, assignments, identifiers, fitted weights and individual forecasts are excluded. Verify release permissions under the data agreement before external distribution. No material has been published, submitted, committed or pushed in this revision.

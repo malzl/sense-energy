@@ -1,0 +1,336 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{multirow}
+\usepackage{xurl}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\icmltitlerunning{Compressing Trajectory Forecasts for Peak Reduction}
+\begin{document}
+\twocolumn[
+\icmltitle{Compressing Trajectory Forecasts for Peak Reduction}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Probabilistic forecasting, time series, ensemble forecasts, peak demand, decision theory}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+A battery discharge can cover the highest demand of the day and still leave a second peak almost unchanged. To choose the start, duration and power of a discharge, an operator needs to know how far apart high readings occur. We characterise the information a forecast must retain to recover the expected peak reduction for every schedule. For each trajectory, we record how the interval between the first and last readings above a threshold expands as the threshold falls. For $p$ trajectories and a maximum duration of $H$ periods, we prove that the minimum dimension of a continuous representation lies between $pH$ and $2pH$ for all power levels simultaneously. On European electricity demand, shuffling trajectories preserved every marginal quantile but reduced the share of capacity used to lower the peak from 28.6\% to 23.3\%. Across 21,240 daily profiles from 77 clinical sites in England, the intervals preserved every expected reduction to numerical precision with 11.7\% of the original storage.
+\end{abstract}
+
+\section{Introduction}
+
+A battery can reduce the maximum power that a building draws from the grid. An operator who must schedule the discharge a day ahead needs to know when demand will peak. The operator also needs to know how much demand will remain at other times. If demand rises again after the battery stops supplying power, this second rise can set the new daily maximum \citep{soman,lee2018peak}.
+
+Consider a building that would draw 100\,kW at 10:00 and 96\,kW at 13:00 (Figure~\ref{fig:example}a). A battery that supplies 20\,kW for two hours around the morning peak lowers the daily maximum by only 4\,kW. The same 40\,kWh can supply 10\,kW for four hours, from 09:30 to 13:30. This discharge covers both periods of high demand and lowers the maximum by 10\,kW. If the peak were isolated, the shorter discharge could be preferable.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/windows.pdf}
+\caption{\textbf{Why the peak alone cannot identify the best window.}
+\textbf{a}, In a synthetic demand profile with a peak of 100\,kW, the filled cells mark half-hours above 97\,kW (blue) and 90\,kW (orange). The outlines give the shortest windows that cover all such readings. Lowering the peak by 10\,kW requires covering the intervening dip as well as both periods of high demand.
+\textbf{b}, Each row is an equally likely profile in kW. Both populations peak in period 3 and agree on every pairwise distribution and the distribution of every shorter contiguous segment. The bars give the expected fall in the peak when demand is reduced by 10\,kW over two periods. The better window, outlined in orange, extends to the right of the peak in A and to the left in B.}
+\label{fig:example}
+\end{figure*}
+
+A forecast of the distribution of demand at each time leaves open how often two high readings occur on the same day. Even the joint distribution for every pair of times can leave the best schedule undetermined. The two populations in Figure~\ref{fig:example}b agree on all these distributions, on the height and timing of the peak and on every contiguous segment shorter than the day. Yet a two-period discharge should start before the peak in one population and at the peak in the other.
+
+One way to retain the dependence between readings is to forecast an ensemble of complete trajectories. An operator can then simulate every feasible discharge on every trajectory. This flexibility matters when the power limit, energy budget or cost of acting becomes known only after the forecast is issued. We ask how much of the ensemble the operator needs to retain to compare the schedules exactly.
+
+For any desired reduction in the peak, a single discharge must cover the first and last readings above the desired maximum. We call the interval between these readings the \emph{span}. As the desired reduction increases, the span can only expand. This observation gives two results. For an arbitrary demand distribution, we characterise the information required to recover every expected reduction on a grid of power levels. For a finite ensemble, we show how to retain that information using a list of spans for each trajectory. The number of entries has a bound that is independent of the number of power levels.
+
+We first test the representation on forecasts of electricity demand, interval energy and database activity from public datasets. We then assess how errors in the dependence between readings affect the choice of schedule. In a separate application we use restricted electricity records from the Smart Energy Data Service (SENSE) for 77 clinical sites in England \citep{sdruk,sense}. Repeated observations at each site allow us to compare a schedule tailored to the site with one chosen afresh each day.
+
+\section{Related Work}
+
+\paragraph{Forecasting peaks.}
+Forecasts of peak height and time inform the scheduling of batteries and flexible demand \citep{gilbert,rafayal}. A small consumer may reasonably treat the time of a regional peak as given \citep{kodaira}. When the objective is to lower the peak at the same meter, the intervention itself can change its timing. \citet{lee2018peak} account for this effect in a study of the annual peak in Korea. The BigDEAL Challenge assessed forecasts of demand relative to the daily peak over five hours centred on the observed peak \citep{bigdeal2024,shukla2024shape}. We consider the highest reading outside each proposed window, however far it lies from the original peak.
+
+\paragraph{Forecasting trajectories.}
+Historical rearrangement and ensemble copula coupling use ranks from observed or simulated profiles to link marginal distributions across time \citep{perez,schaake,ecc}. Recent methods construct paths from the outputs of time series foundation models \citep{choi}, model dependence across forecast horizons \citep{cpss} or generate trajectories directly \citep{pathfm}. The energy and variogram scores assess features of the joint forecast \citep{gneiting,scheuerer}. Scores of transformed outcomes can instead assess a particular feature of interest \citep{pic}. We identify the transformations that recover the expected benefit of every schedule in this problem.
+
+\paragraph{Forecasts for decisions.}
+A forecaster can weight errors by their consequences \citep{elmachtoub,mandi}, predict the objective directly \citep{kong} or learn a representation sufficient to select an action \citep{schutte}. The information required can depend on the risk criterion \citep{kiyani25,wang26}. Scenario reduction also exploits the structure of an optimisation problem to choose a smaller set of representative scenarios \citep{bertsimas}. Here we keep the contribution of every trajectory to the objective. Containment probabilities from random set theory \citep{psMolchanov2017,zhang2020intervals} let us identify exactly which features of each trajectory can be discarded.
+
+\section{Forecasting Peak Reduction}
+\label{sec:method}
+
+\subsection{The Decision Problem}
+\label{sec:problem}
+
+Let $Y=(Y_1,\ldots,Y_T)$ be the nonnegative loads over the forecast horizon without intervention, and $X$ the information available when the forecast is issued. The operator chooses a window $W=[i,j]$ of at most $H<T$ consecutive periods and a reduction of $d\in[0,D]$ per period. We call $d$ the capacity. The action replaces $Y_t$ by $\max(0,Y_t-d)$ inside $W$ and leaves every other reading unchanged. This models the diversion of up to $d$ requests per period to another server, or a battery supplying up to $d$ units of power without recharging during the day.
+
+The highest reading outside the window sets a floor for the new peak. Write $M=\max_t Y_t$ and let $G_W=M-\max_{t\notin W}Y_t$ be the gap between the original peak and this floor. If a maximum occurs outside $W$, even in a tie, the gap is zero. Otherwise the new peak is the larger of $M-d$ and the highest outside reading. The fall in the peak and its expected value are therefore
+\begin{align}
+  R(W,d)&=\min\{d,G_W\},\label{eq:reduction}\\
+  V(W,d)&=\E[R(W,d)\mid X].\nonumber
+\end{align}
+For a known cost $c(W,d)$ in units of peak reduction, we choose the feasible pair that maximises $V(W,d)-c(W,d)$. If action is optional, declining gives zero benefit.
+
+\subsection{Limits of Local Forecasts}
+
+In Figure~\ref{fig:example}a, the gap for 10:00 to 11:00 is 4\,kW. A reduction of 10\,kW requires a window that covers the entire period from 09:30 to 13:30. Before the day begins, the value of the longer window depends on how often high readings this far apart occur on the same day.
+
+Figure~\ref{fig:example}b illustrates the difficulty. Both populations peak at 100\,kW in period 3. The first four columns contain the same rows up to a permutation, as do the last four. Even the two endpoints have the same joint distribution. A forecaster can therefore supply the exact law of every pair and every shorter contiguous segment without distinguishing the populations.
+
+Consider reducing demand by 10\,kW for two periods. In population A, covering periods 3--4 lowers the peak by 10\,kW in the first row and 1\,kW in each remaining row. The average is 3.25\,kW. Covering periods 2--3 gives only 1\,kW in every row. In B the preference reverses. A rule using only the shared information must choose with the same probabilities in both populations. Even if it randomises, it loses at least half the difference in one of them.
+
+\begin{proposition}[Limits of local information]\label{prop:local}
+Fix $d>0$ and a window length $2\leq k\leq\min(H,T-3)$. Suppose a rule chooses among windows of length $k$ using only the following summaries. It knows each pairwise law, each proper contiguous subvector law, the joint law of peak height and first peak time and, separately, the law of the sorted readings. Its worst-case expected regret relative to the best window of length $k$ is at least $d/8$, even with a unique peak at a fixed time.
+\end{proposition}
+
+Here regret is the loss in expected peak reduction from choosing a suboptimal window. The two populations in Figure~\ref{fig:example}b give a lower bound of $9d/80$. The bound approaches $d/8$ as the second highest reading approaches the peak. For longer windows we replace the central period by a block of $k-1$ high readings. Theorem~\ref{thm:spanparity} gives the construction and considers the additional information in the laws of all proper noncontiguous subsets. The ambiguity extends to duration. For the 40\,kWh example in the introduction, two populations with the same summaries favour two and four hours respectively (Appendix~\ref{app:choice}).
+
+\subsection{Information Required for All Windows}
+
+Consider a desired fall of $s>0$ in the daily peak. Any reading strictly above $M-s$ would prevent that fall if left unchanged. Let $I_s$ be the shortest interval containing all such readings. When this span is longer than $H$, we record an overflow state $\top$ that fits in no feasible window. Then
+\begin{equation}
+ G_W\geq s \quad\Longleftrightarrow\quad I_s\subseteq W .
+ \label{eq:contain}
+\end{equation}
+We use a strict threshold because a reading equal to $M-s$ can remain outside $W$. A fall of size $R$ meets every target up to $R$. Integrating the probability of meeting each target up to capacity $d$ therefore gives
+\begin{equation}
+ V(W,d)=\int_0^d \Prb(I_s\subseteq W\mid X)\,\mathrm{d}s.
+ \label{eq:integral}
+\end{equation}
+
+Suppose the operator can choose from a grid $0=d_0<d_1<\cdots<d_B=D$. We only need an average over each band $(d_{b-1},d_b]$ of width $\Delta_b=d_b-d_{b-1}$. Draw a target $S_b$ uniformly in this band, independently of the profile, and let $p_b$ be the conditional distribution of $I_{S_b}$ given $X$. This is an instance of averaging containment probabilities over nested level sets \citep[Sec.~3.1]{denoeux2021}. The probability that the span fits in $W$ is
+\begin{equation}
+ C_b(W)=\sum_{u\subseteq W}p_b(u)
+ =\frac{V(W,d_b)-V(W,d_{b-1})}{\Delta_b}.
+ \label{eq:band}
+\end{equation}
+Thus $C_b(W)$ is the expected fraction of the extra capacity in band $b$ that lowers the peak. Summing $\Delta_b C_b(W)$ up to any grid capacity gives the value of the window.
+
+The same calculation can be reversed. Write $C_b(i,j)$ for $C_b([i,j])$, with value zero for an empty interval. To find the probability that a span starts at $i$ and ends at $j$, we subtract the probabilities of missing each endpoint and add back the probability of missing both. This gives
+\begin{align}
+ p_b([i,j])={}&C_b(i,j)-C_b(i+1,j)\nonumber\\
+ &-C_b(i,j-1)+C_b(i+1,j-1).
+ \label{eq:invert}
+\end{align}
+The remaining probability belongs to $\top$.
+
+\begin{theorem}[Information required for all windows]\label{thm:main}
+Let $N=TH-H(H-1)/2$ be the number of feasible windows. The $BN$ expected reductions on the grid and the $B$ span distributions determine one another. Any real vector that determines all these values for arbitrary profile laws needs at least $BN$ coordinates if it varies continuously with the mixing weights on every finite support.
+\end{theorem}
+
+Omitting the overflow probability in each band attains the bound. For the converse, take any ordinary interval $u$ and band $r$. A profile can have span $u$ in the first $r$ bands and overflow thereafter. Together with a constant profile, these $BN$ profiles give $BN+1$ affinely independent vectors. Their mixtures fill a simplex of dimension $BN$, so invariance of domain gives the lower bound. The same bound applies if the forecast must support optimal choice under arbitrary action costs with an option to decline (Theorem~\ref{thm:spanvalues}).
+
+For unrestricted distributions, the span probabilities therefore require as many coordinates as the expected reductions. Summing the probabilities of spans of equal length gives a distribution for the required duration in each band. Both endpoints together let us choose the start. Across bands, the spans must fit inside one another.
+
+\subsection{Forecasts from a Finite Ensemble}
+
+Many forecasting models return a set of possible trajectories. An operator who receives these trajectories can compare schedules by averaging the reduction over the ensemble. If the operator later considers more capacities, the number of schedules increases, although the trajectories remain the same. We ask how much information from the ensemble suffices to repeat this calculation at any capacity.
+
+Consider one trajectory and increase the desired fall $s$ from zero to $D$. Each time a reading outside the current span exceeds $M-s$, the span expands by at least one period. There are therefore at most $H$ distinct ordinary spans. For each of these spans, record its endpoints and the largest target for which it applies. To evaluate a window, find the last span in the list that fits inside it. The recorded target gives the fall at capacity $D$, which is zero if no span fits. At capacity $d$, we take the smaller of this fall and $d$ and average over trajectories.
+
+\begin{table}[t]
+\caption{\textbf{Four spans suffice for the profile in Figure~\ref{fig:example}a.} Each row gives the shortest discharge that can achieve any target in the stated range. The end time is excluded. We consider targets up to 10\,kW.}
+\label{tab:spans}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Target $s$ (kW) & Start & End\\
+\midrule
+$0<s\leq 2$ & 10:00 & 10:30\\
+$2<s\leq 4$ & 10:00 & 11:00\\
+$4<s\leq 5$ & 10:00 & 13:30\\
+$5<s\leq 10$ & 09:30 & 13:30\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For instance, consider the 100\,kW peak in Figure~\ref{fig:example}a. Table~\ref{tab:spans} lists the four spans. A discharge from 10:00 to 13:30 covers the first three spans but misses the reading of 95\,kW at 09:30. Even with 10\,kW available, it can lower the peak by only 5\,kW. Extending the discharge by one half-hour covers the fourth span.
+
+The endpoints can change abruptly when two readings exchange order. To compare continuous representations, we fix the weight of each trajectory and require continuity in its readings. In Theorem~\ref{thm:main}, we required continuity in the mixture weights for each fixed set of profiles.
+
+\begin{theorem}[Finite ensembles]\label{thm:ensemble}
+For $p$ indexed trajectories of equal weight, let $k_*$ be the minimum number of real coordinates, continuous in their readings, that determine all expected reductions on the grid exactly. Write
+\[
+ K(q)=\sum_{j=1}^{H}\min\{q,B(T-j+1)\}.
+\]
+Then $K(p)\leq k_*\leq K(2p)$. In particular, $k_*=\Theta(\min\{pH,BN\})$. If the forecast must recover the reductions for every $d\in[0,D]$, the corresponding minimum lies between $pH$ and $2pH$.
+\end{theorem}
+
+Each trajectory has at most one span of length $j$. Let $w$ be the width of the range of targets for that span and $a$ its start time. The two numbers $w$ and $aw$ vary continuously with the readings if we record two zeros when the span is absent. Alternatively, we can report the probability of each of the $T-j+1$ possible spans of length $j$ in each band. The upper bound uses whichever representation needs fewer coordinates at that length. For the lower bound we construct trajectories whose spans start at different times or expand in different bands. The expected reductions then identify the target at each expansion (Appendix~\ref{app:ensemble}).
+
+Thus a forecast from a small ensemble can retain the expected reductions at arbitrarily many capacities with a fixed number of coordinates. This result concerns the exact mean over the supplied trajectories. How well that mean estimates the expected reduction under the true profile law is a separate question.
+
+\subsection{Forecast Error and Regret}
+
+Two forecasts can give the same scheduling advice at one price and different advice at another. Suppose the operator can decline to act. For a finite set of actions, let $v_i$ and $\hat v_i$ be the true and forecast expected reductions, respectively, and write $e_i=\hat v_i-v_i$. Include the option to decline as action zero with $v_0=\hat v_0=0$ and zero cost. For costs $c$, let $\mathcal R(c)$ be the difference in true expected net benefit between an optimal action and the one chosen by the forecast.
+
+\begin{proposition}[Regret over action costs]\label{prop:range}
+For nonnegative forecast values and arbitrary nonnegative costs for the active options,
+\begin{equation}
+ \sup_c\mathcal R(c)=\max_i e_i-\min_i e_i.
+ \label{eq:range}
+\end{equation}
+\end{proposition}
+
+If the forecast chooses $j$ and the optimal action is $i$, comparison of their predicted net benefits gives $\mathcal R(c)\leq e_j-e_i$. For the reverse inequality set all costs to their forecast values. If the largest error is positive, lower the cost of a maximally overestimated action by an arbitrarily small amount. The forecast chooses it while the best true net value is at least $-\min_i e_i$. If the largest error is zero, increase all active costs slightly so that the forecast declines. Taking the limit gives Equation~\eqref{eq:range}.
+
+The identity distinguishes errors in the forecast from errors due to compression. An exact representation preserves every forecast value, including any error in that value. When the ensemble consists of $n$ independent draws from the true conditional law, the expected maximum error over all windows and capacities is at most $CD/\sqrt{n}$ for a universal constant $C$ (Theorem~\ref{thm:spansampling}). A forecast based on earlier days need not satisfy this sampling assumption. We therefore evaluate the decisions on later observations.
+
+\section{Experiments}
+\label{sec:experiments}
+
+We first test whether the compact representation recovers the values of the original ensemble. We then change the trajectories while keeping the marginal forecasts fixed. This distinguishes the information lost through a change in dependence from any loss due to compression. Finally, we compare forecasts that estimate the expected reduction directly with forecasts that estimate the distribution of the span.
+
+\subsection{Data and Evaluation}
+
+We use the original 24-hour forecast windows from five tasks in fev-bench \citep{fev}. These cover electricity demand in six European countries \citep{opsd}, interval energy from Solar with Weather at two resolutions \citep{solarweather} and Amazon Redset query counts at two resolutions \citep{renen,redset}. A further five tasks, including five-minute Redset, extend the comparisons of trajectory forecasts. We examine Shenzhen separately because some histories contain interpolated readings (Appendix~\ref{app:fev}). We retain the original dates and all series. Different resolutions can share observations. The calculation on non-demand series tests a property of the forecast, without assuming that a reduction in a recorded maximum is feasible or desirable.
+
+For each origin, let $\mu$ be the mean over up to 28 preceding days. We draw 28 historical profiles from this period, matching weekdays to weekdays and weekends to weekends where possible. Some profiles therefore occur more than once. We call this forecast \emph{history}. We also use two half-hourly panels, with 23,232 daily profiles from 64 Portuguese electricity clients \citep{uci} and 1,866 profiles from 63 Redset instances. For these panels $\mu$ is the mean before training. Appendix~\ref{app:data} gives the forecast origins and the construction of the panels.
+
+To compare decisions, we fix a duration of two, four or six hours and a capacity of 5\%, 10\% or 20\% of $\mu$. For each combination we choose the start with the largest expected reduction. We report the share of scheduled capacity that lowers the observed maximum, $100R(W,d)/d$, which we call \emph{capacity used}. We average over the nine combinations, then over days within each series and finally over series. A schedule that lowers the maximum by 4\,kW out of a possible 20\,kW uses 20\% of capacity by this measure, regardless of the total energy discharged.
+
+\subsection{Recovering the Values of an Ensemble}
+
+For five-minute Redset we can choose among 288 starts for the shortest window, with fewer starts as the duration increases. The 72 possible durations up to six hours give 18,180 windows. At 20 capacities from 1\% to 20\% of $\mu$, this yields 363,600 expected reductions for each forecast. To verify the representation we computed each reduction twice, first from the highest reading outside the window on every trajectory and then from the stored spans.
+
+The 28 trajectories contained 8,064 readings per forecast. They required an average of 34.44 spans in total, including repeated trajectories. Across 1,180 forecasts, the largest absolute difference between the two calculations was below $10^{-15}\mu$. With two bytes per endpoint, the lists occupied 0.52\,MB compared with 76.12\,MB for the original profiles. Collapsing repeated trajectories reduced these figures to 0.34 and 45.65\,MB, respectively (Appendix~\ref{app:storage}).
+
+Short spans are particularly common in the five-minute query series. To assess the representation on trajectories generated by a forecasting model, we drew 28 paths from PathFM-125M \citep{pathfm} for each of 1,280 Portuguese client days and all 1,866 half-hourly Redset cases. With the same endpoint format, the lists occupied 23.7\% and 9.9\% of the respective trajectory arrays. A second method stores only readings that can determine the maximum outside a window. It used less space on the Portuguese panel. The amount saved depends on the shape of the trajectories, the time resolution and the storage format.
+
+\begin{table*}[t]
+\caption{\textbf{Capacity used on the original forecast windows of fev-bench.} Entries give the mean percentage of scheduled capacity that lowers the daily peak over nine settings. Higher values are better. History uses earlier days of the same type. Shuffled permutes the members of this forecast at each time. All days omits the match by day type. The historical mixture combines history and all days. The three fitted models predict the reduction directly or estimate span probabilities with or without nesting. We chose the mixture weights on validation dates, including the weight on history for each fitted model.}
+\label{tab:benchmark}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Historical trajectories} & \multicolumn{3}{c}{Fitted models}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-9}
+Task & Cases & Shuffled & History & All days & Mixture & Direct & Separate & Nested\\
+\midrule
+ENTSO-E, 15 min & 120 & 23.28 & 28.59 & 28.71 & 28.80 & 28.04 & 28.82 & 28.74\\
+Solar, 15 min & 20 & 62.46 & 63.02 & 62.12 & 62.12 & 63.69 & 63.73 & 64.66\\
+Solar, 1 h & 20 & 61.68 & 65.83 & 60.28 & 60.28 & 63.63 & 61.77 & 60.54\\
+Redset, 15 min & 1260 & 49.72 & 50.17 & 51.31 & 51.31 & 50.58 & 50.87 & 51.16\\
+Redset, 1 h & 1380 & 50.15 & 50.12 & 50.40 & 50.40 & 50.36 & 50.04 & 49.60\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+
+\subsection{Dependence at Fixed Marginal Quantiles}
+
+We independently permuted the 28 readings at each time across the historical profiles. Each permutation leaves the sorted values unchanged at every time. We evaluated each forecast separately and averaged over ten permutations. Table~\ref{tab:benchmark} compares the resulting decisions with those from the original trajectories.
+
+On European electricity demand, both forecasts have a scaled quantile loss of 1.3245 under the official evaluation. The original profiles use 28.59\% of capacity and the shuffled profiles use 23.28\%. The difference of 5.31 percentage points is positive in all six countries and on 19 of the 20 dates after averaging across countries. The paired 95\% interval is 1.85 to 11.70 points. With only two 14-day blocks, the interval provides limited information about variation over time (Appendix~\ref{app:scores}). On hourly Redset, the shuffled forecast uses 0.04 points more capacity.
+
+The European example also illustrates the distinction between predicting when demand will peak and predicting how far the peak will fall. Using the original trajectories, we first choose the window most likely to contain the peak. This rule uses 21.84\% of capacity. Resolving ties by expected reduction raises the share to 26.61\%. Comparing the expected reductions at all starts gives 28.59\%. A window can cover the highest reading and leave a second high reading just outside it.
+
+\subsection{Evaluating the Forecast Distribution}
+
+We assess the gap $G_W$ with the continuous ranked probability score (CRPS), for which lower values are better \citep{gneiting,pic}. The forecast survival probability in each capacity band is the probability that the span fits in $W$. For comparisons between trajectory forecasts we average the score over all windows. In expectation, the excess score is a weighted sum of squared errors in these probabilities. By Equation~\eqref{eq:band}, the probabilities that minimise this score recover every expected reduction on the grid (Appendix~\ref{app:scores}).
+
+The energy and variogram scores also favour the original European trajectories. To isolate changes that cannot affect a decision, we permute readings only if each stays at least $D$ below the peak of its destination trajectory. All readings that might prevent a reduction of up to $D$ then remain in place. The gap score and every expected reduction remain unchanged. Scores of the complete trajectory can still change, since they also assess variation at times of low demand. We compare these changes with permutations near the peak in Appendix~\ref{app:perturb}.
+
+\subsection{Estimating Expected Reductions from Data}
+
+The preceding comparisons use complete trajectories. We also train temporal convolutional networks on earlier profiles from each panel. One network predicts the fraction of capacity used for each window and capacity. A second predicts the span distribution separately in each of four equal capacity bands up to $0.20\mu$. A third uses a conditional random field to enforce nesting across bands. All three use the same inputs. We select the network width, scaling, training duration and weight on history on earlier validation dates and then refit on all eligible training days (Appendix~\ref{app:fits}).
+
+The best forecast varies across tasks. Nested spans use the most capacity on quarter-hourly Solar, while history performs best on hourly Solar. On quarter-hourly Redset, a forecast based on all recent days without matching day type exceeds all three fitted models. On the half-hourly panels, imposing nesting removes inconsistencies between the estimated probabilities in successive bands. The difference in capacity used between nested and separate spans is less than 0.08 percentage points on each panel (Appendix~\ref{app:comparisons}). Exact recovery of the ensemble values requires no fitted span model.
+
+\section{Application to Electricity Imports at Clinical Sites}
+\label{sec:application}
+
+The public comparisons fix the duration and capacity before choosing a start. At a hospital the same energy budget can support a short discharge at high power or a longer discharge at lower power. Repeated observations from the same meter allow us to ask how much a forecast adds once the operator knows which schedules have worked well at that site.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\linewidth]{figures/hospital.pdf}
+\caption{\textbf{How often can a four-hour discharge lower the peak at an acute hospital?}
+\textbf{a}, The curves give the share of days on which the peak could fall by at least the amount on the horizontal axis. At $0+$ any fall counts. The best start in hindsight gives an upper bound for every four-hour schedule.
+\textbf{b}, At the dotted line in \textbf{a}, the scheduled power equals 10\% of historical mean imports. The bars distinguish full, partial and zero reductions on the observed day. The first two rules fix the start at 08:00 or choose it once per hospital from earlier dates. The next four use daily forecasts. Only hindsight uses the observed day to choose the start. We average 3,043 SENSE profiles \citep{sense} first within each of 11 acute hospitals and then equally across hospitals.}
+\label{fig:hospital}
+\end{figure*}
+
+
+\subsection{Meter Records and Forecasts}
+
+In 2026, SENSE made standardised meter records from 25 National Health Service (NHS) trusts available to approved researchers \citep{sdruk,senselaunch,sense}. A missing half-hour can conceal a second peak. We therefore require original readings throughout each day at every participating meter at a site. Our sample includes 84 meters at 77 clinical sites in 18 trusts in England. These comprise 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites. We sum imports across meters at each site. Where a site generates electricity, imports can differ from consumption.
+
+We use 23,640 daily profiles from June 2024 to May 2025 for model fitting and validation. We evaluate the forecasts on 21,240 profiles over 311 dates from 30 June 2025 to 8 May 2026. A separate analysis of these data examined the level and timing of peak imports. Here we simulate how much each schedule would have lowered the recorded maximum. No intervention took place.
+
+For each site we reconstruct the information available at 16:30 local time on the preceding day. Chronos-3 Large \citep{chronos3} supplies quantiles for each half-hour from earlier imports, bank holidays and an issued temperature forecast. We use ranks of standardised forecast errors on 28 earlier days to join the quantiles into 28 trajectories. These form the historical reference in this application. We express power relative to the mean import $\mu$ over complete days before the corresponding study year. The evaluation is retrospective. The model became available after the observation period.
+
+The 594,720 trajectories required an average of 3.65 spans each. No two trajectories in a forecast were identical. With two bytes per endpoint the lists occupied 26.67\,MB compared with 228.37\,MB for the original trajectories. Retaining only the readings that can set the maximum outside a feasible window required 20.95\,MB. All three representations gave the same expected reductions to numerical precision (Appendix~\ref{app:storage}).
+
+\subsection{Choosing a Start Each Day}
+
+We first consider a four-hour discharge at 10\% of historical mean imports. Across 3,043 daily profiles from the 11 acute hospitals, a discharge from 08:00 to noon could lower the peak on 63\% of days. It could deliver the full reduction on 20\% of days. Even with the whole day known in advance, the best four hours could deliver the full reduction on only 42\% of days (Figure~\ref{fig:hospital}). On the other days, the high readings were too far apart.
+
+Partial reductions also have value. The morning schedule used 41.18\% of scheduled capacity on average. Selecting a fixed start separately for each hospital on earlier days raised this share to 46.40\%. Choosing the start each day from the 28 trajectories raised it to 51.56\%. The nested forecast used 53.44\%, a gain of 1.88 points over history (95\% interval 0.51 to 3.79). These comparisons give each hospital equal weight. The paired intervals account for shared dates and membership of the same trust.
+
+Across all 77 sites we repeated the comparison for each of the nine combinations of duration and power. A fixed start chosen for each site and combination used 40.70\% of capacity. Choosing the start each day from the trajectories raised this share to 46.58\%, a gain of 5.88 percentage points (95\% interval 4.20 to 7.35). The fitted forecasts gave similar results with separate and nested spans (47.40\% and 47.38\%, respectively). Thus most of the gain over a fixed schedule came from the daily choice of start (Appendix~\ref{app:comparisons}).
+
+\subsection{Choosing Power and Duration Under an Energy Budget}
+\label{sec:budget}
+
+We now give all 77 sites the choice described in the introduction. Each site can reduce imports by $0.20\mu$ for two hours or $0.10\mu$ for four hours, or decline to act. The two schedules commit the same energy. We compare all 45 starts for two hours and all 41 starts for four hours without refitting. Because the schedules differ in power, we report the fall in the peak as a percentage of historical mean imports, $100R(W,d)/\mu$.
+
+\begin{table}[t]
+\caption{\textbf{Simulated peak reductions at 77 clinical sites.} Values are percentages of historical mean imports. The first three columns assume zero cost. The last allows either duration and subtracts five points on days with an activation. The fixed rule uses an earlier sample to select a schedule for each site and set of options. All other rules use daily forecasts. Declining gives zero.}
+\label{tab:clinicalbudget}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Forecast & 2\,h & 4\,h & Either & Net\\
+\midrule
+Fixed by site & 3.60 & 4.26 & 4.55 & 0.29\\
+History & 4.24 & 4.91 & 5.31 & 1.12\\
+Direct & 4.35 & 4.96 & 5.43 & 1.23\\
+Separate spans & 4.41 & 5.00 & 5.49 & 1.27\\
+Nested spans & 4.40 & 5.00 & 5.48 & 1.28\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+
+At zero cost, a schedule chosen once for each site reduced the simulated maximum by 4.55\% of historical mean imports. Daily selection from the trajectories raised the reduction to 5.31\% (Table~\ref{tab:clinicalbudget}). With four hours alone, the same forecast gave 4.91\%. To separate differences between sites from variation across days, we allowed each site to use the duration that had performed better on its earlier evaluation days. Both rules continued to choose the start from the current forecast. The advantage of choosing the duration from the forecast then fell from 0.41 to 0.08 points (95\% interval 0.01 to 0.17).
+
+The records do not specify an activation cost. We therefore compare forecasts over a range of costs, with the option to decline whenever the predicted benefit falls below the cost. Averaged uniformly over costs from zero to 20 points of historical mean imports, the nested forecast gained 0.020 points over direct prediction (0.005 to 0.034) and $-0.001$ points relative to separate spans ($-0.012$ to 0.012). Over the same costs, daily selection from the trajectories gained 0.326 points over a fixed schedule for each site.
+
+\section{Discussion}
+
+The amount of information required for a decision depends on what the forecast represents. For an unrestricted distribution, every combination of window and capacity contributes a degree of freedom. In an ensemble, the same readings determine the values of many schedules. Recording when the span changes retains their contributions at any capacity. This is most useful when an operator must compare many possible schedules after the trajectories are no longer available. If only one schedule matters, it suffices to retain its expected value.
+
+The distinction also matters for forecast evaluation. On the clinical panel, replacing historical error ranks with ranks of import levels increased capacity used from 46.58\% to 46.86\%, although the gap CRPS averaged over all windows increased from 0.843 to 0.856. An average score gives weight to windows that the operator may never select. Even a score whose population optimum identifies every expected reduction can rank two imperfect forecasts differently from a particular decision maker (Appendix~\ref{app:ranking}).
+
+A single span ceases to suffice when a schedule can omit periods between its endpoints. Adding the option of two disjoint windows to a flexible single discharge increased the mean reduction by 0.15 points across the clinical sites (Appendix~\ref{app:actions}). A controller that responds during the day also needs to account for energy spent before the peak. The clinical data do not establish which loads could safely be moved, the power available at a hospital or the response time of the equipment. A tariff based on a monthly maximum would require a further forecast of the peaks on other days.
+
+\section{Conclusion}
+
+A forecast for peak reduction must retain how far apart high readings occur and how close they are to the maximum. For a finite ensemble, the first and last times that demand exceeds each relevant level give a compact representation. It supports later choices of start, duration, capacity and cost while preserving the expected benefit of every single-window schedule in the ensemble.
+
+\section*{Impact Statement}
+
+A hospital could use these forecasts to identify schedules worth assessing with its engineering and clinical teams. Applying a simulated reduction directly could interrupt essential services. Any deployment would require equipment limits, clinical oversight and safeguards for continuity of care. A lower peak need not reduce total energy use or emissions. Detailed meter records may also reveal patterns of activity. We report aggregate results and exclude individual clinical profiles, forecasts and fitted models from the accompanying materials.
+
+\section*{AI Disclosure Statement}
+
+OpenAI Codex contributed to formulating the research question and mathematical results, constructing counterexamples, developing proofs, designing experiments, writing code, preparing data, analysing and interpreting results, reviewing the literature and preparing the figures, tables and manuscript. Codex also ran and checked the analysis code. Computational checks included finite enumeration, direct modification of profiles, differentiation of the log normaliser, comparison with the official benchmark windows, numerical integration over action costs and verification of tables against aggregate results. These checks cover specific numerical claims. The appendices give proofs for independent assessment. The synthetic profiles follow the numerical constructions described in the paper. Statistical scores and the simulated decisions determined the reported comparisons. Sections~\ref{sec:experiments} and~\ref{sec:application} and Appendices~\ref{app:data} and~\ref{app:fev} specify the forecasting models and inputs.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{supplements}
+\end{document}

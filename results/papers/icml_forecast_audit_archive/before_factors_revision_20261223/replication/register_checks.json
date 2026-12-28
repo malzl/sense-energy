@@ -1,0 +1,23 @@
+{
+  "register_noaa_mini_594_history.npy": "7cf51076ae8cf1f7731e0de6c5a5dc8ca18d94a71b67d735d1227f93a60df0e0",
+  "register_noaa_mini_594_issue.npy": "df9a97c81c1e359a21732260ff420673dc4e736fe08bad3b2c13c8ced30c159a",
+  "register_noaa_mini_594_scale.npy": "ed995a8e9889a12ba62fea153ed3fb7cada809116f44978f8537422434345832",
+  "register_noaa_tiny_342_history.npy": "e4c9a7f8ec355ba20740395491f6bf2e7097dde1df83acd49b36df49ea542171",
+  "register_noaa_tiny_342_issue.npy": "61335921182ee664ed173afdef68907d2d090fb4e59ec8de5a578cc5b01e23b4",
+  "register_noaa_tiny_342_scale.npy": "1cd3b7215400d799245402f19619a92f3fbbacf533471d71e8f99c467fd7e4d6",
+  "register_uci_mini_594_history.npy": "d4de8866f70fab54962d39edd0a2de0439810d21f4ccc16da15ca1c9d67871dd",
+  "register_uci_mini_594_issue.npy": "4ad68abac64cf56175936a50fda3418aaac25e147a24705e96800bcef49ef673",
+  "register_uci_mini_594_scale.npy": "dc00bef56d7fd76604b50602ecb64bdd3038316b1933bd44b64f02237b3d2319",
+  "register_uci_tiny_1132_scale.npy": "d59854f9e33bd70dd0db2ce7931de61c1942267d9bc14706cbd1b24893601769",
+  "register_uci_tiny_342_history.npy": "57bed0e9a175071555f4f1c6e2864c7fe43ff2b365a0b7b6809326b986e9a77e",
+  "register_uci_tiny_342_issue.npy": "4593a8b84c36b26c113440d7f524c1f02500e8d9bfbdb9a7a047a4585a5b92a1",
+  "register_uci_tiny_342_scale.npy": "b7f30b4ff71a480f699b169918d0f499599eab330f117a461b2ec938b400a066",
+  "register_uci_tiny_718_issue.npy": "186015cd9ee8286a0c8223df6a0116b1b1d3a811d290763d740615f3c2228bb6",
+  "register_uci_tiny_718_scale.npy": "76e5b0a44d54d1a86117ee085a4eb6401f185654d21e2e9532ed05772c54ea72",
+  "register_uci_tiny_840_issue.npy": "d1d0f3aa77ffd5d58b01cbc8fcbe2f668cb1cfb04f4e95eba412d4a5538117ab",
+  "register_uci_tiny_841_issue.npy": "3ae3ed05bfa3645e8670758cdebe5f9e2dd2252a0b28c5b860ca4e47c21af064",
+  "register_uci_tiny_842_issue.npy": "f77b8f0636bd0bbb23c99a09e6e39d69e2604dd1fc250e6123c3883595dc7913",
+  "register_uci_tiny_843_issue.npy": "ce96ad599c9df42ee16a34c3bbe79306a6e953cc0318c8ee3875c8f560d9dc19",
+  "register_uci_tiny_844_issue.npy": "22203cad7ae1be1b68713ab44d71d053217a30a711ec6e67a1233d51e69c2a96",
+  "ttm_register_uci_342_scale.npz": "8e14de85ba00df6998ad93c88dde414f09a89ca37589ced01ad5bb461b4ad238"
+}

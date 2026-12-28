@@ -1,0 +1,421 @@
+\section{Forecast error for a smooth Gaussian process}\label{app:normal}
+
+For a scalar outcome $z$ and the empirical distribution of $m$ values $v_i$, we use
+\begin{equation}
+ \CRPS(G,z)=\frac{1}{m}\sum_i|v_i-z|-\frac{1}{2m^2}\sum_{i,k}|v_i-v_k|.
+ \label{eq:empirical}
+\end{equation}
+Expansion of the squared CDF difference gives this identity and~\eqref{eq:loss}. The expectation for the true law is $\E|Z-Z'|/2$ for independent copies of the outcome \citep{gneiting}. In particular, if $Z\ge0$, the optimal expected score is $\E Z-\E\min(Z,Z')$. Ordering $v_i$ makes the second term of~\eqref{eq:empirical} linear in each value. The subgradient of the expected score with respect to the $k$th ordered value at $v$ is
+\[
+ \frac{2}{m}\left([F(v^-),F(v)]-\frac{k-1/2}{m}\right).
+\]
+Thus a quantile at $(k-1/2)/m$ minimises each term separately \citep{brocker}. The ordered minimisers are jointly feasible for an individual time. The issue in Theorem~\ref{th:gap} arises when we require them at every time.
+
+\subsection{Finite and limiting bounds}
+
+Write $(A,C)=V(\cos\Theta,\sin\Theta)$, with $\Theta$ uniform on a full circle and $\Prob(V>v)=\exp(-v^2/2)$ for $v\ge0$. The amplitude and phase are independent. Differencing $V\cos(\pi t-\Theta)$ gives an absolute sine evaluated at the midpoints of the $N$ time intervals, times $2V\sin(\pi/(2N))$. The midpoints are equally spaced modulo $\pi$. Consequently
+\[
+ R_N\ \overset{d}{=}\ VS,\quad
+ S=2N\sin\left(\frac{\pi}{2N}\right)\cos\Psi,\quad
+ \Psi\sim{\rm Uniform}\left[-\frac{\pi}{2N},\frac{\pi}{2N}\right],
+\]
+where $V$ and $\Psi$ are independent. For $s>0$ define
+\[
+ a_H(s)=\int_0^H e^{-v^2/(2s^2)}\,dv
+       =s\sqrt{\pi/2}\operatorname{erf}(H/(s\sqrt{2})).
+\]
+For independent copies $S,S'$ let $W=(S^{-2}+(S')^{-2})^{-1/2}$. Multiplication of the conditional survival functions and integration yield the lower bound and optimal score
+\begin{align}
+ \Delta_{R_N}&\ge \E a_H(W)-\{\E a_H(S)\}^2/H,\qquad H=\sqrt{2\pi}N/m,\label{eq:normalbound}\\
+ L_*&=\sqrt{\pi/2}\,\E(S-W).
+\end{align}
+The bound $\ell=\sqrt{2\pi}$ follows from the maximum of the normal density. As $m/N\to0$, $H$ diverges, $S\to\pi$ and $W\to\pi/\sqrt{2}$. Since $0<S\le\pi$, dominated convergence gives
+\[
+ \liminf\Delta_{R_N}\ge\pi\sqrt{\pi}/2,\qquad
+ L_*\to(\pi\sqrt{\pi}/2)(\sqrt{2}-1).
+\]
+The ratio of excess to optimal score is therefore at least $1/(\sqrt{2}-1)$ in the limit. Constant paths attain this limit for the rate alone and predict zero displacement.
+
+For Figure~\ref{fig:gaussian} we evaluated~\eqref{eq:normalbound} by Gauss--Legendre quadrature. Calculations with 32 and 64 nodes per dimension agreed within $10^{-9}$. We drew the coefficients of the original paths independently and reused them across frequencies. For each predicted rate $v$, the expected absolute error is $v+\sqrt{\pi/2}\E S-2\E a_v(S)$. We integrated this expression with 48 nodes and subtracted the second term in~\eqref{eq:empirical}. Thus only the random input ensembles contribute Monte Carlo variation. For the two unbounded outer intervals we truncated the normal quantile function at probabilities $10^{-10}$ and $1-10^{-10}$. This restricts those intervals while retaining one representative per stratum.
+
+\section{Proof of Theorem~\ref{th:sharp}}\label{app:sharp}
+
+\paragraph{Fixed values.}
+For each path the maximum rate is an integer multiple of $h=N/m$. Put $a=h\lfloor1/h\rfloor$ and $b=a+h$. The forecast CDF is constant between $a$ and $b$, while the true CDF jumps at one. Minimising the integral of the squared error over constants gives
+\[
+ \Delta_{R_N}\ge (1-a)(b-1)/h\ge \tfrac12\operatorname{dist}(1,h\mathbb Z).
+\]
+This argument includes $a=1$, in which case the lower bound is zero.
+
+Conversely, let $k$ be a nearest integer to $m/N$ and set $v=Nk/m$. Under~\eqref{eq:lattice}, $v\to1$. Use the forecast $g(u_i+jk/m)$ for $u_i=(2i+1/2)/m$. Before reflection, the phases multiplied by $m$ have a common half-integer part and their integer parts are all residues of the same parity modulo $2m$. Reflection of the upper half changes that parity. Thus every column contains all midpoints exactly once. For sufficiently large $N$ there are at most two interior turns and at least one step with no turn. Every path has maximum rate $v$, so $\Delta_{R_N}=|1-v|$. Couple a uniform phase $U$ on $[2i/m,2(i+1)/m)$ to $u_i$. Since $g$ is 1-Lipschitz, the resulting displacement error is at most $4/m+|1-v|$. This also bounds $\Delta_D$ by the indicator argument in~\eqref{eq:guarantee}.
+
+\paragraph{Partial intervals.}
+Let $p$ be the fraction of paths that use more than one interval label. A path that changes label has maximum rate at least $h(1-2\rho)$. A path that never changes label has displacement at most $2\rho/m$. The true displacement is uniform. Integrating the squared CDF errors over $[1,h(1-2\rho)]$ and $[2\rho/m,1-p]$, respectively, whenever these intervals are nonempty, gives
+\[
+ \Delta_{R_N}\ge p^2\pos{h(1-2\rho)-1},\qquad
+ \Delta_D\ge \tfrac13\pos{1-p-2\rho/m}^3.
+\]
+Consistency for displacement forces $p\to1$, which proves necessity.
+
+For sufficiency let $k=\lfloor1/\max\{m/N,1-2\rho\}\rfloor$. By~\eqref{eq:slack} and $h\to\infty$, $k/h\to1$ and $1/k\ge1-2\rho$. Take
+\[
+ x_{ij}=g\left(\frac{2i+1/(2k)}m+\frac{j}{mk}\right).
+\]
+The fractional part of the unfolded phase multiplied by $m$ lies between $1/(2k)$ and $1-1/(2k)$. The same parity argument places one representative in each allowed interval. Every path eventually has maximum rate $h/k\to1$, and the displacement error bound is $4/m+|1-h/k|$.
+
+\paragraph{Complete intervals at any frequency.}
+For the unmodified phases $u_i+j/N$, the same argument applies for every fractional part, by continuity at common boundaries. All rates equal one. For sorted values $z_k$ in the unit interval the squared distance of their empirical CDF to the uniform CDF is
+\[
+ \frac{1}{12m^2}+\frac1m\sum_{k=1}^m\left(z_k-\frac{k-1/2}{m}\right)^2 .
+\]
+This follows by integrating between successive values. It is at most $1/(3m^2)$ for one value per closed bin. The absolute displacements are $|1-2(k-1/2)/m|$. For even $m$ they occur in pairs on alternate boundaries. For odd $m$ there is also a single zero. They admit one representative in every bin, which proves the bound for $D$.
+
+\section{Proof of Proposition~\ref{prop:changing}}\label{app:changing}
+
+Write $Q_t$ and $Q_u$ for the partial derivatives with respect to time and probability. Let $M=\sup(|Q_t|+|Q_u|)$ and choose $K$ so that $Q_t+Q_u$ and $Q_t-Q_u$ are $K$-Lipschitz in the maximum norm. We show that $C_Q=14K+8M$ suffices. The construction in Appendix~\ref{app:sharp} gives one representative of every marginal probability interval. At any threshold at most one interval can contribute a discrepancy between the empirical and supplied CDFs. Integrating the squared discrepancy gives the marginal bound.
+
+Let $R(u)$ denote the maximum rate as a function of the initial phase $u$. Partition $[0,2]$ into $2N$ cells of length $1/N$. In the interior of a cell the step containing the turn is fixed. Each other signed rate is the average of $Q_t+Q_u$ or $Q_t-Q_u$ along a straight segment in the time and probability coordinates. Its dependence on phase within a cell is $K$-Lipschitz. The maximum $F$ of the absolute rates of these steps has the same property.
+
+The signed rate on the turning step is monotone across the cell. Its endpoints in probability move in opposite directions and $Q$ is nondecreasing in its second argument. Its magnitude $G$ can therefore decrease and then increase, with either part possibly empty. At both ends of a cell the turn occurs at a sampling time. Unless the turning step is first or last, the rate on that step at a cell endpoint differs in magnitude by at most $K/N$ from the adjacent full step on the same side of the turn. This follows by shifting the averaging interval by $1/N$. Hence $\sup G\le\inf F+2K/N$ on that cell. The variation of $\max(G,\inf F)$ is at most $4K/N$. Including the variation of $F$ bounds the variation of $R$ by $5K/N$.
+
+In the four cells where the first or last step turns we use $G\le M$, which bounds variation by $K/N+2M$. All functions extend continuously to the cell endpoints. Summation gives the stated conservative bound on total variation. Couple each phase interval $[2i/m,2(i+1)/m)$ to $u_i$. The expected absolute difference in rates is at most the sum of the variations on those intervals divided by $m$. Applying~\eqref{eq:guarantee} to this coupling proves the result.
+
+\section{Computation and additional bounds}\label{app:compute}
+
+\subsection{Implementation of interval assignment}
+
+The input is an array of $m$ paths and a quantile function at each of the $N+1$ times. The output is an array of the same dimensions. We keep the original paths fixed throughout the calculations.
+
+\begin{enumerate}
+\item Evaluate each quantile function at the $m+1$ boundaries and $m$ midpoints. Assign the midpoint values to the original paths by rank at each time.
+\item Repeat six times. Update all even columns with~\eqref{eq:center}, then all odd columns. At each column sort the centres and project the $k$th onto $I_{kj}$. Use a stable sort for ties.
+\item Sort the revised values independently at each time to fix the final labels. A tie at a shared boundary allows either allocation consistent with sorted order. Subtract the original values from the lower and upper endpoints of the selected intervals.
+\item For each path evaluate~\eqref{eq:r} over all pairs. Set $L=l$ and $U=u$. In a forward pass replace $L_j$ by $\max(L_j,L_{j-1}-r)$ and $U_j$ by $\min(U_j,U_{j-1}+r)$. Repeat backwards with the following index. These passes compute the envelopes in Proposition~\ref{prop:correction}.
+\item Return $x_{ij}+\max(L_j,\min(0,U_j))$ on each path. The solution uses no observations beyond the forecast origin.
+\end{enumerate}
+
+We compared the optimal slope with solutions of 120 linear programmes on small problems and verified the phase constructions over multiple grids. A limit on the slope controls distortion of every successive change. It need not preserve displacement, since successive corrections can accumulate. Indeed, the corresponding bound for displacement on path $i$ is $Nr_i$.
+
+\subsection{An alternative tolerance for the marginal distribution}
+
+As a sensitivity analysis we permitted unequal and overlapping intervals. If $m$ independent observations came from a distribution with CDF $F$, their empirical CDF at $z$ would have mean squared error $F(z)(1-F(z))/m$. We impose this as a deterministic pointwise upper bound on the squared difference between the revised and supplied CDFs. Put $a_0=0$ and
+\[
+ a_k=\frac{2k+1-\sqrt{1+4k(1-k/m)}}{2(m+1)},\qquad b_k=1-a_{m+1-k},\qquad k=1,\ldots,m .
+\]
+For a continuous quantile function it suffices to assign the $k$th sorted value to $[Q(a_k),Q(b_k)]$. For an empirical CDF use the lower quantile at the left endpoint and the right limit at the upper endpoint. To verify the bound, suppose $k$ forecast values are at most $z$. Then $a_k\le F(z)\le1-a_{m-k}$. These are the roots of $(k/m-p)^2=p(1-p)/m$. The endpoint cases follow with $k=0,m$. The inequality also holds at ties by using the count of all values at or below $z$. Ordered lower and upper endpoints suffice for the sorting argument in Section~\ref{sec:method}. We initialise this alternative at $k/(m+1)$.
+
+This tolerance controls the marginal discrepancy to the supplied law. Its expected risk interpretation requires the supplied law to be correct. In the 36,118 public cases the alternative with the final projection reduced the largest change score by 2.46\% relative to PathFM. At the clinical sites with Chronos-3 Base the reduction was 2.70\%. We retain equal probability intervals for the main comparisons.
+
+\subsection{A diagnostic for irregular grids of forecast values}
+
+For a fixed grid of $m$ values at each time, let $d_k$ be the least threshold $r$ for which $k$ disjoint paths can have all absolute changes at most $r$. Each path uses one entry of each column. Disjoint paths use different entries even when the entries have equal value. For any assignment its $k$th smallest maximum change is at least $d_k$. We can evaluate these bounds even when~\eqref{eq:spacing} fails.
+
+At a given threshold, start with the least unused entry at every time. If two adjacent entries differ by more than $r$, discard the smaller. It cannot reach any available entry in the adjacent column. When every adjacent pair is compatible, the current entries form a path. Remove them and repeat. To prove optimality of the resulting count, sort the values of any feasible set of paths within each column. Matching equal ranks between adjacent columns preserves the threshold, since a difference greater than $r$ at rank $k$ would leave too few partners for one side of that cut. Replacing the first sorted path by the greedy path preserves feasibility of the others. Induction proves the claim. Binary search over the finite adjacent differences yields $d_k$. We verified the calculation by exhaustive enumeration on 150 instances with two to four paths.
+
+We used the distribution of maximum changes in the 64 historical profiles as a reference. Let $q_k$ be its midpoint quantiles for eight paths. The separable expected score in Appendix~\ref{app:normal} gives a lower bound by evaluating it at $\max(q_k,d_k)$ for each $k$. The separate optima need not be jointly attainable. At the finest frequency the ECC-Q grid had $d_k>q_k$ for at least one $k$ at all 100 pressure origins, 73 of 100 air temperature origins and 95 of 200 transformer origins. We found no such case for wind or solar power. Some empirical CDFs have intervals of optimal quantiles, so the count describes a restriction on these particular representatives. It does not measure the fraction of realised error caused by the grid.
+
+\subsection{Two lower bounds for the same forecast}\label{app:certificates}
+
+\paragraph{Score against an observation.}
+The grid also gives a bound that can be evaluated after the outcome is known. Let $y$ denote the observed largest absolute change and $\mathcal A$ the set of all absolute differences between a value in one column and a value in the next. The $k$th smallest maximum change must be an element of $\mathcal A$ at least as large as $d_k$. Put $p_k=(k-1/2)/m$ and $\ell_p(v,y)=p(y-v)_+ +(1-p)(v-y)_+$. The empirical score in~\eqref{eq:empirical} equals $2/m$ times the sum of these losses for the ordered predictions. We therefore have
+\[
+  \CRPS(G,y)\ge \frac{2}{m}\sum_k\min_{v\in\mathcal A,\,v\ge d_k}\ell_{p_k}(v,y).
+\]
+The right side only requires the nearest admissible difference on each side of $y$ when such a difference exists. The bound grants the forecaster knowledge of $y$ and lets each rank attain its own optimum. Both relaxations can make it conservative.
+
+\paragraph{Distortion before the observation.}
+We can also bound the effect of the grid on the original increments without using $y$. Denote the fixed values in column $j$ by $q_{kj}$ and the original increments by $a_{ij}=x_{ij}-x_{i,j-1}$. Temporarily allow paths to use the same value. For each original path $i$, the smallest possible maximum distortion up to time $j$ conditional on its final rank $k$ satisfies
+\[
+ F_{i0k}=0,\qquad
+ F_{ijk}=\min_b\max\{F_{i,j-1,b},\ |q_{kj}-q_{b,j-1}-a_{ij}|\}.
+\]
+The recurrence enumerates all possible previous ranks. Define $B_{ijk}$ by the corresponding backward recurrence from $B_{iNk}=0$. The smallest distortion over the full horizon conditional on rank $k$ at time $j$ equals $C_{ijk}=\max(F_{ijk},B_{ijk})$, since the two partial paths meet at $q_{kj}$.
+
+For any valid assignment, the labels at a fixed time $j$ form a permutation $\pi_j$. This gives the cost matrix for~\eqref{eq:certificate}.
+At each time we solve a linear assignment problem. The order of the maximum and minimum matters. The permutation that minimises the bound can differ across times, whereas a single feasible set of paths must satisfy all time constraints. We checked the recurrences and the bound by enumerating every possible assignment on 90 problems with two to four paths. This calculation is a diagnostic. The forecasting method does not require the assignment problems.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Limits on the assignment of fixed quantiles.} Each row uses the finest sampling frequency and eight paths. The ratio divides mean distortion under interval assignment by the mean lower bound $L_{\mathrm{grid}}$ for the ECC-Q values. The last three columns count cases in which interval assignment scored below a lower bound for \emph{every} permutation of the specified values. For each case we average the relevant quantity over ten draws before comparison. A zero count means the bound did not establish a difference.}
+\label{tab:bound}
+\begin{tabular}{@{}lrrr rr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Distortion} & Observed CRPS\\
+\cmidrule(lr){4-5}
+Target & Cases & Ratio & ECC-Q & Midpoints & ECC-Q\\
+\midrule
+Pressure &100&0.47&99&98&4\\
+Air temperature &100&0.60&100&100&0\\
+Transformer oil &200&0.62&199&199&2\\
+Wind power &400&1.10&95&156&0\\
+Solar power &100&1.59&0&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bound} compares the two bounds. For pressure, interval assignment achieved less than half the mean distortion required by the ECC-Q grid. For the observed score, the bound established an advantage on only four pressure days. Even an assignment that changes most increments can predict the largest change accurately. In addition, the input paths can themselves predict the wrong changes. The counts measure how often a bound establishes an advantage. They give no estimate of the number of cases in which an unknown optimal assignment would perform better.
+
+We also evaluated $L_{\mathrm{grid}}$ on the development samples of Appendix~\ref{app:checks} with Chronos-3 Base. The mean distortion over paths was below the ECC-Q bound in 58 of 1,984 public cases and 14 of 1,540 clinical cases. For the midpoints the corresponding counts were 47 and seven. These samples contain more paths per forecast and use two different models for the paths and the marginal distributions. Neither the pressure results nor the bounds establish that fixed values explain most of the error in the pretrained forecasts.
+
+\section{Experiments at fixed duration}\label{app:profiles}
+
+\subsection{Data and sampling}
+
+Table~\ref{tab:sources} identifies the nine series from the public \textit{fev} collection \citep{fev}. We used snapshot \texttt{d3e7e720f4158eab03ebcb021f1cce779cd92acc}. The Jena series correspond to pressure and temperature. We checked their interpretation using the relation between these two variables and the third channel, potential temperature. For each of 52,695 complete records the potential temperature implied by the first two channels agreed with the third to within 0.021 K. We use times as labelled in the distributed data. In particular, dates assigned to numbered days in the wind competition indicate order and spacing.
+
+\begin{table}[htbp]
+\caption{\textbf{Public profiles.} We use the final 100 eligible starts in each series and the same starts at all frequencies. The columns identify the data configuration, channel and series. The last column gives the number of cases after pooling the series for each target.}
+\label{tab:sources}
+\centering\small
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Target & Configuration & Channel & Series & Minutes & Cases\\
+\midrule
+Pressure & \texttt{jena\_weather/10T} & \texttt{target\_0} & \texttt{item\_0} & 10 & 100\\
+Air temperature & \texttt{jena\_weather/10T} & \texttt{target\_1} & \texttt{item\_0} & 10 & 100\\
+Transformer oil & \texttt{ETT/15T} & \texttt{OT} & ETTm1 and ETTm2 & 15 & 200\\
+Wind power & \texttt{kdd\_cup\_2022/10T} & \texttt{Patv} & Turbines 1, 45, 90, 134 & 10 & 400\\
+Solar power & \texttt{solar\_with\_weather/15T} & \texttt{target} & First series & 15 & 100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each profile runs from noon through noon the following day, including both endpoints. We retain only profiles with all readings at the original frequency. The 64 donor profiles end strictly before the first target reading. Consecutive target profiles can share the endpoint at noon. A coarser series uses a subset of the original readings, with no averaging. In particular, the endpoint displacement is the same at every frequency. This comparison studies the representation of historical profiles. It does not evaluate the accuracy of a weather prediction system.
+
+For an empirical distribution with 64 sorted values, a probability exactly on the boundary of two consecutive order statistics receives their average. The outer boundaries are the sample minimum and maximum. At each origin we permute the 64 donor indices uniformly and retain the first $m$ indices. We reuse the same permutation for the different frequencies and ensemble sizes. We average losses over ten independent permutations before averaging over cases. We pool the two transformers and the four turbines within their respective groups. In each group the intervals in Figure~\ref{fig:profiles} use 2,999 sets of exponential weights shared across observations in common 14-day periods. There are eight to ten periods per group. These intervals describe sensitivity to the dates in the sample and have limited precision.
+
+\subsection{Two controls that keep whole paths}
+
+Let the archive contain $B_0$ paths and let $z_b$ denote the scalar target evaluated on each path. Define
+\[
+ A=(2B_0^2)^{-1}\sum_{a,b}|z_a-z_b|.
+\]
+For a uniform subset of size $m$ sampled without replacement, the expected first term in~\eqref{eq:empirical} equals that of the archive. Every ordered pair of distinct indices enters the second term with probability $m(m-1)/(B_0(B_0-1))$. Consequently the exact expected score of the subset equals the archive score plus $A(B_0-m)/(m(B_0-1))$. We apply the same formula at each time for the marginal score and use $B_0=64$.
+
+For the second control, select whole paths to minimise the mean squared CDF distance to the marginal archive distributions by greedy addition. Let $d(a,b)$ denote the sum of absolute differences between paths $a$ and $b$ over time. Given the set $S$ of selected paths, add the unused path $i$ with the smallest value of
+\[
+ \frac{1}{B_0}\sum_b d(i,b)-\frac{1}{|S|+1}\sum_{a\in S}d(i,a).
+\]
+This follows from~\eqref{eq:empirical} with the archive as the distribution of outcomes. We recompute the selection at each frequency. The method uses all donor trajectories, whereas rank matching and interval assignment only need the selected input trajectories and marginal distributions.
+
+\subsection{Effect of ensemble size}
+
+Table~\ref{tab:morepaths} repeats the finest grid of Figure~\ref{fig:profiles} for three ensemble sizes. The reference changes with the number of paths. At 32 paths, conventional rank matching still incurs 15.35 times the expected error of the same number of original pressure profiles. The corresponding factor for interval assignment is 1.36. The largest error reductions concern series for which rank matching has the largest effect. The reference that retains all 64 profiles remains available when the number of paths is unrestricted.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Maximum rate at the finest sampling frequency.} Each entry is mean CRPS divided by the expected score of a uniformly chosen subset of the same size. A lower ratio indicates a more accurate forecast. The last two columns use eight paths and either select complete profiles or restore the midpoint values to the final ranks of interval assignment.}
+\label{tab:morepaths}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{ECC-Q} & \multicolumn{3}{c}{Interval assignment} & Intact & Restored\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Paths & 8 &16&32&8&16&32&8&8\\
+\midrule
+Pressure & 19.61 & 19.13 & 15.35 & 1.22 & 1.35 & 1.36 & 0.99 & 25.52 \\
+Air temperature & 6.93 & 5.76 & 4.12 & 1.31 & 1.33 & 1.22 & 0.98 & 7.63 \\
+Transformer oil & 3.58 & 3.02 & 2.25 & 1.10 & 1.09 & 1.05 & 0.97 & 3.94 \\
+Wind power & 1.33 & 1.23 & 1.12 & 1.01 & 1.02 & 1.01 & 0.90 & 1.30 \\
+Solar power & 1.04 & 1.03 & 1.01 & 1.01 & 1.01 & 1.01 & 0.95 & 1.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation of the pretrained models}\label{app:design}
+
+\subsection{Public cases}
+
+We use the univariate tasks in our public archive that have no supplied past or future covariates. Figure~\ref{fig:tasks} gives the complete list. Each observation consists of one series at one forecast origin in the published task specification. A case must have a finite outcome at every forecast step, four finite readings at the end of the context and a nonzero sum of absolute readings over the observed context. The same observations enter all methods. We divide each series by its historical mean absolute value for scoring, with missing readings excluded from this mean. Models receive the original series.
+
+We used 64 cases per task during development. For each task we permuted the eligible indices with a NumPy random generator seeded by the CRC32 value of the task name, with slashes replaced by two underscores. The first 64 indices entered development and the complement entered Table~\ref{tab:public}. The experiment uses every eligible case in this complement, from 56 to 6,438 per task. The source families group frequencies of the same data. The cases in the complement differ from the development cases, but tasks, series and adjacent observation periods can overlap. We also used other benchmark tasks and overlapping clinical records in preliminary studies. We chose the method after exploratory comparisons. No interval accounts for the search across methods, datasets or targets.
+
+For the main public comparison we generated 32 PathFM-125M paths directly, with stratified source sampling, the parallel sampler and one step. The random seed is 42 and the stream differs by task and batch. PathFM used the local model revision \texttt{18038c93c5188de3323c036c902821102d9e4179}. Chronos-3 Base used revision \texttt{82143e8cca0640097599f53020829e66423e1f20}. The horizontal axis of each path starts immediately after the forecast origin. We used the following quantile probabilities, sorted the forecast values at each time and interpolated between successive ordered values.
+\[
+ \{0.005,0.01,0.02\}\ \cup\ \{0.05,0.10,\ldots,0.95\}\ \cup\ \{0.98,0.99,0.995\}.
+\]
+The two outer quantiles bound the interpolation. Capping replaces all probabilities below 0.05 by 0.05 and all above 0.95 by 0.95. We applied the cap before assignment, including to the interval endpoints. The development comparison drew 64 trajectories once and selected 32 by a second seeded permutation. The number of paths, choice of calendar and context length in the clinical comparison are specified in Appendix~\ref{app:sites}.
+
+\subsection{Averaging and uncertainty}
+
+For method $a$ and reference $b$, let $L_{ia}$ and $L_{ib}$ be their mean scores for task or site $i$. We average over forecast origins within each unit before we compute ratios. For individual times and individual changes we also average over positions in the horizon. For $K$ units the reported reduction is
+\[
+ 100\left\{1-\exp\left(K^{-1}\sum_{i=1}^{K}\log\frac{L_{ia}}{L_{ib}}\right)\right\}.
+\]
+A positive value favours $a$. We use the same formula for daily totals and their means because the scalar CRPS is homogeneous and all days have 48 half-hours. A numerical lower limit of $10^{-12}$ protects the logarithm in case of zero scores. We score each empirical distribution with its diagonal terms included, as in~\eqref{eq:empirical}. Treating the values as independent draws from a latent predictive distribution would define a different target.
+
+In each of 2,999 replicates we draw independent unit exponential weights for the 17 source families or 18 NHS trusts. The same weight applies to all methods and units within a family or trust. We normalise the weights over the units in the log ratio. For clinical observations we first reweight the average within each site by a second set of independent exponential weights, common across sites within 14-day periods. We report the 2.5th and 97.5th percentiles. Shared weights retain the paired comparisons and account for some dependence across sites and forecast dates. They do not model serial dependence at all lags or uncertainty about the forecast models.
+
+\begin{figure}[htbp]
+\centering\fig{tasks}
+\caption{\textbf{The largest change on each public task.} The 36,118 cases in Table~\ref{tab:public} are grouped by their \textit{fev-bench} task identifiers. We order tasks by CRPS reduction under ECC-Q. Both forecasts use 32 original PathFM draws and the full quantile range from Chronos-3 Base. The vertical line marks the score of the original PathFM trajectories. Values to its right favour the revision. The axis is linear between $-5$\% and 5\% and logarithmic beyond. The first numerical column gives the number of cases. The final two give the reductions in percent.}
+\label{fig:tasks}
+\end{figure}
+
+\section{Additional comparisons and sensitivity analyses}\label{app:checks}
+
+\subsection{Alternative procedures}
+
+Table~\ref{tab:controls} compares procedures on the initial 1,984 public cases and 1,540 clinical site-days. For each site we sampled one day from each of 20 chronological groups. This earlier comparison uses 28 hospital paths. All rows use the same PathFM draws in a given column. A change to the quantiles is permitted in several alternatives. This matters when comparing them with a procedure required to keep one value in every probability interval.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Sensitivity to the method of revision.} Percentage reduction in CRPS relative to PathFM on the development samples. Level is the average over individual times. Largest is the largest absolute successive change. A dash indicates a method for which no corresponding forecast was generated.}
+\label{tab:controls}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Public tasks}&\multicolumn{3}{c}{Clinical sites}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Forecast & Level & Largest & Peak & Level & Largest & Peak \\
+\midrule
+ECC-Q & 3.75 & $-8.66$ & $-6.74$ & 5.49 & $-4.01$ & 1.13 \\
+Midpoint ranks & 3.36 & $-28.40$ & $-21.71$ & 4.84 & $-42.76$ & $-8.97$ \\
+Dual coupling proxy & 3.36 & $-10.74$ & $-12.97$ & 4.84 & $-14.85$ & $-3.79$ \\
+Dual coupling with past errors & --- & --- & --- & 4.84 & $-13.83$ & $-3.50$ \\
+Linear spline mapping & 3.19 & $-4.49$ & $-4.51$ & 4.75 & $-1.55$ & 1.59 \\
+Cubic trajectory smoothing & 3.52 & $-10.14$ & $-5.54$ & 4.79 & $-25.46$ & 1.59 \\
+AskTwice adaptation & $-0.15$ & $-15.30$ & $-28.08$ & --- & --- & --- \\
+AskTwice ranks & 3.36 & $-20.92$ & $-27.36$ & --- & --- & --- \\
+Gaussian filter & 2.43 & 1.00 & $-1.78$ & 3.68 & 1.74 & 2.08 \\
+Projected Gaussian filter & 3.45 & 0.44 & $-4.12$ & 4.75 & 2.69 & 1.76 \\
+Quadratic smoother & 2.30 & 1.31 & $-0.48$ & 3.57 & 1.62 & 2.43 \\
+Keep original ranks & 3.93 & $-5.77$ & $-4.50$ & 5.35 & $-3.14$ & 1.07 \\
+Restore midpoints & 3.36 & $-5.18$ & $-12.30$ & 4.84 & $-8.11$ & $-2.36$ \\
+Pair exchanges and interval sweeps & 3.74 & 1.17 & 0.54 & 5.26 & 3.32 & 3.96 \\
+$\lambda=1$, six sweeps & 3.86 & 1.09 & $-0.73$ & 5.28 & 3.25 & 3.06 \\
+$\lambda=16$, six sweeps & 3.81 & 0.95 & $-0.27$ & 5.25 & 3.60 & 3.39 \\
+$\lambda=4$, one sweep & 3.86 & 0.83 & $-1.09$ & 5.28 & 3.47 & 2.93 \\
+$\lambda=4$, twelve sweeps & 3.83 & 1.24 & $-0.41$ & 5.26 & 3.51 & 3.31 \\
+Interval assignment ($\lambda=4$, six sweeps) & 3.83 & 1.20 & $-0.46$ & 5.26 & 3.56 & 3.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dependence and smoothing.}
+The dual coupling adaptation multiplies the midpoint corrections by the symmetric square root of the correlation matrix across forecast times before it assigns the midpoint values again \citep{decc}. We use the correlation of the input trajectories as a proxy because we do not have an archive of PathFM errors for every task. At the clinical sites we also estimate correlation from 28 completed daily forecasts on the probability scale. The linear spline adaptation fits ordered revised values to standardised original values at each time with a penalty on squared slope changes \citep{scheuerer2018}. The penalty at knot $z$ is $0.5\max(z,1)$. The cubic spline adaptation uses the natural spline roughness penalty for each trajectory \citep{bellier}. We select its strength by matching the average autocorrelation of the original forecast up to lag ten, using zero and powers of ten from $10^{-3}$ to $10^3$. These are local adaptations. The original methods use different data and tuning procedures.
+
+\paragraph{Forecasting increments.}
+For a comparison with AskTwice \citep{asktwice}, we forecast both the original series and its signed first differences with Chronos-3 Base. We use the second through final differences to align with changes inside the horizon. The average of three normalised interquantile widths estimates dispersion. For consecutive standard deviations $\sigma_j,\sigma_{j+1}$ and increment standard deviation $\tau_j$, the estimated correlation is $(\sigma_j^2+\sigma_{j+1}^2-\tau_j^2)/(2\sigma_j\sigma_{j+1})$, with clipping and a small stabiliser. We use a 12-term Hermite expansion, 64 quadrature nodes and 20 bisection steps to calibrate the latent correlations. We simulate a Student copula with eight degrees of freedom. The direct comparison uses 21 quantiles between 1\% and 99\%, interpolation on the normal scale and a limit of three historical ranges beyond the historical extrema. A second comparison transfers these ranks to the common 25-quantile forecast. Both results describe our implementation.
+
+\paragraph{Smoothing and optimisation.}
+The Gaussian filter smooths midpoint corrections along time with reflected boundaries. The quadratic smoother solves~\eqref{eq:objective} with the first term replaced by squared deviations from the midpoint corrections and no interval constraint. The projected filter sorts the revised values and clips each to its interval. The paired exchange alternative first applies six column sweeps restricted to midpoints. It then considers all pairs of paths twice. For each pair, the decision to exchange values at each time has two states and~\eqref{eq:objective} connects only adjacent states, so dynamic programming gives the optimal exchange for that pair. We then apply six interval sweeps. This comparison omits the final projection of Proposition~\ref{prop:correction}.
+
+\subsection{Sensitivity to the number of paths and the tails}
+
+Table~\ref{tab:thinning} reports results when both inputs derive from one PathFM sample. We retained the first $m$ paths after a random permutation and constructed the empirical marginal quantiles from all 64 draws. The intact-path comparison uses the same greedy procedure as in Appendix~\ref{app:profiles}. Relative improvements from reducing an ensemble compare against an unmodified subset of the same size. The full 64 trajectories are a separate reference when additional paths are affordable.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Reducing 64 PathFM draws on 1,984 cases.} Percentage reduction in CRPS relative to a random subset of the indicated size. Each cell reports the level followed by the largest change.}
+\label{tab:thinning}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Forecast & 8 paths & 16 paths & 32 paths\\
+\midrule
+ECC-Q & 6.55, $-18.93$ & 3.41, $-9.60$ & 1.29, $-3.00$ \\
+Midpoint ranks & 7.45, $-10.74$ & 3.74, $-6.66$ & 1.34, $-2.63$ \\
+Intact paths & 4.54, $-4.83$ & 2.62, $-1.81$ & 0.81, $-0.75$ \\
+Interval assignment & 5.64, $-0.41$ & 3.12, $-0.10$ & 1.17, 0.20 \\
+All 64 paths & 8.46, 6.29 & 4.00, 2.92 & 1.41, 0.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With Chronos-3 Base as the marginal forecast, the public reduction in CRPS for the largest change relative to PathFM was 2.07\% in Table~\ref{tab:public}. With capped tails the score increased by 0.31\% (95\% interval for the reduction $-1.78$ to 1.29\%). Relative to ECC-Q the gains remained positive. These comparisons show that a large advantage over a particular assignment can reflect how it handles the tails.
+
+\subsection{Sensitivity to the benchmark composition}
+
+The largest difference between the two revisions in Figure~\ref{fig:tasks} occurs in the hourly ERCOT task. The score for the largest change increased by 211.27\% under ECC-Q and by 24.79\% under interval assignment relative to PathFM. Omitting all ERCOT tasks reduced the advantage of interval assignment over ECC-Q from 8.66\% to 6.15\%. Omitting each of the 17 families in turn gave reductions between 6.15\% and 9.36\% relative to ECC-Q and between 1.52\% and 3.05\% relative to PathFM. With equal weight per family and equal weight per task within each family, the reductions were 6.67\% and 2.28\%, respectively. These calculations assess the influence of the source data on the comparison.
+
+\subsection{Stronger controls for the same input paths}
+
+One alternative retains all fixed midpoints but optimises their assignment. We used the two sweeps of pair exchanges described above and stopped before the interval updates. Another alternative smooths the corrections without any constraint on the marginal distributions. Table~\ref{tab:matched} compares both with interval assignment. The small differences from optimised permutations show why comparison with conventional rank matching alone would overstate the empirical contribution of the choice of intervals.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Additional comparisons for the largest change.} Percentage reduction in CRPS under interval assignment relative to the indicated reference, with paired 95\% intervals. Each comparison uses the same input forecasts and 32 paths. The last two columns use identical site-days and differ in the forecast of the marginal distributions.}
+\label{tab:matched}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& Public tasks & Clinical, history & Clinical, calendar and weather\\
+\midrule
+Gaussian filter & 0.33 [$-0.57$, 1.28] & 1.13 [0.47, 1.85] & 2.37 [1.45, 3.63]\\
+Fixed midpoints with exchanges & 0.45 [$-0.99$, 2.58] & 0.06 [$-0.72$, 0.72] & $-0.34$ [$-0.52$, $-0.18$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to the fixed midpoints with exchanges, interval assignment improved public forecasts of individual values by 0.54\% (0.34 to 0.77\%) and forecasts of the peak by 4.67\% (1.95 to 8.29\%). For the largest change it improved on this reference in only 11 of the 31 tasks. The mean improvement of 0.45\% fell to 0.08\% with equal weight per source family. In the clinical application with calendar and weather forecasts, interval assignment gave a lower score for the largest change than this reference at 14 of 77 sites.
+
+\section{Clinical data and weather comparison}\label{app:sites}
+
+\subsection{Meter readings and forecast origins}
+
+The licensed SENSE electricity records describe metered clinical sites in England \citep{sense}. We analysed 84 meters at 77 clinical sites across 18 NHS trusts. The service classifications distinguish 11 acute hospitals, 26 other sites with inpatient services and 40 other clinical sites. The site is the unit of analysis. The records measure imports in kWh during each half-hour. They do not record the gross electricity use of equipment or the clinical activities responsible for changes. The hospital observations and identifiers are subject to access restrictions. The results in this paper give aggregate scores.
+
+We summed the participating meters at a site only when all readings passed the quality checks. We excluded estimates, interpolated readings, zeros and values flagged as outliers. We required a positive median and at least 85\% usable half-hours from 1 June 2023 to 30 March 2025. At each forecast origin we required 269 usable values in the preceding 336 half-hours and at least one in the preceding 48. We filled gaps in the history by carrying readings forward for up to two half-hours, then using the original reading one week earlier where available. We carried the last available value through any remaining gaps and set initial missing values to zero. We did not fill gaps in the outcomes.
+
+We used the same forecast origins for all methods. At 16:30 local time we assumed that the reading for the half-hour beginning at 16:00 was available. Fifteen additional half-hours precede midnight. We generated 63 predictions and retained the last 48. We excluded clock changes and days with incomplete outcomes. To estimate dependence from past forecast errors we required 28 earlier complete eligible daily forecasts whose outcomes were fully observed by issue time. For the archive that began on 1 June 2025, the first eligible forecasts were for 30 June. Across 311 dates, sites contributed between 75 and 311 days each. In the earlier archive we scored 334 dates from 30 June 2024 to 31 May 2025.
+
+PathFM used the 1,344 most recent half-hourly readings from the prepared history. We verified the alignment of the target arrays against the meter panel before scoring. The primary clinical comparison generated 32 paths per case. Chronos-3 Base used up to 8,192 previous readings. Chronos-3 Large used up to 32,768 and the 13 probabilities
+\[
+ \{0.05,0.10,0.20,0.25,0.30,0.40,0.50,0.60,0.70,0.75,0.80,0.90,0.95\}.
+\]
+We truncated negative import forecasts at zero before the revisions. For methods such as the filter which can produce new negative values we also applied the nonnegative constraint to the result. Scores use a common historical scale per site, which cancels from each within-site ratio. Comparing Large with Base changes several features simultaneously.
+
+\subsection{Separating weather information from the forecast method}
+
+We used the 00 UTC control forecast of the ECMWF ensemble from the TIGGE archive \citep{tigge}. We assumed that forecasts were available after eight hours. The input is air temperature at 2 m on a $0.5^\circ$ grid. We interpolated the six-hourly forecasts linearly to the half-hourly grid. The issued series for historical dates uses each preceding day forecast. Future values come from the forecast issued on the day of prediction. We verified that the case indices and dates matched the archived forecasts and that the future temperature paths were complete.
+
+The reference uses the mean forecast temperature at the site for the same half-hour in a centred 31-day seasonal window, excluding the June to May period that contains the target day. We replace this reference for both past and future temperatures. For June 2025 onwards the reference uses earlier years only. For the earlier comparison it can use later years. The historical data used to assess site eligibility also overlap the earlier period. Thus the earlier comparison measures sensitivity to the study period at the same sites. It does not simulate a prospective forecast using only earlier years to estimate typical conditions.
+
+We held the meter history, bank holiday indicator and model fixed. To construct paths we estimated the percentiles of observed imports under each of the 28 most recent complete forecasts at each site. A common date across half-hours defines one path of ranks. We paired these ranks with 28 midpoint values, with constant tails beyond the supplied quantiles. We retained the ranks under typical temperatures when replacing the marginal distributions with the issued temperature forecasts. Recomputing the ranks under issued temperatures changed the later reduction for the largest change from 2.23\% to 2.30\%.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Predictive value of issued temperature.} Percentage reduction in CRPS relative to typical temperatures, with paired 95\% intervals. Both columns use Chronos-3 Large and the same 77 clinical sites. The last row averages CRPS for the 47 signed increments per day.}
+\label{tab:weather}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& 30 June 2024 to 31 May 2025 & 30 June 2025 to 8 May 2026\\
+& 23,701 site-days & 21,240 site-days\\
+\midrule
+Daily total & 11.11 [8.50, 13.86] & 11.54 [8.55, 14.93] \\
+Daily peak & 7.28 [5.30, 9.72] & 7.31 [5.16, 9.85] \\
+Half-hourly imports & 6.37 [4.91, 8.14] & 6.64 [5.06, 8.61] \\
+Largest change & 1.73 [0.75, 3.02] & 2.23 [1.22, 3.59] \\
+Signed changes & 0.50 [0.35, 0.71] & 0.58 [0.41, 0.80] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:weather} reports the results. The gain for the daily total exceeded that for the largest change in both periods. This comparison includes all information in the temperature series available to the forecast. It does not identify a causal response to outdoor temperature. The two columns describe repeated observations at the same sites. Their sample sizes should not be added to those of the comparisons in Figure~\ref{fig:clinical}.
+
+\section{Information about levels and changes}\label{app:signal}
+
+The weather comparison in Appendix~\ref{app:sites} raises a question about the target of a forecast update. Let $\mathcal F\subset\mathcal G$ denote the original and expanded information sets. Let $F$ and $H$ be the true conditional CDFs of a scalar target $Z$ under these two sets. For any revised CDF $P$ measurable with respect to $\mathcal G$, write $d^2(P,H)=\int(P-H)^2$. Applying~\eqref{eq:loss} twice conditional on $\mathcal G$ gives
+\[
+ \E\{\CRPS(P,Z)-\CRPS(F,Z)\}
+     =\E d^2(P,H)-\E d^2(F,H).
+\]
+The second term measures the predictive value of the additional information for $Z$. If $F=H$, any revision of the correct distribution that changes it on a set of positive probability increases expected loss.
+
+Consider $Y_j=S+\epsilon_j$, $j=1,\ldots,T$, with a common Gaussian level $S$ of mean zero and variance $\sigma_S^2$. The errors are independent Gaussian variables of mean zero and variance $\sigma^2>0$, independent of $S$. The additional information reveals $S$. For an independent original forecast path $X$ the population quantile transformation at each time is
+\[
+ X'_j=S+bX_j,\qquad b=\sigma/\sqrt{\sigma^2+\sigma_S^2}.
+\]
+Thus every revised marginal is correct. The expected marginal score decreases by the factor $b$ because the score of a correct normal forecast is its standard deviation divided by $\sqrt\pi$. However, the conditional distribution of the largest change does not depend on $S$. Every change on the revised path is multiplied by $b$.
+
+Write $R$ for the largest absolute change in $Y$ divided by $\sqrt{2}\sigma$, and $R'$ for an independent copy. The true score in expectation is $L_*=\E|R-R'|/2$. The expected score of the transformed path distribution is
+\[
+ L_b=\E|R-bR'|-bL_* .
+\]
+For $T=2$, $R$ has a standard half-normal distribution. Integration in polar coordinates gives $\E\max(R,bR')=\sqrt{2/\pi}\sqrt{1+b^2}$, so
+\[
+ L_b-L_*=\sqrt{2/\pi}\left(2\sqrt{1+b^2}-\sqrt2(1+b)\right).
+\]
+For longer series we simulated 80,000 independent sequences of standard normal errors and estimated both expectations over all pairs of distinct sequences. We used the same sequences for both forecasts. At $b=0.9$ the marginal improvement is 10\%. The increase in CRPS for the largest change was 15.87\% at $T=48$ and 35.63\% at $T=288$ (Monte Carlo standard errors 0.09 and 0.16 percentage points from 20 independent groups).
+
+This example varies the number of independent errors. Figure~\ref{fig:profiles} varies the sampling frequency over a fixed duration. The effect of new information in the example persists even with infinitely many paths and can reduce predicted changes. By contrast, the finite grids in Theorem~\ref{th:gap} can force large jumps. The two effects can coexist and the example does not identify their respective contributions to errors in the SENSE data.

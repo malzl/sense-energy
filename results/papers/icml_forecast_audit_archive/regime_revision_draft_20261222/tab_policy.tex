@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Fine-tuning Chronos-Bolt Tiny (Bolt Tiny) at 16:30 only gives up much of what the update is worth.} Reduction in CRPS on later dates from waiting until midnight (\%). The pretrained column uses the original weights at both origins. The other columns take the midnight forecast from the model named at the top and compare it with the 16:30 forecast of the model trained at 16:30. Brackets give 95\% intervals.}
+\label{tab:policy}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Dataset & Model & Pretrained & 16:30 only & Midnight only & Random origin & Windows\\
+\midrule
+SENSE & Bolt Tiny & $7.8$ [$6.4$, $9.9$] & $3.2$ [$1.5$, $5.0$] & $7.4$ [$5.9$, $9.4$] & $7.4$ [$5.9$, $9.6$] & $6.5$ [$4.9$, $8.3$]\\
+ & Chronos-2 & $7.3$ [$5.8$, $9.4$] & $7.6$ [$6.2$, $9.5$] & $8.2$ [$6.7$, $10.2$] & $8.7$ [$7.1$, $10.6$] & $10.1$ [$8.5$, $12.0$]\\
+\midrule
+Portugal & Bolt Tiny & $7.7$ [$5.8$, $11.2$] & $1.2$ [$-0.4$, $3.2$] & $6.0$ [$4.5$, $8.1$] & $4.5$ [$3.1$, $6.3$] & $3.6$ [$1.7$, $5.6$]\\
+ & Chronos-2 & $9.4$ [$7.2$, $13.1$] & $6.1$ [$4.3$, $9.1$] & $7.0$ [$5.1$, $9.7$] & $6.7$ [$5.0$, $9.6$] & $8.8$ [$6.3$, $12.7$]\\
+\bottomrule
+\end{tabular*}
+\end{table}

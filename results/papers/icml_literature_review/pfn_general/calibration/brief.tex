@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\usepackage[margin=22mm,top=23mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{muted}{HTML}{50657A}
+\definecolor{teal}{HTML}{006D64}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Updating probabilistic forecasts of levels and changes over time}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\textbf{Forecasting research}\quad\color{muted}Method and evidence}
+\fancyhead[R]{\sffamily\small\color{muted}18 December 2026}
+\fancyfoot[L]{\sffamily\small\color{muted}Exploratory analysis \quad Oxford \quad SENSE}
+\fancyfoot[R]{\sffamily\small\color{teal}\thepage}
+\renewcommand\headrulewidth{.3pt}
+\setlength\parindent{0pt}
+\setlength\parskip{5.8pt}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\heading}[1]{{\sffamily\fontsize{19}{22}\selectfont\bfseries #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\sffamily\large\bfseries\color{teal}#1\par}}
+\newcommand{\legendtext}[1]{{\small\color{muted}#1\par}}
+\newcommand{\fig}[1]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\begin{document}
+\color{ink}\raggedbottom
+\heading{Updating probabilistic forecasts of levels and changes over time}
+A temperature forecast can tell a hospital that electricity demand will be higher throughout the day. It may add little information about the largest change between consecutive half-hours. A forecast that narrows the uncertainty at each time must therefore distinguish uncertainty about the level of demand from uncertainty about changes in demand.
+
+\textbf{We investigate how to update a set of forecast paths when a second model supplies a predictive distribution at each time.} The standard procedure, ensemble copula coupling, sorts the paths at each time and replaces their values with the corresponding quantiles of the new forecast. This procedure preserves the ranking of the paths. It can change the size of every increase and decrease along a path.
+
+\sub{A case in which the correct update is known}
+Suppose demand at time \(t\) is \(Y_t=S+\epsilon_t\), where \(S\) is a common level and the \(\epsilon_t\) are independent fluctuations. All terms are independent centred Gaussian variables before the forecast update. The new information reveals \(S\). The distribution of each \(Y_t\) narrows, but the differences \(Y_t-Y_{t-1}\) remain independent of \(S\). In particular, the true distribution of the largest absolute change is unchanged.
+
+Figure 1 shows what happens when the original path forecast and the new distributions at individual times are both exact. Let \(b\) be the ratio of the new to the original marginal standard deviation. Rank matching scales every increment by \(b\). The expected continuous ranked probability score (CRPS) improves by a fraction \(1-b\) at each time. The expected CRPS for the largest change deteriorates.
+
+\fig{mechanism}
+\legendtext{\textbf{Figure 1. The cost of shrinking changes along a forecast path.} \textbf{a}, One simulated path after an exact conditional update and after rank matching, with \(b=0.5\). Deviations are in units of the residual standard deviation. \textbf{b}, Increase in CRPS for the largest absolute change relative to the correct forecast, for two smaller reductions in marginal uncertainty. The horizontal axis has a logarithmic scale. Each point uses 24,000 or more simulated paths.}
+
+\sub{What this implies for a forecasting study}
+A 10\% improvement at individual times increased the error of the largest change by 0.90\% for two periods in the exact calculation. In simulation the increase reached 15.9\% for 48 periods and 35.6\% for 288. The next page specifies when this result holds. The public and hospital experiments then test how much error an assignment procedure can avoid with the same individual forecasts.
+
+\newpage
+\heading{What the forecasts must preserve}
+\sub{The effect of the horizon}
+Let \(T\) denote the number of periods, \(n=T-1\), and \(\Phi\) the standard normal distribution function. Let \(R\) be the largest absolute change divided by the standard deviation of an individual change. Write \(L_*\) for the expected CRPS under the true distribution of \(R\) and \(L_b\) for the score when rank matching substitutes the distribution of \(bR\). For the Gaussian model on page 1, set \(u_n=\Phi^{-1}(1-1/(2n))\).
+
+\textbf{Result.} For fixed \(0<b<1\), the relative excess score satisfies
+\[
+  \frac{L_b-L_*}{L_*}\ \sim\ \frac{2(1-b)\log n}{\log 2}.
+\]
+Even a decrease in uncertainty that tends to zero can matter. If \((1-b)u_n^2\to a\) for finite \(a\geq0\), the relative excess tends to \(2\log(\cosh(a/2))/\log 2\). The actual coverage of a nominal upper quantile at probability \(p\) tends to \(p^{\exp(a)}\). At \(a=1\), a nominal 90th percentile covers about 75\% of outcomes.
+
+The maximum increases with the horizon and its distribution becomes more concentrated. A small proportional change in the maximum can therefore be large relative to its remaining uncertainty. These limits describe a population forecast under a common level update. They do not predict the error of a particular forecasting model on hospital data.
+
+\sub{An exact correction under the common level model}
+Write \(X_t\) for an original forecast draw and \(\bar X\) for its mean over the forecast horizon. Let \(\sigma_S^2\) and \(\sigma_\epsilon^2\) be the variances of the common level and of each fluctuation. The following update changes the path mean and preserves every increment.
+\[
+ Y_t^*=S+(X_t-\bar X)+
+ \frac{\sigma_\epsilon}{\sqrt{T\sigma_S^2+\sigma_\epsilon^2}}\,\bar X .
+\]
+The centred trajectory and its mean are independent under the Gaussian law. The last term supplies the variance of the residual mean. The resulting trajectory has the exact conditional law. For general updates, the marginal distributions alone seldom determine the new dependence.
+
+\sub{An assignment procedure for other forecasts}
+Suppose a user must retain a supplied set of values at each time. For each original path \(i\) at time \(t\), let \(C_{it}\) be the difference between the assigned and original values. We seek a permutation of each column that minimises
+\[
+ \sum_{i,t} C_{it}^2+\lambda\sum_{i,t>1}(C_{it}-C_{i,t-1})^2 .
+\]
+We start with rank matching. We sort the values conditional on the corrections at neighbouring times, then use dynamic programming to find the best exchanges between two paths. The original ranks already minimise the first term. Any reduction in the objective therefore limits the change to increments. This guarantee concerns the supplied paths. Predictive accuracy requires a separate test.
+
+\legendtext{The companion proofs cover the limiting scores, Gaussian population solution, computational hardness and finite assignment bounds. The penalty is related to \href{https://arxiv.org/abs/1307.5551}{regularised discrete transport}. The finite algorithm does not guarantee a global optimum.}
+
+\newpage
+\heading{Evidence across public forecast tasks}
+We evaluated 1,984 cases from 31 univariate \href{https://github.com/autogluon/fev/blob/v0.10.0/benchmarks/fev_bench/tasks.yaml}{fev-bench tasks} in 17 source families. Each task contributes 64 cases with the original forecast horizon. The tasks cover transport, energy, health, sales and other domains. These tasks were separate from the 24 tasks used to develop the first assignment procedure. The data had appeared in earlier work on other methods.
+
+For each case, \href{https://arxiv.org/abs/2610.22358}{PathFM-125M} supplied paths and Chronos-3 Base supplied 25 quantiles at each time. We used 32 paths in Table 1 and repeated the comparisons with 16 and 64 paths. Both assignment rules use the same set of values at each time. The second rule uses six column sweeps with \(\lambda=4\), followed by two sweeps over pairs of paths.
+
+Table 1 shows how the choice of assignment affects changes between consecutive observations. All results are percentage reductions in CRPS relative to PathFM.
+
+\textbf{Table 1. Accuracy of the revised paths.} Negative values indicate higher error. We report the largest absolute change separately from the mean score of signed changes.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Forecast & Individual times & Changes & Largest change & Peak\\
+\midrule
+Rank matching & 3.36\% & $-0.36$\% & $-28.40$\% & $-21.71$\%\\
+Penalised assignment & 3.36\% & 1.35\% & 0.23\% & $-5.65$\%\\
+Rank matching, capped & 3.48\% & 0.78\% & $-7.79$\% & $-6.06$\%\\
+Penalised assignment, capped & 3.48\% & 1.43\% & $-1.06$\% & $-3.90$\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Penalised assignment reduced the error of the largest change by 22.30\% relative to rank matching (95\% interval 14.31 to 29.79\%). After we capped each forecast at its 5th and 95th percentiles, the reduction was 6.25\% (2.60 to 10.40\%). Relative to PathFM itself, the full-range estimate of 0.23\% was uncertain ($-2.53$ to 2.67\%). Figure 2 examines how the comparison varies with the length of the interval over which the largest change is measured.
+
+\fig{horizon}
+\legendtext{\textbf{Figure 2. Error of the largest change over progressively longer parts of the same forecast.} The eight tasks with at least 96 future observations supplied 512 cases from five source families. We held the paths fixed and extended the interval from the first two to the first 96 observations. Positive values indicate higher CRPS than PathFM. Lines show 95\% intervals from common weights within each source family. The small number of families limits precision.}
+
+Across the 31 tasks, the geometric mean ratio of the predicted to the observed largest change was 1.22 for ordinary rank matching with the full quantile range. The Gaussian example understates the largest change. The next experiment isolates a source of error that acts in the opposite direction.
+
+\newpage
+\heading{How many forecast values does a path need?}
+An ensemble can imply large jumps even when all paths in the underlying process move slowly. Previous work documented discontinuities in \href{https://doi.org/10.1029/2018WR022601}{hydrological forecasts}. We ask whether another assignment of the same forecast values can always prevent these jumps.
+
+\sub{A limit that applies to any assignment}
+Consider a quantity that moves between zero and one at unit speed. It reverses direction at each boundary. Its initial position is uniform and both directions are equally likely. Over one time unit, the absolute displacement is uniform on $[0,1]$. If we observe $N\geq2$ equal intervals, the largest absolute change multiplied by $N$ is exactly one. We call this quantity the maximum rate.
+
+Figure 3 shows four paths. At each time, the forecast on the left must use the four midpoints of equal probability intervals. Any change of value requires a jump of at least one quarter. If we prevent all jumps, every path has zero displacement. Both predictions conflict with the underlying process.
+
+\fig{grid}
+\legendtext{\textbf{Figure 3. Forecast values at a finer time resolution.} \textbf{a}, We assign four fixed quantiles according to the ranks of the paths in \textbf{b}. \textbf{b}, Each path can take any value within its current probability interval. The horizontal lines separate intervals. The highlighted path retains the correct maximum rate in \textbf{b}. All four paths start and end at the same values in both panels.}
+
+With $m$ fixed midpoints and a fraction $p$ of paths that move, the expected excess CRPS for the maximum rate is at least $p^2(N/m-1)$ when $N>m$. For displacement it is at least $(1-p)^3/3$. Thus a forecast with far fewer paths than intervals cannot predict both quantities accurately. With one value anywhere in each interval we construct paths with the exact maximum rate and excess CRPS of at most $1/(3m^2)$ for displacement and each individual time.
+
+\sub{An experiment with forecast intervals}
+We allowed each value to move within its probability interval and repeated the column updates. On the 31 public tasks, peak CRPS fell by 5.86\% relative to penalised assignment with fixed values. Relative to PathFM, the reduction was uncertain (0.54\%, 95\% interval $-7.46$ to 5.46\%). For the largest change, the reduction relative to PathFM was 1.17\% (0.12 to 1.91\%). A simple filter on the corrections gave a similar result.
+
+\legendtext{The example in Figure 3 considers finer sampling over a fixed duration. Figure 1 adds more periods at a fixed frequency. The two examples establish different sources of error. Neither establishes the cause of the errors on public data.}
+
+\newpage
+\heading{What temperature adds at NHS sites}
+The SENSE data allow a separate experiment that holds the forecasting model fixed. We compared forecasts of electricity imports at 77 clinical sites in 18 NHS trusts in England. Each forecast issued at 16:30 covers the next local day. We excluded incomplete days and clock changes. At each site, the ranks of forecast errors on the 28 most recent completed eligible days supplied the dependence between half-hours.
+
+\sub{The same model with different information}
+Chronos-3 Large received the same meter history and bank holiday calendar in both cases. We replaced typical temperatures for each site, season and half-hour with past and future temperature forecasts from ECMWF. We retained the original ranks in Figure 4 to isolate the forecast revision. The comparison includes 23,701 site-days from June 2024 to May 2025 and 21,240 from June 2025 to 8 May 2026.
+
+\fig{hospital}
+\legendtext{\textbf{Figure 4. The value of temperature forecasts depends on the target.} Each point is the percentage reduction in CRPS relative to forecasts with typical temperatures. The paired 95\% intervals share weights within trusts and across common 14-day periods. Both periods cover the same sites. Typical temperatures exclude the period under study and can include later years for the earlier comparison.}
+
+In the later period, issued temperature reduced the error of daily totals by 11.54\%, daily peaks by 7.31\% and individual half-hours by 6.64\%. The reduction for individual changes between half-hours was 0.58\%. These results suggest that temperature information helps predict the amount of electricity imported more than its short-term changes. They do not estimate the causal effect of temperature on hospital electricity use.
+
+When we applied the assignment procedure to the revised forecasts, the additional gain for the largest change was 0.14\% ($-0.31$ to 0.58\%). The corresponding estimate in the earlier year was 0.24\% ($-0.16$ to 0.63\%). For this use of the same model, ordinary rank matching was competitive.
+
+\sub{Combining two separate models}
+In 1,540 matched site-days we combined PathFM trajectories with Chronos-3 Base forecasts. The proposed assignment reduced largest-change CRPS by 32.12\% relative to rank matching, but by only 3.10\% relative to PathFM ($-1.02$ to 5.97\%). With Chronos-3 Large, calendar and issued temperature, the corresponding advantage over rank matching fell to 2.39\% ($-0.22$ to 5.34\%).
+
+\textbf{Research implication.} A paper could establish when a revision of marginal forecasts damages path forecasts and how to reduce that damage. The SENSE results also identify a useful limit. A weather update can improve demand forecasts without creating an appreciable need for a more complex assignment procedure.
+
+\legendtext{These experiments are exploratory. We revisited the SENSE data during development. The public comparisons use selected cases and custom scores. The estimates describe forecast accuracy, with no inference about operating costs or emissions.}
+\end{document}

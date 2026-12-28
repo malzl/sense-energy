@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=21mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{182D45}
+\definecolor{accent}{HTML}{006D69}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Forecast updates after fine-tuning}\rhead{\small Research note \quad 21 December 2026}
+\rfoot{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\heading}[1]{\phantomsection\pdfbookmark[1]{#1}{page.\thepage.note}{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par{\large\bfseries\color{accent}#1\par}}
+\newcommand{\fig}[3]{\par\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par{\small\textbf{Figure #2.} #3\par}}
+\raggedbottom
+\hypersetup{pdftitle={Fine-tuning and the value of forecast updates},pdfauthor={}}
+\begin{document}
+\heading{Fine-tuning and the value of forecast updates}
+A hospital that forecasts electricity imports at 16:30 has 15 more half-hourly readings by midnight. To decide whether to update the forecast, it can compare both forecasts on past days. In our experiments, a model trained at 16:30 on those days gave the early forecast an advantage. Training each day at both times narrowed this gap and improved the midnight forecast on later days. For a fair comparison, use forecasts as issued or reconstruct them on days withheld at every issue time.
+
+\sub{When the preferred issue time changes}
+We compared forecasts for the same day across fits that withheld the day and fits that included it. Let $L_w(t)$ and $L_r(t)$ denote the mean continuous ranked probability score (CRPS) at time $t$ in these two cases, with $w$ for withheld and $r$ for training records. Lower scores indicate more accurate forecasts. Define the training gain $R(t)=L_w(t)-L_r(t)$ and denote 16:30 by $e$. The estimated benefit of an update on the training records is
+\[
+  L_r(e)-L_r(t) =
+  \underbrace{L_w(e)-L_w(t)}_{\text{Benefit on withheld days } V(t)}
+  -\underbrace{\big[R(e)-R(t)\big]}_{\text{Difference in training gains } \Gamma(t)} .
+\]
+For $R(e)>0$, the fraction of the training gain that transfers is $\tau(t)=R(t)/R(e)$, so $\Gamma(t)=R(e)[1-\tau(t)]$. When $0<V(t)<\Gamma(t)$, the training records favour 16:30 even though the update improves the forecast on withheld days. Both terms require a comparison with withheld days. The identity alone cannot predict a reversal from training records.
+
+\fig{reversal}{1}{\textbf{An update can improve accuracy before the backtest detects the gain.} We fixed the issue time at 16:30 during fine-tuning and scored all 48 outcomes of the next day after each additional reading. Shading identifies opposite decisions from the two mean scores. Where the green curve falls below zero, the forecast also deteriorates on withheld days. SENSE covers 77 clinical sites in 18 NHS trusts in England. The public UCI data cover 80 electricity customers in Portugal.}
+
+For Chronos-Bolt Tiny in SENSE, the first seven updates scored worse on withheld days than the 16:30 forecast. The next eight scored better, but all 15 scored worse on training records. For Chronos-2, the gain from the final three updates in SENSE exceeded the difference in training gains. These counts describe the mean curves. At no single time did both signs of a reversal exclude zero in simultaneous 95\% bands across the 15 comparisons for that model and dataset.
+
+\newpage
+\heading{Training at both issue times}
+We compared three ways to forecast at midnight. A hospital can retain the model trained for 16:30, train a second model for midnight or train one model for both times. We also sampled issue times at random. Table~1 reports the gains on training records, the same days withheld and a later year of observations.
+
+\sub{Two forecasts for each day}
+We trained Chronos-Bolt Tiny with 16 days per batch, each presented once at 16:30 and once at midnight. Each presentation used the same 48 target readings. The original model used 32 forecasts per batch, so the two procedures made the same number of predictions per update but differed in the number of distinct days. We reduced the learning rate linearly from $10^{-5}$ over 1,000 updates. Every 100 updates, including the start, we scored both times on validation days and selected the checkpoint with the lowest mean CRPS.
+
+\begin{center}\small
+\textbf{Table 1. Reduction in CRPS from 16:30 to midnight (\%).}\\[4pt]
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Dataset & Issue time during training & Training & Withheld & Later\\
+\midrule
+SENSE & 16:30 only & $-2.3$ & 2.5 & 3.2\\
+& Separate model at each time & 6.4 & 7.6 & 7.4\\
+& Random time for each use & 6.0 & 6.9 & 7.0\\
+& Both times for every day & 6.9 & 7.5 & 7.8\\
+\addlinespace
+Portugal & 16:30 only & $-4.9$ & 1.6 & 1.2\\
+& Separate model at each time & 7.3 & 6.4 & 6.0\\
+& Random time for each use & 4.3 & 5.3 & 4.5\\
+& Both times for every day & 5.3 & 5.6 & 5.1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small Each row uses the corresponding forecast at 16:30 as the reference. For separate models, each forecast uses the model trained for that issue time. The random time ranges from 16:00 to midnight. The later period covers 19,950 site-days in SENSE (June 2025 to May 2026) and 27,760 customer-days in Portugal. The SENSE outcomes postdate the release of the initial Chronos-Bolt weights.}
+
+\sub{The accuracy of each forecast}
+The benefit of the update on later days rose by 4.6 percentage points in SENSE (95\% interval 3.5 to 6.0) and 3.9 in Portugal (3.0 to 4.9) when we trained for both times instead of 16:30 alone. To check whether a weaker early forecast explained this increase, we compared the scores at each time. At 16:30, CRPS changed by $-0.2$\% ($-0.7$ to 0.2) in SENSE and $-0.8$\% ($-1.8$ to $-0.3$) in Portugal. At midnight it fell by 5.0\% (3.8 to 6.2) and 4.8\% (3.9 to 5.7), respectively.
+
+The same change in training narrowed the gap between the estimates on training and withheld days by 4.2 percentage points in SENSE (2.8 to 6.6) and 6.1 in Portugal (3.1 to 11.2). The remaining gaps were 0.6 points ($-1.1$ to 2.0) and 0.3 points ($-2.2$ to 3.1). These intervals leave room for differences that matter when a decision depends on a small gain.
+
+\sub{Equal exposure and equal information}
+To test whether equal exposure guarantees equal gains, we replaced the additional 15 readings with missing values or copies of the first 15 readings in the history. We used the same replacement throughout training and evaluation. Both tests retain the information available at 16:30. They change how the model receives that information and which outputs correspond to the next day.
+
+With new readings, $\Gamma$ was 0.13 scaled CRPS units in SENSE and 0.07 in Portugal. With missing values, the corresponding differences were 0.02 and 0.06. With copies, they were $-0.15$ and 0.01. Only the comparison with copies in SENSE excluded zero for the change in $\Gamma$. A comparison at 1,000 updates gave the same pattern. These results do not establish that training systematically favours the forecast with less information.
+\newpage
+\heading{Varying the issue time at the same exposure}
+At a fixed issue time, the model sees every target reading in the same position each time it trains on that day. A change to random training windows usually changes two things at once. The position varies, and some readings enter the loss less often. To separate these effects, we trained Chronos-Bolt Tiny on the same days in the same order, with all 48 outcomes on every occasion. We kept the learning rate at $10^{-5}$ and used batches of 128. We either fixed the issue time at 16:30 or drew it afresh from the 16 half hours through midnight.
+
+\fig{exposure}{2}{\textbf{The comparison improves even when the frequency of each outcome stays constant.} Panels \textbf{a,b} show how much less benefit the midnight update appears to offer on training records than on withheld days. Each percentage uses the 16:30 score for the corresponding records. Points represent four repetitions and bars show pointwise 95\% intervals. The horizontal axis advances by a factor of four. The longer runs test repeated exposure and do not determine the choice of checkpoint.}
+
+After 16 presentations, the gap fell from 6.4 to 0.6 percentage points in SENSE and from 9.8 to 0.6 in Portugal (Figure~2). The reductions were 5.8 points (95\% interval 4.4 to 7.8) and 9.2 points (5.2 to 15.7). The early forecast gained less from inclusion of a day, while more of the gain remained at midnight. In SENSE, the fraction retained rose from 46\% to 84\%, and in Portugal it rose from 42\% to 89\%.
+
+\sub{The average can hide opposite effects}
+We next assigned half the days to 16:30 and half to midnight at random. Each day either kept this assignment for all 16 epochs or switched between the two times after every epoch. Both procedures used each time equally often overall. Table~2 shows why the mean alone can give a misleading impression of how well the gain transfers.
+
+\begin{center}\small
+\textbf{Table 2. Difference in training gains by the initial issue time.}\\[2pt]
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Dataset & Issue time for each day & 16:30 first & Midnight first & All days\\
+\midrule
+SENSE & Fixed & 0.76 & $-0.44$ & 0.16\\
+      & Alternating & 0.17 & 0.15 & 0.16\\
+Portugal & Fixed & 0.71 & $-0.58$ & 0.06\\
+      & Alternating & 0.05 & 0.08 & 0.07\\
+\bottomrule
+\end{tabular*}
+\end{center}
+A positive difference favours the early forecast on training records and a negative difference favours midnight. Alternation reduced the contrast between the two groups by 1.18 scaled CRPS units in SENSE (0.91 to 1.64) and 1.33 in Portugal (0.73 to 2.67). The mean changed by less than 0.01 units in either dataset.
+\newpage
+\heading{What transfers when the forecast time changes}
+A forecast at midnight differs from the 16:30 forecast in two ways. It uses 15 new observations, and each reading and target can move to a different position in the model. To separate these changes, we trained at 16:30 and compared three updates after 16 epochs. We either supplied the new readings or marked them as missing. A separate fit kept the positions fixed relative to midnight as we supplied new readings.
+
+\fig{positions}{3}{\textbf{The gain from training on a day falls even when the update supplies no new information.} Each curve shows the ratio of two mean training gains for Chronos-Bolt Tiny. The denominator is the gain at 16:30 for the corresponding fit. The green and orange curves share the same model. The blue curve holds the positions fixed during training and evaluation. Ratios describe the transfer of a difference in scores. They do not measure forecast accuracy.}
+
+At 20:00, with seven additional readings, 45\% of the training gain remained in SENSE and 47\% in Portugal. When we left those readings missing, 50\% and 46\% remained (Figure~3). The change in position alone can therefore account for much of the initial decline. At midnight, fixed positions raised the fraction retained from 46\% to 60\% in SENSE and from 42\% to 76\% in Portugal. The corresponding reductions in $\Gamma$ were 0.18 ($-0.14$ to 0.39) and 0.42 (0.19 to 0.89) scaled CRPS units. With a tenfold increase in the learning rate, the reductions rose to 1.34 and 1.10 units. A separate test at shifts of 16 and 32 steps used a shorter target of 16 readings to fit the 64 outputs. The local increases at these shifts were small relative to the initial decline.
+
+\sub{Why high transfer need not improve a forecast}
+We repeated the comparison with a linear model, a neural network with one hidden layer and a transformer that used groups of 16 readings at intervals of eight. We trained these models from scratch. With fixed positions, each retained over 90\% of the training gain at midnight in both datasets. Yet the reduction in CRPS on withheld days ranged from $-0.02$ to 0.12 units. The new input positions were empty throughout training. A model can retain the original gain simply because it makes little use of the new observations.
+
+\sub{Which outputs can share a gradient}
+For a linear forecast $Wz$, let $z_e$ and $z_t$ denote the two inputs with a constant for the intercept. Let $a_e$ and $a_t$ denote loss derivatives with respect to the output vector, with zero derivatives for unused outputs. The inner product of the two gradients with respect to $W$ is
+\[
+  \langle a_e z_e^\top,a_t z_t^\top\rangle_F=(z_e^\top z_t)(a_e^\top a_t).
+\]
+Each target moves to a different row of $W$ at midnight. The forecasts still share 33 of 48 rows, so the gradient product can differ from zero. The difference between fixed and changing positions persisted when we scored only the 33 readings whose output rows had all received training.
+\newpage
+\heading{Where the result applies}
+\sub{What changes under random training windows}
+A 63-step forecast can start at 337 positions in a record of 399 readings. Of these starts, 48 include the first half hour of the target day in the loss, and only one includes the last. Drawing more windows from the same distribution preserves this imbalance. To check whether the issue time still mattered, we compared identical sets of labels. We either used the sampled forecast time throughout or moved only the labels from the target day to the 16:30 forecast. At 64 draws per day, each reading entered the loss 4.66 times on average. Moving those labels to 16:30 increased the gap by 0.56 percentage points in SENSE (0.32 to 0.85) and 0.61 in Portugal (0.16 to 1.36).
+
+\sub{Access to the series and access to the targets}
+We also continued training Chronos-Bolt Tiny on a mixture of both datasets. In each of four repetitions we randomly split the series from each dataset in half and trained on each half in turn. We sampled 336 inputs and 64 outcomes from 672 days of records. In a second fit, we replaced any window that contained an evaluation day as an input or outcome with a window from the same series that excluded these days. All unaffected windows stayed the same.
+
+After four passes, 98.3\% of the evaluated readings from included series had entered the loss at least once. Allowing those dates changed the difference in the estimated update benefit between excluded and included series by $-0.06$ percentage points in SENSE ($-0.91$ to 0.67) and $-0.08$ in Portugal ($-1.27$ to 0.73). With 96 versus 336 history steps, the corresponding changes were $-0.45$ and $-0.28$ points, also with intervals that include zero. This experiment provides little evidence for a large effect under random windows. It cannot establish exposure during pretraining of released models.
+
+\sub{Estimating the gap from one fit}
+To test whether one fit can replace withheld forecasts, we approximated the change in score after one gradient step. For a training loss $\ell$, an evaluation score $S$ and a small step size $\eta$, the predicted decrease is $\eta\,\nabla\ell^\top\nabla S$. We summed estimates from epochs 0, 4, 8 and 12 for 96 randomly chosen training days per fit, with each estimate representing four epochs. We then compared the estimates with the differences from refitting. This approximation omits the adaptive step sizes and gradient clipping in the actual updates.
+
+At midnight, the approximation gave $\Gamma=0.18$ against 0.56 from refitting in SENSE and 0.26 against 0.95 in Portugal on the sampled days. We next fitted a linear prediction in one dataset and tested it in the other. Adding the gradient terms to issue time and training scores reduced the root mean squared error for each fit and time from 0.41 to 0.39 in SENSE and from 0.67 to 0.43 in Portugal. This calibration requires previous refits. We would retain withheld forecasts for the decision.
+
+\sub{Data and uncertainty}
+We used 1,986 earlier site-days in SENSE and 2,400 earlier customer-days in Portugal. For each of four repetitions, we divided pairs of days into five groups. We used three groups for training, one for validation and one for evaluation, then rotated the groups. We averaged the scores of the three fits that included each day and compared them with the score of the fit that withheld it for evaluation. Other training examples also vary between fits. We report CRPS for nine ordered deciles with weights of 0.15 on the two ends and 0.10 elsewhere. We averaged over the 48 outcomes and scaled by 100 divided by mean demand for the series before the later year.
+
+We used 3,999 paired draws that varied the weights of trusts or customers and 14-day periods and resampled the four repetitions. We report pointwise 95\% intervals. For Figure~1, we also took the 95th percentile of the largest absolute standardised deviation across both curves of update benefits and all 15 times within each model and dataset. We used the same historical records to develop and assess these exploratory comparisons.
+\end{document}

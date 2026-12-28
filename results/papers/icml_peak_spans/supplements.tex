@@ -1,0 +1,960 @@
+% !TeX root = main.tex
+% Appendices follow the references in the ICML submission.
+
+\section{Information Required for a Decision}
+\label{app:spanproofs}
+
+Throughout this appendix we condition on the information $X$ available at the time of the forecast. We measure the readings $Y_t\geq 0$ and the capacity $d$ in the same units. The operator chooses a nonempty interval $W$ of at most $H<T$ consecutive periods in $\{1,\ldots,T\}$. Within $W$ the action replaces $Y_t$ by $\max(0,Y_t-d)$. All other readings remain unchanged. There are $N=TH-H(H-1)/2$ such windows. We order them by inclusion and add a single state $\top$ above all of them to represent any longer interval. Write $\mathcal I$ for the resulting set.
+
+\subsection{Recovering Expected Reductions and Span Distributions}
+
+The highest reading outside $W$ places a limit on the reduction. Write $M=\max_t Y_t$ and $G_W=M-\max_{t\notin W} Y_t$. If any maximiser lies outside $W$, then $G_W=0$ and the maximum stays at $M$. Otherwise the new maximum is the larger of $M-d$ and the highest outside reading. The latter is nonnegative, so clipping at zero leaves the reduction unchanged. In either case the maximum falls by $R(W,d)=\min(d,G_W)$.
+
+For $s>0$, let $I_s$ run from the first to the last index with $Y_t>M-s$, replacing $I_s$ by $\top$ if its length exceeds $H$. Given a grid $0=d_0<\cdots<d_B=D$, draw $S_b$ uniformly from $(d_{b-1},d_b]$ independently of the profile. Write $\Delta_b=d_b-d_{b-1}$, $p_b$ for the conditional law of $I_{S_b}$ and $V(W,d)=\E[R(W,d)\mid X]$.
+
+\begin{theorem}[Exact representation and dimension]\label{thm:spanvalues}
+The $BN$ expected reductions $V(W,d_b)$ and the $B$ distributions $p_b$ determine one another. A collection of such distributions is attainable exactly when its members are the marginals of a law on nested sequences in $\mathcal I$. Any real vector that determines all the values for arbitrary profile laws requires at least $BN$ coordinates if it varies continuously with the mixture weights on every finite support. The same bound holds for a vector that permits an optimal decision under every choice of known action costs with a free option to abstain.
+\end{theorem}
+
+\begin{proof}
+\emph{Recovering one representation from the other.}
+An outside reading equal to $M-s$ still permits a reduction of $s$. Thus $G_W\geq s$ exactly when $I_s\subseteq W$, where no window contains $\top$. Integrating the indicator of this event over a band and taking expectations gives
+\[
+ C_b(W):=\frac{V(W,d_b)-V(W,d_{b-1})}{\Delta_b}
+ =\Prb(I_{S_b}\subseteq W\mid X)=\sum_{u\subseteq W}p_b(u).
+\]
+Since $V(W,0)=0$, summing the increments recovers every value. Conversely, write $C_b(i,j)=C_b([i,j])$ and set it to zero for an empty interval. Among the spans contained in $[i,j]$, remove those missing either endpoint and add back those missing both. This leaves
+\[
+ p_b([i,j])=C_b(i,j)-C_b(i+1,j)-C_b(i,j-1)+C_b(i+1,j-1).
+\]
+The remaining mass is $p_b(\top)$. This is the discrete form of identification by interval containment probabilities \citep{psMolchanov2017,zhang2020intervals}. Applying the inversion to the realised reductions of a single profile gives its exact training labels.
+
+\emph{Attainable distributions.}
+As $s$ increases, the threshold $M-s$ falls and the span can only expand. Conversely, take any nested sequence $u_1,\ldots,u_B$ and replace each occurrence of $\top$ by the full horizon. For each index $t$ that first appears in $u_b$, set $Y_t=D-d_{b-1}$. Give the remaining indices value zero. The maximum is $D$, and for every $s\in(d_{b-1},d_b]$ the indices above $D-s$ are exactly those in $u_b$. Truncation recovers the original sequence. Mixing these profiles therefore realises any law on nested sequences.
+
+\emph{Dimension.}
+Omit the overflow probability in each band. The sequence consisting entirely of overflow gives the zero vector. For each ordinary interval $u$ and each $r=1,\ldots,B$, take the sequence with $u$ in the first $r$ bands and overflow thereafter. For fixed $u$, successive differences of these vectors give the coordinate vectors for $u$ in each band. Hence the $BN+1$ vectors are affinely independent. On the interior of their simplex, distinct mixture weights give distinct expected reductions, so any forecast that determines all the values must be injective there.
+
+This interior is open in $BN$ coordinates. If a continuous forecast had fewer coordinates, padding it with zeros would give a continuous injection into $\mathbb R^{BN}$ whose image had empty interior, contradicting invariance of domain \citep[Theorem 2B.3]{psHatcher2002}. The ordinary span probabilities attain the bound. Finally, if two laws give different values for one action, set its cost strictly between those values and set every other cost above $D$. One law then requires the action and the other requires abstention. A forecast that supports every such choice must distinguish the two laws.
+\end{proof}
+
+The dimension refers to exact recovery of the values over arbitrary profile laws. A restricted family of profiles or an approximate decision can require less information. The result places no lower bound on the number of network parameters. A related dimension result for expected vectors arises under the identifiability assumptions of elicitation complexity \citep{psFrongillo2021}.
+
+\paragraph{A restricted set of actions.}
+For any $m$ distinct pairs of windows and positive grid capacities, the corresponding $m$ values require exactly $m$ continuous coordinates under the same assumptions. The invertible linear map from the ordinary span probabilities to the values takes the simplex in the proof to a full-dimensional simplex. At an interior point, fix the other $BN-m$ values. On this open slice of dimension $m$, the mixture weights vary affinely with the selected values. Invariance of domain again gives the lower bound, and the $m$ values themselves suffice. The argument with costs applies whenever each action can have its own cost. If the set of actions is fixed and they share a common cost, a maximiser and its expected value suffice to decide whether to act.
+
+\subsection{Information Required for a Finite Ensemble}
+\label{app:ensemble}
+
+An ensemble consists of $p\geq1$ indexed trajectories $Y^{(r)}\in[0,\infty)^T$, each with probability $1/p$. Repeated trajectories are allowed. We write $I_s^{(r)}$ and $R^{(r)}(W,d)$ for the span and realised reduction of trajectory $r$. The quantity to recover is
+\[
+ V(W,d)=\frac{1}{p}\sum_{r=1}^p R^{(r)}(W,d).
+\]
+We require the forecast vector to vary continuously with all $pT$ readings. The weights are fixed. We do not require the forecast vector to be invariant under permutations of the trajectories.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ensemble}]
+\emph{The range of targets for a span.}
+For an ordinary interval $u$, define
+\[
+ w_r(u,d)=\int_0^d \ind\{I_s^{(r)}=u\}\,\mathrm{d}s.
+\]
+At each $d$, the realised reduction for window $W$ is the sum of $w_r(u,d)$ over $u\subseteq W$, by Equation~\eqref{eq:contain}. The four terms in Equation~\eqref{eq:invert}, applied to the realised reductions at $d$, therefore give $w_r(u,d)$. Each reduction is continuous in the readings by Equation~\eqref{eq:reduction}, so each width is continuous even at ties. From the ensemble values on the grid we can recover the total width for $u$ within band $b$,
+\begin{equation}
+ \sum_{r=1}^p\bigl[w_r(u,d_b)-w_r(u,d_{b-1})\bigr]
+ =p\Delta_b p_b(u).
+ \label{eq:enswidth}
+\end{equation}
+This follows from Equations~\eqref{eq:band} and~\eqref{eq:invert}.
+
+\emph{Upper bound.}
+Write $u_{a,j}=[a,a+j-1]$ for an interval of length $j$. For any fixed $j$, the right side of Equation~\eqref{eq:enswidth} for each start and band uses $B(T-j+1)$ continuous coordinates. A second representation uses two continuous coordinates per trajectory,
+\[
+ \sum_a w_r(u_{a,j},D)
+ \quad\text{and}\quad
+ \sum_a a\,w_r(u_{a,j},D).
+\]
+The spans for a trajectory are nested. At most one term in the first sum can be positive, since two distinct intervals of equal length cannot contain one another. When the sum is positive, the ratio of the second sum to the first gives the start. A zero sum means the trajectory has no ordinary span of this length over a positive range of targets.
+
+Use the second representation for lengths with $2p\leq B(T-j+1)$ and the first for all other lengths. The lengths represented per trajectory form an initial segment of $1,\ldots,H$. Within that segment we know the width of each span and its place in the sequence. In fact, the lower endpoint of its range of targets is the sum of the widths at all shorter lengths in that trajectory. The spans begin at target $0+$ and can only increase in length until overflow. They may skip lengths, which have width zero. Hence the intersection of each range with every band is known, and we can reconstruct Equation~\eqref{eq:enswidth} for the initial segment. The other lengths already give these totals. Summing over subintervals and bands and dividing by $p$ gives every ensemble value. This uses $K(2p)$ coordinates.
+
+\emph{Lower bound.}
+List the pairs $(a,b)$ of starts $1\leq a\leq T$ and bands $1\leq b\leq B$ in increasing order of start, and within each start in increasing order of band. Assign one trajectory to each of the first $\min\{p,TB\}$ pairs. Any remaining trajectories are constant and contribute only overflow.
+
+For the trajectory assigned to $(a,b)$ let $J_a=\min\{H,T-a+1\}$. Choose its gaps freely subject to
+\[
+ d_{b-1}<g_1<\cdots<g_{J_a}<d_b.
+\]
+Put the peak $D$ at $a$ and the readings $D-g_j$ at $a+j$ for $1\leq j<J_a$. Put $D-g_{J_a}$ at $a+J_a$ if this is within the horizon, and otherwise at period one. In the latter case $a>1$ because $H<T$. All other readings are zero.
+
+With $g_0=0$, the span is $u_{a,j}$ for $g_{j-1}<s\leq g_j$. The strict threshold in the definition of the span includes the upper endpoint of each target range. Above $g_{J_a}$ the span has length $H+1$ or covers the full horizon, so both cases give overflow. Every ordinary span of this trajectory starts at $a$.
+
+The total width for $u_{a,1}$ in band $b$ equals $g_1-d_{b-1}$ plus one full band width $\Delta_b$ for each assigned trajectory with start $a$ and a later band. The number of these trajectories is fixed by the assignment. Trajectories with the same start and an earlier band have already reached overflow. Thus Equation~\eqref{eq:enswidth} determines $g_1$. For $2\leq j\leq J_a$, only the trajectory assigned to $(a,b)$ contributes to the width for $u_{a,j}$ in band $b$. That width is $g_j-g_{j-1}$, so we recover every gap in turn.
+
+For each $j$ there are $\min\{p,B(T-j+1)\}$ assigned pairs with $J_a\geq j$. The gaps therefore vary on a nonempty open subset of $\mathbb R^{K(p)}$. The readings depend continuously on the gaps, and the ensemble values determine all the gaps. A continuous forecast that recovers those values must be injective on this open set. Invariance of domain, as in Theorem~\ref{thm:spanvalues}, requires at least $K(p)$ coordinates.
+
+\emph{Order and continuous capacities.}
+Since $N=\sum_{j=1}^H(T-j+1)$, the bounds satisfy
+\[
+ \frac{N}{T}\min\{p,BT\}
+ \leq K(p)\leq\min\{pH,BN\}.
+\]
+The first inequality follows term by term from $T-j+1\leq T$. As $N/T\geq H/2$ and $K(2p)\leq2K(p)$, this proves the stated order. A forecast for all $d\in[0,D]$ must work on a grid with $B\geq p$, for which $K(p)=pH$. Conversely, the two coordinates per trajectory at each length recover every range of targets. Intersecting these ranges with $(0,d]$ gives the value at any capacity. This uses $2pH$ coordinates.
+\end{proof}
+
+The same bounds apply to forecasts that support optimal decisions for every set of action costs with free abstention. If two ensembles disagree on a value, set the cost of that action strictly between the two values and every other cost above $D$. The optimal choices then differ. Conversely, knowledge of every value suffices whenever an optimum exists.
+
+\paragraph{Computing the spans.}
+For each trajectory compute the gaps $z_t=M-Y_t$ and their prefix and suffix minima $A_i=\min_{t\leq i}z_t$ and $F_i=\min_{t\geq i}z_t$. Set $A_0=F_{T+1}=+\infty$. Start with the first and last maxima as endpoints $\ell$ and $r$. If $r-\ell+1>H$, stop. Otherwise record $(\ell,r,s)$ with
+\[
+ s=\min\{D,A_{\ell-1},F_{r+1}\}.
+\]
+This is the largest target for which the current span applies. If $s=D$, stop. Otherwise decrease $\ell$ while $A_{\ell-1}\leq s$ and increase $r$ while $F_{r+1}\leq s$. Repeat the length check and the calculation of the next target. These updates include all readings tied at the next threshold in a single step. Each endpoint moves only outwards. The procedure takes $O(pT)$ time with $O(T)$ working storage for one trajectory and at most $pH$ output triples.
+
+For one window, the spans that fit form an initial segment of each list. Binary search finds the last such span in $O(\log(H+1))$ time per trajectory. Its recorded target, or zero for an empty segment, is the reduction at $D$. Truncating at $d$ and averaging gives $V(W,d)$. To compute all grid values, merge the ordered target ranges of each trajectory with the $B$ bands and add their overlap widths to the corresponding interval and band totals. This takes $O(p(H+B))$ time. Initialising the totals, summing over subintervals by Equation~\eqref{eq:fast} and accumulating over bands take $O(BN)$ further time. The endpoint lists are convenient for calculation but can change discontinuously at ties. The continuous coordinates in the proof address this distinction. Neither representation bounds the error of the ensemble as a forecast of the underlying law.
+
+\subsection{Local Information and the Choice of Window}
+
+Fix a capacity $d>0$ and a window length $1\leq k\leq H$. A rule receives exact population summaries and may randomise over the windows of length $k$. Its regret is the difference between the largest expected reduction under the true law and the expected reduction of its choice, averaging over any randomisation. Minimax regret is the infimum over rules of their worst-case regret, where the worst case is a supremum over profile laws. We impose no max-stability assumption, which would restrict the possible laws of subset maxima \citep{psStrokorb2015}.
+
+\begin{theorem}[Local and nonlocal information]\label{thm:spanparity}
+In both parts the rule knows the joint law of peak height and first peak time and, separately, the law of the sorted readings.
+\begin{enumerate}
+\item For $2\leq k\leq\min(H,T-3)$, given every pairwise law and the law of every proper contiguous subvector, minimax regret is at least $d/8$. The bound holds even if every profile has a unique peak at a fixed time.
+\item For $1\leq k\leq T/2$, if the rule receives every proper subvector law, including those for noncontiguous subsets, minimax regret lies between $d\,2^{-T-2}$ and $kd\,2^{2-T}$. Both bounds hold even if the rule also knows the individual distribution of the maximum on every nonempty subset.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part 1.}
+We construct two populations in which the operator must decide which end of a block of high readings to cover. Fix $M\geq d$, $0<\varepsilon<d$, $L=M-d$ and $U=M-\varepsilon$. Choose $3\leq t\leq T-k$. The block $J=[t,t+k-2]$ contains $k-1$ periods. Give its first reading value $M$ and its other readings value $U$.
+
+We use the classical parity construction \citep{natarajan2023}. Draw $(A,B,C)$ uniformly from the four binary triples with even sum in one population and from the four with odd sum in the other. With $f(z)=L+(U-L)z$, set
+\[
+  (Y_1,Y_{t-1},Y_{t+k-1},Y_T)=(f(A),f(B),f(1-B),f(C)).
+\]
+Set every remaining reading to $L$. Any two bits have the same uniform distribution under either parity. Every proper contiguous segment omits at least one endpoint of the day and therefore depends on at most two bits. Each pair of readings also depends on at most two bits. The peak is always $M$ at $t$. Sorting removes the dependence on $B$ because the readings on either side of $J$ are $L$ and $U$ in some order. All the supplied distributions therefore agree.
+
+Only two windows of length $k$ contain $J$. They extend it by one period to the left or to the right. Every other window leaves a reading of at least $U$ outside, so its reduction is at most $\varepsilon$. Both extensions achieve $\varepsilon$ whenever $A=1$ or $C=1$. On the event $A=C=0$, which has probability $1/4$, parity determines $B$. The extension covering the higher reading then gives $d$ and the other gives $\varepsilon$. The preferred extension reverses between the populations, with an advantage of $(d-\varepsilon)/4$.
+
+The rule must use the same distribution over windows in both populations. Its mean regret under equal weights on the two populations is at least $(d-\varepsilon)/8$. Its worst-case regret is therefore at least this large for every $\varepsilon>0$ below $d$. Taking the supremum as $\varepsilon$ tends to zero gives $d/8$.
+
+Figure~\ref{fig:example}b uses $T=5$, $k=2$, $t=3$, $M=100$, $d=10$ and $\varepsilon=1$. For this particular pair of populations the lower bound is $9d/80$, attained by choosing each extension with probability one half.
+
+\emph{Part 2, lower bound.}
+First set $d=2$. Draw a uniform binary vector of length $T$ conditional on parity $a\in\{0,1\}$ and add two to the first $k$ entries. Denote the resulting law by $P_a$ and its time reversal by $P_a^R$. Compare the mixtures
+\[
+ \tfrac12(P_0+P_1^R),\qquad \tfrac12(P_1+P_0^R).
+\]
+Every proper subvector of bits is uniform under either parity. Within each component the first $k$ bits before reversal determine the peak height and first peak time. Sorting removes the effect of reversal, and each mixture gives the two parities equal weight. Thus the mixtures also agree on the law of the sorted readings and on the distribution of the maximum on each nonempty subset.
+
+Under $P_a$, selecting the first $k$ indices gives a reduction of two unless all first $k$ bits are zero and some other bit is one. In that case the reduction is one. Its expectation is $2-2^{-k}+\ind\{a=0\}2^{1-T}$. The last $k$ indices give zero, since the two end windows are disjoint. Any interior window misses at least one high position in each component. The reduction is zero if that missed bit is one and at most one otherwise. Its expectation is therefore at most $1/2$, below the mean for either end window in the mixture. The preferred end reverses with advantage $2^{-T}$. Taking half the advantage and rescaling the readings by $d/2$ gives the lower bound.
+
+\emph{Part 2, upper bound.}
+To recover the reduction, integrate over $z\geq0$ the difference between the indicators that the maximum after and before the action is at most $z$. In the product of indicators for the original maximum, shift the $k$ thresholds in $W$ from $z$ to $z+d$ one at a time. Each step adds a term
+\[
+ \ind\{z<Y_i\leq z+d\}\prod_{j\ne i} A_j(z),
+\]
+where $A_j$ tests the original or shifted threshold. Expand the product using $A_j=1/2+(A_j-1/2)$. Every term except the one with all factors centred omits at least one coordinate, so its expectation is known. In the remaining term the product has absolute value $2^{1-T}$ and the first indicator has support of length at most $d$. Discarding that term at each of the $k$ steps incurs a value error of at most $kd\,2^{1-T}$ for any window. Maximising the approximations costs at most twice this error.
+\end{proof}
+
+\subsection{A Change of Optimal Duration at Fixed Energy}\label{app:choice}
+
+Consider the two parity laws for $(A,B,C)$ in part~1 of Theorem~\ref{thm:spanparity}. For a day with 48 half-hours, set demand to 80\,kW throughout except for a peak of 100\,kW at position 24, readings of $80+18A$ and $80+18C$ at positions 1 and 48, and a reading of 98\,kW at position $25+3B$. Every shorter contiguous segment omits at least one endpoint. Its law and every pairwise law therefore agree across populations. Sorting removes the dependence on $B$, and the peak is fixed.
+
+The operator can schedule 40\,kWh as 20\,kW for two hours or 10\,kW for four hours. Neither duration lets a window containing the peak reach an endpoint of the day. Unless $A=C=0$, a reading of 98\,kW at an endpoint limits either option to a reduction of 2\,kW. In the remaining quarter of profiles, four hours can cover both possible locations of the secondary peak along with the maximum. The best expected reduction over four hours is therefore $(10+3\times2)/4=4$\,kW in both populations.
+
+Two hours can cover positions 24 and 25 together but cannot cover positions 24 and 28. Conditional on $A=C=0$, even parity places the secondary peak at 25 and odd parity at 28. The best expected reduction over two hours is thus $(20+3\times2)/4=6.5$\,kW under even parity and 2\,kW under odd parity. With no activation cost the operator chooses two hours in the first population and four in the second. At a common cost equivalent to 5\,kW, a two-hour window remains optimal in the first population and the operator abstains in the second.
+
+\section{Estimation, Regret and Computation}
+\label{app:spanest}
+
+\subsection{Learning Nested Spans}
+
+A complete daily profile supplies training labels for every window. Replace $V$ in Equation~\eqref{eq:band} by the realised reduction $R$ and apply Equation~\eqref{eq:invert}. The result $\pi_b(u;Y)$ is the fraction of band $b$ for which the observed span is $u$. This integrates over the targets exactly. We can therefore learn from observed profiles alone, even if no action was taken.
+
+As the target increases, the threshold falls and the span can only expand. Order the $N$ intervals by inclusion, with $\top$ above them all. Every profile produces a nested sequence $u_1\subseteq\cdots\subseteq u_B$. Conversely, any such sequence can arise from a profile. Replace overflow by the full day and give each time that first enters in band $b$ a reading of $D-d_{b-1}$. Set all remaining readings to zero.
+
+We enforce nesting with a conditional random field. In sequence segmentation, interval states can describe successive events in time \citep{adams}. Here each state describes the same day at a different distance below its peak. A temporal convolutional network assigns each state $u$ a score $h_b(u;X)$. Suppressing $X$, the probability of a nested sequence is
+\begin{equation}
+ Q_h(u_1,\ldots,u_B)=
+ \frac{\exp\{\sum_b h_b(u_b)\}}{Z_h},
+ \label{eq:crf}
+\end{equation}
+where $Z_h$ sums the numerator over nested sequences. All other sequences have probability zero. Averaging the negative log likelihood over the targets gives
+\begin{equation}
+ \ell(h,Y)=\log Z_h-\sum_{b,u}\pi_b(u;Y)\,h_b(u).
+ \label{eq:loss}
+\end{equation}
+The scores add across bands, so training requires only the marginal labels in each band. At fixed $X$, unrestricted scores can approximate every attainable collection of marginals arbitrarily closely. The joint law across bands need not be unique (Theorem~\ref{thm:spanregret}).
+
+At prediction time, the forward and backward recursions give the fitted probabilities $q_b(u)$. Each forward step sums weights over the subintervals of every window. Given weight $f_{k,i}$ at length $k$ and start $i$, compute in increasing order of length
+\begin{align}
+ L_{k,i}&=L_{k-1,i}+f_{k,i},\nonumber\\
+ F_{k,i}&=L_{k,i}+F_{k-1,i+1},
+ \label{eq:fast}
+\end{align}
+with invalid entries zero. The first sum collects intervals starting at $i$ and the second adds those starting later. The transpose sums over supersets. These recursions allow inference in $O(BTH)$ operations apart from the network. The same bound holds for label construction (Appendix~\ref{app:spanfast}). We use dense sums for the fitted models and compare the two implementations in Appendix~\ref{app:comparisons}. We use Equation~\eqref{eq:band} with $q_b$ to value the available schedules.
+
+\subsection{Compatibility Across Capacities}
+\label{sec:compatibility}
+
+An alternative is to fit each band separately. For any window, the probability of containing a span must decrease or stay constant as the target rises. Even if this holds for every window, the forecasts can contradict one another.
+
+For example, let $T=4$ and $H=2$. In the first band the span is $[2,2]$ or $[4,4]$ with equal probability. In the next it is $[1,2]$ or $[2,3]$, again with equal probability. The probability of containment does not increase for any window. Yet half of the first spans include period 4, which neither second span can cover.
+
+Let $\delta_b$ be the smallest probability of a nesting violation over all joint laws with marginals $q_b,q_{b+1}$. Call a collection downward closed if it contains every subinterval of each member. In the example, the collection of subintervals of $[1,2]$ or $[2,3]$ has probability one in the second band and only one half in the first.
+
+\begin{proposition}[Compatibility across capacities]\label{prop:compat}
+For successive bands, $\delta_b=\max_A\{q_{b+1}(A)-q_b(A)\}$ over downward closed collections. The forecasts arise from one law of profiles exactly when every $\delta_b$ is zero. All these discrepancies can be computed in $O(BTH)$ time.
+\end{proposition}
+
+The expression for $\delta_b$ follows from ordered coupling theory \citep{strassen,kamihigashi2019}. To compute it for intervals, we need only track the longest member at each start. Moving the start forward one step can shorten this length by at most one. We derive the recursion in Appendix~\ref{app:compat}.
+
+\subsection{Likelihood and Decision Regret}
+
+Suppose the operator uses estimated span probabilities $q_b$ to compute $\widehat V$ at each grid capacity by Theorem~\ref{thm:spanvalues} and interpolates linearly between successive capacities. Subtract the known cost of each action from both its true and estimated values. The regret $\mathcal R$ is the difference in true net value between the best action and the one chosen using the estimates. All logarithms are natural.
+
+\begin{theorem}[Regret from forecast error]\label{thm:spanregret}
+At the grid capacities,
+\[
+ \mathcal R\leq D\sqrt{2L},\qquad
+ L=\sum_{b=1}^B\frac{\Delta_b}{D}\operatorname{KL}(p_b\Vert q_b).
+\]
+Allowing arbitrary capacities in $[0,D]$ adds at most $\max_b\Delta_b/4$ to this bound. For the nested model one may replace $L$ by its excess conditional negative log likelihood per sequence relative to unrestricted node scores.
+\end{theorem}
+
+\begin{proof}
+\emph{Error at the grid capacities.}
+Each containment probability changes by at most the total variation distance between the corresponding span laws. The maximum absolute error in net value is therefore at most
+\[
+ e=\sum_b\Delta_b\operatorname{TV}(p_b,q_b)
+   \leq D\sqrt{L/2},
+\]
+by the inequality of Pinsker and concavity of the square root. The operator can underestimate the best action by at most $e$ and overestimate the chosen action by at most $e$. This gives the bound $2e$ on regret.
+
+\emph{Intermediate capacities.}
+On a band $[a,b]$ the chord of $d\mapsto\min(d,g)$ lies below the function. If $g$ lies outside the band, the chord is exact. Otherwise its greatest shortfall occurs at $d=g$ and equals
+\[
+ \frac{(g-a)(b-g)}{b-a}\leq\frac{b-a}{4}.
+\]
+Taking expectations over $g=G_W$ preserves this one-sided bound. Interpolating the true values can only underestimate the best action. The error from interpolating the estimated endpoints in place of the true ones remains bounded by $e$ in either direction. Hence the interpolation penalty enters the regret bound only once.
+
+\emph{From sequence likelihood to marginal error.}
+Write $Q_h$ for the law on nested sequences $u=(u_1,\ldots,u_B)$ with mass proportional to $\exp\{\sum_b h_b(u_b)\}$. Its expected negative log likelihood is the log normaliser minus $\sum_{b,v}p_b(v)h_b(v)$. The exact profile labels therefore suffice for training. Let $P^*$ maximise entropy among laws on nested sequences with marginals $p_b$. Since every such law gives the same expected loss, we can evaluate it under $P^*$ to obtain
+\[
+ \operatorname{Ent}(P^*)+\operatorname{KL}(P^*\Vert Q_h).
+\]
+
+We show that the infimum of this loss over node scores is $\operatorname{Ent}(P^*)$ \citep[see also][]{psWainwright2008}. If a feasible law has full support, so does $P^*$. At a zero mass the directional derivative of entropy towards the full-support law would be positive and infinite. The Lagrange multiplier equations then give the additive scores defining $Q_h$.
+
+For boundary marginals, mix $P^*$ with a fraction $\varepsilon$ of uniform mass over all valid sequences. Maximise entropy subject to the marginals of this mixture. Each maximiser has additive scores and entropy at least that of the mixture. As $\varepsilon$ tends to zero, compactness and continuity imply that every limit point has the original marginals and entropy at least $\operatorname{Ent}(P^*)$. Uniqueness forces convergence to $P^*$. On its finite support the displayed divergence therefore tends to zero.
+
+Marginalisation cannot increase relative entropy, so $L\leq\operatorname{KL}(P^*\Vert Q_h)$. If the loss averages over bands, multiply its excess by $B$ before applying this inequality.
+\end{proof}
+
+The comparison uses unrestricted scores at a fixed $X$. A finite network may have a larger minimum loss. Even at the infimum, the maximum-entropy law can differ from the true joint law across bands.
+
+\subsection{A Sampling Bound Independent of the Horizon}
+
+To isolate the effect of sample size, suppose we can draw independent profiles at a fixed $X$ and estimate each value by averaging the realised reductions $R(W,d)$. The representation in Theorem~\ref{thm:spanvalues} applies without this sampling assumption.
+
+\begin{theorem}[Independent profiles]\label{thm:spansampling}
+Given $n$ independent profiles from the same law at fixed $X$, the expected supremum of the absolute error of empirical values over all windows and all $0\leq d\leq D$ is at most $CD/\sqrt n$ for a universal constant $C$. Empirical maximisation over any menu with known costs has expected regret at most $2CD/\sqrt n$. Even for two singleton windows at capacity $D$, every rule has expected regret at least $D/(16\sqrt n)$ for some profile law.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.}
+Attach to each profile an independent $S$ uniform on $(0,D]$. Write $L_S,R_S$ for the endpoints of its untruncated span. Conditional on the profile, $R([i,j],d)/D$ is the probability of the event
+\[
+ -L_S\leq-i,\qquad R_S\leq j,\qquad S\leq d .
+\]
+These events are lower orthants in three dimensions, irrespective of the number of periods. Taking conditional expectations cannot increase the expected supremum error. It therefore suffices to bound the empirical error over these orthants.
+
+Replace the population mean by the mean of an independent sample. Convexity of the supremum norm bounds the original error by the expected supremum of the absolute difference between the two sample means. Swapping the observations in each pair independently with probability one half leaves their joint law unchanged. By the triangle inequality, it suffices to bound twice the expected supremum of absolute empirical means weighted by independent uniform signs.
+
+For fixed observations, sort each coordinate separately, breaking ties arbitrarily. Each orthant selects the intersection of three prefixes of these orderings. Let $m$ be the smallest power of two at least $n$. At level $r=0,\ldots,\log_2 m$, round each prefix length down to a multiple of $m2^{-r}$. At level zero the intersection is empty or the full sample, so its expected absolute signed mean is at most $1/\sqrt n$. The final level is exact.
+
+At level $r\geq1$ the finer prefix lengths determine the coarser ones. This gives at most $(2^r+1)^3$ possible increments, each containing at most $3m2^{-r}$ observations. For $K$ signed sums of at most $l$ terms, the exponential moment bound $\cosh x\leq e^{x^2/2}$ bounds the expected maximum absolute sum by $\sqrt{2l\log(2K)}$. Since $m<2n$, dividing by $n$ and summing the increments gives a bound proportional to
+\[
+ \sum_{r\geq1}\sqrt{(r+1)2^{-r}/n}=O(n^{-1/2}).
+\]
+Multiplication by $D$ gives the value bound. As in Theorem~\ref{thm:spanregret}, maximisation costs at most twice the uniform error.
+
+\emph{Lower bound.}
+Put a single peak of height $D$ at time one with probability $1/2\pm\eta$ and at time two otherwise, with $\eta=1/(8\sqrt n)$. Set all other readings to zero. The relative entropy between the two sample laws is
+\[
+ 2n\eta\log\frac{1+2\eta}{1-2\eta}\leq16n\eta^2=1/4 .
+\]
+Their total variation distance is below $1/2$. Under equal prior weights the mean probability of choosing the wrong window is therefore at least $1/4$. The loss from that choice is $2D\eta$, giving the stated bound for at least one of the two laws.
+\end{proof}
+
+\subsection{Linear Cost in the Number of Interval States}\label{app:spanfast}
+
+The forward recursion sums the preceding weights over all subintervals of the current interval and multiplies the result by the local exponential score. The backward recursion uses the transpose of this summation. Both can reuse the sums for neighbouring intervals.
+
+For ordinary weights $f_{k,i}$ indexed by length $k$ and start $i$, set invalid entries to zero and compute in increasing order of $k$
+\[
+ L_{k,i}=L_{k-1,i}+f_{k,i},\qquad
+ F_{k,i}=L_{k,i}+F_{k-1,i+1}.
+\]
+Here $L_{k,i}$ sums the subintervals starting at $i$, and $F_{k-1,i+1}$ accounts for all later starts. The overflow output sums all inputs, including overflow.
+
+For the transpose on weights $g$, compute in decreasing order of $k$
+\[
+ U_{k,i}=g_{k,i}+U_{k+1,i-1},\qquad
+ A_{k,i}=U_{k,i}+A_{k+1,i}.
+\]
+The term $U_{k,i}$ collects superintervals with the same right endpoint. The remaining superintervals extend at least one period further to the right. Add $g(\top)$ to every ordinary output $A_{k,i}$ and return $g(\top)$ at overflow.
+
+Both transforms use only additions. Computing all band probabilities takes $O(BTH)$ operations and $O(BTH)$ storage when retaining all forward messages. Prefix and suffix maxima give every observed gap in $O(T+N)$ time. The four-term inversion then gives all training labels in $O(BTH)$ time.
+
+\subsection{Compatibility of Successive Span Distributions}
+\label{app:compat}
+
+\begin{proof}[Proof of Proposition~\ref{prop:compat}]
+\emph{Two successive bands.}
+The maximum probability of ordering two draws with prescribed marginals has a general characterisation in terms of ordered couplings \citep{kamihigashi2019}. We give the finite argument here to derive a recursion for intervals.
+
+Place the earlier masses on the left of a bipartite graph and the later masses on the right. A source supplies each left node with its earlier mass, and each right node sends its later mass to the sink. Join a left node to a right node with unlimited capacity whenever the earlier interval is contained in the later interval, including the overflow convention. A maximum flow gives the largest mass that can respect nesting. Pair the remaining masses arbitrarily. Any admissible pair among them would increase the flow.
+
+Let $A$ be the set of right nodes on the sink side of a finite cut. Every left node below some member of $A$ must also lie on the sink side. Write $\downarrow A$ for this set of predecessors. For fixed $A$ the smallest cut has capacity
+\[
+ q_b(\downarrow A)+1-q_{b+1}(A).
+\]
+Replacing $A$ by $\downarrow A$ leaves the first term unchanged and can only reduce the cut capacity. By the max-flow min-cut theorem, subtracting the minimum capacity from one gives the expression for $\delta_b$. A downward closed set containing $\top$ contains every state and gives zero discrepancy. The empty set already gives zero, so we can omit overflow.
+
+\emph{All bands.}
+Choose an optimal coupling for each adjacent pair. The first marginal and the transition probabilities of these couplings define a Markov chain with all the specified pair laws. On states of zero probability the transitions can be arbitrary. For $B\geq2$, the smallest expected fraction of broken adjacent constraints is $\sum_{b=1}^{B-1}\delta_b/(B-1)$. If every discrepancy vanishes, this construction gives a joint law on nested sequences and Theorem~\ref{thm:spanvalues} gives a corresponding profile law. Conversely, nesting forces every discrepancy to vanish.
+
+\emph{Computing the discrepancy.}
+A downward closed set of ordinary intervals can be described by its longest included length $\ell_i$ at each start $i$, with zero for an empty row. The same principle underlies a related recursion for ordered grids \citep{stout2013}. Here the admissible lengths depend on the distance to the end of the horizon. Put $m_i=\min(H,T-i+1)$ and $\ell_{T+1}=0$. A set is downward closed exactly when it includes all lengths from one to $\ell_i$ in each row and satisfies
+\[
+ 0\leq\ell_i\leq m_i,\qquad \ell_i\leq 1+\ell_{i+1}.
+\]
+The prefix condition allows removal of the right endpoint and the second inequality allows removal of the left endpoint. Repeated removals generate every subinterval.
+
+Let $w_i(l)$ be the contribution from row $i$ and $F_i(l)$ the maximum total contribution from rows $i$ onwards given $\ell_i=l$. The possible lengths $r$ in the next row give
+\[
+ w_i(l)=\sum_{k=1}^{l}(q_{b+1}-q_b)([i,i+k-1]),\qquad
+ F_i(l)=w_i(l)+\max_{\max(0,l-1)\leq r\leq m_{i+1}} F_{i+1}(r).
+\]
+Set $F_{T+1}(0)=0$ and compute backwards. Then $\delta_b=\max_{0\leq l\leq m_1}F_1(l)$. Prefix sums of the weights and suffix maxima of the next row give $O(H)$ work per start and $O(H)$ extra working memory.
+\end{proof}
+
+We verified the recursion against 60 minimum cost transportation problems covering all grid shapes through $T=6$ and against the example in Appendix~\ref{sec:compatibility}. In the numerical comparisons we normalised the separate span probabilities in double precision and counted a day if any $\delta_b$ exceeded 0.01. This threshold identifies discrepancies above one percentage point. Exact compatibility requires every discrepancy to be zero.
+
+\section{Data and Forecasts}
+\label{app:data}
+
+\subsection{Electricity Imports at NHS Clinical Sites}
+
+A missing reading outside the chosen window could conceal a second peak and lead us to overstate the benefit of reducing imports. We therefore required a complete day of half-hourly imports across all participating meters at the site.
+
+The version of the Smart Energy Data Service (SENSE) extract used here \citep{sense} contained 284 site records for England. Of these, 146 had electricity readings, 134 had usable meters and 117 had a recorded clinical use. We required a positive median import and original readings for at least 85\% of half-hours from 1 June 2023 to 30 March 2025. This left 84 meters at 77 clinical sites in 18 NHS trusts. Our selection favours sites with regular records. Site selection and meter checks used data through May 2025, overlapping the period used to fit the span models. Access to SENSE is restricted to approved researchers \citep{sdruk}. The analysis uses site meter records and contains no individual patient outcomes.
+
+For each half-hour we summed imports in kWh across all meters at the site. We excluded estimates, interpolations, outliers and exact zeros. Each total required an original reading from every participating meter. A day qualified as a target if it had 48 valid totals and the clocks did not change.
+
+\paragraph{Information available at the forecast origin.}
+For a target date $t$, we reconstructed the information available at 16:30 local time on $t-1$, assuming immediate receipt of the reading for the half-hour just ended. The forecast archive required at least 269 original readings in the previous 336 half-hours, including at least one in the previous 48. We filled gaps in the input history by carrying the last reading forward for up to two intervals. For any remaining gap we used the original reading one week earlier if available, then the last available reading, with zero for initial gaps. We evaluated forecasts only against original readings.
+
+The archived Chronos-3 Large forecasts used up to 32,768 half-hours of meter history, an indicator for weekday bank holidays in England and Wales, and forecasts of air temperature at 2\,m. We took the temperature forecast from the ECMWF ensemble control run initialised at 00:00 UTC on $t-1$ and archived in TIGGE \citep{tigge}, allowing eight hours for delivery. Chronos-3 became available after the observation period. We kept its parameters fixed and used its forecast quantiles as inputs to the span models, which we fitted on earlier profiles from the clinical sites.
+
+\paragraph{From half-hourly quantiles to daily profiles.}
+We used 13 quantile levels at 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90 and 95\% and set negative forecasts to zero. To preserve the tendency for errors at different times of day to occur together, we used one earlier date to determine the ranks of an entire forecast profile.
+
+For each half-hour on an earlier date, we subtracted the median forecast from observed imports and divided by the width of the central 80\% forecast interval. We imposed a lower bound on this denominator of 1\% of a historical site scale. For training, this scale was the mean of valid readings before 31 May 2024. For testing, it was the mean from 1 June 2023 to 30 March 2025. At each half-hour we ranked the standardised errors across the last 28 eligible complete dates ending no later than $t-2$, breaking ties in chronological order. We replaced each rank $r$ by the current forecast quantile at $(r-0.5)/28$, interpolating linearly between quantiles and holding the tails constant. Following the ranks of the same earlier date from midnight to midnight gave one of 28 trajectories.
+
+\paragraph{Training and test periods.}
+We restarted the forecast error history on 1 June of each period. We obtained 23,640 training profiles on 333 dates from 30 June 2024 to 30 May 2025 and 21,240 test profiles on 311 dates from 30 June 2025 to 8 May 2026. Within each period, we expressed capacity and model inputs relative to the mean import at the site over complete days without clock changes before 1 June of that year. The lower bound used to standardise forecast errors affected only the ranks.
+
+\subsection{Half-Hourly Public Panels}
+
+We selected series using only the initial period of each panel. Among series with complete records and a positive mean in that period, we sorted identifiers by the SHA-256 digest of their UTF-8 bytes and took the first 64. Each target day had to be complete and nonnegative. For both training and testing we scaled each series by its mean over complete days before training, excluding the day immediately preceding training. Neither public panel used external weather variables.
+
+The historical forecast for a weekday draws on earlier weekdays, and the forecast for a weekend day draws on earlier weekend days. Among the 28 most recent complete days ending by $t-2$, we required at least three of the same type as $t$. If $m$ dates matched, we ordered them chronologically and selected the profiles in positions $1+\lfloor (r-0.5)m/28\rfloor$ for $r=1,\ldots,28$. This gives 28 trajectories by repeating some profiles when necessary. We calculated the 13 empirical quantiles from the $m$ original profiles before repetition.
+
+\paragraph{Electricity demand in Portugal.}
+The UCI ElectricityLoadDiagrams data \citep{uci} report quarter-hourly power in kW for 370 clients. We averaged consecutive pairs within local dates, following the source convention for interval ends. We excluded days when the clocks changed because the source inserts zeros or combines intervals on these days. Of the 370 clients, 323 qualified over the first 90 days of 2012. We used 2012 to establish the history, 2013 for training and 2014 for testing. The 64 selected clients contributed 23,232 profiles on 363 dates in each of the last two years. Only 23,168 of the 2013 profiles were complete by the first test origin. The source does not identify client type.
+
+\paragraph{Database queries.}
+For Amazon Redset \citep{renen,redset} we summed adjacent quarter-hourly counts from fev-bench \citep{fev} without converting time zones. The archive runs from 1 March to 29 May 2024. Of 126 instances, 90 qualified over the first 28 days. Days 31 to 60 yielded 1,918 candidate training profiles and days 61 to 90 yielded 1,866 test profiles. Of the candidate training profiles, 1,855 were complete by the first test origin. One of the 64 selected instances contributed no eligible test profile. Query counts need not reflect resource use, and several instances may belong to the same customer.
+
+The public data manifests record the source revisions, checksums and selected identifiers. The providers distribute UCI under CC BY 4.0 and Redset under CC BY-NC 4.0. The reproduction scripts retrieve the source files separately. The public experiments can be reproduced without clinical records, using the public input files.
+
+\subsection{Trajectory Forecasts}
+
+For the comparison in Table~\ref{tab:paths}, we sampled dates throughout the test period of each electricity series. We divided its eligible dates into 20 consecutive groups of nearly equal size and drew one date uniformly from each group with NumPy seed 413. Across series, this gave 306 distinct clinical dates and 350 Portuguese dates. We used the entire database test panel.
+
+We drew 28 stratified trajectories from the public PathFM-125M model in one parallel sampling step \citep{pathfm}. We used seed 42 with a separate stream for each batch of 20 cases. The model received the most recent 1,344 observations of the target series and no calendar or temperature covariates. For clinical sites, we forecast 63 half-hours from the 16:30 origin and retained the last 48. For the two public panels, we supplied 28 consecutive calendar days ending on $t-2$ and kept the last 48 of 96 predicted half-hours. In 203 Portuguese input histories we replaced readings missing at clock changes with those from one week earlier. The database sample had no such gaps.
+
+The native PathFM and historical forecasts differ in their inputs as well as in how they link readings across time. To examine the latter difference alone, we reordered the historical forecast values at each half-hour according to the PathFM ranks. We computed ranks before clipping negative draws, which accounted for 0.07\%, 0.43\% and 2.98\% of values in the clinical, Portuguese and database samples, respectively. At each half-hour, the sorted values were unchanged.
+
+The published training sources for Chronos-3 and PathFM do not list SENSE \citep{chronos3data,pathfm}. Access to these meter records requires a specific licence. We therefore assume that neither model saw the clinical records during pretraining. The NHS England entry for Chronos-3 covers public statistics. PathFM lists Electricity, so training may overlap the 2014 Portuguese test period.
+
+\subsection{Four-Hour Example at Acute Hospitals}\label{app:acute}
+
+Figure~\ref{fig:hospital} uses the 3,043 test profiles from the 11 acute hospitals in seven NHS trusts. We retained the models fitted across all 77 sites. We included all eligible dates, including weekends, and averaged first over complete days within each hospital and then equally across hospitals.
+
+For each observed profile we calculated the gap $G_W$ for the morning window covering half-hours beginning at 08:00 through 11:30. We also found the largest gap across all 41 possible starts. Each curve gives the fraction of days on which the corresponding gap reached at least the indicated target. At $0+$ we required a strictly positive gap. For positive targets, checking whether the window covered the first and last readings above the threshold gave the same frequencies.
+
+We then simulated a reduction of $d$ equal to 10\% of historical mean imports at each hospital. Once a rule had chosen a window, we used the observed profile to determine whether the peak would fall by the full amount ($G_W\geq d$), by a smaller amount ($0<G_W<d$) or remain unchanged ($G_W=0$). We also calculated $R(W,d)/d$ to give partial reductions credit in proportion to their size. Applying the reduction directly to every observed profile at every start reproduced this calculation. The profiles are observed NHS imports and all reductions are retrospective simulations.
+
+We estimate the frequency of full reductions from the observed profiles because expected reductions on the capacity grid do not generally determine this probability. Consider a single spike at a fixed time above a flat baseline. In one population the excess is always 7.5\% of the historical mean. In another it is 5\% or 10\% with equal probability. At capacities of 5\%, 10\%, 15\% and 20\%, every window covering the spike has the same expected reduction in both populations. All other windows have zero value. Yet a window covering the spike delivers the full 10\% with probability zero in the first population and one half in the second.
+
+\section{Storage Required to Recover Expected Peak Reductions}
+\label{app:storage}
+
+We compared the list of spans from the construction in Theorem~\ref{thm:ensemble} with three alternatives that retain selected differences from the peak. Each recovers the empirical mean reduction for every feasible window and capacity up to $D$. We measure storage after the trajectories have been generated. The list stores discrete endpoints directly, whereas the dimension bound concerns coordinates that vary continuously with the input readings. Table~\ref{tab:storagebytes} also reports the space required to retain the profiles or to tabulate these means on a fixed grid.
+
+\paragraph{Differences required for all windows.}
+For a profile with maximum $M$, let $g_t=M-Y_t$. Write $L_i$ for the smallest difference strictly before $i$ and $U_j$ for the smallest difference strictly after $j$, both capped at $D$. An empty set of readings gives $D$. For any window $[i,j]$ and $0\leq d\leq D$, Equation~\eqref{eq:reduction} gives
+\[
+ R([i,j],d)=\min\{d,L_i,U_j\}.
+\]
+It therefore suffices to retain the times and differences for which $g_t<D$ (\emph{near peak}). We can reduce storage further by retaining only readings for which $g_t<L_t$ or $g_t<U_t$ (\emph{records}). Indeed, a running minimum changes only at a strict decrease. Scanning the retained differences from each end thus recovers both sequences of minima, including when several readings share the maximum.
+
+A bound on duration permits a further reduction. Let $q=\max_{1\leq i\leq T-H+1}\min\{L_i,U_{i+H-1}\}$. Every shorter window extends to a window of length $H$, and extending a window cannot decrease its gap. Hence $R(W,d)\leq q$ for every feasible action. Capping both sequences of minima at $q$ leaves every reduction unchanged, so we can discard all records with $g_t\geq q$ (\emph{capped records}). If $q>0$, the first maximum is a retained record with difference zero. We store $-q$ in its place and restore the zero when decoding. An empty set of records indicates $q=0$.
+
+\begin{table}[htbp]
+\caption{\textbf{Bytes required for each set of forecasts.} Each case comprises 28 profiles. Profiles use the original precision, 32 bits for PathFM and 64 bits otherwise. The array of values stores one 64-bit mean per window and grid capacity. Each difference encoding uses one bit per period and 64 bits per retained difference. The two span encodings use either two bytes or one byte per endpoint. Bold type identifies the smallest total in each row. The last row uses five-minute readings. All other rows use half-hourly readings.}
+\label{tab:storagebytes}
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Full arrays} & \multicolumn{3}{c}{Differences} & \multicolumn{2}{c}{Spans}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Sample and forecast & Cases & Profiles & Values & Near peak & Records & Capped & 2 bytes & 1 byte\\
+\midrule
+SENSE, PathFM & 1,540 & 8,279,040 & 125,664,000 & 5,076,496 & 2,514,248 & \textbf{1,558,600} & 1,992,940 & 1,667,970\\
+UCI, PathFM & 1,280 & 6,881,280 & 104,448,000 & 4,770,552 & 2,282,576 & \textbf{1,279,216} & 1,632,104 & 1,366,060\\
+Redset, PathFM & 1,866 & 10,031,616 & 152,265,600 & 3,058,848 & 1,350,400 & 940,336 & 992,520 & \textbf{835,808}\\
+SENSE, Chronos-3 & 21,240 & 228,372,480 & 1,733,184,000 & 71,403,880 & 34,526,424 & \textbf{20,950,280} & 26,667,660 & 22,322,170\\
+Redset, history & 1,180 & 76,124,160 & 3,432,384,000 & 4,611,360 & 1,669,480 & 1,522,760 & \textbf{520,720} & ---\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Storage and reconstruction.}
+We store the number of spans for each profile in one byte and retain two inclusive endpoints and a 64-bit upper level for each span. The first span starts at level zero and each subsequent span starts at the preceding upper level. One byte suffices for each endpoint at $T=48$ but cannot index all $288$ periods at five-minute resolution. We count packed arrays without file headers, padding or metadata common to all methods. A profile with $k$ spans thus requires $1+12k$ bytes with two-byte endpoints, compared with $\lceil T/8\rceil+8r$ bytes for a mask with $r$ retained differences.
+
+Capped records require the least space on both SENSE samples and on the Portuguese electricity series. On Redset the span encoding uses the least space at both resolutions, provided that we use one byte per endpoint for the half-hourly data. The first three rows use the PathFM samples from Appendix~\ref{app:data}, with negative draws set to zero. The fourth uses Chronos-3 marginal forecasts with historical error ranks on all SENSE test dates. For the last row we applied the historical forecast in Appendix~\ref{app:fev} to ten original windows for each of 118 Redset instances.
+
+Counting identical paths once within each five-minute Redset forecast reduces the last row from 33,040 to 19,806 profiles and from 40,640 to 24,880 spans. With one byte per multiplicity and one per case for the number of distinct profiles, the spans require 339,352 bytes and the profiles 45,654,010. Neither SENSE forecast contains repeated paths within a case.
+
+\paragraph{Numerical checks.}
+We divided each reading by the historical mean and used $D=0.20$, $H=T/4$ and $d_b=b/100$ for $b=1,\ldots,20$. We verified that each difference encoding recovers both sequences of minima exactly up to the respective cap. We also reconstructed the ensemble mean from the spans and compared it with the direct average of $\min\{d_b,G_W\}$ over the original profiles. Across the five samples this gives 693,493,200 comparisons of forecast values. The samples overlap and each forecast contributes many comparisons. Over 510 half-hourly or 18,180 five-minute windows per case, the largest absolute discrepancies were $3.05\times10^{-16}$ and $9.02\times10^{-16}$, respectively, in units of the historical mean. These discrepancies measure numerical error for a fixed ensemble. Assessing forecast accuracy requires comparison with realised reductions.
+
+\section{Evaluation and Uncertainty}
+\label{app:scores}
+
+\subsection{Scoring Duration and the Gap}
+
+\paragraph{Duration.}
+Even on a single observed day, the span of high readings can lengthen as the target reduction increases. We therefore score the duration at a margin drawn uniformly within each band and integrate over that margin exactly. For a profile $Y$, let $a_{bk}$ be the fraction of band $b$ for which the span length is at most $k$ steps. We obtain $a_{bk}$ by summing $\pi_b(u;Y)$ over ordinary spans of at most $k$ steps. Let $f_{bk}$ denote the corresponding forecast probability.
+
+With $T$ equally spaced readings in 24 hours, $H=T/4$ steps cover six hours. We group all longer spans in one additional category. The mean continuous ranked probability score (CRPS) in hours is
+\[
+  \frac{24}{TB}\sum_{b=1}^{B}\sum_{k=1}^{H}
+       (f_{bk}^2-2 f_{bk} a_{bk}+a_{bk}).
+\]
+The last term is $a_{bk}$ because squaring the indicator leaves it unchanged. Using $(f_{bk}-a_{bk})^2$ would omit the variation in observed length within the band. The score treats all durations above six hours alike.
+
+\paragraph{Gap.}
+We express gaps and band widths in units of $\mu$. For a window $W$, the fraction of band $b$ for which the observed span fits inside $W$ is $a_b(W)=\min(1,\max(0,(G_W-d_{b-1})/\Delta_b))$. Let $c_b(W)$ be the forecast probability of containment. We take the forecast survival probability of the capped gap to be constant at $c_b(W)$ within band $b$, allowing jumps at grid boundaries. The CRPS against the observed capped gap, in percentage points of historical mean demand, is
+\[
+  100\sum_b\Delta_b\{c_b(W)^2-2c_b(W)a_b(W)+a_b(W)\}.
+\]
+The trajectory comparisons average over all $N$ windows. For comparisons with fitted models, we use all starts of a four-hour window, with 21, 41 or 81 starts at hourly, half-hourly or quarter-hourly resolution, respectively. When the model estimates spans separately for each band, $c_b(W)$ can increase with $b$. Such probabilities cannot define a survival function, so we omit the gap CRPS for separate spans throughout. Each score evaluates a particular feature of the profile. Neither determines the full joint distribution of the readings.
+
+\subsection{Window Selection and Paired Intervals}
+
+\paragraph{Window selection.}
+For a given duration and capacity, we choose the start with the largest predicted reduction. We treat predicted fractions within $10^{-12}$ of the largest fraction as ties and average the realised reductions across tied starts. We use the same nine combinations of duration and capacity for every comparison, including the hindsight benchmark that selects the largest realised reduction after the day ends.
+
+The peak timing rule instead chooses a window with the highest forecast probability of covering the peak. Each of the 28 profiles contributes one unit of mass, shared equally among times tied for its maximum. We sum the mass inside each window and average over profiles. We measure realised coverage in the same way, using the fraction of observed maxima inside the chosen window. A second version of the rule retains all windows tied for the highest coverage probability and chooses among them by maximising predicted reduction.
+
+\paragraph{Paired intervals.}
+Where we fit several models or draw several permutations, we first average the paired differences across repetitions. Observations from the same dates can share conditions across sites, while sites in the same trust can remain similar over time. To allow for both sources of dependence, we weight blocks of dates and groups of series independently. In each of 3,999 replicates we draw independent unit exponential weights for nonoverlapping blocks of 14 calendar days and for NHS trusts or individual public series, with the channels of one multivariate record kept together. Clinical blocks start on 1 June 2025 and public blocks on the first test date of the panel. We use the same block weight at every site and the same weights for both forecasts.
+
+Within each series, we normalise the time weights over eligible dates and compute the weighted mean difference. We then average these means using the group weights normalised over series. Sites in the same trust share a weight. In the original estimate, each series carries equal weight.
+
+We report the 2.5th and 97.5th percentiles of the weighted differences. The clinical, Portuguese and database panels contain 23, 27 and 3 time blocks, respectively. With only three blocks, the database panel provides little information about variation in workload over time. All intervals are exploratory and conditional on the selected data, fitted models, trajectory draws and sampled dates. They exclude variation due to refitting and make no adjustment for multiple comparisons.
+
+\paragraph{Units and comparisons.}
+For each series we average first over days. Clinical group means therefore give each site equal weight even when sites have different numbers of complete days. The experimental unit is a forecast for one series on one date. The three half-hourly panels contribute 46,338 such cases and the five original fev-bench tasks contribute 2,800. Comparisons at different time resolutions can use the same underlying readings. The additional tasks and the matched PathFM dates do not constitute independent replications.
+
+\subsection{Which Scores Recover the Values of All Schedules?}
+\label{app:ranking}
+
+All expectations in this subsection condition on $X$. Consider a forecast $q_b$ for the distribution $p_b$ of the span in band $b$. The excess expected marginal log loss is $\operatorname{KL}(p_b\Vert q_b)$, and the excess expected multiclass Brier score is $\sum_u(q_b(u)-p_b(u))^2$. Both identify $p_b$ when minimised over probability vectors. The log loss for these marginal probabilities differs from the likelihood for nested sequences in Equation~\eqref{eq:loss}.
+
+For a window $W$, write $C_b(W)$ for the true containment probability in Equation~\eqref{eq:band}. Since $\E[a_b(W)\mid X]=C_b(W)$, subtracting the expected gap score under the true band averages gives
+\[
+ 100\sum_b\Delta_b\{c_b(W)-C_b(W)\}^2.
+\]
+Giving positive weight to every window identifies all containment probabilities. Summing the increments recovers the values, and Equation~\eqref{eq:invert} recovers the span probabilities. The restriction to four-hour windows in the specialist comparison identifies values for that duration alone. The finite grid identifies band averages without specifying a distribution within each band.
+
+An alternative is to score the predicted fraction of capacity used for each action. Let $r$ be the realised fraction for a given action, $v=\E[r\mid X]$ and $q\in[0,1]$ its forecast. If this action alone is available and the fee is uniform on $[0,1]$, acting when the fee is below $q$ yields expected net benefit $qv-q^2/2$. Relative to the optimum at $v$ the loss is $(q-v)^2/2$. Thus mean squared error over all actions has a decision interpretation for a mixture of these individual comparisons \citep{ehm}. The operator in the joint duration experiment instead compares several actions at the same fee.
+
+\paragraph{Why the rankings can differ.}
+Suppose a day comes from population A in Figure~\ref{fig:example}b with probability $\theta$ and from B otherwise. The expected reductions for the two central windows are $1+2.25(1-\theta)$ and $1+2.25\theta$ in kW. All marginal and pairwise distributions agree for every $\theta$. Let the true probability be 0.60 and the forecasts 0.49 and 0.99. With a single band up to 10\,kW the former has smaller excess span log loss (0.00548 versus 0.26439) and smaller excess gap CRPS averaged over all nine windows of length one or two (0.00136 versus 0.01711\,kW). At zero fee, however, it chooses the left window and earns 1.90\,kW in expectation. The other chooses the right and earns 2.35\,kW. At a fee equivalent to 3\,kW the first forecast declines, while the other predicts 3.2275\,kW and incurs an expected net loss equivalent to 0.65\,kW. The preferred forecast therefore reverses with the fee.
+
+\paragraph{Trajectory scores.}
+For the empirical ensemble law $Q$, let $Z,Z'$ be independent draws from $Q$ and $y$ the observed profile, all divided by $\mu$. We compute the energy score as $(\E\|Z-y\|_2-\E\|Z-Z'\|_2/2)/\sqrt{T}$, including all ordered pairs of members. For the variogram score we use the weighted mean over $i<j$ of $(|y_i-y_j|^{1/2}-\E|Z_i-Z_j|^{1/2})^2$ with weights proportional to $1/(j-i)$ \citep{gneiting,scheuerer}. Neither calculation requires the ensemble members to have been sampled independently.
+
+A finite ensemble may assign zero probability to an observed span. Averaged over clinical sites, 71.5\% of reference forecasts give zero probability to at least one span that occupies a positive fraction of an observed band. These forecasts have infinite marginal log loss. The gap CRPS and span Brier score remain finite. Where we report sensitivity to smoothing in the accompanying data, we mix the marginal probabilities with 0.1\%, 1\% or 5\% uniform mass across the $N+1$ states. The resulting scores assess the modified probabilities.
+
+\section{Model Specification and Estimation}
+\label{app:fits}
+
+\subsection{Constructing the Inputs}
+
+At each time step, the model receives 54 predictors. Eleven describe the calendar, the time of day and the overall level of demand. They comprise a constant, a weekend indicator, the day of the week divided by six with Monday coded zero, the mean and maximum of the median forecast for that day, and sine and cosine terms at the first three daily frequencies.
+
+The next 13 predictors describe the shape and spread of the forecast. For each of the 5, 10, 25, 50, 75, 90 and 95\% quantiles, we subtract the daily maximum of that quantile profile from its value at the current time. For each of the six nonmedian quantiles, we also subtract the median at the same time from the original quantile. We multiply all 13 differences by five.
+
+We compute the remaining 30 predictors separately for two sets of 28 profiles, the earlier observed days and the historical forecast. Within each set, we subtract the maximum of each profile from its readings and calculate the mean and standard deviation of these differences at each time. We also record the frequency of a peak at that time, splitting ties equally. For each margin of 2.5, 5, 10 and 20\% of the historical mean, we record how often the reading exceeds the threshold, how often it is the first such reading and how often it is the last. We multiply the mean, standard deviation and endpoint frequencies by five and the peak frequency by ten.
+
+We clip each input to $[-10,10]$. For each channel we subtract its mean over the fitting sample and divide by its standard deviation with a positive lower bound. We clip the resulting values to $[-6,6]$. We re-estimate the means and standard deviations when fitting on all eligible training dates.
+
+\subsection{Network and Output Distributions}
+
+The network combines information near each possible start with a summary of the entire day. A pointwise convolution maps the inputs to $w$ channels. Three convolutions of width five use $w$ channels, dilations of 1, 2 and 4 and symmetric zero padding. Each convolution has a SiLU activation. At every time step we concatenate the local output with the maximum of each channel over time. A pointwise convolution with SiLU reduces the resulting $2w$ channels to $w$.
+
+For the nested model, a final linear map gives a score at each start for every length and band. We mask invalid intervals. A linear map of the global maximum supplies one overflow score per band. We normalise the forward and backward messages at each step. The fits use a dense containment matrix with padding. The cumulative sums in Appendix~\ref{app:spanfast} give an equivalent implementation for longer horizons.
+
+The separate model uses an independent softmax in each band and adds five to the overflow logit before normalisation. The direct model uses sigmoid outputs for the fraction $R(W,d_b)/d_b$. We compared squared error and binary cross entropy on these fractional targets. The nested model minimises Equation~\eqref{eq:loss} divided by $B$. The separate model minimises the mean cross entropy across bands.
+
+\subsection{Chronological Validation and Refitting}
+
+We split the original training period by date across all series. With $n$ distinct dates we began validation after the first $\lfloor 4n/5\rfloor$ dates. We left a gap of one day before validation and required each target used in a fit to have ended by the corresponding forecast origin. The public half-hourly forecasts use readings through $t-2$. We therefore omitted the last 64 Portuguese and 63 Redset training profiles before testing. The gap between the clinical training and test periods required no further exclusions. We kept all original test profiles. The analysis is retrospective and uses panels previously examined during method development.
+
+Each network was fitted with AdamW, weight decay 0.002, gradient norm limit one and batches of 256 profiles in random order. The learning rate followed a 30-epoch cosine schedule from 0.003 to 0.0004. We compared checkpoints after 5, 15 and 30 epochs, $w\in\{24,48\}$ and standard deviation floors of 0.01 and 0.10. For each specification we combined its predicted values with history, giving the fitted values weight 0, 0.25, 0.50, 0.75 or 1. We chose the specification that used the most capacity across the nine settings on validation dates, first averaging within series and then equally across series and the three initialisations (413, 103 and 1709). We resolved ties in favour of less weight on the fitted model, fewer epochs, fewer channels and a larger floor, in that order. We then fitted the chosen specification afresh on all eligible dates, including the validation period. We made a decision for each fit separately and averaged the resulting scores. Table~\ref{tab:choices} gives the selected specifications.
+
+\begin{table}[htbp]
+\caption{\textbf{Training samples and validation choices.} Fit and Valid give the numbers of profiles used to compare configurations. Refit includes the intervening date and all eligible validation profiles. For each model we give the channel count $w$, standard deviation floor $f$, number of epochs $e$ and fitted weight $\lambda$. Direct prediction selected binary cross entropy on all eight panels. The last column gives the weight on the historical alternative, with the remaining weight on history. For SENSE this column refers to import levels before the wider comparison of rank methods.}
+\label{tab:choices}
+\centering\footnotesize\setlength{\tabcolsep}{1.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Profiles}&\multicolumn{4}{c}{Direct}&\multicolumn{4}{c}{Separate}&\multicolumn{4}{c}{Nested}&\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-12}\cmidrule(lr){13-16}
+Panel &Fit&Valid&Refit&$w$&$f$&$e$&$\lambda$&$w$&$f$&$e$&$\lambda$&$w$&$f$&$e$&$\lambda$&Alt.\\
+\midrule
+ENTSO-E, 15 min & 1746 & 438 & 2190 & 24 & 0.01 & 15 & 0.50 & 48 & 0.01 & 5 & 0.50 & 24 & 0.01 & 15 & 0.50 & 0.75\\
+Solar, 15 min & 291 & 73 & 365 & 48 & 0.10 & 30 & 0.75 & 48 & 0.10 & 30 & 1.00 & 48 & 0.01 & 30 & 1.00 & 1.00\\
+Solar, 1 h & 291 & 73 & 365 & 48 & 0.10 & 30 & 0.75 & 24 & 0.10 & 30 & 1.00 & 24 & 0.10 & 15 & 1.00 & 1.00\\
+Redset, 15 min & 4021 & 991 & 5135 & 48 & 0.10 & 30 & 0.50 & 24 & 0.10 & 15 & 1.00 & 24 & 0.10 & 15 & 1.00 & 1.00\\
+Redset, 1 h & 1863 & 517 & 2508 & 48 & 0.10 & 30 & 0.50 & 48 & 0.10 & 5 & 0.75 & 24 & 0.10 & 30 & 1.00 & 1.00\\
+Portugal, 30 min & 18496 & 4608 & 23168 & 24 & 0.10 & 15 & 0.50 & 48 & 0.10 & 15 & 0.50 & 24 & 0.10 & 15 & 0.50 & 0.25\\
+Redset, 30 min & 1472 & 319 & 1855 & 48 & 0.10 & 5 & 0.50 & 24 & 0.10 & 30 & 0.75 & 48 & 0.10 & 15 & 0.75 & 0.00\\
+Clinical sites & 19205 & 4362 & 23640 & 48 & 0.01 & 15 & 0.50 & 24 & 0.10 & 15 & 0.75 & 24 & 0.10 & 15 & 0.75 & 0.75\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Historical alternatives.}
+On public panels we also compared history with profiles from all preceding eligible days in the same lookback period, regardless of day type. We selected the weight on this alternative from the same five values. On SENSE we compared the reference error ranks with ranks of earlier imports, ranks from the last 28 complete days of the same type and ranks from a Gaussian copula. For the latter we transformed the historical ranks to standard normal quantiles and generated Gaussian vectors with the resulting temporal correlation. We used the simulated ranks to rearrange the same forecast values. The best validation mixture gave weight 0.75 to the ranks from matching day types and 0.25 to the reference. The fixed schedule for each series maximised the average reduction over eligible training dates for the specified menu, with no change of start from day to day.
+
+\paragraph{Specialist forecasts.}
+For the three half-hourly panels, we trained two additional models with 48 channels and a standard deviation floor of 0.10. The duration model combines maximum and mean features over time, uses 96 hidden units and estimates 13 probabilities per band by cross entropy. The gap model uses binary cross entropy on the containment fractions. We sort its predicted probabilities in descending order across bands for each window. For both specialists we selected the checkpoint and mixture weight by the corresponding validation CRPS. In clinical, Portuguese and database order, the duration model used 15, 5 and 30 epochs with equal weight on history throughout. The gap model used 30, 15 and 30 epochs with fitted weights 0.50, 0.50 and 0.25.
+
+\section{Additional Forecast and Decision Comparisons}
+\label{app:comparisons}
+
+\subsection{Duration Needed to Cover High Readings}
+
+Before asking a forecast to choose four hours, we can check how often \emph{any} four hours would have sufficed. For each observed day we find the shortest interval containing all readings within a given margin of the maximum. A larger margin brings more readings into consideration and can extend the interval needed to cover them.
+
+At the NHS clinical sites, 85\% of spans fit within four hours for margins between 0 and 5\% of historical mean imports. For margins between 15 and 20\%, this falls to 33\% (Figure~\ref{fig:coverage}). The corresponding shares for Portuguese electricity clients are 82\% and 34\%. For database instances, 69\% still fit in four hours in the highest band. These comparisons average uniformly over margins within each band. Figure~\ref{fig:hospital}a instead shows individual targets for the acute hospitals and includes a fixed start for comparison.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/coverage.pdf}
+\caption{\textbf{Share of observed spans that fit in a window of a given duration.} We choose the start in hindsight for clinical sites (\textbf{a}), electricity clients (\textbf{b}) and database instances (\textbf{c}). The margin below the maximum equals the target reduction, expressed as a percentage of the historical mean. We average uniformly over margins in each band and then over days within each series. Lines give the mean across series and shading the interquartile range at each duration. Vertical dotted lines mark four hours. We show three of the four bands.}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{Comparisons on the Full Half-Hourly Panels}
+
+We compare each daily forecast with a fixed schedule selected for each series from its earlier profiles. For a compulsory action, the fixed rule chooses a start for each duration and capacity. Under the common energy budget it also chooses the duration and decides whether to act. Table~\ref{tab:scores} shows how much the daily decision adds. The same history enters both the separate and nested models, but the weights and network specifications are selected independently.
+
+\begin{table}[htbp]
+\caption{\textbf{Forecasts and decisions on the complete half-hourly panels.} Duration and Gap give CRPS in hours and in points of the historical mean for the four-hour gap. Dashes denote quantities the forecast does not supply. Nine and 4\,h report capacity used in percent across nine settings and for four hours at 10\% of the historical mean, respectively. The last three columns report net reductions in points of the historical mean with a choice of two or four hours at a common cost of zero, five or a uniform cost from zero to 20. The historical mixture combines history with import ranks on SENSE or all recent days on the public panels. The matched mixture uses ranks for the same day type and was selected on validation dates.}
+\label{tab:scores}
+\centering\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{CRPS}&\multicolumn{2}{c}{Capacity used}&\multicolumn{3}{c}{Net reduction}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+Panel&Forecast&Duration&Gap&Nine&4\,h&Zero&Five&Uniform\\
+\midrule
+Clinical sites & Fixed by series & --- & --- & 40.70 & 42.61 & 4.55 & 0.29 & 0.572\\
+ & History & 0.887 & 1.101 & 46.58 & 49.06 & 5.31 & 1.12 & 0.898\\
+ & Historical mixture & 0.906 & 1.105 & 47.00 & 49.59 & 5.38 & 1.18 & 0.915\\
+ & Matched mixture & 0.881 & 1.093 & 46.96 & 49.63 & 5.39 & 1.17 & 0.924\\
+ & Direct & --- & --- & 47.12 & 49.64 & 5.43 & 1.23 & 0.949\\
+ & Separate spans & 0.857 & --- & 47.40 & 50.01 & 5.49 & 1.27 & 0.969\\
+ & Nested spans & 0.858 & 1.074 & 47.38 & 50.00 & 5.48 & 1.28 & 0.968\\
+ & Hindsight & --- & --- & 70.44 & 73.50 & 9.98 & 5.73 & 3.549\\
+\midrule
+Portugal, 30 min & Fixed by series & --- & --- & 41.32 & 45.69 & 4.81 & 1.17 & 0.787\\
+ & History & 0.784 & 0.802 & 47.54 & 51.46 & 5.88 & 2.04 & 1.235\\
+ & Historical mixture & 0.774 & 0.792 & 47.90 & 51.81 & 5.92 & 2.09 & 1.265\\
+ & Direct & --- & --- & 48.13 & 52.02 & 5.97 & 2.15 & 1.305\\
+ & Separate spans & 0.761 & --- & 48.38 & 52.28 & 6.03 & 2.20 & 1.336\\
+ & Nested spans & 0.763 & 0.777 & 48.40 & 52.33 & 6.02 & 2.18 & 1.320\\
+ & Hindsight & --- & --- & 66.95 & 69.70 & 9.47 & 5.36 & 3.335\\
+\midrule
+Redset, 30 min & Fixed by series & --- & --- & 51.94 & 52.68 & 8.50 & 4.31 & 2.489\\
+ & History & 0.600 & 1.493 & 52.05 & 52.52 & 8.53 & 4.29 & 2.584\\
+ & Historical mixture & 0.600 & 1.493 & 52.05 & 52.52 & 8.53 & 4.29 & 2.584\\
+ & Direct & --- & --- & 52.33 & 52.20 & 8.56 & 4.37 & 2.557\\
+ & Separate spans & 0.615 & --- & 52.85 & 52.96 & 8.68 & 4.51 & 2.637\\
+ & Nested spans & 0.616 & 1.493 & 52.78 & 53.03 & 8.62 & 4.44 & 2.617\\
+ & Hindsight & --- & --- & 84.10 & 84.98 & 15.23 & 10.76 & 7.057\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Figure~\ref{fig:contrasts} compares the fitted forecasts with history. The specialist model for duration gives a slightly lower CRPS than nested spans on SENSE (0.855 versus 0.858 hours). For the four-hour gap the corresponding scores are 1.079 and 1.074 points of historical mean imports. The duration distribution alone cannot determine a start. Direct prediction gives no distribution of the span, and separately fitted bands need not give a valid survival function for the gap.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/comparisons.pdf}
+\caption{\textbf{Differences relative to history on all half-hourly test profiles.} We subtract history from each fitted forecast. Circles show nested spans and squares show the specialist for that panel. The specialists predict duration in \textbf{a}, containment in \textbf{b} and the reduction directly in \textbf{c}. Negative differences favour the fitted model for CRPS in \textbf{a} and \textbf{b}. Positive differences favour it for capacity used in \textbf{c}. Bars give paired 95\% intervals. The unit pp denotes percentage points.}
+\label{fig:contrasts}
+\end{figure}
+
+\subsection{Compatibility of Predictions Across Bands}
+
+Figure~\ref{fig:compat} illustrates the distinction between compatible forecasts and accurate choices. The probability of a violation exceeds 0.01 for some adjacent pair on 3.24\% of clinical profiles, 2.47\% of Portuguese profiles and 46.66\% of database profiles for the selected separate forecasts. The nested distributions have no such violations. For the same three panels, the differences in capacity used between nested and separate models are $-0.03$ points (95\% interval $-0.15$ to 0.10), 0.02 points ($-0.17$ to 0.19) and $-0.07$ points ($-0.64$ to 0.49), respectively. These comparisons concern the selected models, whose widths or training times can differ.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/compatibility.pdf}
+\caption{\textbf{When separate forecasts contradict one another.} \textbf{a}, Each band assigns equal probability to its two spans. Period 4 belongs to an earlier span but to neither later span. \textbf{b}, The percentage of days on which the smallest possible probability of a violation exceeds 0.01 for some adjacent pair, before and after the selected mixture with history. Bars give 95\% intervals from the paired weights in Appendix~\ref{app:scores}. For nested spans the percentage is zero on every panel.}
+\label{fig:compat}
+\end{figure}
+
+\subsection{Earlier Training Dates and Fewer Labels}
+
+To examine the dependence of these results on the number of labelled profiles, we drew nested random subsets of 10\%, 30\% and 100\% of the eligible training profiles in each half-hourly panel. We kept the history, test dates and fitting procedure constant across fractions. For this sensitivity we used 48 channels, a standard deviation floor of 0.1, 15 epochs and equal weights on the fitted forecast and history. Each of the nine paired intervals for the difference in capacity used between the nested and separate forecasts included zero.
+
+We also compared two sets of 7,028 clinical training profiles matched by site and day of week, one through the reported Chronos-3 training cutoff of 15 January 2025 \citep{chronos3data} and one after it. For the latter, all 28 earlier error profiles also postdated the cutoff. The later fit used 0.014 percentage points more capacity on the same clinical test dates (95\% interval $-0.190$ to 0.184). The comparison measures sensitivity to the training period. Seasonal differences remain, and the result cannot establish which data a foundation model saw during training.
+
+\subsection{Matched Comparisons with PathFM}
+
+The paired samples in Table~\ref{tab:paths} allow two comparisons. PathFM supplies its own trajectories and therefore changes both marginal distributions and temporal dependence. Alternatively, we use only the ranks of the PathFM trajectories to reorder the same marginal values as in history. At the clinical sites, combining these ranks with history gave almost the same capacity use as nested spans. The paired difference in favour of nested spans was 0.01 points ($-1.08$ to 1.13). On Redset, combining the original PathFM trajectories with history gained 2.11 points over nested spans (0.81 to 3.93). The corresponding difference in Portugal was 0.81 points ($-0.07$ to 1.68).
+
+\begin{table}[htbp]
+\caption{\textbf{Forecasts on matched PathFM dates.} We compare all forecasts on 1,540 SENSE profiles, 1,280 Portuguese profiles and 1,866 Redset profiles, respectively. The two mixtures that include PathFM give equal weight to history. All other fitted forecasts retain their validation weights. We use the definitions in Table~\ref{tab:scores}. Use is the mean over nine settings. Zero and Uniform refer to the joint choice of duration and start.}
+\label{tab:paths}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Panel&Forecast&Duration&Gap&Use&Zero&Uniform\\
+\midrule
+Clinical sites & History & 0.880 & 1.094 & 45.88 & 5.32 & 0.936\\
+ & PathFM & 0.895 & 1.129 & 44.16 & 5.01 & 0.786\\
+ & PathFM ranks & 0.887 & 1.095 & 46.13 & 5.37 & 0.939\\
+ & PathFM and history & 0.864 & 1.084 & 46.02 & 5.42 & 0.948\\
+ & PathFM ranks and history & 0.871 & 1.082 & 46.33 & 5.39 & 0.954\\
+ & Direct & --- & --- & 46.20 & 5.36 & 0.956\\
+ & Separate spans & 0.849 & --- & 46.24 & 5.41 & 0.976\\
+ & Nested spans & 0.849 & 1.067 & 46.34 & 5.50 & 0.995\\
+\midrule
+Portugal, 30 min & History & 0.808 & 0.794 & 48.64 & 6.01 & 1.256\\
+ & PathFM & 0.779 & 0.752 & 49.88 & 6.29 & 1.472\\
+ & PathFM ranks & 0.822 & 0.806 & 48.27 & 6.04 & 1.285\\
+ & PathFM and history & 0.770 & 0.747 & 50.33 & 6.35 & 1.459\\
+ & PathFM ranks and history & 0.797 & 0.786 & 48.83 & 6.04 & 1.280\\
+ & Direct & --- & --- & 49.38 & 6.14 & 1.333\\
+ & Separate spans & 0.786 & --- & 49.36 & 6.11 & 1.314\\
+ & Nested spans & 0.786 & 0.770 & 49.52 & 6.15 & 1.339\\
+\midrule
+Redset, 30 min & History & 0.600 & 1.493 & 52.05 & 8.53 & 2.584\\
+ & PathFM & 0.581 & 1.372 & 54.72 & 9.08 & 2.947\\
+ & PathFM ranks & 0.589 & 1.493 & 51.91 & 8.47 & 2.554\\
+ & PathFM and history & 0.566 & 1.371 & 54.89 & 9.07 & 2.971\\
+ & PathFM ranks and history & 0.578 & 1.470 & 52.30 & 8.67 & 2.651\\
+ & Direct & --- & --- & 52.33 & 8.56 & 2.557\\
+ & Separate spans & 0.615 & --- & 52.85 & 8.68 & 2.637\\
+ & Nested spans & 0.616 & 1.493 & 52.78 & 8.62 & 2.617\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Numerical Verification and Computation}
+
+We checked the reduction in the daily maximum in three ways. We reduced each reading inside the window explicitly, evaluated Equation~\eqref{eq:reduction} and recovered the reduction from the observed span labels. The test covered 66 random continuous profiles, 66 profiles with discrete levels and one flat profile. Across 271,320 values, the largest absolute discrepancy for label recovery was below $10^{-8}$ in normalised units. We enumerated both populations in Figure~\ref{fig:example}b and the parity mixtures in Theorem~\ref{thm:spanparity} up to $T=10$. We also checked the rank of the finite construction in Theorem~\ref{thm:spanvalues} through $T=7$ and $B=4$.
+
+For all 276 pairs with $2\leq T\leq24$ and $1\leq H<T$, we verified the forward and transpose sums against dense multiplication. At $T=48$ and $H=12$ we compared marginal probabilities from the cumulative sums with those obtained by automatic differentiation of the log normaliser.
+
+Figure~\ref{fig:costtime} times one forward sum for 16 profiles in double precision on one CPU thread. Dense multiplication is faster at 24 steps. At 192 steps the two cumulative sums reduce the median time from 162 to 5.0\,ms. The timings exclude the neural network, gradient calculation, matrix construction and data access.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.84\textwidth]{figures/runtime.pdf}
+\caption{\textbf{Time to sum the weights of all subintervals.} For each horizon $T$ we set $H=T/4$ and compare dense multiplication (squares) with the two cumulative sums in Equation~\eqref{eq:fast} (circles). We time one forward sum for a batch of 16 profiles in double precision using NumPy on one thread of an Intel Xeon Silver 4316. Points show the median of 31 repetitions after a warm-up and shading the interquartile range. Both axes are logarithmic. Memory limited the dense product to 192 steps. We tested the cumulative sums up to 768 steps.}
+\label{fig:costtime}
+\end{figure}
+
+\section{Evaluation on the Original Windows of fev-bench}
+\label{app:fev}
+
+\subsection{Task Selection and Forecast Origins}
+
+We examined the 100 tasks in the published fev-bench configuration \citep{fev}. Twenty-five have a horizon of exactly 24 hours. We required nonnegative histories and targets, finite test values and at least five complete preceding days with positive mean at each forecast origin. Eleven tasks met these requirements. We report the five primary tasks in Table~\ref{tab:benchmark}, five further comparisons of historical trajectories in Table~\ref{tab:control} and the Shenzhen sensitivity below. The five further tasks require no network estimation. They test the mathematics of the scheduling problem across resolutions and target types.
+
+ENTSO-E records load in MW every 15 minutes for Austria, Belgium, Germany, Hungary, Luxembourg and the Netherlands \citep{opsd}. The two Solar with Weather tasks report interval energy in Wh from one record at quarter-hourly and hourly resolution \citep{solarweather}. Each ENTSO-E and Solar series has 20 forecast windows. Redset records query counts for 126 database instances at quarter-hourly resolution and 138 at hourly resolution, with ten windows per series \citep{renen,redset}. All 126 instances also appear in the hourly task. Windows from the same source can start at different times across resolutions. We retain the 20 quarter-hourly and 69 hourly Redset profiles with no queries throughout the window. Every rule gives zero reduction on these profiles.
+
+We checked the times and targets of all 25 one-day tasks against the published window construction in \texttt{fev} version 0.10.0 and dataset revision prefix \texttt{d3e7e720}. We kept the original time labels even when a window crossed midnight. Consecutive windows of a given series do not overlap. On Redset the forecast origins differ between series. We required all training profiles to end before the first test reading in the entire task.
+
+At each origin we computed $\mu$ from up to 28 complete preceding days and divided the history and target by this mean. We applied the day type and repetition rule of Appendix~\ref{app:data}, using all available days if none matched. We advanced the history after each forecast. Training used up to 365 earlier profiles per series. The maximum length of six hours corresponds to six hourly or 24 quarter-hourly observations for the fitted models.
+
+\paragraph{Additional tasks.}
+The five-minute Redset task uses 118 instances, all of which also occur in the two coarser native tasks. The Seattle task contains 323 traffic series observed over ten common forecast dates. The two BizitObs tasks have seven target channels from a single record, which we treat as one cluster. The final task concerns Nordic electricity prices. In total these five tasks add 4,710 cases. Their results describe changes to a numerical maximum. A price reduction in particular has no interpretation as a reduction in electricity consumption.
+
+\subsection{Dependence at Fixed Marginal Quantiles}
+
+The sorted forecast assigns the lowest reading at every time to the first trajectory, the second lowest to the next, and so on. The shuffled forecast chooses the permutation independently at every time. We verified equality of every sorted column before scoring. For the five original tasks we also passed the common median and nine deciles to the official evaluation software to compute scaled quantile loss. The reference on the three half-hourly panels is the forecast in Appendix~\ref{app:data}. Table~\ref{tab:control} gives results for each panel separately.
+
+\begin{table}[htbp]
+\caption{\textbf{Changing temporal dependence at fixed marginal distributions.} Cases count forecast origins across series. Dates count distinct calendar start dates. The three capacity columns give the percentage of capacity used for original profiles, shuffled profiles and profiles sorted to keep the same rank at every time. The last three columns subtract each original score from its shuffled counterpart. Positive differences favour the original forecast. Gap averages CRPS over all windows up to six hours. The last five tasks extend the comparison beyond the panels used to train the networks.}
+\label{tab:control}
+\centering\small\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+& & & &\multicolumn{3}{c}{Capacity used (\%)}&\multicolumn{3}{c}{Score difference}\\
+\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Panel & Cases & Series & Dates & Original & Shuffled & Sorted & Energy & Var. & Gap\\
+\midrule
+ENTSO-E, 15 min & 120 & 6 & 20 & 28.59 & 23.28 & 28.46 & 0.0043 & 0.0225 & 0.0213\\
+Solar, 15 min & 20 & 1 & 20 & 63.02 & 62.46 & 64.18 & 0.0112 & 0.0449 & 0.1332\\
+Solar, 1 h & 20 & 1 & 20 & 65.83 & 61.68 & 63.99 & 0.0093 & 0.0256 & 0.0078\\
+Redset, 15 min & 1260 & 126 & 39 & 50.17 & 49.72 & 48.29 & 0.0393 & 0.0198 & 0.0510\\
+Redset, 1 h & 1380 & 138 & 53 & 50.12 & 50.15 & 49.95 & 0.0151 & 0.0132 & 0.0294\\
+\midrule
+Portugal, 30 min & 23232 & 64 & 363 & 47.54 & 45.73 & 47.22 & 0.0039 & 0.0101 & 0.0539\\
+Redset, 30 min & 1866 & 63 & 30 & 52.05 & 51.18 & 51.05 & 0.0069 & 0.0147 & 0.0239\\
+Clinical sites & 21240 & 77 & 311 & 46.58 & 45.13 & 45.75 & 0.0033 & 0.0076 & 0.0331\\
+\midrule
+Redset, 5 min & 1180 & 118 & 38 & 52.27 & 51.46 & 49.06 & 0.0387 & 0.0168 & 0.0770\\
+Seattle, 5 min & 3230 & 323 & 10 & 14.33 & 12.28 & 11.61 & 0.0037 & 0.0123 & 0.0043\\
+BizitObs, 1 h & 140 & 7 & 20 & 24.71 & 11.34 & 20.28 & 0.0410 & 0.2025 & 0.2704\\
+BizitObs, 5 min & 140 & 7 & 20 & 23.65 & 6.74 & 21.14 & 0.0457 & 0.3361 & 0.7279\\
+Nordic price, 1 h & 20 & 1 & 20 & 23.13 & 20.22 & 25.60 & 0.0010 & 0.0139 & 0.1548\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The 5.31 point advantage of the original European trajectories over the shuffled trajectories remained positive after removing any one country. With five-day blocks instead of 14-day blocks, the 95\% interval was 1.63 to 10.70 points. The sensitivity does not add forecast dates. Across the 13 panels the energy score, variogram score and gap CRPS each favoured the same forecast as mean capacity used on 12 panels. This agreement concerns a specific perturbation. Appendix~\ref{app:ranking} shows why it cannot guarantee the same ordering for other comparisons.
+
+\subsection{Sensitivity to Preprocessing in Shenzhen}
+
+The Shenzhen task records traffic speeds derived from taxi movements on 156 roads in January 2015 \citep{sztaxi,libcity}. We compared the published series with the earlier speed matrix from T-GCN. All 349,307 nonzero entries agree at single precision. All 114,949 zeros in the source matrix have positive values in the benchmark.
+
+The distinction matters at the forecast origin. In 397 of the 1,560 test cases the last source reading before the forecast is zero. In 388 of these cases the published value agrees with linear interpolation between the previous nonzero reading and the first nonzero reading inside the forecast window. This raises the possibility that the history contains information from the forecast period. We therefore exclude Shenzhen from the main comparisons.
+
+For this separate sensitivity, we used fixed 48-channel networks, a standard deviation floor of 0.1, 15 epochs and equal weights on the fitted forecast and history. We refitted the models using the original zero codes in histories and targets. With the published series, history used 24.40\% of capacity and the nested mixture used 25.28\%. With the original codes the corresponding figures were 25.11\% and 26.19\%. The meaning of the source zeros is uncertain.
+
+\subsection{Changes Near and Below the Peak}
+\label{app:perturb}
+
+We keep every marginal distribution fixed in three experiments. In the first we randomly permute readings independently across members at each time. In the second we change only readings that cannot affect a feasible peak reduction. At each time, for member $j$ with maximum $M_j$, a reading at or below $M_j-D$ is eligible for reassignment. We visit the eligible destinations in increasing order of their limits $M_j-D$ and choose uniformly among remaining readings that meet the destination limit. Each member keeps its maximum and all its exceedance sets for $0<s\leq D$. In the third experiment we permute only readings above their original limits. We verify the sorted columns at every time. For each experiment we score and optimise ten permutations separately before averaging.
+
+On SENSE the second experiment changed 66.80\% of readings and the third changed 26.72\%. The energy and variogram scores both preferred the forecast with changes near the peak. That forecast used 0.76 percentage points less capacity (95\% interval 0.32 to 1.44) and had higher gap CRPS. To assess the role of the number of changes, we randomly formed disjoint pairs of members at each time. We exchanged unequal values within as many eligible pairs below the limits as above them, using the smaller available count. This changed 2.40\% of readings in each forecast. Capacity used fell by 0.35 points for the changes near the peak (0.15 to 0.65), and both general scores now preferred the forecast with changes below the peak. The ranking reversal therefore depends on the perturbation. Matching counts also changes the pairing and does not match the magnitudes of the changes.
+
+Table~\ref{tab:changes} reports the differences for all panels. For the comparison near versus below the peak, the direction of the gap CRPS difference agreed with the direction of net benefit for all 13 panels. The corresponding counts were nine for the energy score and five for the variogram score. At equal counts the three scores agreed with net benefit on six, four and six of the eight panels, respectively. These counts describe the signs of the mean differences. They give no weight to magnitude or uncertainty. Some panels have very few dates and several share observations.
+
+\begin{table}[htbp]
+\caption{\textbf{Permuting readings near the peak or below it.} Each difference subtracts the result for changes below the peak band from that for changes near the peak. Positive score differences and negative benefit differences favour changes below the band. Energy and Var. denote the energy and variogram scores. Gap gives CRPS over all windows. Use is the percentage of capacity used and Net is benefit averaged over common fees for the choice between two and four hours (Appendix~\ref{app:budget}). The final three columns match the number of altered values at each time on the eight original panels. Dashes mark additional tasks without this comparison.}
+\label{tab:changes}
+\centering\small\setlength{\tabcolsep}{2.8pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{All eligible readings} & \multicolumn{3}{c}{Equal counts}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-9}
+Panel&Energy&Var.&Gap&Use&Net&Gap&Use&Net\\
+\midrule
+ENTSO-E, 15 min & 0.00441 & 0.01635 & 0.0209 & $-4.861$ & $-0.1217$ & 0.0028 & $-0.389$ & $-0.0126$\\
+Solar, 15 min & 0.00656 & $-0.01315$ & 0.0327 & 0.950 & $-1.1734$ & 0.0117 & $-0.121$ & $-0.6142$\\
+Solar, 1 h & 0.01068 & 0.00058 & $-0.0156$ & $-1.069$ & 0.1870 & 0.0051 & $-0.115$ & 0.0921\\
+Redset, 15 min & 0.00410 & $-0.00667$ & 0.0077 & 0.210 & $-0.0205$ & 0.0010 & 0.140 & 0.0028\\
+Redset, 1 h & 0.00465 & $-0.00052$ & 0.0167 & $-0.046$ & $-0.0583$ & 0.0003 & 0.004 & $-0.0065$\\
+\midrule
+Portugal, 30 min & 0.00084 & 0.00019 & 0.0440 & $-1.048$ & $-0.1506$ & 0.0036 & $-0.154$ & $-0.0082$\\
+Redset, 30 min & 0.00040 & $-0.00170$ & $-0.0031$ & 0.078 & 0.0008 & $-0.0013$ & 0.076 & 0.0078\\
+Clinical sites & $-0.00034$ & $-0.00303$ & 0.0233 & $-0.762$ & $-0.0537$ & 0.0096 & $-0.350$ & $-0.0303$\\
+\midrule
+Redset, 5 min & 0.00180 & $-0.01153$ & 0.0072 & 0.273 & $-0.0351$ & --- & --- & ---\\
+Seattle, 5 min & $-0.00250$ & $-0.00380$ & 0.0020 & $-1.032$ & $-0.0014$ & --- & --- & ---\\
+BizitObs, 1 h & 0.02057 & 0.03054 & 0.1105 & $-7.513$ & $-0.2115$ & --- & --- & ---\\
+BizitObs, 5 min & 0.02047 & $-0.00165$ & 0.1082 & $-8.778$ & $-0.7117$ & --- & --- & ---\\
+Nordic price, 1 h & 0.00092 & 0.00960 & 0.1257 & $-2.338$ & $-0.1342$ & --- & --- & ---\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Choosing Whether, When and for How Long to Reduce Demand}\label{app:budget}
+
+\subsection{Comparing Two Durations at the Same Energy Budget}
+
+A hospital with a historical mean import of 100\,kW could schedule a reduction of 20\,kW for two hours or 10\,kW for four hours. Both schedules specify 40\,kWh. If either schedule would take imports below zero, we set the affected readings to zero, so the simulated reduction in energy can be smaller. The SENSE meters record energy in kWh per half-hour. Converting these readings to average power in kW doubles both the numerical reading and its historical mean, leaving their ratio unchanged. For database workloads we hold the total scheduled reduction in query counts fixed.
+
+For each series with historical mean $\mu$, we compare all starts for two hours at $20\%$ of $\mu$ and four hours at $10\%$ of $\mu$. Because the shorter action has twice the power of the longer one, the same fraction of capacity produces twice the fall in the maximum. We therefore express reductions and costs in percentage points of $\mu$. To convert a predicted fraction of capacity to these units, we multiply by $100d/\mu$, where $d$ is the power of the proposed reduction.
+
+We reuse the forecasts from the fixed duration experiments without refitting. For each option we average the simulated reductions over forecast trajectories or sum the contributions of the relevant capacity bands for the span models (Equation~\eqref{eq:band}). Each forecast retains the mixture weights used in the fixed duration comparison. We make the choice separately for each of the three fits and average the outcomes before computing paired differences as in Appendix~\ref{app:scores}. Rounding the means and paired differences separately can cause small discrepancies.
+
+Let $v$ be the largest predicted reduction over all starts and durations and $r$ the reduction that the chosen action would have produced on the observed profile. We average over choices tied within $10^{-10}$ points. The operator acts only if $v$ exceeds the activation cost $c$, treating equality within this tolerance as a tie. A day without activation contributes zero to the mean. Appendix~\ref{app:optional} considers a different decision in which the duration is fixed and the operator can choose a start or decline. Each setting there uses its own capacity as the denominator.
+
+The SENSE records contain no tariffs or activation costs for these actions. We use $c$ to represent the minimum expected fall in the peak that would justify acting. Table~\ref{tab:clinicalbudget} reports the results at zero cost and at the first positive grid value, $c=5$. To assess how the comparison depends on this choice, we also give equal weight to all costs between zero and the largest possible reduction, $L=20$. With a common cost for both durations the preferred schedule stays the same until the operator declines to act. Ignoring the numerical tolerance, the mean net reduction over costs is
+\[
+  \frac{1}{L}\int_0^L (r-c)\ind\{v>c\}\,\mathrm{d}c
+   = \frac{rv-v^2/2}{L}.
+\]
+
+\subsection{Variation Across Sites and Days}
+
+Table~\ref{tab:durationbudget} compares the choice between two and four hours with three rules that choose a start from the same forecast. The first uses four hours every day. The second selects the duration with the greater mean realised benefit at that site on earlier test days through $t-2$. We average over the two durations if there is a tie or no earlier observation. The third uses the better of the two durations over the entire test period at that site. This last comparison uses hindsight for duration only. We repeat the selection of this duration within each weighted replicate.
+
+\begin{table}[htbp]
+\caption{\textbf{Value of choosing the duration each day.} Reductions and gains are in points of the historical mean. At zero cost, Either chooses both start and duration. Gains compare Either with four hours, the duration preferred on earlier dates (Past) and the best fixed duration per series in hindsight (Best). The last two columns integrate net benefit over fees from zero to 20, common to both durations or independent (Ind.).}
+\label{tab:durationbudget}
+\centering\small\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Reduction}&\multicolumn{3}{c}{Gain over}&\multicolumn{2}{c}{Uniform fees}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
+Panel&Forecast&2\,h&4\,h&Either&4\,h&Past&Best&Common&Ind.\\
+\midrule
+Clinical sites & History & 4.24 & 4.91 & 5.31 & 0.41 & 0.08 & 0.03 & 0.898 & 1.234\\
+ & Direct & 4.35 & 4.96 & 5.43 & 0.46 & 0.14 & 0.09 & 0.949 & 1.291\\
+ & Separate & 4.41 & 5.00 & 5.49 & 0.48 & 0.16 & 0.11 & 0.969 & 1.316\\
+ & Nested & 4.40 & 5.00 & 5.48 & 0.48 & 0.14 & 0.09 & 0.968 & 1.315\\
+\midrule
+Portugal, 30 min & History & 5.02 & 5.15 & 5.88 & 0.73 & 0.19 & 0.15 & 1.235 & 1.674\\
+ & Direct & 5.11 & 5.20 & 5.97 & 0.77 & 0.20 & 0.16 & 1.305 & 1.749\\
+ & Separate & 5.14 & 5.23 & 6.03 & 0.80 & 0.21 & 0.18 & 1.336 & 1.776\\
+ & Nested & 5.14 & 5.23 & 6.02 & 0.79 & 0.21 & 0.17 & 1.320 & 1.766\\
+\midrule
+Redset, 30 min & History & 8.51 & 5.25 & 8.53 & 3.28 & 0.21 & $-0.13$ & 2.584 & 3.006\\
+ & Direct & 8.54 & 5.22 & 8.56 & 3.34 & 0.26 & $-0.06$ & 2.557 & 2.973\\
+ & Separate & 8.67 & 5.30 & 8.68 & 3.38 & 0.24 & $-0.06$ & 2.637 & 3.067\\
+ & Nested & 8.56 & 5.30 & 8.62 & 3.32 & 0.23 & $-0.07$ & 2.617 & 3.042\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For the historical clinical forecast, most of the gain relative to four hours is also available to a rule that uses past performance at each site. For the nested clinical forecast, the advantage over that rule is 0.14 points (95\% interval 0.09 to 0.20). The gain over the best fixed duration per site in hindsight is 0.09 points (0.03 to 0.14). These differences quantify the contribution of changing duration after both alternatives have already used the forecast to choose a start.
+
+At a cost equivalent to 5\% of historical mean imports the nested forecast selects two hours on 21\% of clinical days, four hours on 32\% and no action on 47\%, with equal weight per site. The net benefit includes days without action. The cutoff illustrates a possible decision criterion. Meter records give no estimate of the actual cost of activation.
+
+\subsection{Different Activation Costs for the Two Durations}
+
+If the two schedules have different costs, the option with the smaller predicted reduction can offer the larger net benefit. We vary the two costs independently and uniformly over $[0,L]$. For duration $i$, let $v_i$ and $r_i$ be the predicted and realised reductions at the start with the largest predicted reduction. If its cost is $c_i$, its predicted net reduction is $z=v_i-c_i$. For $z>0$, the operator prefers duration $i$ to duration $j$ whenever $c_j>v_j-z$. The probability of this event is $1-\max(v_j-z,0)/L$. Since the realised net reduction is then $r_i-v_i+z$, duration $i$ contributes
+\[
+  \frac{1}{L}\int_0^{v_i}(r_i-v_i+z)
+       \left(1-\frac{\max(v_j-z,0)}{L}\right)\,\mathrm{d}z
+\]
+to the average. We integrate the two polynomial pieces on either side of $v_j$ where applicable and sum over durations. The final two columns of Table~\ref{tab:durationbudget} use identical forecasts. Their difference reflects the opportunity to switch to a cheaper schedule when costs differ.
+
+\subsection{Choice of Start and the Option to Decline}\label{app:optional}
+
+An operator who can decline to act needs to judge whether the reduction at the chosen start will justify its cost. We examine this decision with the fitted forecasts held fixed. Within each setting the cost is the same at every start. The preferred start therefore stays the same as the cost rises until the operator declines to act.
+
+Let $v$ be the largest predicted fraction of capacity used, $r$ the fraction the selected start would deliver on the observed day and $a$ the best fraction achievable in hindsight. For a cost $c$ in the same units, the operator acts when $v>c$. Integrating the net benefit uniformly over $0\leq c\leq1$ gives $\int_0^v(r-c)\,dc=rv-v^2/2$. This threshold comparison is related to elementary scores for point forecasts \citep{ehm}. An operator who observes the whole day before deciding obtains $a^2/2$. Inserting the benefit $r^2/2$ of knowing the outcome at the selected start gives
+\begin{equation}
+ \frac{a^2}{2}-\left(rv-\frac{v^2}{2}\right)
+   =\frac{a^2-r^2}{2}+\frac{(r-v)^2}{2}.
+ \label{eq:cost}
+\end{equation}
+The first term measures the loss from the choice of start. The second measures the loss from acting or declining at that start. Both can include variation that no forecast could anticipate. The benchmark in Equation~\eqref{eq:cost} has perfect information, whereas Theorem~\ref{thm:spanregret} measures regret relative to the optimal conditional decision. Uniform weighting lets us examine sensitivity across costs without assuming a particular tariff.
+
+\clearpage
+\section{Extending the Choice of Schedule}\label{app:actions}
+
+We consider two ways to allocate the same amount of energy. An operator can schedule two separate windows before the day begins or choose a threshold in advance and respond to demand during the day. The first comparison changes only the available schedules. The second also changes the information available when the operator supplies power.
+
+We use the electricity profiles in Appendix~\ref{app:data}. The 77 clinical sites contribute 21,240 days, including 3,043 at 11 acute hospitals. The 64 Portuguese clients contribute 23,232 days. We divide power by historical mean demand. In these units the power limit is $P=0.20$, the daily energy budget is $E=0.40$ and each period lasts $\delta=0.5$ hours. For a mean of 100\,kW these limits correspond to 20\,kW and 40\,kWh. We clip net imports at zero and allow neither recharging nor a credit for exports.
+
+\subsection{One or Two Windows Chosen in Advance}
+
+For a total of $k$ half-hours, the scheduled power is $d=E/(k\delta)$. The choice of two or four hours gives 86 single windows. Extending the duration to every $k=4,\ldots,48$ gives 1,035 single windows. For the full day we set the maximum outside the window to zero, so the reduction is $\min(d,M)$. For even $k$ we also allow two windows of $k/2$ periods each, separated by at least one unused period. This adds 1,810 schedules at the original two durations and 7,843 across all durations. A full day cannot be split with a gap.
+
+We choose the start times and duration jointly to maximise the average reduction over the same 28 forecast trajectories for all schedules. We use the archived clinical forecasts and the historical Portuguese profiles in Appendix~\ref{app:data}. At zero activation cost we decline if the maximum forecast benefit is zero and average outcomes over tied positive choices, with tolerance $10^{-10}$ percentage points. We checked the reductions for every schedule by direct subtraction on 64 synthetic profiles.
+
+\begin{table}[htbp]
+\caption{\textbf{Value of splitting a scheduled reduction.} Entries give mean reductions in percentage points of historical mean demand. Each row compares a single window with a choice of one or two windows at the same total durations. Gain is the paired difference, with a 95\% interval in brackets. Split gives the percentage of days assigned two windows. Hindsight uses the entire observed day to choose among the same schedules. We weight series equally and calculate differences before rounding.}
+\label{tab:actions-split}
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrcrrr@{}}
+\toprule
+&&\multicolumn{4}{c}{Forecast}&\multicolumn{2}{c}{Hindsight}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Sample & Hours & One & One or two & Gain & Split & One & One or two\\
+\midrule
+Clinical sites & 2 or 4 & 5.31 & 5.52 & $0.21\ [0.12,0.32]$ & 37\% & 9.98 & 11.47\\
+Acute hospitals & 2 or 4 & 5.19 & 5.36 & $0.17\ [-0.09,0.40]$ & 34\% & 8.89 & 9.92\\
+Electricity clients & 2 or 4 & 5.88 & 6.01 & $0.14\ [0.03,0.25]$ & 43\% & 9.47 & 10.62\\
+\midrule
+Clinical sites & 2--24 & 5.76 & 5.91 & $0.15\ [0.07,0.26]$ & 31\% & 11.23 & 12.33\\
+Acute hospitals & 2--24 & 5.76 & 5.82 & $0.05\ [-0.10,0.18]$ & 32\% & 10.22 & 10.88\\
+Electricity clients & 2--24 & 6.58 & 6.65 & $0.08\ [-0.01,0.18]$ & 39\% & 10.82 & 11.65\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In each sample, allowing a wider choice of duration for a single window gave a larger mean reduction than allowing two windows at the original durations (Table~\ref{tab:actions-split}). The paired gains were 0.23 points at the clinical sites (95\% interval 0.06 to 0.39), 0.40 at acute hospitals (0.16 to 0.62) and 0.56 in Portugal (0.38 to 0.75). The gains from splitting a window were larger in hindsight than with the forecasts.
+
+Both tables use 3,999 paired replicates with weights shared within 14-day blocks and within trusts or clients (Appendix~\ref{app:scores}). The intervals condition on the forecasts and are unadjusted for multiple comparisons.
+
+\paragraph{Why the span no longer suffices.}
+Let $A_s=\{i:Y_i>M-s\}$ for $0<s\le\min(d,M)$. A schedule succeeds if it covers $A_s$. Two profiles with unit peaks at $\{1,5\}$ and $\{1,3,5\}$ respectively and zeros elsewhere have identical spans at every such target. Windows $[1,2]$ and $[4,5]$ miss the middle peak in the second profile only. In general, if the outer endpoints lie in different windows, success also requires that no member of $A_s$ lies in the gap. This is equivalent to a consecutive pair in the ordered set $A_s$ straddling the gap. At most one such pair exists, so joint probabilities for the outer endpoints and consecutive pairs suffice, without truncating the span.
+
+\clearpage
+\subsection{Responding to Demand During the Day}
+
+Before the day begins the operator chooses a threshold $h\ge0$. Given a signal $Q_i$ in period $i$, the controller requests power $x_i(h)=\min\{P,(Q_i-h)_+\}$. Let $E_i$ be the energy left at the start of the period, with $E_1=E$. The controller supplies $u_i=\min\{x_i(h),E_i/\delta\}$ and sets $E_{i+1}=E_i-\delta u_i$, even if $u_i$ exceeds gross imports. The idealised rule acts on the current half-hour average $Q_i=Y_i$ within that half-hour. The delayed rule uses $Q_1=0$ and the previous reading $Q_i=Y_{i-1}$ thereafter.
+
+For each rule we maximise mean reduction over the 28 trajectories at 401 equally spaced thresholds from zero to the largest forecast reading. We choose the highest maximiser. With 201 thresholds the idealised mean changed by at most 0.03 points. We also applied the Portuguese procedure to clinical sites, matching weekdays and weekends among the last 28 complete days through $t-2$. For 18 clinical cases with fewer than three matches we used all 28 days.
+
+\begin{table}[htbp]
+\caption{\textbf{Effect of the delay in observing demand.} For each forecast, both rules use the same trajectories as the best forecast choice among 1,035 single windows. Differences are relative to that choice, in the units of Table~\ref{tab:actions-split}, with paired 95\% intervals. History uses complete days through $t-2$. The archive uses the clinical forecasts issued at 16:30 on $t-1$. The last column gives the maximum reduction with full knowledge of the day and unrestricted allocation under the same power and energy limits.}
+\label{tab:actions-feedback}
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrcrcr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Current reading}&\multicolumn{2}{c}{Previous reading}&\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Sample & Forecast & Single & Mean & Difference & Mean & Difference & Bound\\
+\midrule
+Clinical sites & History & 5.31 & 7.67 & $2.36\ [1.40,3.39]$ & 3.52 & $-1.79\ [-2.02,-1.55]$ & 16.43\\
+Acute hospitals & History & 5.56 & 5.98 & $0.42\ [-0.30,1.20]$ & 3.62 & $-1.93\ [-2.44,-1.33]$ & 15.13\\
+Electricity clients & History & 6.58 & 8.06 & $1.49\ [1.00,1.95]$ & 4.07 & $-2.50\ [-2.96,-2.11]$ & 15.75\\
+\midrule
+Clinical sites & Archive & 5.76 & 9.81 & $4.05\ [3.27,4.92]$ & 4.39 & $-1.37\ [-1.55,-1.10]$ & 16.43\\
+Acute hospitals & Archive & 5.76 & 8.41 & $2.65\ [2.19,3.14]$ & 4.99 & $-0.78\ [-1.22,-0.36]$ & 15.13\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The idealised rule improved the mean in every comparison in Table~\ref{tab:actions-feedback}. With a delay of one half-hour the scheduled window performed better throughout. The meter records cannot establish whether a controller could respond within the current half-hour. To compute the upper bound we found the smallest $z\ge0$ such that $M-z\le P$ and $\delta\sum_i(Y_i-z)_+\le E$. These conditions are necessary and supplying $(Y_i-z)_+$ in each period attains the bound.
+
+\paragraph{Peak height and energy above the threshold.}
+Consider two days with equal peaks and identical sorted readings. The first begins with $(0.8,0.8,0.8,0.7,1,0,0.8)$ and the second with $(0.8,0.8,0.8,0,1,0.7,0.8)$. All later readings are zero. Peak time, spans and energy above every threshold agree. At $h=0.5$ the idealised rule exhausts the budget before the peak on the first day and lowers the peak by 0.2 on the second. Mix each day with probability $2/3$ and a day with a lone peak of 0.7 and zeros elsewhere with probability $1/3$. In the second population $h=0.5$ achieves 0.2 every day and no higher threshold does so. In the first, every $h\le0.5$ achieves at most $0.2/3$ on average, whereas $h=0.8$ achieves $0.4/3$.
+
+\paragraph{A sufficient forecast for either rule.}
+No threshold can achieve a fall $s>M$. For $0<s\le\min(P,M)$ set $z=M-s$, let $A_s=\{i:Y_i>z\}$ and write $L=\max A_s$. Success is equivalent to
+\[
+  0\le h\le U_s=\min_{i\in A_s}(Q_i-Y_i+z),
+  \qquad
+  \delta\left(\sum_{i<L}x_i(h)+Y_L-z\right)\le E.
+\]
+Every exceedance requires a request of at least $Y_i-z$, which gives the upper limit on $h$. A positive supply at $L$ requires all earlier requests to have been met in full. Conversely, the energy inequality ensures that these requests and the required amount at $L$ can be met. No later reading exceeds $z$.
+
+The energy requirement is continuous and nonincreasing in $h$, so successful thresholds form a closed interval $[a_s,U_s]$ or the empty set. Draw $S$ uniformly on $(0,P]$ independently of the profile. Let $C$ be the event that the interval is nonempty. Integrating the probability of success gives the expected reduction at any $h$ as
+\[
+ P\left\{\Prb(C,a_S\le h\mid X)-\Prb(C,U_S<h\mid X)\right\}.
+\]
+Thus two endpoint distributions, each with total mass $\Prb(C\mid X)$, suffice for fixed power, energy and choice of signal.

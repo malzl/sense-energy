@@ -1,0 +1,255 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xurl,bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\icmltitlerunning{Backtests of Time Series Foundation Models Can Underestimate the Value of New Observations}
+\begin{document}
+\twocolumn[
+\icmltitle{Backtests of Time Series Foundation Models\texorpdfstring{\\}{ }Can Underestimate the Value of New Observations}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Time series foundation models, forecast evaluation, probabilistic forecasting, forecast updates, fine-tuning}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Forecasts are often issued early and updated when new observations arrive, and whether an update is worth waiting for is usually judged by a backtest that reconstructs both forecasts on past dates. When the forecaster has fine-tuned a time series foundation model on the same archive, those past dates are training records. We show that the backtest then understates the value of the update. Fine-tuning at the early issue time gives the model an advantage on its training targets that is largest at that issue time and carries over only partly to a later forecast of the same outcome. Across three foundation models and eight datasets, backtests on training records understated the benefit of updating in all 24 comparisons, with a median discrepancy of 9.0 percentage points. For next-day electricity imports at 77 hospital sites, such a backtest judged every update between 16:30 and midnight to be harmful, whereas on later dates the midnight update reduced the continuous ranked probability score by 3.2\%. Alternating the issue time during fine-tuning reduced the median discrepancy to 0.9 points.
+\end{abstract}
+
+\section{Introduction}
+
+Many forecasts are issued more than once. The system operator in Great Britain publishes two forecasts of national electricity demand for the following day \citep{nesoday}, and a hospital that forecasts tomorrow's electricity imports at 16:30 will have 15 more half-hourly meter readings by midnight. Waiting for the later forecast leaves less time to act, so the forecaster needs to know how much it gains. The standard way to find out is a backtest: reconstruct both forecasts for past dates and compare their errors.
+
+\begin{figure*}[t]
+\centering
+\fig{design}
+\caption{\textbf{A backtest on training records reverses the decision to update.} \textbf{a,} Two forecasts of the same day of half-hourly electricity imports. The forecast at 16:30 uses 336 readings, and 15 more have arrived by midnight. The seven days of history are not drawn to scale. \textbf{b,} Reduction in the continuous ranked probability score (CRPS) when the 16:30 forecast of Chronos-Bolt Tiny, fine-tuned at 16:30, is updated at each later half hour, at 77 hospital sites. Positive values favour the update. The model was fine-tuned on the training records, the same records were withheld from other fits, and the later dates follow all training. Lines show means over four repetitions.}
+\label{fig:design}
+\end{figure*}
+
+Time series foundation models have changed how such forecasts are produced. A pretrained model can forecast a new series directly, and fine-tuning on the forecaster's own records adapts it to the task \citep{chronos,bolt,chronos2}. Decathlon, for example, refits Chronos-2 every six months and forecasts weekly demand with the latest fit \citep{bruned2026}. The archive used for fine-tuning is usually the archive available for backtesting, so a backtest of a refitted model evaluates it on outcomes it has seen.
+
+For a comparison between two forecasts this may seem harmless. Both forecasts come from the same model and predict the same outcome, so an advantage from having seen the outcome should affect both and cancel. We show that it does not cancel. A model fine-tuned to forecast at 16:30 learns its training targets from histories that end at 16:30. At midnight the same readings occupy different positions in the input, every target lies closer to the forecast origin, and the advantage shrinks. The backtest therefore credits the early forecast with an advantage that the update does not share.
+
+Figure~\ref{fig:design} shows the consequence for Chronos-Bolt Tiny fine-tuned at 16:30 on electricity imports from 77 hospital sites in England. On the training records, every one of the 15 possible updates before midnight appeared to make the forecast worse. On the same records withheld from training, and on dates after training, the later updates improved it. A forecaster who trusted the training records would have kept the early forecast and given up a 3.2\% reduction in error at midnight.
+
+We explain this discrepancy and test how general it is. The benefit of an update measured on training records equals the benefit on withheld records minus the difference between the training gains at the two issue times (Section~\ref{sec:method}). We estimate both terms by cross-fitting, so that every target is used for training in some fits and withheld in others. We then repeat the central comparison for three foundation models on eight datasets, from traffic speeds to retail transactions, and test whether a change in how issue times enter fine-tuning removes the discrepancy. Our contributions are as follows.
+
+\begin{itemize}
+\item We show that a backtest on training records understates the benefit of a forecast update by the difference between the training gains at the two issue times, and that this difference is large: about half of the advantage from having seen a target was lost within seven additional half-hourly readings.
+\item We find the understatement for all three models on all eight datasets. All 24 intervals lay above zero, the median was 9.0 percentage points, and in 13 comparisons the two backtests favoured different issue times.
+\item We show that training at several issue times spreads the advantage evenly. Alternating the issue time between epochs reduced the median understatement to 0.9 points, and a control with equal exposure to every target shows that the advantage was redistributed rather than removed. We also show that a backtest of the existing model on new dates can still undervalue the update: retraining Chronos-Bolt Tiny for midnight more than doubled its benefit.
+\end{itemize}
+
+
+\section{Related work}
+
+\paragraph{Forecast updates.}
+System operators publish successive forecasts of next-day electricity demand \citep{nesoday}, and \citet{kozak} evaluated demand forecasts updated every 15 minutes. Such evaluations compare forecasts as they were issued, so neither forecast could have seen the outcome. Our setting arises when both forecasts are reconstructed after a refit that may have used the outcome.
+
+\paragraph{Backtesting fine-tuned foundation models.}
+Forecasting libraries support historical evaluation with fixed parameters \citep{darts}, and benchmark studies compare input lengths for a single model \citep{woo2024,gift}. These tools control which observations enter each input. They do not record which outcomes entered training, which a backtest of a refitted model must also track.
+
+\paragraph{Exposure to the target.}
+Benchmarks flag overlap between evaluation data and pretraining corpora \citep{fev,gift}, and recent work measures how such exposure affects accuracy on familiar and new records \citep{meyer,yang2026,laterdomain,tsfmaudit}. In language models, whether a training sequence is recovered depends on the context supplied at inference \citep{carlini}. We study the analogue for forecasting: how the advantage from having seen an outcome depends on the issue time, and how this distorts a comparison between two forecasts of the same outcome.
+
+\section{Backtesting a forecast update}
+\label{sec:method}
+
+We fix a target period and compare forecasts of it issued at two times. The electricity application fixes ideas, but the definitions apply to any pair of issue times.
+
+\subsection{Three forecasts of the same day}
+
+Consider a series recorded every half hour and a target day of 48 readings. Between 16:30 on the previous day and midnight, the history grows from 336 to 351 readings and every lead shortens by 15 steps (Figure~\ref{fig:design}a). The forecaster can choose among three forecasts of the target day: the \emph{early forecast}, issued at 16:30 by a model fine-tuned for 16:30; the \emph{update}, issued at midnight by the same model; and the \emph{retrained forecast}, issued at midnight by a model fine-tuned for midnight on the same training days. When the training loss covers only the target day, a model fine-tuned at 16:30 never receives a target at leads 1 to 15, which at midnight cover the first 15 half hours of the day.
+
+Let $e$, $m$ and $m^\star$ be the mean losses of the three forecasts on dates after the end of training. If losses are averaged before ratios are formed, the reduction from the early to the retrained forecast splits into the benefit of updating and the additional benefit of retraining:
+\begin{equation}
+ \underbrace{100(1-m^\star/e)}_{\text{total reduction}}=
+ \underbrace{100(1-m/e)}_{\text{update}}+
+ \underbrace{100(m-m^\star)/e}_{\text{retraining}} .
+ \label{eq:retrain}
+\end{equation}
+A backtest of the existing model on new dates estimates only the first term. Both terms depend on how the model was trained, so neither measures the information in the new readings alone.
+
+Fine-tuning itself changes the first term. Let $L_0(t)$ and $L_f(t)$ be the mean losses at issue time $t$ before and after fine-tuning for the early time $s$, and let $F(t)=L_0(t)-L_f(t)$ be the fine-tuning gain. Then
+\begin{equation}
+ L_f(s)-L_f(t)=L_0(s)-L_0(t)-[F(s)-F(t)],
+ \label{eq:fine}
+\end{equation}
+so fine-tuning shrinks the benefit of updating whenever it helps the early forecast more than the update, even if both improve.
+
+\subsection{What a backtest on training records measures}
+\label{sec:trainrecords}
+
+A backtest that reuses the fine-tuning archive evaluates the same quantities on training records. To see what changes, we compare each record in fits that used it for training with fits that withheld it. Let $L_r(t)$ and $L_w(t)$ be the mean losses at issue time $t$ in these two cases, and call $R(t)=L_w(t)-L_r(t)$ the \emph{training gain}: the reduction in loss from having seen the target during fine-tuning. Because other records also change between fits, $R(t)$ is an average over training sets. With $e_r,m_r$ and $e_w,m_w$ the early and midnight losses on training and withheld records,
+\begin{equation}
+ e_r-m_r=(e_w-m_w)-[R(16{:}30)-R(00{:}00)].
+ \label{eq:offdiag}
+\end{equation}
+The benefit measured on training records is the benefit on withheld records minus the difference between the training gains at the two issue times. Equal gains cancel. If the gain is larger at the issue time used for training, the backtest understates the benefit of updating, and once the difference exceeds that benefit it favours the wrong forecast. Because both sides use the same records, changes in demand over time cannot produce the difference.
+
+We report each benefit as a percentage reduction of the early loss in the same evaluation, and call the benefit on withheld records minus the benefit on training records the \emph{gap}, in percentage points. A positive gap means that the training records understate the benefit of updating. Appendix~\ref{app:half} expresses the gap through the training gains when the denominators differ.
+
+\section{Experimental design}
+\label{sec:experiments}
+
+The experiments have two parts. A detailed study of next-day electricity imports estimates each term in Equations~\ref{eq:retrain}--\ref{eq:offdiag} at every half hour between the two issue times. A broader study repeats the central comparison for three models on eight datasets.
+
+\paragraph{Electricity data.}
+SENSE contains restricted half-hourly electricity imports from 77 clinical sites in 18 National Health Service (NHS) trusts in England \citep{sense}. We repeated the analyses on 80 customers in Portugal \citep{uci}. We paired dates a fortnight apart within each series, so that both dates share a weekday, which gave 993 pairs in SENSE and 1,200 in Portugal. Each record holds 351 readings of history and 48 target readings, and records from different pairs share no observations. A later period, separated from all training targets and their input histories, provides 19,950 site-days in SENSE and 27,760 customer-days in Portugal (Appendix~\ref{app:data}). All later SENSE outcomes postdate the release of the Chronos-Bolt Tiny weights \citep{boltweights}, so pretraining cannot have exposed the model to them. Related Portuguese series appear in public pretraining corpora \citep{chronos,chronos2}. The issue times are experimental choices, not a description of hospital practice.
+
+\paragraph{Cross-fitting.}
+To observe every record both in training and withheld, we split the pairs into five groups. Each fit trains on three groups, validates on one and withholds the fifth, and rotating these roles gives each pair three training estimates and one withheld estimate. We repeated the procedure four times with new splits and optimisation seeds.
+
+\paragraph{Training schedules.}
+We fine-tuned all weights of Chronos-Bolt Tiny (batches of 32, initial learning rate $10^{-5}$) and of Chronos-2 with its default settings (batches of 256, $10^{-6}$) \citep{c2fit}, with the rate decaying linearly to zero over 1,000 updates. The training loss always covered the target day, at leads 16--63 for the early forecast and 1--48 for the update. Besides training at 16:30 or at midnight alone, we trained one model for all issue times by drawing one of the 17 half hours from 16:00 to midnight whenever a record was used, keeping the target day fixed. We call this training at a random time. We also sampled windows of 63 steps, as the AutoGluon and Chronos-2 libraries do \citep{agcode,c2fit}; such windows may cover only part of the target day. At initialisation and every 100 updates we scored both issue times on the validation group and kept the first checkpoint with the lowest mean loss. Chronos-3 could not be included because version 3.0.0 of its \href{https://github.com/amazon-science/chronos-forecasting/blob/v3.0.0/src/chronos/chronos3/pipeline.py\#L132-L133}{public library} did not support fine-tuning.
+
+\paragraph{Equal exposure.}
+Validation decides how often a model sees each target, and sampled windows change which targets enter the loss, so a schedule could narrow the gap simply by learning less from its training records. To rule this out, we presented every target once per epoch in the same order under two schedules: all dates at 16:30, or one date of each pair at 16:30 and the other at midnight, assigned at random. Both schedules shared a learning rate and epoch chosen by validation. We repeated this comparison for seven model configurations and two learning-rate schedules on both electricity datasets (Appendix~\ref{app:matched}).
+
+\paragraph{Eight datasets.}
+The broader study fine-tuned Chronos-Bolt Tiny, TimesFM~3.0 \citep{tfm3} and T0~gamma \citep{t0gamma} on the two electricity datasets and on hourly air temperature, traffic speed, cloud workload, retail transactions and aggregate counts of COVID-19 cases and hospital admissions \citep{noaa,fevdata}. The interval between the two issue times ranged from 75 minutes to a week (Table~\ref{tab:windows}). Each target either kept the early issue time throughout training or alternated between the two times from one epoch to the next, with half the targets starting at each. We trained all weights for up to 16 epochs (batches of 128, learning rate $10^{-5}$) and chose the epoch for each schedule by the mean validation loss at both times. Appendix~\ref{app:domains} describes the 960 fits.
+
+\paragraph{Scoring and uncertainty.}
+We scored forecasts with the CRPS of the nine predicted deciles \citep{gneiting2007}. For electricity we divided each series' scores by its historical mean and multiplied by 100. Intervals are the central 95\% of 3,999 draws that resample the four repetitions together with series (trusts in SENSE) and 14-day periods. They describe variation over these records, splits and seeds; four repetitions say little about new fits (Appendix~\ref{app:uncertainty}).
+
+\section{Results}
+\label{sec:application}
+
+\subsection{Training records reverse the decision to update}
+
+For Chronos-Bolt Tiny fine-tuned at 16:30, the training records favoured the early forecast over every one of the 15 updates in both electricity datasets and in each repetition (Figure~\ref{fig:design}b; Appendix Figure~\ref{fig:decision}). At midnight in SENSE, the update raised CRPS by 2.3\% on the training records but lowered it by 2.5\% on the same records withheld, a gap of 4.8 percentage points (95\% interval 3.1 to 7.1). In Portugal the gap was 6.5 points (3.9 to 10.7). The size of the gap was more certain than the reversal: across all resampling draws, the training records favoured 16:30 and the withheld records favoured midnight in 92.5\% of draws in SENSE and 74.0\% in Portugal.
+
+The reversal carries over to decisions for individual sites. Choosing each site's issue time from its training records would have updated the forecast at 21 of the 77 sites, whereas the withheld records chose midnight at 45. On later dates the first rule reduced mean CRPS by 1.8\% and the second by 3.2\%, as much as updating at every site (Appendix~\ref{app:choicesites}).
+
+Chronos-2 used the new readings better but showed the same bias. In Portugal its training records favoured 16:30 over every update, with a gap of 7.2 points at midnight (4.1 to 12.3). In SENSE both backtests favoured midnight, yet they put the reduction at 3.5\% and 7.3\%.
+
+\begin{figure*}[t]
+\centering
+\fig{gains}
+\caption{\textbf{The advantage from having seen a target fades as the issue time moves away from the one used in training.} Training gain $R(t)$, the mean scaled CRPS on withheld records minus the mean on the same records in training, for models fine-tuned at 16:30 and evaluated at each later issue time of the same target day. A constant gain would cancel when two issue times are compared. Lines show means and shading the range over four repetitions.}
+\label{fig:transfer}
+\end{figure*}
+
+\subsection{The advantage fades with the issue time}
+\label{sec:transfer}
+
+Equation~\ref{eq:offdiag} traces the gap to a training gain that differs between issue times. Figure~\ref{fig:transfer} follows this gain as readings are added to the history of a fixed target day. For Chronos-Bolt Tiny, the steepest fall came with the first new reading, and about half of the gain at 16:30 was left after seven readings, at 20:00 (47\% in SENSE and 52\% in Portugal). Between 16:30 and midnight the gain in SENSE fell by 0.47 scaled CRPS units. That is nearly twice the 0.25 units by which the update reduced the loss on withheld records, which explains why the training records reversed the decision.
+
+The asymmetry follows the training time rather than the time of day: after training for midnight, the gain was larger at midnight than at 16:30 (Table~\ref{tab:distance}). Chronos-2 followed the same course until 20:00 (43\% and 45\% of the gain left) but regained part of its advantage towards midnight, so the distance between issue times does not determine the gap on its own (Appendix~\ref{app:four}). Hourly air temperature gave a similar picture, with 39\% of the gain left after seven hours (Appendix~\ref{app:weather}).
+
+\subsection{The understatement is general}
+\label{sec:domains}
+
+Electricity forecasts and Chronos models are not special in this respect. After training at the early issue time, backtests on training records understated the benefit of updating for all three models on all eight datasets, and all 24 intervals for the gap lay above zero (Figure~\ref{fig:domains}). The median gap was 9.0 percentage points. The understatement did not always change the decision. The two backtests favoured different issue times in 13 comparisons, although only for T0~gamma in Portugal did both intervals exclude zero on opposite sides (Table~\ref{tab:domainbenefits}). More often the backtest chose the right forecast but undervalued it: for hourly temperature, the update reduced the CRPS of T0~gamma by 10.4\% on training records and by 20.1\% on the same records withheld.
+
+The gap grew with the amount of training. After a single epoch at the early time the median gap was 0.9 points, and after 16 epochs it reached 13.3 (Appendix~\ref{app:domains}). Prolonged fine-tuning at a fixed issue time is therefore the setting in which a backtest on training records is least reliable.
+
+\begin{figure*}[t]
+\centering
+\fig{domains}
+\caption{\textbf{Backtests on training records understated the benefit of updating for every model and dataset.} Each row gives the gap, the reduction in CRPS from updating estimated on withheld records minus the same reduction estimated on training records, in percentage points; positive values mean that the training records understate the benefit. Circles show models trained at the early issue time and squares the same targets with the issue time alternated between epochs, each at its own validation choice of epoch. Bars are 95\% intervals. Table~\ref{tab:windows} lists the issue times.}
+\label{fig:domains}
+\end{figure*}
+
+\subsection{Training at several issue times removes most of the gap}
+
+If the gap arises because the training gain is concentrated at one issue time, spreading training across issue times should close it. Alternating the issue time between epochs reduced the median gap across the 24 comparisons from 9.0 to 0.9 points, and to 1.1 points without the electricity datasets (Figure~\ref{fig:domains}). With exactly four epochs under both schedules the median fell from 3.2 to 0.4 points, so the reduction does not rely on validation selecting shorter training. In the electricity study, training Chronos-Bolt Tiny at a random time reduced the gap from 4.8 to 0.9 points in SENSE and from 6.5 to 1.0 in Portugal, at no detectable cost to the early forecast: its CRPS changed by $-0.5$\% ($-1.0$ to 0.1) and 0.02\% ($-0.8$ to 0.7). A model trained for midnight alone, by contrast, raised the CRPS at 16:30 by 5.1\% and 4.3\%.
+
+A smaller gap could mean that the model learns less from its training records or that its advantage is shared more evenly between issue times. The equal-exposure experiment separates the two (Figure~\ref{fig:exposure}). With every target presented equally often, dividing the dates between 16:30 and midnight reduced the absolute gap in all 28 comparisons, from a median of 4.9 to 0.7 points for the pretrained models. For the Chronos-Bolt models the median fell from 6.3 to 0.5 points, while the mean training gain at the two issue times changed by less than 0.05 scaled CRPS units in every comparison. The Chronos-Bolt models kept their advantage on the training records, and the advantage was redistributed between the two forecasts.
+
+\begin{figure*}[t]
+\centering
+\fig{exposure}
+\caption{\textbf{With equal exposure to every target, dividing the dates between two issue times closed the gap far more than it changed the training gain.} Both schedules present each target equally often and differ only in the issue times assigned. \textbf{a,} Absolute gap between the benefit of updating on training and on withheld records. \textbf{b,} Mean training gain at the two issue times. Markers are medians over two electricity datasets and two learning-rate schedules. LoRA denotes low-rank adaptation.}
+\label{fig:exposure}
+\end{figure*}
+
+\subsection{On new dates, the value of an update depends on training}
+
+A backtest on withheld or later records tells the forecaster how much the existing model gains from an update. It does not tell how much could be gained by changing how the model is trained. Table~\ref{tab:policy} compares the options on later dates. Before fine-tuning, the midnight update of Chronos-Bolt Tiny reduced CRPS by 7.8\% in SENSE and 7.7\% in Portugal. Fine-tuning at 16:30 improved both forecasts but the early one more. In SENSE the fine-tuning gain was 3.19 scaled CRPS units at 16:30 and 2.46 at midnight, and the difference of 0.73 units consumed most of the 1.05 units that the update had gained before fine-tuning (Equation~\ref{eq:fine}). The benefit of updating fell to 3.2\% in SENSE and 1.2\% in Portugal, and retraining for midnight restored it to 7.4\% and 6.0\%.
+
+The existing Chronos-Bolt Tiny model therefore captured 43\% (22 to 58) of the reduction available after retraining in SENSE and 20\% ($-9$ to 41) in Portugal. Chronos-2 captured 93\% (88 to 96) and 87\% (75 to 97), and retraining it added less than one point. A single model trained at a random time served both issue times: in SENSE it matched the dedicated midnight model at 7.4\%, and in Portugal the dedicated model reduced midnight CRPS by a further 1.6\% (1.0 to 2.2). Across the eight datasets, alternating the issue time lowered the CRPS of the update on later dates in 22 of 24 comparisons, with 18 intervals above zero, from 3.2\% to 11.4\% for weekly transactions at 50 grocery stores but within 0.4\% of zero for temperature (Appendix Figure~\ref{fig:laterdomains}).
+
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{\textbf{Updating gained more after training for midnight, especially for Chronos-Bolt Tiny.} Reduction in CRPS at midnight on later dates (\%). The pretrained column uses the original weights at both issue times. The other columns use the 16:30 forecast of the model trained at 16:30 as a common reference, with the midnight forecast from that model or from a model trained for midnight only, at a random time with a fixed target day, or on sampled windows. Brackets give 95\% intervals.}
+\label{tab:policy}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Dataset & Model & Pretrained & 16:30 only & Midnight only & Random time & Windows\\
+\midrule
+SENSE & Bolt Tiny & $7.8$ [$6.4$, $9.9$] & $3.2$ [$1.5$, $5.0$] & $7.4$ [$5.9$, $9.4$] & $7.4$ [$5.9$, $9.6$] & $6.5$ [$4.9$, $8.3$]\\
+ & Chronos-2 & $7.3$ [$5.8$, $9.4$] & $7.6$ [$6.2$, $9.5$] & $8.2$ [$6.7$, $10.2$] & $8.7$ [$7.1$, $10.6$] & $10.1$ [$8.5$, $12.0$]\\
+\midrule
+Portugal & Bolt Tiny & $7.7$ [$5.8$, $11.2$] & $1.2$ [$-0.4$, $3.2$] & $6.0$ [$4.5$, $8.1$] & $4.5$ [$3.1$, $6.3$] & $3.6$ [$1.7$, $5.6$]\\
+ & Chronos-2 & $9.4$ [$7.2$, $13.1$] & $6.1$ [$4.3$, $9.1$] & $7.0$ [$5.1$, $9.7$] & $6.7$ [$5.0$, $9.6$] & $8.8$ [$6.3$, $12.7$]\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\section{Discussion}
+
+Our results suggest three practices for anyone who backtests a forecast update with a fine-tuned model.
+
+\paragraph{Withhold the target at every issue time.}
+Comparing forecasts as they were issued is safe, because neither forecast had seen the outcome. Once forecasts are reconstructed after a refit, keeping the model and the outcome fixed is not enough: the target must be withheld from fine-tuning at both issue times. Cross-fitting achieves this while every record still trains some of the fits, and it measures the training gain as a by-product.
+
+\paragraph{Compare the update with a forecast trained for the later time.}
+A backtest of the existing model on new dates measures the gain under the current forecasting procedure. In SENSE, retraining more than doubled that gain for Chronos-Bolt Tiny but added little for Chronos-2, so the measured value of new observations is partly a property of the model and its training.
+
+\paragraph{Train one model at several issue times, and score each forecast separately.}
+Varying the issue time during fine-tuning closed most of the gap and often improved the update, but agreement between backtests says nothing about accuracy at each time. For traffic speeds in Seattle, alternating the issue time for Chronos-Bolt Tiny reduced CRPS at 06:00 by 7.7\% but raised it at 04:45 by 1.0\%. Whether a better update justifies a slightly worse early forecast depends on the decisions that must be taken before the later issue time, which the forecasts alone cannot settle.
+
+\paragraph{Limitations.}
+The understatement was largest for prolonged fine-tuning at a single issue time, and we do not know how often practitioners backtest refitted models on their training records. Our experiments concern fine-tuning. They neither measure exposure during pretraining, which is possible for the public datasets, nor identify a mechanism inside the models. The comparisons were chosen after earlier analyses of the same records. We repeated them with new splits and seeds and under common training budgets, and the intervals describe variation within each comparison; they do not account for how the tasks were chosen.
+
+\section{Conclusion}
+
+A backtest that reuses fine-tuning targets compares a forecast the model has practised with one it has not. Across three models and eight datasets this understated the value of new observations, at times enough to reverse the choice of issue time. Withholding targets at every issue time removes the bias, and training at several issue times reduces it. A comparison with a forecast trained for the later time then shows how much the new observations are worth.
+
+\clearpage
+\hypertarget{declstart}{}\section*{Impact Statement}
+
+Comparisons of forecasts can affect decisions about when to place orders, allocate resources or request new measurements. A model that has seen a target under one setting can favour that setting even when another would be more accurate in use. The results cannot establish whether a model provider used a particular dataset during pretraining. We forecast electricity imports at NHS sites using aggregate meter data. The health benchmarks contain aggregate counts. We used no individual patient records. We report only aggregate results from the restricted SENSE dataset.
+
+\section*{AI Disclosure Statement}
+
+OpenAI Codex contributed to the research question, study design, mathematical derivations, literature search, software, analysis, figures and manuscript. The experiments ran on local data. Automated checks included independent reconstruction of public inputs, checks on data separation, replication of the reported scores and verification of common training budgets. The authors reviewed the original derivations, code and experimental results. Automated checks also cover the additional forecast comparisons. All observations came from the indicated data sources. The authors take full responsibility for the paper.
+
+\hypertarget{refstart}{}\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{supplements}
+\bookmark[dest=section.1,level=0]{1. Introduction}
+\bookmark[dest=section.2,level=0]{2. Related work}
+\bookmark[dest=section.3,level=0]{3. Backtesting a forecast update}
+\bookmark[dest=section.4,level=0]{4. Experimental design}
+\bookmark[dest=section.5,level=0]{5. Results}
+\bookmark[dest=section.6,level=0]{6. Discussion}
+\bookmark[dest=section.7,level=0]{7. Conclusion}
+\bookmark[dest=declstart,level=0]{Impact statement and AI disclosure}
+\bookmark[dest=refstart,level=0]{References}
+\bookmark[dest=appmap,level=0]{Appendices}
+\bookmark[dest=appendix.A,level=1]{A. Data and scoring}
+\bookmark[dest=appendix.B,level=1]{B. How the training gain changes with issue time}
+\bookmark[dest=appendix.C,level=1]{C. Comparison across models}
+\bookmark[dest=appendix.D,level=1]{D. Positions and issue times}
+\bookmark[dest=appendix.E,level=1]{E. Forecast updates across eight datasets}
+\end{document}
+

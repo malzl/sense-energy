@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=22mm,bottom=21mm,headheight=14pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter}
+\usepackage[scale=.90]{tgheros}
+\usepackage{booktabs,microtype,amsmath,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{sea}{HTML}{006862}
+\definecolor{grey}{HTML}{405869}
+\usepackage[colorlinks,urlcolor=sea,pdftitle={Temperature scenarios and day-ahead forecasts of hospital electricity imports}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}\bfseries Hospital electricity demand}
+\fancyhead[R]{\sffamily\small\color{grey}Forecast experiment \enspace / \enspace 13 December 2026}
+\fancyfoot[L]{\sffamily\small\color{grey}77 sites \enspace / \enspace 18 NHS trusts \enspace / \enspace England}
+\fancyfoot[R]{\sffamily\small\color{grey}\thepage\enspace / \enspace 2}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{4.5pt}\setlength{\parindent}{0pt}
+\newcommand{\ttl}[1]{{\sffamily\bfseries\color{ink}\fontsize{20}{22}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{2.6pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\captext}[1]{{\small\color{grey}#1\par}}
+\newcommand{\colhead}[1]{{\sffamily\bfseries\small #1}}
+\newcommand{\hsp}{\hspace{0.25em}}
+\renewcommand{\arraystretch}{1.13}
+\begin{document}
+\color{ink}
+\ttl{Do additional temperature scenarios improve forecasts of hospital electricity demand?}
+
+We compared 51 calibrated temperature trajectories with 9,996 Monte Carlo trajectories for the following day. The additional draws reduced the continuous ranked probability score (CRPS) for the daily peak by 0.004\% and left the score for half-hourly imports almost unchanged. Calibration of the demand forecast had a larger effect on peak CRPS.
+
+\sub{Temperature forecasts and hospital demand}
+
+We matched imports from 77 NHS sites to the 51 members of the ECMWF Integrated Forecasting System (IFS) ensemble. We used the 00:00 UTC run for forecasts at 16:30 local time. We calibrated air temperature at 2\,m against ERA5 reanalysis with ensemble model output statistics (EMOS). For the five forecast times from 24 to 48 hours, mean temperature CRPS fell from 0.557 to 0.494\,$^\circ$C (paired change $-0.063$, 95\% interval $-0.086$ to $-0.040$\,$^\circ$C).
+
+To test how this improvement translated to demand, we fitted a regression at each site to predict deviations from the Chronos-3 Large forecast with calendar information. The regression allows different responses below 15.5\,$^\circ$C and above 18\,$^\circ$C. We fitted separate regressions for four periods of six hours and for the largest half-hourly import of the day. Each temperature trajectory passed through the same fitted regressions.
+
+\sub{Weather calibration and demand calibration}
+
+Table 1 compares two ways to account for uncertainty in demand. First, we used the same distribution of residual errors conditional on temperature for all forecasts. Second, we estimated the bias and dispersion of demand separately for each set of weather inputs from earlier forecasts and electricity readings. Both approaches use the mean and variance of the predicted responses.
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\colhead{Common residual model}} & \multicolumn{2}{c}{\colhead{Recalibrated demand}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\colhead{Temperature input} & Half-hour & Peak & Half-hour & Peak\\
+\midrule
+Ensemble mean & 8.63262 & 15.29081 & 8.63419 & 15.29798\\
+51 original members & 8.63233 & 15.28596 & 8.63147 & 15.20619\\
+51 calibrated quantiles & 8.63047 & 15.28003 & 8.62783 & 15.16325\\
+51 calibrated midpoints & 8.63043 & 15.27956 & 8.62783 & 15.16269\\
+51 random draws & 8.63072 & 15.28088 & 8.62822 & 15.16500\\
+510 random draws & 8.63054 & 15.27975 & 8.62795 & 15.16281\\
+9,996 random draws & 8.63045 & 15.27957 & 8.62785 & 15.16264\\
+\bottomrule
+\end{tabular*}\par}
+\captext{\textbf{Table 1. Scaled CRPS for day-ahead electricity imports.} Lower values indicate better forecasts. We express CRPS as a percentage of the mean half-hourly import at each site in the training period and weight sites equally. The common sample covers 1,092,118 half-hours and 21,322 complete site days on 310 dates from 1 June 2025 to 8 May 2026. All random draws use calibrated temperatures.}
+
+With 51 original members, calibration of demand reduced peak CRPS to 15.2062. This was 0.0738 percentage points below the score with 51 calibrated temperature quantiles and the common residual model (95\% interval $-0.1320$ to $-0.0159$). When we also recalibrated demand for the 51 temperature quantiles, peak CRPS fell to 15.1632.
+
+With demand recalibrated in both cases, the change from 51 calibrated quantiles to 9,996 random draws was $-0.00061$ points for peaks ($-0.00118$ to $-0.00006$) and $+0.00002$ for half-hours ($-0.00007$ to $+0.00013$). If we used random draws throughout, the change from 51 to 9,996 draws for peaks was $-0.00236$ points ($-0.00509$ to $+0.00010$).
+
+The choice of the 51 quantiles accounted for 91\% of the observed difference in peak CRPS. We replaced probabilities $i/52$ with the midpoints $(i-0.5)/51$ for $i=1,\ldots,51$. The difference between 9,996 draws and these 51 midpoints was $-0.00006$ points ($-0.00052$ to $+0.00042$).
+\newpage
+\ttl{How do the forecasts compare with Chronos-3?}
+
+The existing Chronos-3 Large forecast uses calendar information and a single temperature forecast from the ECMWF archive in TIGGE. Its scaled CRPS for half-hourly imports was 7.817, compared with 8.628 for the regression with 9,996 draws. For daily peaks, we estimated dependence between half-hours from ranked errors on 28 earlier days. On the 19,095 site days available for both methods, peak CRPS was 13.192 for Chronos-3 and 15.296 for the regression. Both the demand model and the treatment of uncertainty differ in this comparison.
+
+\sub{Calibration of peak demand}
+
+The central 80\% interval of the existing forecast contained 69.9\% of observed peaks across all 21,240 eligible site days. We recalibrated the median and width on 12,415 peaks from December 2024 to May 2025. To test whether the daily spread of temperature forecasts helped, we compared an additional fixed term in the width with a term that varied with ensemble spread (Table 2).
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\colhead{Peak forecast} & \colhead{Scaled CRPS} & \colhead{Change (95\% interval)} & \colhead{Coverage}\\
+\midrule
+Existing forecast & 13.3338 & \multicolumn{1}{c}{---} & 69.9\%\\
+Median and width recalibrated & 13.2695 & $-0.0643\;(-0.0830,-0.0464)$ & 76.2\%\\
+\hsp With a fixed term & 13.2621 & $-0.0717\;(-0.0880,-0.0565)$ & 78.2\%\\
+\hsp With daily temperature spread & 13.2630 & $-0.0708\;(-0.0874,-0.0554)$ & 78.0\%\\
+\bottomrule
+\end{tabular*}\par}
+\captext{\textbf{Table 2. Calibration of the existing peak forecast.} Changes are percentage points relative to the existing forecast. Coverage refers to the central 80\% interval. The 11 members in TIGGE covered all 311 eligible peak dates. The last two rows each add one parameter to the same recalibration.}
+
+Daily temperature spread changed CRPS by $+0.00091$ points relative to the fixed term ($-0.00022$ to $+0.00207$). The comparison with 51 members on 19,095 site days gave a similar result ($+0.00038$ points, $-0.00084$ to $+0.00154$). We found no clear gain from allowing interval width to depend on daily temperature spread.
+
+\sub{Temperature inputs to Chronos-3}
+
+In a separate experiment, we ran Chronos-3 Large twice on each of 37 dates with complete IFS forecasts from a random sample of 40 dates. We supplied either the control member or the mean of the same 51 members. On 130,840 half-hours, CRPS changed from 7.965 to 7.954 ($-0.011$ points, $-0.042$ to $+0.028$). This comparison leaves open whether averaging the demand distributions from separate Chronos-3 forecasts for each member would improve accuracy.
+
+\sub{Dependence and sensitivity to missing dates}
+
+We used \href{https://doi.org/10.1175/MWR-D-15-0227.1}{ensemble copula coupling} to restore the rank of each member at six forecast times. All 196 sets of 51 draws retain the same 51 sequences of ranks. When we combined every predicted peak with 51 quantiles of the residual distribution, the difference between 9,996 draws and 51 calibrated quantiles remained small ($-0.00050$ points).
+
+The IFS archive lacked complete forecasts or sufficient calibration history on 30 dates. It covered 64\% of readings on cold days and all readings on hot days. We defined these days by the lower and upper deciles of daily mean temperature forecasts at each site in the training period. With the 11 members from TIGGE, we recovered all 340 dates. The change from 11 calibrated quantiles to 9,999 draws was $-0.00259$ points for peaks and $+0.00005$ for half-hours. The grid resolution also changed from $0.25^\circ$ to $0.5^\circ$.
+
+\captext{\textbf{Uncertainty.} We resampled 14-day calendar blocks jointly across sites 3,999 times. Intervals describe variation across the available dates with fitted models held fixed. These exploratory comparisons cover temperature alone at a lead of one day.}
+
+\captext{\textbf{Methods.} We adapted \href{https://doi.org/10.1175/MWR2904.1}{Gaussian EMOS (Gneiting et al., 2005)} and the approach to \href{https://doi.org/10.1080/01605682.2022.2115411}{load forecasts with calibrated weather ensembles (Ludwig, Arora and Taylor, 2023)}. The analysis files give details of the estimation procedure.}
+\end{document}

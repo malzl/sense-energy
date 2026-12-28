@@ -1,0 +1,397 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xurl,bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\icmltitlerunning{Forecasting Rapid Changes with Finite Ensembles}
+\begin{document}
+\twocolumn[
+\icmltitle{Forecasting Rapid Changes with Finite Ensembles}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Probabilistic forecasting, time series, ensemble forecasts, quantile forecasts, electricity demand}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+A forecast of electricity demand can be accurate at every half-hour and still predict implausibly rapid changes between half-hours. We show that, as the time between predictions decreases, the quantiles that minimise marginal forecast error can exclude an entire range of rates of change for every possible assignment of those values to paths. We derive a lower bound on the resulting error and establish when both speed and displacement can be forecast accurately for a process that reverses direction at fixed boundaries. We then allow each forecast value to vary within a probability interval and minimise the largest distortion of successive changes for each assigned path. Across 36,118 forecasts from 31 public tasks, the continuous ranked probability score for the largest change fell by 8.7\% relative to conventional rank matching and by 2.1\% relative to the original PathFM trajectories (95\% interval $-0.03$ to 3.83\%). Across 21,240 site-days at 77 clinical sites in England, forecasts based on meter history alone gave corresponding reductions of 7.2\% and 3.0\%.
+\end{abstract}
+
+\section{Introduction}
+
+How quickly electricity demand rises determines how fast a battery must respond. The same increase in demand over an hour can take place gradually or in the first few minutes. An operator who needs to distinguish these cases has a reason to request more frequent predictions. A probabilistic forecast often supplies the same number of possible paths at either frequency. We investigate what happens when the interval between predictions becomes short relative to the spacing between the forecast values.
+
+A common way to construct paths combines two forecasts. One supplies quantiles for individual times. The other supplies trajectories, which specify how the ranks of the outcomes vary over time. At each time, the smallest value in the ensemble receives the lowest quantile, the second smallest receives the next quantile, and so on. This procedure, known as ensemble copula coupling, allows a forecaster to revise the distribution at each time and retain the rank dependence of the initial paths \citep{ecc}.
+
+\begin{figure}[t]
+\centering\fig{example}
+\caption{\textbf{Rank order alone does not determine speed.} Each path moves between zero and one and reverses direction at the boundaries. \textbf{a}, We replace each value by the midpoint of its probability interval. The highlighted path jumps by $1/4$ in one step. \textbf{b}, We retain one value per interval. Every path moves by at most $1/24$ per step. The two ensembles agree at both endpoints. Grey horizontal lines mark interval boundaries.}
+\label{fig:example}
+\end{figure}
+
+Figure~\ref{fig:example} illustrates the difficulty. Two paths can cross when their values differ by an arbitrarily small amount. In Figure~\ref{fig:example} the quantile values stay fixed, so a change of rank forces a jump of at least one quarter. Such discontinuities have been observed in forecasts of streamflow and precipitation \citep{bellier,scheuerer2018}. One could change which paths receive which values. We ask whether \emph{any} assignment of the supplied values can predict the rate of change accurately.
+
+We establish a limit that applies to all assignments, including those a model could learn with full knowledge of the data distribution. We quantify the forecast error that follows from this limit and give an example in which the number of paths required for accurate forecasts depends on the time resolution. We then construct forecasts that avoid this restriction by retaining one value in each probability interval. For a given assignment of intervals we can compute the smallest possible distortion of the changes along each original path.
+
+We first test these results by varying the sampling frequency over the same 24 hours of weather and energy observations. We then combine forecasts from two pretrained models in 31 public tasks. Finally, we use half-hourly measurements from the SENSE study to assess forecasts of electricity imports at clinical sites in England. We compare forecasts based on meter history alone with forecasts that also use the calendar and weather. These experiments distinguish the value of revising the individual forecasts from the cost of changing their dependence.
+
+\section{Related work}
+
+\paragraph{Constructing forecast paths.}
+The Schaake shuffle uses historical observations to determine ranks across times and locations \citep{schaake}. Ensemble copula coupling uses an ensemble forecast \citep{ecc}. Dual ensemble copula coupling accounts for temporal correlations in past forecast errors \citep{decc}. Other approaches smooth the revised trajectories \citep{bellier}, regularise the mapping between forecast values \citep{scheuerer2018}, or learn permutations with multivariate scores \citep{lakatos}. Forecasts of rapid changes in wind power illustrate the importance of dependence in these applications \citep{worsnop}.
+
+Quantile forecasts from pretrained models pose a related problem. \citet{choi} construct paths from marginal forecasts, and \citet{asktwice} infer dependence from a second forecast of increments. Generative models such as PathFM forecast trajectories directly \citep{pathfm}. We ask when replacing values along these trajectories defeats the purpose of generating a path. We compare the revised forecasts with the original trajectories throughout.
+
+\paragraph{Approximating a distribution with an ensemble.}
+With equal weights, the optimal discrete forecast under the continuous ranked probability score (CRPS) uses the midpoints of equal probability intervals \citep{brocker}. The approximation of processes by permutations admits positive results for the uniform topology \citep{rahman}. Uniform approximation of a path alone gives no uniform control of its finite differences divided by a decreasing time interval. We study this dependence on the time grid explicitly. Our alternative uses the marginal stratification of Latin hypercube sampling \citep{mckay1979}. It chooses positions within the strata to preserve changes on a separate set of paths.
+
+\section{Limits of fixed quantile forecasts}
+\label{sec:theory}
+
+\subsection{Forecast targets and score}
+
+Divide a forecast period of unit duration into $N$ equal intervals, with observation times $t_j=j/N$ for $j=0,\ldots,N$. A forecast consists of $m$ equally likely paths. For a path $x=(x_0,\ldots,x_N)$, define the maximum rate $R_N$ and the absolute displacement $D$ by
+\begin{equation}
+ R_N(x)=N\max_{1\le j\le N}|x_j-x_{j-1}|,\quad
+ D(x)=|x_N-x_0|.
+ \label{eq:targets}
+\end{equation}
+Displacement measures the net movement over the period, irrespective of the intervening values. We use both targets because a constant path avoids jumps but predicts zero displacement. At a fixed sampling interval we also report the largest change $R_N/N$. This rescaling leaves ratios of CRPS unchanged.
+
+Let $F$ be the true cumulative distribution function (CDF) of a scalar target $Z$ conditional on the available information. For a forecast CDF $G$ and outcome $z$, define
+\begin{equation}
+ \CRPS(G,z)=\int_{\R}(G(u)-\mathbf{1}\{z\le u\})^2\,du.
+ \label{eq:crps}
+\end{equation}
+Lower scores indicate more accurate forecasts. We assume finite first moments. The expected excess score over a forecast that knows $F$ is \citep{gneiting}
+\begin{equation}
+ \Delta_Z(G)=\E[\CRPS(G,Z)-\CRPS(F,Z)]
+ =\int_{\R}(G-F)^2.
+ \label{eq:loss}
+\end{equation}
+We score the empirical distribution of each quantity computed on the paths. Each score assesses the stated quantity \citep{pic}. Agreement on these quantities need not imply agreement on the joint law.
+
+\subsection{A range of rates that no assignment can produce}
+
+Write $Q(t,p)$ for the true marginal quantile of order $p$ at time $t$. At each time, assign the values $Q(t,(k-1/2)/m)$, $k=1,\ldots,m$, to the $m$ paths, each value once. A model can permute these values in any way at each time. Suppose, for constants $B\ge0$ and $\ell>0$, that
+\begin{align}
+ |Q(t,p)-Q(s,p)| &\le B|t-s|, \label{eq:drift}\\
+ Q(t,q)-Q(t,p)&\ge\ell(q-p),\quad 0<p<q<1.
+ \label{eq:spacing}
+\end{align}
+The first condition bounds the rate at which an individual quantile moves. The second bounds how close adjacent quantiles can be. A marginal density bounded above by $1/\ell$ suffices for the second condition.
+
+\begin{theorem}[A gap in attainable rates]\label{th:gap}
+Let $H=\ell N/m-2B>0$. No path has maximum rate in $(B,B+H)$. For the true maximum rate $R_N$, put $Z=\min\{(R_N-B)_+,H\}$ and let $Z'$ be an independent copy. Every assignment satisfies
+\begin{equation}
+ \Delta_{R_N}\ \ge\ \E\min(Z,Z')-(\E Z)^2/H.
+ \label{eq:gap}
+\end{equation}
+\end{theorem}
+\begin{proof}
+A path that keeps its rank has rate at most $B$. A change of rank requires a step of at least $\ell/m-B/N$ by the triangle inequality. Hence the forecast CDF is constant on the gap. The best constant approximation to the true survival function on this interval is its average. Its integral is $\E Z$, and the integral of its square is $\E\min(Z,Z')$. The squared approximation error gives~\eqref{eq:gap}.
+\end{proof}
+
+The proof also applies to the levels $k/(m+1)$ used in conventional quantile coupling, with $m+1$ in the denominator of $H$ in place of $m$. The bound can be zero if the true rate has no mass inside the gap. If the marginal distribution has atoms, adjacent values can coincide. We do not assume that~\eqref{eq:spacing} holds for measured electricity imports.
+
+\begin{figure}[t]
+\centering\fig{gaussian}
+\caption{\textbf{Maximum rate error for a smooth Gaussian process.} Each ensemble has 16 paths. We divide expected CRPS by the score of the true rate distribution. The dashed curve gives the lower bound for \emph{every} assignment of marginal midpoints. The two solid curves show rank matching at the midpoints and interval assignment (Section~\ref{sec:method}). The dotted curve uses the original Gaussian draws. Both axes have logarithmic scales.}
+\label{fig:gaussian}
+\end{figure}
+
+\paragraph{A smooth process.}
+Consider $X_t=A\cos(\pi t)+C\sin(\pi t)$, where $A,C$ are independent standard normal variables. The marginals are standard normal at every time. We can take $B=0$ and $\ell=\sqrt{2\pi}$. The true maximum rate converges to $\pi\sqrt{A^2+C^2}$. If $m/N\to0$, the lower bound on excess CRPS tends to $\pi\sqrt{\pi}/2$, or 2.41 times the limiting optimal score. Even with 16 paths and 96 intervals the expected score must be at least 2.52 times the optimal score. Figure~\ref{fig:gaussian} shows that ordinary rank matching incurs still larger errors. Appendix~\ref{app:normal} derives the finite and limiting results.
+
+\subsection{The width of the probability intervals}
+
+Consider a process that moves at unit speed between zero and one and reverses direction at either boundary. For $g(u)=1-|1-(u\bmod 2)|$ and $U$ uniform on $[0,2]$, set $X_t=g(U+t)$. Every marginal is uniform on $[0,1]$. For $N\ge2$ at least one step contains no reversal, so $R_N=1$. The displacement $|1-2X_0|$ is uniform on $[0,1]$. These properties allow us to characterise exactly when an ensemble can predict both quantities.
+
+\begin{theorem}[Required resolution]\label{th:sharp}
+Let $N,m\to\infty$ and $h=N/m$. For the reflected process, assignments of fixed midpoints with $\Delta_{R_N},\Delta_D\to0$ exist if and only if
+\begin{equation}
+ \operatorname{dist}(1,h\mathbb Z)\to0 .
+ \label{eq:lattice}
+\end{equation}
+Now allow each value to move at most $\rho/m$ from its midpoint, with $0\le\rho\le1/2$ possibly varying with $m,N$. When $m=o(N)$, both excess scores can vanish if and only if
+\begin{equation}
+ \pos{h(1-2\rho)-1}\to0 .
+ \label{eq:slack}
+\end{equation}
+\end{theorem}
+
+For fixed midpoints all rates are integer multiples of $h$. If no such multiple approaches one, even the best forecast puts the jump of its CDF in the wrong place. With partial freedom, the smallest distance between adjacent intervals is $(1-2\rho)/m$. Almost all paths must change interval to reproduce the distribution of displacement. This gives the necessity of~\eqref{eq:slack}. Appendix~\ref{app:sharp} proves both directions.
+
+The construction for complete intervals is particularly simple. Start the $m$ paths at phases $u_i=(2i+1/2)/m$, $0\le i<m$, and use $g(u_i+t_j)$. At every time we can assign one point to each closed probability interval of width $1/m$. Every path has rate one. The excess CRPS for each marginal and for displacement is at most $1/(3m^2)$ for every $N$. The construction extends to smooth marginal distributions that change with time. This matters for applications such as electricity demand, where the median and the dispersion can both vary over the day.
+
+\begin{proposition}[Changing marginal distributions]\label{prop:changing}
+Suppose $X_t=Q(t,g(U+t))$, where $Q$ is nondecreasing in its second argument and has bounded, Lipschitz first derivatives on the unit square. Form paths $Q(t_j,g(u_i+t_j))$. For every $N\ge2$,
+\[
+ \Delta_{X_{t_j}}\le \frac{Q(t_j,1)-Q(t_j,0)}{m^2},
+ \qquad \Delta_{R_N}\le\frac{C_Q}{m},
+\]
+where $C_Q$ depends only on the derivative bounds.
+\end{proposition}
+
+The approximation of the maximum rate holds uniformly over sampling frequencies. The key step is to bound the total variation of the maximum rate as a function of the initial phase, including where paths reverse direction (Appendix~\ref{app:changing}). This construction assumes a specific law of motion. In a forecasting problem where the law is unknown, we use the original trajectories to choose the intervals.
+
+\section{Interval assignment}\label{sec:method}
+
+Suppose we have an ensemble $x_{ij}$ with path index $i$ and time index $j$, together with a second forecast that supplies quantile functions $Q_j$. We require the revised ensemble to place one value in each interval
+\begin{equation}
+ I_{kj}=[Q_j((k-1)/m),Q_j(k/m)],\quad k=1,\ldots,m .
+ \label{eq:bin}
+\end{equation}
+We use the limits of the supplied support at zero and one. For empirical distributions a quantile at a boundary may lie between two adjacent observations. Each boundary value can belong to either neighbouring interval. The assignment uses each interval once, including when values coincide.
+
+This requirement gives a direct bound on marginal error. At each threshold the empirical CDF differs from the supplied CDF by at most $1/m$. If the supplied distribution is correct and its support has length $L_j$, then $\Delta_{X_j}\le L_j/m^2$. The CDF bound applies to the supplied forecast even when it is misspecified. It cannot certify calibration against observations.
+
+\subsection{Assigning the intervals}
+
+Let $y_{ij}$ denote a revised value and $c_{ij}=y_{ij}-x_{ij}$ its correction. We first choose intervals with a preference for corrections which vary little between consecutive times. The criterion is
+\begin{equation}
+ J(c)=\sum_{i,j}c_{ij}^2+
+ \lambda\sum_i\sum_{j=1}^N(c_{ij}-c_{i,j-1})^2.
+ \label{eq:objective}
+\end{equation}
+The second term measures the squared change to the original increments. Related regularisation of displacements occurs in discrete optimal transport \citep{ferradans}.
+
+We initialise $y$ by matching the ranks of $x$ to the marginal midpoints. Holding the other times fixed, let $\mathcal N_j$ contain the times adjacent to $j$. For each path compute
+\begin{equation}
+ z_{ij}=x_{ij}+
+ \frac{\lambda\sum_{s\in\mathcal N_j}c_{is}}
+      {1+\lambda|\mathcal N_j|}.
+ \label{eq:center}
+\end{equation}
+Sort these values. Assign the $k$th smallest to $I_{kj}$ and move it to the nearest point of that interval. This update minimises~\eqref{eq:objective} over the entire column. Completing the square gives~\eqref{eq:center}. For two ordered intervals the difference of the squared distances to the lower and upper interval is nondecreasing. Exchanging any inverted pair therefore cannot increase the cost.
+
+We update even and odd columns in turn. Columns of the same parity do not interact. Each sweep costs $O(Nm\log m)$ and cannot increase $J$. We use six sweeps with $\lambda=4$ and break ties in path order. These choices determine the labels for the next step. The search need not find a global optimum over all permutations.
+
+\subsection{Preserving the original increments}
+
+A small average distortion can conceal one large jump. We therefore fix the interval labels and minimise the largest absolute distortion on each path. Suppress the path index. Write $[l_j,u_j]$ for the assigned interval after subtracting $x_j$. The following result also gives a way to measure the cost of the chosen labels before any observations arrive.
+
+\begin{proposition}[Optimal correction for fixed labels]\label{prop:correction}
+The smallest possible value of $\max_{j\ge1}|c_j-c_{j-1}|$ subject to $l_j\le c_j\le u_j$ is
+\begin{equation}
+ r=\max_{s\ne t}\frac{(l_s-u_t)_+}{|s-t|}.
+ \label{eq:r}
+\end{equation}
+Define $L_j=\max_s\{l_s-r|j-s|\}$ and $U_j=\min_s\{u_s+r|j-s|\}$. The projection of zero onto $[L_j,U_j]$ attains $r$ and minimises $|c_j|$ simultaneously at all times among the minimisers.
+\end{proposition}
+\begin{proof}
+Summing consecutive differences gives the lower bound. By~\eqref{eq:r} and the triangle inequality, $l_j\le L_j\le U_j\le u_j$. Both envelopes and the projection are $r$-Lipschitz \citep{mcshane}. Every minimiser lies between the envelopes, so no other minimiser can be closer to zero at any time.
+\end{proof}
+
+We return $y_{ij}=x_{ij}+c_{ij}$ after this projection. Direct evaluation of~\eqref{eq:r} takes $O(mN^2)$ time and linear working space. The final correction can change the value of~\eqref{eq:objective}. It preserves membership of each interval and gives an upper bound $r_i$ on the change in the largest absolute increment of path $i$. If $G$ and $\widetilde G$ are the original and revised CDFs for this quantity, then
+\begin{equation}
+ \int(G-\widetilde G)^2\le\int|G-\widetilde G|
+ \le m^{-1}\sum_i r_i .
+ \label{eq:guarantee}
+\end{equation}
+The last inequality pairs each path with its revision and integrates the difference between threshold indicators. The bound controls departure from the original forecast. Accurate predictions still require useful input paths.
+
+\begin{figure*}[t]
+\centering\fig{profiles}
+\caption{\textbf{Forecast error at different sampling frequencies over the same 24 hours.} We compare eight paths with the expected score of eight profiles sampled without replacement from the 64 most recent complete profiles. Each point gives the ratio of mean CRPS for the maximum rate to this reference. A value above one indicates higher error. We use 100 forecast dates per series and ten draws per date. Vertical bars show paired 95\% intervals from common weights over 14-day periods. Intact paths are selected to approximate the marginal distributions without changing any reading. Both axes have logarithmic scales.}
+\label{fig:profiles}
+\end{figure*}
+
+\subsection{Comparing with every fixed assignment}\label{sec:test}
+
+A comparison with one rank matching rule cannot establish whether the supplied values caused the distortion. To make this distinction, we derive a bound for all possible assignments of any finite grid of values. This calculation uses both forecasts and requires no observations.
+
+Let $q_{kj}$ be the fixed value of rank $k$ at time $j$. For an original path $x_i$, suppose we must use $q_{kj}$ at time $j$ but can choose any rank at every other time. Write $C_{ijk}$ for the smallest attainable maximum absolute distortion of the increments of $x_i$ under this constraint. The quantity is a cost for a single path. Other paths may use the same values. We compute $C_{ijk}$ by dynamic programming forwards and backwards from the endpoints (Appendix~\ref{app:certificates}).
+
+\begin{proposition}[Distortion under fixed quantiles]\label{prop:test}
+Let $r_i$ be the largest absolute distortion of the increments on path $i$ under an assignment that uses each fixed value once per column. For the set $S_m$ of permutations of $m$ ranks,
+\begin{equation}
+ \frac1m\sum_i r_i\ \ge\
+ L_{\mathrm{grid}}=\max_{0\le j\le N}\min_{\pi\in S_m}
+ \frac1m\sum_i C_{ij,\pi(i)}.
+ \label{eq:certificate}
+\end{equation}
+\end{proposition}
+\begin{proof}
+At every time $j$ the assignment uses a permutation $\pi_j$. The path with label $i$ incurs at least $C_{ij,\pi_j(i)}$. Summing these inequalities and minimising over permutations gives a lower bound for each $j$. All the bounds hold simultaneously.
+\end{proof}
+
+If interval assignment attains a mean distortion below $L_{\mathrm{grid}}$, no permutation of the fixed quantiles can match it. The converse need not hold. The calculation permits different paths to use the same value away from the time at which we impose the permutation constraint. It also says nothing about whether the original increments are accurate.
+
+\section{Experiments}\label{sec:experiments}
+
+We separate three effects. A simulation starts with correct paths and correct marginal distributions. A second experiment holds the forecast duration fixed and changes how often we observe each real series. A third experiment combines two forecasting models, so the marginal distributions can also change. We evaluate the empirical CDF actually delivered to the user, with equal numbers of paths unless stated otherwise.
+
+\subsection{Known distribution of the paths}
+
+For the Gaussian process in Section~\ref{sec:theory} we generated 320 independent ensembles for each size and evaluated expected CRPS by numerical integration. With 16 paths and 96 time intervals, the original sample attained 1.06 times the optimal score for the maximum rate. Matching the marginal midpoints increased the ratio to 24.09. Interval assignment reduced it to 5.13 (Figure~\ref{fig:gaussian}). Restoring the midpoints in the order selected by interval assignment increased the ratio to 19.99.
+
+The simulation identifies a limitation of the procedure. Even after we allow movement within intervals, the assignment of intervals can introduce jumps. In this example the initial forecast already samples the correct law, and leaving it unchanged gives the best rate forecasts among the practical alternatives. The construction in Theorem~\ref{th:sharp} establishes what is possible under a specific law of motion. The algorithm uses the original paths to estimate how the outcomes change.
+
+\subsection{Changing the sampling frequency}
+
+We used nine public series from the datasets distributed with \textit{fev-bench} \citep{fev}. They cover atmospheric pressure and air temperature in Jena, oil temperatures in two transformers, power at four wind turbines and solar generation \citep{jena,gift,ett,kdd2022,solar}. We selected the final 100 eligible starts in each series. At each start we used the 64 most recent complete 24-hour profiles that ended before the forecast period. We sampled the same profiles and observations at four, twelve, twenty-four and forty-eight intervals and at the original frequency of 96 or 144 intervals per day.
+
+We drew eight paths without replacement from the 64 profiles and supplied the empirical marginal distributions of all 64 at each time. We repeated the draw ten times. Conventional rank matching uses levels $k/(m+1)$, denoted ECC-Q \citep{ecc}. We also selected eight intact profiles greedily to approximate the marginal distributions. All methods had access to the same history. The reference score is the exact expectation over random subsets of eight profiles (Appendix~\ref{app:profiles}).
+
+Figure~\ref{fig:profiles} shows why the time resolution matters. For pressure, the ratio of maximum rate CRPS under ECC-Q to the reference rose from 1.14 at six-hour intervals to 19.61 at ten-minute intervals. At the latter frequency, the score for individual times improved by 4.0\%. Interval assignment retained a 5.7\% improvement at individual times and limited the rate score ratio to 1.22. The final projection in Proposition~\ref{prop:correction} accounted for much of the difference. Without it the ratio was 6.41.
+
+The effect varied with the quantity forecast. At the finest frequency the ratio fell from 6.93 to 1.31 for air temperature and from 3.58 to 1.10 for transformer oil temperature. For solar power it changed from 1.04 to 1.01. Selecting intact profiles gave lower rate errors than interval assignment for all five targets. When an archive of complete paths is available and the rate is the main target, selection is a strong alternative. A separate model that supplies only quantiles does not provide this option.
+
+We next asked whether a different assignment could preserve the original changes just as well. We computed the bound in Proposition~\ref{prop:test} for the ECC-Q values. We compared it with the largest absolute distortion on each path and averaged both quantities over paths and draws. At the finest frequency, interval assignment achieved less distortion than this lower bound on 493 of 900 series-days. The count ranged from 99 of 100 days for pressure to none for solar power.
+
+Preserving the original changes and forecasting the observed changes are different objectives. We derived a second lower bound for CRPS that allows an assignment to use the observed outcome. Interval assignment beat this bound on only six series-days. Appendix~\ref{app:certificates} derives both bounds and shows where each is informative.
+
+\subsection{Combining two pretrained forecasts}
+
+We used 31 univariate tasks in 17 source families from \textit{fev-bench} \citep{fev}. We retained the original forecast horizons of 5 to 288 observations. After experiments on 64 cases per task, we evaluated all remaining 36,118 eligible combinations of series and forecast origin. The two samples can contain different periods of the same series. We had previously used the datasets in exploratory work. These are custom comparisons on benchmark observations, and we do not claim that public data were absent from model pretraining.
+
+PathFM-125M \citep{pathfm} supplied 32 trajectories. Chronos-3 Base \citep{chronos3} supplied 25 quantiles between 0.5\% and 99.5\%. Both received up to 2,048 previous observations and no covariates. We interpolated quantiles linearly with constant tails. Our smoothing control adds a Gaussian filter of the midpoint corrections to the original paths, with a standard deviation of 1.5 time steps. It can move values outside their assigned intervals.
+
+\begin{table}[t]
+\caption{\textbf{Forecasts across 31 public tasks.} Percentage reduction in CRPS relative to PathFM. Positive values favour the revision. The first column averages scores over individual times. The next two distinguish the average score of signed changes from the score of the largest absolute change.}
+\label{tab:public}
+\centering\small
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Forecast & Level & Change & Largest & Peak\\
+\midrule
+Midpoint ranks & 2.49 & $-1.11$ & $-26.03$ & $-22.37$\\
+ECC-Q & 2.87 & $-0.21$ & $-7.22$ & $-6.77$\\
+Gaussian filter & 1.77 & 0.67 & 1.74 & $-1.66$\\
+Interval assignment & 3.02 & 0.94 & 2.07 & $-0.64$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We compute the mean score within each task and report the percentage reduction in the geometric mean of score ratios. This gives equal weight to each task. Paired 95\% intervals use common random weights within each source family. In the clinical application we give each site equal weight and share weights within trusts and across common 14-day periods. These intervals describe variation conditional on the tasks and methods studied (Appendix~\ref{app:design}).
+
+Table~\ref{tab:public} shows that the two choices of fixed quantiles improved marginal CRPS but increased the error of the largest change. Interval assignment reduced the latter score relative to ECC-Q by 8.66\% (95\% interval 4.57 to 13.73\%) and relative to midpoint ranks by 22.30\% (13.55 to 31.15\%). The comparison with ECC-Q had similar marginal scores, with a reduction of 0.15\% ($-0.07$ to 0.43\%).
+
+Relative to unmodified PathFM, the largest change score fell on 27 of 31 tasks. The overall reduction was 2.07\% ($-0.03$ to 3.83\%). The additional reduction over the Gaussian filter was 0.33\% ($-0.57$ to 1.28\%), while the marginal reduction was 1.27\% (0.84 to 1.93\%). Optimising the assignment of fixed midpoints by exchanges between pairs of paths reduced the advantage of interval assignment for the largest change to 0.45\% ($-0.99$ to 2.58\%).
+
+The estimates depend on the tails of the supplied forecast. Capping the quantiles at 5\% and 95\% reduced the advantage over ECC-Q to 4.85\% (2.15 to 8.53\%). Appendices~\ref{app:design} and~\ref{app:checks} report the individual tasks, further controls and a comparison in which both inputs come from PathFM.
+
+\begin{figure*}[t]
+\centering\fig{clinical}
+\caption{\textbf{Electricity import forecasts at 77 clinical sites.} We use the same 32 PathFM trajectories in both panels. The marginal forecast comes from \textbf{a}, Chronos-3 Base with meter history and \textbf{b}, Chronos-3 Large with a longer history, a bank holiday indicator and issued temperature forecasts. Points give reductions in CRPS relative to PathFM. Bars show paired 95\% intervals. Displacement is the absolute difference between the first and final half-hourly imports. Horizontal scales differ between panels.}
+\label{fig:clinical}
+\end{figure*}
+
+\subsection{Contributions of the two steps}
+
+We examined the choice of interval and the choice of value within it separately. Table~\ref{tab:parts} uses the 1,984 public cases on which we developed the procedure. We first kept the original ranks and applied Proposition~\ref{prop:correction} within those intervals. We then allowed the ranks to change but restored the midpoint of each interval after assignment. Either restriction increased the error of the largest change relative to PathFM.
+
+\begin{table}[t]
+\caption{\textbf{Choice of intervals and values.} Percentage reduction in CRPS relative to PathFM on the development sample. The column updates alone stop before the projection in Proposition~\ref{prop:correction}. Each forecast uses 32 paths.}
+\label{tab:parts}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Revision & Level & Largest & Peak\\
+\midrule
+Keep original ranks & 3.93 & $-5.77$ & $-4.50$\\
+Restore midpoints & 3.36 & $-5.18$ & $-12.30$\\
+Column updates alone & 3.71 & 1.25 & $-1.15$\\
+Interval assignment & 3.83 & 1.20 & $-0.46$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the 36,118 remaining public cases, the final projection changed the score of the largest change by less than a tenth of a percent relative to the column updates alone (reduction $-0.09$\%, 95\% interval $-0.22$ to 0.02\%). Its value for pressure at ten-minute intervals was much greater. A change in one correction can determine the maximum over a day even when the average error across all periods changes little.
+
+To separate the effect of replacing the values from the effect of introducing another model, we also reduced 64 PathFM draws to smaller ensembles. Each supplied marginal distribution was the empirical distribution of all 64 draws. At eight paths, ECC-Q increased the largest change score by 18.93\% relative to a random subset. Interval assignment increased it by 0.41\% while reducing marginal CRPS by 5.64\%. At 32 paths, the corresponding changes in the largest change score were a 3.00\% increase and a 0.20\% reduction.
+
+\section{Electricity imports at clinical sites}
+\label{sec:clinical}
+
+The SENSE study provides half-hourly measurements from 84 electricity meters at 77 clinical sites operated by 18 National Health Service (NHS) trusts in England \citep{sense}. These sites include 11 acute hospitals, 26 other sites with inpatient services and 40 other clinical sites. A facilities team can use a forecast of the daily total to plan how much energy to purchase. The largest change between half-hours describes a different requirement, the speed at which a flexible resource would have to respond to offset a change of that size. The two quantities derive from the same meter readings. A site with local generation can import less electricity than it consumes.
+
+At 16:30 local time we forecast the 48 half-hours of the next day. We analysed 21,240 complete site-days from 30 June 2025 to 8 May 2026. PathFM used the preceding four weeks of readings. We first supplied marginal forecasts from Chronos-3 Base with a longer meter history. We then used Chronos-3 Large with the bank holiday calendar and temperature forecasts from the ECMWF ensemble control \citep{tigge}. The two comparisons differ in model size, context and quantile range as well as covariates. Appendix~\ref{app:sites} isolates the change in temperature information in a separate experiment.
+
+With meter history alone, ECC-Q improved CRPS for individual half-hours by 5.87\% relative to PathFM but increased the error of the largest change by 4.47\% (Figure~\ref{fig:clinical}a). Interval assignment reduced these errors by 5.63\% and 3.01\%, respectively. The largest change score fell at 74 of 77 sites relative to PathFM (95\% interval for the overall reduction 2.06 to 3.83\%). Relative to ECC-Q the reduction was 7.16\% (4.84 to 11.59\%). Displacement remained harder to predict. Its score increased by 2.52\% (1.04 to 4.62\%) relative to PathFM.
+
+With calendar and temperature information, both revisions improved forecasts of the daily total by about 25\% relative to PathFM (Figure~\ref{fig:clinical}b). For the largest change, interval assignment reduced CRPS by 4.97\% relative to PathFM (3.21 to 7.43\%) and by 3.75\% relative to ECC-Q (2.44 to 4.81\%). In a separate comparison with Chronos-3 Large held fixed, issued rather than typical temperatures reduced daily total CRPS by 11.54\% but the mean score of individual changes by only 0.58\%. These findings distinguish the predictive information about the level of imports from the information about successive changes.
+
+We repeated the comparison after excluding the 1,540 site-days used in earlier development. Across the remaining 19,700 site-days, the reduction in CRPS for the largest change with Chronos-3 Base was 2.94\% relative to PathFM (2.00 to 3.74\%). This comparison assesses sensitivity to the choice of dates at the same sites. We also compared interval assignment with the optimised permutation of fixed midpoints. On the full sample, the two had similar scores with meter history alone. With calendar and temperature forecasts, interval assignment gave a 0.34\% higher score for the largest change (Appendix~\ref{app:checks}).
+
+\begin{table}[t]
+\caption{\textbf{Bias in forecasts of the largest change.} Percentage difference between the mean predicted and observed largest change. Positive values indicate overprediction. We compute the ratio of the two means for each task or site and report the geometric mean of these ratios relative to one. The clinical columns correspond to Figure~\ref{fig:clinical}a and b.}
+\label{tab:bias}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+& Public & \multicolumn{2}{c}{Clinical sites}\\
+\cmidrule(lr){3-4}
+Forecast & tasks & History & Weather\\
+\midrule
+PathFM & $-15.06$ & $-7.07$ & $-7.07$\\
+Midpoint ranks & 16.74 & 32.41 & $-8.22$\\
+ECC-Q & $-3.40$ & 5.66 & $-10.56$\\
+Interval assignment & $-13.10$ & $-5.05$ & $-10.34$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Discussion and conclusion}
+
+Increasing the number of forecast times while keeping the ensemble size fixed can remove rates of change from the support of a forecast. This restriction can persist even with exact marginal distributions and complete freedom to assign ranks. Allowing one value per probability interval retains a bound on the marginal error and permits trajectories that fixed quantiles exclude. How well a practical procedure uses this freedom depends on its choice of intervals and on the information in the original paths.
+
+Table~\ref{tab:bias} shows why a lower score alone does not settle whether a forecast is suitable for a particular use. PathFM underestimated the largest change on average in both studies. Matching the midpoint quantiles of Chronos-3 Base reversed the direction of the error. Interval assignment reduced CRPS relative to ECC-Q on the public tasks but underestimated the largest change by a wider margin. A user who needs to provide capacity for an unusually large change would also need to check forecasts of the upper tail.
+
+The value of preserving an increment depends on what the revised forecasts tell us about it. At the clinical sites, issued temperatures improved predictions of the daily total more than those of half-hourly changes. A simple example explains why this can happen. If additional information reveals a common level shared by all times, it reduces uncertainty about each value while leaving all differences unchanged. Rank matching can still shrink the differences even when it produces the correct distribution at every time (Appendix~\ref{app:signal}). This effect persists as the number of paths increases.
+
+The experiments suggest different choices for two common situations. When complete trajectories are available and the only aim is to reduce their number, selecting intact paths can preserve rapid changes more accurately. When a separate model supplies useful marginal forecasts, interval assignment can retain much of their accuracy while limiting the deterioration under rank matching. In the public comparison the advantage over unconstrained smoothing was clearer for individual times than for the largest change. For users who must keep the original quantile values, exchanges between paths offer a competitive alternative.
+
+Three limitations affect the interpretation. The theory establishes what the forecast representation permits under specified laws of motion. The practical algorithm finds an optimal correction only after it has chosen the intervals. Finally, the evaluations use a selection of public tasks and repeated observations from the same clinical sites. Performance on a different population of sites remains unknown.
+
+The results suggest a practical check whenever a model is asked to forecast at shorter intervals. Hold the forecast duration fixed, vary the number of paths and evaluate both the individual forecasts and the changes that matter for the application. For a hospital, a forecast of the daily total can inform energy procurement. Sizing a resource to offset changes in imports also requires an assessment of those changes and the physical constraints on that resource. The present study does not estimate savings in energy, capacity or cost.
+
+\clearpage
+\hypertarget{declstart}{}\section*{Impact Statement}
+Forecasts of rapid changes may inform capacity planning and the operation of flexible resources. A forecast that understates a rapid increase can lead to inadequate provision. An overestimate can encourage unnecessary expenditure. The clinical study analyses electricity meters, with no patient records or proposed changes to care. We report aggregate results to limit disclosure of site activity. Operational use would require an assessment of site constraints, costs and the consequences of forecast errors.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex assisted with the research questions, literature search, mathematical arguments and proofs, experimental design, implementation, analysis, figures and drafting of the manuscript. The computational checks included exhaustive enumeration on small instances, comparison with independent linear programmes, numerical integration and reconstruction of reported scores from aggregate results. The public and clinical evaluations use recorded observations. The forecasting models and the procedures used to generate synthetic trajectories are specified in the paper and appendices.
+\hypertarget{refstart}{}\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{supplements}
+% Reader navigation only. The conference class suppresses automatic contents entries.
+\bookmark[dest=section.1,level=0]{1. Introduction}
+\bookmark[dest=section.2,level=0]{2. Related work}
+\bookmark[dest=section.3,level=0]{3. Limits of fixed quantile forecasts}
+\bookmark[dest=section.4,level=0]{4. Interval assignment}
+\bookmark[dest=section.5,level=0]{5. Experiments}
+\bookmark[dest=section.6,level=0]{6. Electricity imports at clinical sites}
+\bookmark[dest=section.7,level=0]{7. Discussion and conclusion}
+\bookmark[dest=declstart,level=0]{Impact statement and AI disclosure}
+\bookmark[dest=refstart,level=0]{References}
+\bookmark[dest=appendix.A,level=0]{Appendices}
+\bookmark[dest=appendix.A,level=1]{A. Forecast error for a smooth Gaussian process}
+\bookmark[dest=appendix.B,level=1]{B. Proof of the required resolution}
+\bookmark[dest=appendix.C,level=1]{C. Proof for changing marginal distributions}
+\bookmark[dest=appendix.D,level=1]{D. Computation and additional bounds}
+\bookmark[dest=appendix.E,level=1]{E. Experiments at fixed duration}
+\bookmark[dest=appendix.F,level=1]{F. Evaluation of the pretrained models}
+\bookmark[dest=appendix.G,level=1]{G. Additional comparisons and sensitivity analyses}
+\bookmark[dest=appendix.H,level=1]{H. Clinical data and weather comparison}
+\bookmark[dest=appendix.I,level=1]{I. Information about levels and changes}
+\end{document}

@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=17mm,bottom=19mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgpagella}
+\usepackage[scale=.91]{tgheros}
+\usepackage{xcolor,booktabs,graphicx,microtype}
+\usepackage[pdfauthor={},pdftitle={How forecast timing affects model comparisons},colorlinks=true,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{182F42}
+\definecolor{brand}{HTML}{08665E}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\startpage}[3]{{\sffamily\bfseries\color{brand}\small #1\hfill 19 December 2026\quad /\quad #2}\par
+{\color{brand}\rule{\linewidth}{.6pt}}\par
+\vspace{2pt}{\sffamily\bfseries\fontsize{20}{23}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{3pt}{\bfseries\sffamily\large\color{brand}#1\par}\vspace{0pt}}
+\newcommand{\figcap}[1]{\par{\small\textsf{#1}\par}}
+\begin{document}
+\color{ink}
+\startpage{Forecast evaluation}{01}{How forecast timing affects model comparisons}
+A forecast issued at midnight uses seven and a half hours of readings that were unavailable at 16:30. When the training data include the target day, the estimated value of this update depends on how it represents time. We tested whether keeping each reading at the same position in the input changes the comparison.
+
+\centerline{\includegraphics[width=.86\linewidth]{alignment/issue_times.pdf}}
+\figcap{\textbf{Figure 1.} We assigned one of four issue times to each date and evaluated all four forecasts. The cells show how much lower the continuous ranked probability score (CRPS) was when training included the corresponding group of dates. One point is 1\% of historical mean demand. The left panels index readings and predictions by time relative to the forecast issue. The right panels keep each observation and prediction in the same position relative to midnight. }
+\topic{The advantage extends to other issue times}
+With conventional indexing in SENSE, reuse reduced CRPS by 3.120 points at the assigned time and 1.225 points at other times. Alignment reduced that difference from 1.895 to 0.411 points. The difference fell by 78\% in SENSE and 81\% in Portugal. Most of the change arose because more of the benefit extended to other issue times. Accuracy on later dates improved by about 1\% in both datasets.
+
+When about 70\% of examples used 16:30, alignment reduced the discrepancy in the estimated benefit of updating from 16.8 to 7.9 percentage points in SENSE and from 19.7 to 5.6 in Portugal. The two evaluations still favoured different issue times.
+
+The 96 fits with equal training shares of Chronos-Bolt Tiny cover two datasets, four choices of input and output positions, three random allocations and four folds. We withheld groups of four dates from the same series and weekday. Each comparison uses the same dates and the same number of observations. We scored later forecasts separately on 19,950 days across 77 SENSE clinical sites and 27,760 days across 80 Portuguese electricity customers.
+
+\newpage
+\startpage{Released models}{02}{Comparing models on the same observations}
+We compared two versions of TimesFM twice on the same forecast windows. First, each reading appeared once. Then each reading appeared three times. For each original step we requested three forecasts and averaged the corresponding quantiles. The observations contain the same information, but the number of model steps and the treatment of the outputs change.
+
+\centerline{\includegraphics[width=\linewidth]{released/analysis_256/representation.pdf}}
+\figcap{\textbf{Figure 2.} Panel a shows the relative score of TimesFM 2.5 on 19,934 cases across 100 \href{https://github.com/autogluon/fev/tree/6bd73527501b18701b3410dde9064b0e10e96375/benchmarks/fev_bench/results}{fev-bench tasks}. A positive value favours version 2.5. The submission flags tasks with training data overlap. In panel b we controlled which data Chronos-Bolt Tiny could use for further training. Here a positive value favours repeating each 90-minute mean to restore the half-hourly interval. Intervals vary the weights of trusts or customers and 14-day periods.}
+
+\topic{The order of the models depends on the time step}
+On the ten flagged tasks TimesFM 2.5 had 27.4\% lower CRPS than TimesFM 3 with the original history and 4.0\% higher CRPS after repetition. The order changed on 35 of the 100 tasks. Among 86 tasks with a common sequence of evaluation dates, 13 showed the same reversal in both halves. None of those 13 showed a margin greater than 5\% in both directions in each half.
+
+On 5,139 cases from all 97 \href{https://huggingface.co/datasets/Salesforce/GiftEval}{GIFT-Eval tasks}, 30 rankings changed. Four changes had a margin above 5\% in both directions. To cover horizons of up to 900 steps, we used the standard quantile output of TimesFM 2.5 on this benchmark. Both benchmarks sample forecast windows and share some data sources.
+
+\topic{Training exposure remains hard to infer}
+The original scores and the response to repetition separated the two task groups about equally well (areas under the ROC curve 0.930 and 0.921). Adding the response to the original scores helped predict flags for an omitted source for TimesFM 2.5 but worsened predictions for Moirai. In Figure 2b, access to the evaluation period was known. Even with training confined to other sites and earlier dates, repetition reduced CRPS by 48.8\% on SENSE. With access to the evaluation sites and period the reduction was 49.2\%.
+
+Across 4,433 matched forecasts at 71 SENSE sites, the relative response of the two TimesFM versions changed by $-3.0$ percentage points across the release of version 2.5. The central 95\% of reweightings spanned $-11.2$ to $2.0$ points. A change in model ranking warrants a closer comparison of the forecasting procedures. It cannot establish which dates entered training.
+
+\newpage
+\startpage{Electricity demand}{03}{The value of waiting for more meter readings}
+To estimate the value of waiting, we trained one LightGBM model per dataset to forecast the daily volume of electricity imports at 16 issue times. We scored the forecast of the daily total every half hour from 16:30 to midnight. We also considered a decision to commit to a volume once and pay the same amount per unit of shortfall or surplus.
+
+\centerline{\includegraphics[width=\linewidth]{waiting/timing.pdf}}
+\figcap{\textbf{Figure 3.} Panel a compares forecasts of the same volume at successive issue times on later dates. Panel b shows the largest total fee that would leave a user indifferent between waiting and committing at 16:30. One unit equals the cost of an imbalance of 1\% of historical mean daily volume. Panel c compares a decision rule that can wait for another reading with a fixed time chosen from earlier dates.}
+\topic{Most of the gain came before the final three hours}
+Table 1 compares forecasts with those available at 16:30. By 21:00 the median forecast captured 78\% of the reduction in absolute imbalance that the midnight forecast achieved on SENSE. The corresponding share was 76\% in Portugal.
+
+{\sffamily\small\textbf{Table 1.} Forecast accuracy and simulated imbalance on later dates. Brackets give 95\% intervals.\\[4pt]
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Reduction relative to 16:30 & SENSE & Portugal\\
+\midrule
+CRPS at 21:00 (\%) & 7.14 [4.62, 9.68] & 7.03 [5.73, 8.37]\\
+CRPS at midnight (\%) & 9.10 [6.01, 11.82] & 9.35 [7.46, 11.21]\\
+Absolute imbalance at midnight (\%) & 9.18 [6.35, 11.59] & 9.66 [7.93, 11.37]\\
+\bottomrule
+\end{tabular*}\par}
+\topic{Implications for procurement}
+For a site with a historical daily mean of 100 MWh, the average gain from 21:00 to midnight would cover a fee equal to the cost of a 0.181 MWh imbalance under the SENSE assumptions. A learned rule for when to commit showed little consistent gain over a fixed time chosen on earlier observations.
+
+The calculation assumes immediate access to the meter readings and the option to commit as late as midnight. Actual savings depend on contract terms, available trading times and imbalance prices. The study uses no NHS procurement costs.
+\end{document}

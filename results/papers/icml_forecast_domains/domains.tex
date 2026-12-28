@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=21mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{182D45}
+\definecolor{accent}{HTML}{006D69}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Evaluating forecast updates}\rhead{\small Research note \quad 21 December 2026}
+\rfoot{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\heading}[1]{\phantomsection\pdfbookmark[1]{#1}{page.\thepage.note}{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par{\large\bfseries\color{accent}#1\par}}
+\newcommand{\fig}[3]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par{\small\textbf{Figure #2.} #3\par}}
+\raggedbottom
+\hypersetup{pdftitle={Backtests of forecast updates across eight datasets},pdfauthor={}}
+\begin{document}
+\heading{Backtests of forecast updates across eight datasets}
+When a forecaster updates a prediction, the new observations can improve accuracy but leave less time to act. We compared Chronos-Bolt Tiny, TimesFM~3.0 and T0 gamma on eight datasets. After fine-tuning at the earlier time, a backtest on training records understated the benefit of updating in all 24 comparisons. When we alternated the issue time for each target between epochs, the median absolute discrepancy fell from 8.96 to 0.90 percentage points.
+
+\sub{Comparing forecasts for the same outcome}
+For each forecast we held the target period fixed and added the observations that became available between the two issue times. We measured the benefit of the update as the percentage reduction in the continuous ranked probability score (CRPS) relative to the early forecast. We estimated this benefit twice for each target, first with models that had trained on the outcome and then with a model that had not. Figure~1 shows the difference. Even after excluding the two electricity datasets, the median absolute discrepancy fell from 8.96 to 1.07 points when we alternated the issue time.
+
+\fig{comparison}{1}{\textbf{Training at one issue time favours that forecast on training records.} Positive values indicate that the backtest on training records understated the benefit. The circles show training at the earlier time only. The squares show training at alternating times. Bars give pointwise 95\% intervals from 3,999 paired draws that vary the weights of series or trusts, blocks of dates and training repetitions. Table~1 identifies the targets and data sources.}
+
+\sub{When the choice of issue time changes}
+With T0 gamma in Portugal, the midnight update appeared to increase CRPS by 5.05\% on training records. On the same days withheld from fine-tuning, the update reduced CRPS by 6.32\%. The estimates favoured different times in 13 of the 24 comparisons. Only in this example did both intervals exclude zero. The difference between estimates was more consistent, with all 24 intervals above zero.
+
+The size of the discrepancy varied across models. For hourly temperature, the update improved accuracy on training and withheld records for all three models. T0 gamma gave improvements of 10.4\% and 20.1\%, respectively. Here the backtest identified the better issue time but understated the gain by almost half.
+\newpage
+\heading{How training at both times changes accuracy}
+A smaller discrepancy between backtests can arise if either forecast changes. To measure the effect on accuracy, we compared the two training schedules on 64,741 later forecast targets. Each comparison kept the issue time, available observations and target period fixed. Figure~2 shows the change in CRPS at each time.
+
+\fig{accuracy}{2}{\textbf{Accuracy on later dates at the two issue times.} Each point gives the percentage reduction in mean scaled CRPS for a model trained at alternating issue times relative to one trained only at the early time. Positive values favour training at both times. Circles compare early forecasts and squares compare updates. Bars give paired 95\% intervals. The later records were excluded from fine-tuning and validation.}
+
+\sub{The benefit depends on the application}
+Training at both times lowered the CRPS of the update in 22 of 24 comparisons, with a median reduction of 2.71\% across all 24. Eighteen intervals excluded zero. For weekly transactions at 50 grocery stores, the reductions ranged from 3.2\% to 11.4\% across models. For temperature, all three estimates lay within 0.4\% of zero and all three intervals included zero. Training at both times improved the estimate of the benefit in both applications. Only in retail did all three models also produce more accurate updates on later dates.
+
+The early forecast also matters when users need time to act. For traffic speeds in Seattle, training Chronos-Bolt Tiny at both times lowered CRPS at 06:00 by 7.7\% (95\% interval 5.4 to 10.0) but raised it at 04:45 by 1.0\% (0.1 to 2.0). This was the only comparison in which the 95\% interval indicated a loss of accuracy for the early forecast.
+
+\sub{Implication for a hospital}
+For the English clinical sites, training at both times lowered midnight CRPS by 0.99--4.45\% across models. The estimates at 16:30 ranged from a 0.2\% increase to a 0.5\% reduction. A hospital can compare both forecasts on dates excluded at all issue times, then decide whether the improvement at midnight warrants a shorter period to act. The financial value of waiting depends on which actions remain available at midnight.
+\newpage
+\heading{Design and checks}
+We extended the SENSE and Portugal analysis to six public tasks. We added 15 observations for the forecasts at intervals of five minutes, half an hour or one hour. For the weekly forecasts we added seven daily observations. Table~1 gives the time and size of each comparison. The issue times describe the experiment and assume that completed readings are available immediately.
+
+{\small\textbf{Table 1. Forecast targets and evaluation periods.} Counts refer to distinct series and forecast windows in the earlier and later periods. The models and repetitions use the same 9,030 earlier and 64,741 later targets. Both forecasts cover the same period, which starts at the time of the update. For daily series, the two forecasts are issued on consecutive Mondays. All 48 observations in each of the first five tasks, or seven in the daily tasks, enter the score.\par}
+\begin{center}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrcrr@{}}
+\toprule
+& & &\multicolumn{2}{c}{Earlier period}&\multicolumn{2}{c}{Later period}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Source & Issue times & Target & Series & Windows & Series & Windows\\
+\midrule
+SENSE, England & 16:30, 00:00 & 1 day & 77 & 1,986 & 77 & 19,950\\
+\href{https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014}{UCI, Portugal} & 16:30, 00:00 & 1 day & 80 & 2,400 & 80 & 27,760\\
+\href{https://registry.opendata.aws/noaa-ghcnh/}{NOAA temperature} & 09:00, 00:00 & 2 days & 61 & 408 & 58 & 969\\
+\href{https://github.com/zhiyongc/Seattle-Loop-Data}{Seattle traffic speed} & 04:45, 06:00 & 4 hours & 64 & 1,204 & 64 & 4,224\\
+\href{https://www.amazon.science/code-and-datasets/redset}{Redset cloud workload} & 10:45, 12:00 & 4 hours & 117 & 908 & 115 & 3,307\\
+\href{https://www.kaggle.com/competitions/store-sales-time-series-forecasting}{Favorita transactions} & Mondays & 1 week & 50 & 800 & 50 & 2,600\\
+\href{https://www.kaggle.com/datasets/happyadam73/uk-covid19-dashboard-data-sqlite-compressed}{UK COVID-19 cases} & Mondays & 1 week & 214 & 1,184 & 214 & 5,515\\
+\href{https://www.kaggle.com/datasets/datasetengineer/riyadh-hospital-admissions-dataset-20202024}{Admissions benchmark} & Mondays & 1 week & 8 & 140 & 8 & 416\\
+\bottomrule
+\end{tabular*}\end{center}
+
+\sub{Training and validation}
+We used 336 readings for the early forecast and 351 for the update, or 56 and 63 daily readings for the weekly targets. We kept pairs of earlier records from the same series together and allocated them at random to five groups. Each fit used three groups for training, one for validation and one for evaluation. We rotated the groups and repeated the experiment four times with new splits and optimisation seeds. The 960 fits include the 160 earlier electricity fits with TimesFM~3.0 and T0~gamma.
+
+We fine-tuned all weights with AdamW at a learning rate of $10^{-5}$ and a batch size of 128. Each target appeared once per epoch in the same order under both schedules. In the alternating schedule, half of the training records started at each issue time and each record switched time after every epoch. We selected the epoch with the lowest mean validation CRPS over both times from epochs 0, 1, 2, 4, 8 and 16. Epoch zero retained the pretrained weights.
+
+We computed CRPS for a discrete distribution with mass 0.15 at each outer decile and 0.10 at each of the other seven deciles. We used the original units for temperature and speed. For other series we divided scores by a fixed scale from the earlier period and multiplied by 100. We resampled repetitions and applied common weights to records from the same series or trust and the same 14-day block.
+
+\sub{Equal exposure and uncertainty}
+At four epochs for every fit, the median absolute discrepancy fell from 3.20 to 0.38 points. With a common epoch selected for both schedules in each fold, it fell from 10.46 to 0.69 points. All 24 discrepancies after training at one time remained positive in score units. All intervals also excluded zero when we gave all series in a fortnight the same weight. Alternating reduced the absolute discrepancy in all 24 comparisons (21 intervals excluded zero). Discrepancies remained at 5.9 and 7.2 points for TimesFM~3.0 and T0 gamma on UK cases.
+
+These are retrospective tasks on selected datasets. Five public collections came from \href{https://huggingface.co/datasets/autogluon/fev_datasets}{AutoGluon fev}. We used our own forecast windows. Public series may have entered pretraining, and published counts can be revised. We use the small admissions dataset only as a benchmark because its provenance is uncertain. The 24 comparisons share data and models. Intervals refer to individual comparisons and the medians describe these tasks.
+\end{document}

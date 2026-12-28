@@ -1,0 +1,266 @@
+\section{Forecast information and score bounds}
+\label{app:proof}
+
+\subsection{Conditional forecast error}
+
+Let $\mathcal H$ denote the information available to a forecaster and let $P_{\mathcal H}(t)=\Prob(Y\leq t\mid\mathcal H)$. For any $\mathcal H$-measurable forecast $F$, conditional expectation gives, at each fixed $t$,
+\begin{align}
+ \E[(F(t)-\mathbf 1\{Y\leq t\})^2\mid\mathcal H]
+  &=(F(t)-P_{\mathcal H}(t))^2+P_{\mathcal H}(t)(1-P_{\mathcal H}(t)).
+ \label{eq:brier}
+\end{align}
+The cross term vanishes because the conditional mean of $\mathbf 1\{Y\leq t\}-P_{\mathcal H}(t)$ is zero. Integration over $t$ and expectation over histories yield
+\begin{equation}
+ \E S(F,Y)=\E\|F-P_{\mathcal H}\|^2+\E S(P_{\mathcal H},Y).
+ \label{eq:ortho}
+\end{equation}
+The integrands in Equation~\eqref{eq:brier} are nonnegative, so the order of integration and expectation can be exchanged. The moment assumptions in Proposition~\ref{prop:decomp} ensure that we can subtract the resulting expectations.
+
+\begin{proof}[Proof of Proposition~\ref{prop:decomp}]
+Since $B_rZ$ is a function of $Z$ and $Z=A_r B_rZ$, the two histories generate the same sigma field. Apply Equation~\eqref{eq:ortho} to $D$ and $R$ with that field and subtract. This gives Equation~\eqref{eq:first}. Next, $P_Z$ is also a forecast based on the fine history because $Z=A_r X$. Apply Equation~\eqref{eq:ortho} to $P_Z$ with $\mathcal H=\sigma(X)$ to obtain
+\[
+ \E S(P_Z,Y)-\E S(P_X,Y)=\E\|P_X-P_Z\|^2 .
+\]
+Substitution into the score difference for $R$ and $O$ proves Equation~\eqref{eq:second}. The argument remains valid if each sigma field also includes common information, such as a fixed set of model parameters or the forecast issue time.
+\end{proof}
+
+The population result concerns conditional distributions for a given history. In the wind experiment the archived half-hour values can include means over an incomplete triple. We fill gaps separately on the two grids. This preserves the exact equality of information between Direct and Repeated, since we construct Repeated from the completed Direct input. Where preprocessing makes it impossible to recover the coarse history from the fine history alone, one can retain the original mask and the coarse history jointly with the fine history in $\mathcal H$. Equation~\eqref{eq:split} is an identity for the observed scores in either case. The controlled electricity comparisons require complete evaluation histories.
+
+\subsection{Calculating the bounds from marginal quantiles}
+
+Let $Q_V$ be the quantile function of an integrable random variable $V$. If $A$ is an event with probability $p$, then $\E[V\mathbf 1_A]\leq\int_{1-p}^1 Q_V(u)\,du$. To verify the inequality for $0<p<1$, put $c=Q_V(1-p)$ and use $(V-c)\mathbf 1_A\leq (V-c)_+$. The right side after adding $cp$ equals the integral, with the appropriate fraction of any probability mass at $c$. The endpoint cases follow directly. Apply this inequality to each component $V_j$ of a block, with $A=\{V>y\}$ for their mean $V$. The quantile function of the common rank mean $W$ is the average of the $Q_j$. Therefore
+\[
+ \E(V-y)_+ \leq \int_{1-p}^1 (Q_W(u)-y)\,du
+ \leq \E(W-y)_+ .
+\]
+As $\E V=\E W$, the identity $|x-y|=2(x-y)_+-(x-y)$ yields $a_V\leq a$. This proves the particular convex order inequality required in Theorem~\ref{thm:bounds}, including distributions with atoms.
+
+For the other inequality in the proof, take two independent realisations of the joint distribution. Then
+\[
+ \E|V-V'|\leq \frac{1}{r}\sum_{j=1}^r\E|V_j-V'_j|=\E|W-W'|.
+\]
+The equality on the right follows because each marginal pair has the same distribution as $(Q_j(U),Q_j(U'))$, with $U$ and $U'$ independent uniforms. The differences $Q_j(U)-Q_j(U')$ have a common sign for any fixed pair of ranks. Conditional expectation also gives $\E|V-V'|\geq\E|V-\E V|$, which completes the upper bound argument.
+
+\subsection{Discrete forecasts and a numerical example}
+
+For a block of $r$ steps we sort the nine predicted deciles at each step and use the same probability weights $w=(0.15,0.10,\ldots,0.10,0.15)$ throughout. Denote the average of the $k$th ordered values by $z_k$ and let $c_k=\sum_{\ell=1}^k w_\ell$. The input to Theorem~\ref{thm:bounds} is then
+\[
+ a=\sum_k w_k|z_k-y|,\qquad
+ b=\left|\sum_k w_k z_k-y\right|,\qquad
+ d=\sum_k w_k z_k(2c_k-1-w_k).
+\]
+The expression for $d$ follows by summing $w_iw_j(z_j-z_i)$ over $i<j$. Once the marginal forecasts are in order, the calculation requires one pass over their entries. The discrete law has the same score as 20 equally weighted members with multiplicities $(3,2,2,2,2,2,2,2,3)$. We use the ordinary CRPS of this distribution. There is no correction for a finite Monte Carlo sample.
+
+For example, consider two steps, each with equal probabilities on 0 and 2, and an observed mean of 1. Common ranks give a mean of either 0 or 2, so $a=1$, $b=0$ and $d=1/2$. Opposite ranks give a mean of 1 with probability one. The score therefore changes from $1/2$ to zero while both marginal distributions remain fixed. Equation~\eqref{eq:bounds} gives $[0,1/2]$. For other marginals the endpoints need not be attainable. We use the bounds only as sufficient conditions for ordering two scores.
+
+\section{Public benchmarks}
+\label{app:public}
+
+\subsection{Data selection and model settings}
+
+We used the task definitions and submitted results at revision \texttt{6bd7352} of \texttt{fev} and the \href{https://huggingface.co/datasets/autogluon/fev_datasets/tree/d3e7e720f4158eab03ebcb021f1cce779cd92acc}{public dataset archive at revision \texttt{d3e7e72}}. Of the 72 submissions in the snapshot, 46 are pretrained entries that have zero shot status and a complete set of 100 scores. This source comparison uses the submitted scaled quantile losses before any benchmark imputation. For a set of tasks $J$ and positive losses $L_{mj}$ of model $m$, the reduction relative to a comparator $m'$ is
+\[
+ 100\left(1-\exp\left\{|J|^{-1}\sum_{j\in J}
+              \log(L_{mj}/L_{m'j})\right\}\right).
+\]
+The ten declarations for TimesFM 2.5 cover five source families. The sign of its advantage changes between the declared tasks and the remaining tasks against 36 of the 39 complete pretrained entries that declare no overlap. These comparisons share models and tasks. They are descriptive and cannot establish how much overlap changed the error. The two TimesFM submissions also have different recorded dataset fingerprints. We therefore use the archive for task selection and recompute all primary CRPS comparisons with the same observations.
+
+For wind we use the active power variable of the KDD Cup 2022 files. On the archived grid, the first half-hour target has label 12 August 2020 at 23:30, whereas the first ten-minute target of the separate benchmark task has label 13 August 2020 at 00:00. We take the last 960 half-hour intervals, split them into ten consecutive sets of 96, and align the fine grid to the start of each set. We check that the archived half-hour values equal means of the available ten-minute readings to within $0.00013$\,kW. The missingness masks agree after aggregation. We use the archived half-hour value as the common target and exclude 707 of 128,640 possible targets because at least one fine reading is missing. In the history, the previous available observation replaces a missing value, with zero used before the first observation. We take the last 768 half-hour means before each origin and repeat \emph{after} this step. Original uses the last 2,304 ten-minute readings before that origin.
+
+Of the 3,087,360 ten-minute input positions across overlapping histories, 7,626 are missing (0.25\%). To preserve the block means in Original, we also replace each missing ten-minute reading with its recorded half-hour mean. If all three are missing, we use the same previous mean as Direct. The reconstructed averages agree with Direct to within $0.00013$\,kW. Under this rule CRPS changes from 30.52 to 30.51\,kW for TimesFM 2.5 and from 174.34 to 174.27\,kW for TimesFM 3. Direct and Repeated are unchanged.
+
+Table~\ref{tab:settings} identifies the fixed checkpoints. We calculate one forecast per series at each origin. We use the continuous quantile head with normalised inputs and crossing correction for TimesFM 2.5 and the supplied batch forecaster with quantiles for TimesFM 3. For Chronos-2 and Chronos-3 Base we call the univariate models with separate series and request sufficient 16-step output patches to cover the horizon. We retain only the requested steps, with no additional transformation from the default pipeline. In particular, the Chronos-3 pipeline can repeat inputs by four for eligible histories of at most 1,024 steps if the expanded horizon fits a single forward pass. Leaving this option active could change which time grid a column of Table~\ref{tab:models} represents. Timestral supplies marginal quantiles of its predictive distribution. We use the same nine levels for all models.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Forecasting models.} The revision identifies the checkpoint used for each experiment. We vary the time step at inference in the first five rows. Only the final row also varies the time step in continued training.}
+\label{tab:settings}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Model & Public repository & Revision & Data\\
+\midrule
+TimesFM 2.5 & \texttt{google/timesfm-2.5-200m-pytorch} & \texttt{1d95242} & Wind, electricity\\
+TimesFM 3 & \texttt{google/timesfm-3.0-pytorch} & \texttt{297aa8f} & Wind, electricity\\
+Chronos-2 & \texttt{amazon/chronos-2} & \texttt{29ec376} & Wind\\
+Chronos-3 Base & \texttt{amazon/chronos-3-base} & \texttt{82143e8} & Wind\\
+Timestral-209M & \texttt{mistralai/Timestral-209M} & \texttt{9874d25} & Wind\\
+Chronos-Bolt Tiny & \texttt{amazon/chronos-bolt-tiny} & \texttt{b2a474c} & Portugal, SENSE\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Wind forecasts under alternative dependence structures}
+
+Table~\ref{tab:windall} gives bounds and paired changes for all five models. For each of 9,999 draws we assign an independent exponential weight of mean one to each consecutive pair of forecast windows. Every turbine, scoring method and model in a block shares the same weight. We divide the weighted sum of losses by the weighted count of valid observations and recompute the percentage change. The 2.5th and 97.5th percentiles give the interval. These weights describe the observed periods and do not account for task selection or dependence between blocks. When each of the ten windows is omitted in turn, the gain from Repeated for TimesFM 2.5 ranges from 83.1\% to 85.3\%.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Changes in wind CRPS when each observed value occupies three steps.} Gain is $100(1-\bar S_R/\bar S_D)$. The interval for the gain reflects variation in the calendar weights. The bounds refer to the possible scores for Repeated at fixed weights and fixed marginals. Original uses the measured ten-minute history.}
+\label{tab:windall}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Gain [95\% interval] (\%) & Lower (kW) & Upper (kW) & Original (kW)\\
+\midrule
+TimesFM 2.5 & $84.43\ [81.24,87.11]$ & 14.84 & 54.14 & 30.52\\
+TimesFM 3 & $-11.22\ [-41.50,3.57]$ & 161.56 & 326.59 & 174.34\\
+Chronos-2 & $0.62\ [-6.33,8.01]$ & 144.10 & 287.86 & 170.10\\
+Chronos-3 Base & $-2.31\ [-9.87,7.43]$ & 127.43 & 268.61 & 159.42\\
+Timestral-209M & $-2.59\ [-5.37,-0.17]$ & 125.34 & 264.99 & 151.79\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference between bounds for two models is generally more conservative than a comparison under a particular joint distribution. For example, for TimesFM 2.5 relative to TimesFM 3, the guaranteed reduction of 66.49\% has a paired interval of [60.36, 71.64] when we reweight the five blocks. For the individual turbines, the smallest guaranteed reduction over the 134 comparisons is 11.89\%. The corresponding minimum over the ten forecast windows is 13.61\%. We calculate these quantities by averaging the case bounds within a turbine or within a window before we take the ratio.
+
+\subsection{Electricity forecasts and choice of time step}
+
+We take the final ten complete weeks for ProEnFo 2012 and the final twenty for the other four datasets. The numbers of series are 11, 1, 8, 6 and 8 for ProEnFo 2012, 2014, 2017, ENTSO-E and ERCOT, respectively. All histories and targets in these windows are complete. Each forecast uses 384 consecutive hourly observations, or the corresponding 128 three-hour means, and covers the next 168 hours. All 56 target means receive equal weight within a window. We calculate a separate change for each dataset to avoid combining absolute errors on different scales. Table~\ref{tab:electricextra} uses 9,999 draws with the same paired procedure as for wind, with a weight for each pair of successive weeks.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Effect of alternative time steps on electricity forecasts.} The columns labelled Two, Three and Four give percentage reductions in CRPS relative to one position per three-hour mean, with 95\% intervals for three positions. Original uses hourly histories. The final column compares the selected number of positions with Direct in the later half of the forecast windows. Negative values indicate higher error.}
+\label{tab:electricextra}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Source & TimesFM & Two & Three [95\% interval] & Four & Original & Later half\\
+\midrule
+ProEnFo 2012 & 2.5 & 2.9 & $13.3\ [3.2,19.8]$ & $-21.7$ & 43.7 & 12.9\\
+& 3 & 0.6 & $-1.5\ [-10.0,9.1]$ & $-21.2$ & $-1.4$ & $-2.8$\\
+ProEnFo 2014 & 2.5 & $-1.7$ & $33.2\ [21.7,42.3]$ & $-54.4$ & 54.8 & 17.7\\
+& 3 & $-6.0$ & $26.0\ [15.3,34.9]$ & $-219.4$ & 26.4 & 14.0\\
+ProEnFo 2017 & 2.5 & $-1.6$ & $19.9\ [15.6,24.2]$ & $-22.6$ & 40.5 & 18.9\\
+& 3 & $-1.7$ & $17.2\ [11.6,22.4]$ & $-55.8$ & 19.3 & 17.5\\
+ENTSO-E & 2.5 & 4.1 & $32.5\ [22.2,41.9]$ & 16.3 & $-17.9$ & 27.6\\
+& 3 & 3.1 & $31.1\ [14.8,43.2]$ & $-29.9$ & 31.5 & 18.9\\
+ERCOT & 2.5 & $-2.7$ & $-0.1\ [-4.9,3.7]$ & $-14.3$ & $-22.1$ & $-1.5$\\
+& 3 & $-1.2$ & $7.2\ [4.0,10.5]$ & $-40.7$ & 6.1 & 6.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the chronological comparison we choose a single number of positions per model and source that minimises mean CRPS over the first half of the windows. The choice is three in all ten electricity comparisons. It increases error in the later half on ERCOT with TimesFM 2.5 and on ProEnFo 2012 with TimesFM 3. In wind, the selected number is three for TimesFM 2.5, Chronos-2 and Timestral, and one for the other two models. On 64,052 later half hours, the corresponding changes in error relative to Direct are a reduction of 82.4\%, increases of 3.5\% and 5.2\%, and zero by construction for the remaining two models. The same choice for every model would obscure the difference between sensitivity to the time step and the ability to select it in advance.
+
+\section{Controlled training}
+\label{app:training}
+
+\subsection{Data and forecast origins}
+
+The Portuguese records contain 15-minute power readings. We use 2012 to 2014 and take the mean of each consecutive pair of readings. Of the 323 customers with positive aggregate load during the first 90 days of 2012, excluding the clock change, we take the first 80 after ordering the column names by the SHA-256 digest of their UTF-8 encoding. This selection keeps the panel close in size to the English sample and is independent of performance in 2014.
+
+In England, the SENSE panel contains 11 acute hospitals, 26 other sites with inpatient services and 40 other clinical sites. We use the site as the forecast unit. Historical checks for meter activity, duplication and outliers can use estimates and short interpolated gaps through 30 May 2025. All model inputs and targets exclude estimates, interpolated values, zeros and readings marked as outliers. A site total is available only if every participating meter has a valid reading for that half hour. The historical screen requires a positive median and at least 85\% usable observations from 1 June 2023 to 30 March 2025. The recorded quantities are kWh imported during each half hour. A 90-minute target is the arithmetic mean of three of these readings. The corresponding energy total would be three times the mean. The scores use the same units in the numerator and denominator.
+
+We use local clock time in each panel. The latest available reading covers the half hour ending at 16:30 on the preceding day. We omit dates with a clock change, treat those days as missing in the model inputs and require complete targets. A broader sample with at least 269 observed half hours in the previous 336 and at least one observation in the last 48 contains 23,467 English site days and 29,040 Portuguese customer days. We further require every input to be present so that aggregation never alters the set of observations at evaluation. This leaves 19,964 and 27,760 cases, respectively. All reported comparisons of the 90-minute forecasts use these same cases.
+
+\subsection{Allocation of series and optimisation}
+
+We allocate whole series to two folds. A random permutation of trusts and a random permutation of sites within each trust, both with seed 606, precede assignment to alternating folds. The English folds contain 38 and 39 sites. For 71 sites the opposite fold includes a site from the same trust. The remaining six sites belong to trusts with one site. In Portugal each customer forms a separate group and the folds each contain 40 customers. No inputs or labels from a target series enter the opposite training fold.
+
+For the main comparison, the last permissible training label ends at the first forecast issue. We sample origins with replacement within a 672-day interval that ends at this cutoff. At each draw we first select a series uniformly and then select an eligible origin uniformly within that series. Eligible origins have at least 269 observations among the preceding 336 half hours and 64 consecutive valid future labels within the training period. We retain the first 63 labels for both fits so the prediction period consists of 21 complete triples. The additional eligibility check on label 64 keeps the set of origins identical to that of the access comparison in Appendix~\ref{app:exposure}. A missing value in a training triple makes the 90-minute mean missing. This removes a further 0.201\% of half-hour input positions in SENSE and 0.024\% in Portugal relative to the unaggregated histories. Neither model receives imputed targets.
+
+We start each fit from Chronos-Bolt Tiny with 8,652,672 parameters. We draw 77,824 training windows per fit in SENSE and 80,896 in Portugal, which give 304 and 316 optimisation steps at batch size 256. We update all parameters with AdamW, a constant learning rate of $10^{-4}$, weight decay of 0.01 and gradient norm limited to one. The forward pass uses bfloat16 mixed precision. We use the native quantile loss and mask unused positions in the 64-step output. The implementation averages across quantiles and sums over forecast positions. We multiply the 21-label loss by three to equalise the weight of the labelled period. Normalisation of histories remains specific to each representation. We make no claim that the two fits have identical computational cost.
+
+We use seeds 103, 239 and 379 for the training draws, with separate streams for each fold, and reset the initial parameters for each fit. Two panels, two folds, two intervals and three seeds give 24 fits for the main controlled comparison. We keep the training budget fixed across conditions. Each case contributes its mean score over the three fits for which the series belongs to the opposite fold. The final estimate averages scores across seeds, with each seed given equal weight.
+
+\subsection{Paired uncertainty and alternative summaries}
+
+We scale the mean daily CRPS by 100 divided by the historical mean for the same series, calculated before the first issue day. We then average over days within a series and over series within a panel. Let $s_{it}$ be the scaled score for series $i$ and day $t$, averaged over training seeds. Let $g(i)$ denote the trust or customer and let $k(t)$ index consecutive 14-day periods from the first evaluation date. For independent unit exponential weights $u_g$ and $v_k$ the reweighted score is
+\begin{equation}
+ \bar S^*=\frac{\sum_i u_{g(i)}
+ \left\{\sum_{t\in T_i} v_{k(t)} s_{it} \big/ \sum_{t\in T_i} v_{k(t)}\right\}}
+ {\sum_i u_{g(i)}} ,
+\end{equation}
+where $T_i$ contains the eligible dates for series $i$. This form of crossed reweighting \citep{owen} retains common calendar shocks and shared trust membership. Each of 3,999 paired draws uses the same weights across all representations and training conditions. Percentile intervals are conditional on the fitted models, allocation of sites and choice of experiments. Site counts refer to the sign of a mean difference and carry no individual significance claim.
+
+Table~\ref{tab:sens} assesses whether the preferred representation is sensitive to the length of the time blocks, the training seed or the use of a point forecast. With the difference defined as Direct minus Repeated, the change in this difference from 90-minute to half-hour training is 18.34 points [14.95, 22.09] in SENSE and 10.38 [8.63, 12.55] in Portugal. Replacing the nominal scores by the least favourable bounds still gives changes of at least 10.90 and 4.80 points on the observed samples.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Sensitivity to sampling and forecasting assumptions.} The columns for 14 and 28 days give the percentage reduction in CRPS from Direct to Repeated and the paired interval. Seed range gives the smallest and largest reductions across the three fits per fold. MAE gives the percentage reduction in point error. We use Direct as the denominator throughout this table, so a negative entry indicates higher error with Repeated.}
+\label{tab:sens}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Panel & Training & 14 days & 28 days & Seed range & MAE\\
+\midrule
+Portugal & 30 min & $37.2\ [31.0,43.1]$ & $37.2\ [31.1,43.2]$ & $34.2$ to $39.5$ & 38.7\\
+& 90 min & $-79.2\ [-98.5,-61.1]$ & $-79.2\ [-98.4,-61.3]$ & $-98.7$ to $-67.9$ & $-77.7$\\
+SENSE & 30 min & $48.8\ [42.4,54.7]$ & $48.8\ [42.4,54.9]$ & $48.2$ to $49.9$ & 48.9\\
+& 90 min & $-93.2\ [-113.4,-77.2]$ & $-93.2\ [-113.8,-76.9]$ & $-95.5$ to $-91.1$ & $-98.5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Possible scores for the two forecasts on the finer grid.} The pairs of numbers bound scaled CRPS over dependence structures. Direct has one distribution for each mean. In every row, the full interval for Repeated lies on one side of the Direct score. Comparisons across training conditions between two procedures that both match their training step have overlapping bounds.}
+\label{tab:boundsclin}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Panel & Training & Direct & Repeated bounds & Original bounds\\
+\midrule
+Portugal & 90 min & 7.62 & $[11.90,19.51]$ & $[11.49,19.80]$\\
+& 30 min & 11.68 & $[5.51,11.15]$ & $[5.10,11.43]$\\
+SENSE & 90 min & 9.82 & $[16.27,28.12]$ & $[15.28,27.77]$\\
+& 30 min & 18.84 & $[7.63,14.40]$ & $[7.00,14.64]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:boundsclin} compares the bounds across training conditions. We also evaluate them separately for each series. A series favours a match for every coupling if the lower bound for Repeated exceeds Direct after 90-minute training and its upper bound falls below Direct after half-hour training. These sufficient conditions hold for 53 of the 77 clinical sites and 41 of the 80 customers. Among the Portuguese customers, 78 favour a match under the common rank, one favours the opposite representation at both intervals and one favours Direct in both cases.
+
+\subsection{The four choices of time step}
+
+When each mean occupies four positions, the five-block gap occupies 20 positions and the entire day would require a further 64. To stay within the 64 outputs available in a single forward pass, we score the first eleven target blocks for all four choices. This comparison therefore ends at 16:30 on the target day. We repeat the same fits with the same seeds and training windows. In Portugal the four scores are 11.13, 14.98, 6.68 and 15.42 after half-hour training, and 7.02, 16.69, 13.79 and 15.47 after 90-minute training. The lowest scores occur at the same time steps as in Table~\ref{tab:specific}. The unchanged checkpoint yields 11.22, 11.99, 7.57 and 15.23. Restricting the horizon in this comparison prevents a change in the set of target times across factors. It also limits the interpretation of these scores to the first part of the day.
+
+\section{Access to sites and dates during continued training}
+\label{app:exposure}
+
+\subsection{Design and comparison with earlier histories}
+
+To test whether exposure to the target series changes the benefit of repetition, we vary the set of series and the calendar period available for half-hour training. The four conditions use either the target fold or the opposite fold, and a 672-day window that ends at either the first issue or the end of the evaluation period. The last two conditions use future data relative to earlier forecasts. They serve only to study access to data. Moving the window forward also removes older observations. Differences between periods can therefore have several explanations, including a change in the age of the historical records.
+
+This additional experiment uses all 64 eligible half-hour labels in each training window. The forecast issue time, the 16 scored means and all evaluation histories are the same as in the main experiment. We retain both predictions for each fit, for the series included during continued training and for the series from the other fold. Each comparison thus uses two training folds, two periods and three seeds per panel, with 24 fits in total across the two panels. For earlier records from the opposite fold, changing from 64 to 63 labels changes the gain from repetition by $-0.06$ percentage points in SENSE and 0.80 points in Portugal.
+
+\begin{figure}[ht]
+\centering
+\fig{clinical}
+\caption{\textbf{The effect of the model time step across training samples.} Each row gives the mean score for Direct, Repeated and Original on the same 90-minute targets, in percentage points of historical mean demand. Horizontal lines give 95\% intervals from the paired weights for each score. The full period includes the evaluation dates. The figures use 19,964 site days in England and 27,760 customer days in Portugal. The intervals for comparisons in Table~\ref{tab:access} use the paired scores directly.}
+\label{fig:access}
+\end{figure}
+
+Figure~\ref{fig:access} shows the absolute score for each procedure. In both panels, the largest change from the pretrained checkpoint occurs for the two forecasts that use a half-hour time step. The scores of Direct remain relatively close to those of the unchanged checkpoint. When the input means occupy three positions each, accuracy improves even if the fine readings never enter the forecast. This pattern accounts for the increase in relative gain in Table~\ref{tab:access}.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Change in the gain from repetition with access to different records.} Entries give the percentage reduction in CRPS relative to Direct in the same row, with paired 95\% intervals. Other series belong to the opposite fold. Target series refers to the same fold as the evaluation cases. The final two rows use data through the evaluation period.}
+\label{tab:access}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Series in continued training & Latest label & SENSE & Portugal\\
+\midrule
+None & Pretrained only & $25.55\ [21.99,29.31]$ & $29.81\ [25.88,33.50]$\\
+Other series & First issue & $48.82\ [42.54,54.78]$ & $36.41\ [30.12,42.48]$\\
+Target series & First issue & $49.80\ [43.50,55.60]$ & $42.27\ [37.37,47.22]$\\
+Other series & Last evaluation day & $47.27\ [41.20,52.99]$ & $36.34\ [30.45,42.30]$\\
+Target series & Last evaluation day & $49.17\ [43.03,54.83]$ & $42.32\ [37.15,47.28]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity to calendar period and reference forecast}
+
+Holding the target fold fixed and shifting the training window forward changes the gain from repetition by $-0.64$ percentage points [$-1.04,-0.03$] in SENSE and 0.05 [$-0.60,0.63$] in Portugal. In Portugal, most of the difference between the second and fifth rows of Table~\ref{tab:access} is already present in the third row, where the model sees the same customers in earlier years. Access to the evaluation period is unnecessary for this result.
+
+Two reference forecasts use only the 112 observed averages available to Direct and Repeated. Weekly persistence assigns probability one to the value for the same 90-minute period seven days earlier. The second forecast assigns equal probability to the seven observed values for that clock time in the history. The latest available value depends on whether the interval ends before or after 16:30. This empirical forecast has lower CRPS than weekly persistence in both panels, with scores of 13.35 against 17.32 in SENSE and 8.42 against 11.59 in Portugal. With earlier training at other sites, Repeated improves upon the empirical forecast by 27.75\% [22.11, 33.54] in SENSE and 12.68\% [7.26, 18.37] in Portugal. For the pretrained checkpoint alone, the corresponding changes are $-2.52$\% [$-6.57$, 1.44] and 1.84\% [$-1.96$, 5.54].
+
+We also apply the two TimesFM models directly to half-hour electricity targets on a separate sample of 636 site days at 55 clinical sites and 820 customer days at 64 Portuguese customers. Here the recorded inputs are already half-hour readings. We use the preceding 336 positions through 16:30, interpolate gaps within that history, and repeat each value three times to represent a ten-minute model step. We scale the gap and horizon accordingly and score the same 48 half-hour targets. Repetition increases CRPS for TimesFM 2.5 by 11.4\% in England and 7.6\% in Portugal, and for TimesFM 3 by 11.0\% and 3.1\%, respectively. These smaller samples address a different forecast interval. They show why it would be inappropriate to apply the wind result as a general prescription for electricity forecasting.
+
+\subsection{Availability of the data and calculations}
+
+The wind and hourly electricity data are available through the cited public archive. The Portuguese records are available from the UCI Machine Learning Repository. The SENSE clinical records require separate access through the data provider. We provide aggregate calculations for the wind and controlled experiments without meter readings, site or trust identifiers, patient data or fitted checkpoints. These calculations reproduce comparisons from stored scores. Rerunning the clinical forecasts requires access to the licensed readings.
+

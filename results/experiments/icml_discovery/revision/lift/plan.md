@@ -1,0 +1,10 @@
+# Geographic evaluation of capacity calibration
+
+This local record fixes the comparison for Ontario and Brazil before anyone on this analysis scores the new panels. Forecast arrays and outcomes already exist. These retrospective series are separate from the development results. No claim is made of prospective registration or exclusion from model pretraining.
+
+Use all eligible weekly origins defined by the transfer scripts, without modifying dates or zones after evaluation. Analyse Ontario and Brazil separately. Use the existing PathFM 125M samples, 112 members, 672 historical hours, forecast 168 hours. Divide demand by the historical mean. Use C = 0.20 and B = 0.40, one hour periods, no recharge. Fit the static midpoint rank distribution once with the preceding 52 weeks per series in each panel. Use equal weight per series and equal weight across available weeks within series.
+
+The primary comparisons are local correction minus native PathFM for capacity CRPS and the fraction of limits exceeded at the 90th percentile. Lower CRPS and smaller absolute departure from 10% are favourable. Report the 90th percentile loss and the average limit to show the cost of a change in coverage. Assess whether the trajectory construction adds value separately. Compare the hourly CRPS against a common shift and rescaling. Compare ramp CRPS against resampling and correcting high readings alone. Report the change in mean absolute displacement, the discrepancy between target and attainable distributions and coverage for ramp and peak. Report gains or losses, including neutral results. Do not select among adjustments by performance. Test smaller device sizes as secondary analyses. Use the paired 95% intervals from 3,999 exponential multiplier replicates shared across series by fortnight and across weeks by region. These are pointwise intervals conditional on the fitted models.
+
+For context compare with historical ranks of errors, a distributional forest, and empirical climatology. These do not change the main comparison.
+2026-12-17 11:57:05 UTC

@@ -1,0 +1,91 @@
+\section{Audit of studies, tutorials and libraries}
+\label{app:audit}
+
+\subsection{Studies and tutorials}
+
+We looked for backtests that compare forecast origins on training dates. Inclusion criteria, coding rules and all but two of the search strings were fixed before any title was read. The two strings were added after the first titles and abstracts had been seen and before any full text was read, and three of the 30 studies come from them. For the studies we took the first eligible items in the order returned by arXiv and the Directory of Open Access Journals for January 2023 to December 2026: 12 that fine-tune a time series foundation model, and three each on electricity load, electricity prices, renewable generation, hospital demand, retail demand and road traffic. For the tutorials we took the fine-tuning tutorial of each of 12 public foundation models, where one existed, and the first relevant result from each of six vendors, 16 in all.
+
+No item compares forecast origins for the same target, on training dates or on later ones. The sample therefore cannot show how often such a comparison is biased. Fifteen studies and one tutorial compare errors across lead times, but none compares forecasts of the same target from different origins.
+
+An AI agent coded every item once from its text (see the AI Disclosure Statement). There was no second coder, and repositories that accompany the studies were not opened. The replication package lists every item with the quotation behind each code. The sample follows search relevance, so the counts in Table~\ref{tab:audit} describe these items and not the literature.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{No study or tutorial in the sample compared forecast origins for the same target.} Counts of items by the forecast origins of their training windows, by their evaluation dates and by the comparison they report. Two of the four studies with one fixed origin state the spacing of their windows without saying whether it holds for training. A single possible origin means daily or weekly data forecast one step ahead.}
+\label{tab:audit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Studies} & \\
+\cmidrule(lr){3-4}
+& & Foundation models (12) & Other (18) & Tutorials (16)\\
+\midrule
+%ROWS:audit
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The training origins are often left open. Eleven studies and 12 tutorials do not say where their training windows start. For eight of these tutorials the code of the library shows that windows start at random or at every step, and for the other four the code is not public. Of the 11 studies, nine evaluate on later dates only. One tutorial chooses its checkpoint on the last window of the series used for training, although it reports its error on later dates.
+
+Four studies are coded as training at one fixed origin. Two of them fit a separate model to each hour or block of hours, with one row per day. The other two fine-tune foundation models and give a spacing of one or four days without saying that it holds for the training windows. A second AI agent, which did not know the codes, read the four texts again and also found the spacing unclear in these two. A stricter reader would code them as not stated.
+
+\subsection{Libraries}
+\label{app:libraries}
+
+We read the source code and documentation of 15 public forecasting libraries at their latest releases on 22 December 2026 (Table~\ref{tab:libraries}). By default, twelve train on random origins, on every origin or on one row per time step, so none of these is restricted to one origin per day. Prophet uses no windows, TiRex offers no public fine-tuning, and the TimeGPT client does not say how its server draws them.
+
+Some settings leave the protection of these defaults. Four libraries expose the spacing of training windows as a general argument, as do two of the model wrappers in sktime, and a spacing of one day leaves a single origin. In NeuralForecast, the automatic search of 30 of its 36 models tries a spacing equal to the forecast horizon as one of two values \citep{neuralforecast}. For hourly data and a horizon of 24 hours, half of the trials would then be expected to train at one origin per day. Appendix~\ref{app:example} shows what follows from this in one case.
+
+Nine libraries can also score a fitted model on the dates it was trained on. We found no code that compares the evaluation dates with the training dates, and no warning in the documentation that such a backtest favours the training origin. Darts asks for separate series when it calibrates conformal intervals. The user guide of skforecast has a section on backtesting with training data, as a way to detect overfitting and underfitting \citep{skforecast}. How often forecasters use these options is unknown.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Libraries rarely train at one origin by default, but many can score a model on its training dates.} Behaviour read from the code and documentation of each release. The third column names the argument that sets the spacing of training windows. The last column says whether the backtest accepts a model that has already been fitted together with the dates used to fit it.}
+\label{tab:libraries}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Library & Default training windows & Spacing argument & Scores training dates\\
+\midrule
+AutoGluon-TimeSeries 1.6.4, Chronos & Random origins & None & Yes\\
+Chronos 3.0.0 & Random origins & None & Yes, benchmark helper\\
+Darts 0.48.1 & Every origin & \texttt{stride} & Yes, without refitting\\
+GluonTS 0.17.0 & Random origins & None & Yes\\
+Granite TSFM 0.3.12 & Every origin & \texttt{stride} & No backtest\\
+MLForecast 1.1.0 & Every time step & None & No, refits first\\
+NeuralForecast 3.4.1 & Random subset of all origins & \texttt{step\_size} & Yes, with a fitted model\\
+Prophet 1.6.0 & No windows & None & No, refits first\\
+skforecast 0.28.0 & Every time step & None & Yes, documented\\
+sktime 1.3.0 & Every time step & None & Yes, without updating\\
+TimeGPT client 0.9.0 & Not documented & None & Yes, with a saved model\\
+TimesFM 3.0.2, example & Random origins & None & No backtest\\
+TiRex 1.4.2 & No public fine-tuning & None & No backtest\\
+Toto 0.2.0 & Random origins & None & No, reserved split\\
+Uni2TS 2.0.0 & Every origin & \texttt{distance} & Yes\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{An example in an unmodified library}
+\label{app:example}
+
+The bias can arise through library calls alone. We used NeuralForecast 3.4.1 without changes and the hourly load of Appendix~\ref{app:confirm}, leaving out three of the four similar zones. One model forecasts the load between noon and midnight, first at midnight and again at noon. The plan for this example was written before its first fit.
+
+The automatic search for the NHITS network \citep{nhits} draws ten configurations and keeps the one with the lowest validation loss. We ran it with a horizon of 24 hours, the last 28 days of the first year for validation and every other setting at its default, for ten seeds. Each configuration spaces its training windows either an hour or a day apart. In the second case every training forecast starts at midnight, because the series do. The search chose windows a day apart in all ten runs. It validates each configuration at its own spacing, so the losses it compares refer to midnight alone in one case and to every hour of the day in the other.
+
+To compare in-sample and held-out errors, we fitted each chosen configuration to four fifths of the year in rotation, holding out blocks of 28 days, and repeated this with the other spacing. The in-sample forecasts come from the function \texttt{predict\_insample} and all others from \texttt{cross\_validation} applied to the fitted model.
+
+With windows a day apart, the in-sample backtest suggested that the noon update raises the error from 6.1 to 12.0\% of the mean load (Table~\ref{tab:example}). On the same days held out, the two forecasts were about equally accurate, at 11.6 and 12.0\%. The gap was positive in every run. It ranged from 15 points to 1,042, for a network whose in-sample error at midnight had fallen to 1.0\%. With windows an hour apart, the gap was 0.6 points, because the two backtests put the benefit of the update at 30.6 and 31.3\%. Both predictions of the plan held, a positive gap with daily windows and one less than half as large with hourly windows.
+
+Daily windows leave a single training origin, and there are 24 times fewer of them. Because the budget is a number of steps, the network passes over them 61 to 727 times instead of 3 to 31 times. It starts from random weights, so the bias does not need pretraining. The choice of daily windows also has a cost that no backtest of the chosen model would show. In a comparison that we had not planned, the same configurations trained on hourly windows had a held-out error that was 38\% lower at noon (27 to 47) and 6\% lower at midnight (0.9 to 10.6).
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{With the training windows chosen by the default search, in-sample forecasts from the library make the noon update look far worse than it is.} Mean absolute error between noon and midnight, in per cent of the mean load of a zone, for the forecast issued at midnight and its update at noon. The search always chose windows a day apart, which start every training forecast at midnight. The same configurations trained on windows an hour apart have almost no in-sample gap, and their update is worth much more. Means over ten searches, five folds and eight zones. Brackets give 95\% intervals over searches, zones and 14-day periods.}
+\label{tab:example}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Training windows & Scored on & Midnight forecast & Noon update & Benefit (\%)\\
+\midrule
+%ROWS:library
+\bottomrule
+\end{tabular*}
+\end{table}

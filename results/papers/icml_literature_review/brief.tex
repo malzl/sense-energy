@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=22mm,bottom=22mm,headheight=23pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella}
+\usepackage[scale=.94]{tgheros}
+\usepackage{microtype,graphicx,booktabs,amsmath,fancyhdr,xcolor,ragged2e}
+\definecolor{ink}{HTML}{182F41}
+\definecolor{teal}{HTML}{00756D}
+\definecolor{slate}{HTML}{465E70}
+\definecolor{light}{HTML}{EAF4F2}
+\definecolor{rust}{HTML}{A0421F}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Electricity forecasts for new hospital sites},pdfsubject={Research review and exploratory evidence from SENSE}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{teal}SENSE\quad\textcolor{slate}{Electricity demand forecasts}}
+\fancyhead[R]{\sffamily\small\color{slate}Research review\enspace / \enspace 17 December 2026}
+\fancyfoot[L]{\sffamily\small\color{slate}Research note\quad\textcolor{teal}{Green text links to primary sources}}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height .55pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt}
+\newcommand{\heading}[2]{{\sffamily\bfseries\color{rust}\small #1\par}\vspace{2pt}{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#2\par}\vspace{1.5pt}}
+\newcommand{\sub}[1]{\par\vspace{4.3pt}{\sffamily\bfseries\color{ink}\fontsize{13}{15}\selectfont #1\par}\nopagebreak\vspace{-1pt}}
+\newcommand{\note}[1]{\par\begingroup\small\sffamily\color{slate}#1\par\endgroup}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\color{ink}\RaggedRight #1}}\par\endgroup}
+\newcommand{\src}[2]{\href{#1}{\sffamily\bfseries #2}}
+\newcommand{\citetag}[1]{{\sffamily\footnotesize\color{slate} #1}}
+\newcommand{\st}[1]{{\sffamily\bfseries #1}}
+\newcommand{\pre}{{\sffamily\small\color{rust}\enspace(preprint)}}
+\hfuzz=.4pt
+\begin{document}
+\color{ink}\RaggedRight
+\heading{01 \quad RECOMMENDATION}{Electricity forecasts for new hospital sites}
+A hospital that adopts a new forecasting model can use past meter readings and archived weather forecasts to reconstruct how the model would have performed. Can errors at other hospitals still help identify weeks when the new site needs a larger margin for unexpected demand?
+
+\boxnote{\st{The strongest next experiment} would hold out each NHS trust in turn. Use forecasts from other trusts to set weekly import limits, then measure how much local experience is needed to improve on a simple rule. Compare the size of the limits, how often they fail and by how much.}
+\sub{The limit fails more often when the forecast spread is narrow}
+At 76 clinical sites, demand exceeded the revised limit in 9.6\% of weeks on average, close to the intended 10\%. Yet at the 73 sites where both comparisons were possible, the limit failed more than twice as often when forecast paths agreed closely. The forecast spread is known at the start of each week. The same pattern occurred at individual electricity meters in Portugal.
+\par\vspace{3pt}
+\includegraphics[width=\linewidth]{spread.pdf}
+\note{\st{Figure 1. Reliability of the revised import limit.} \st{a} We classify each forecast by the spread of simulated capacity requirements relative to earlier forecasts for the same series. \st{b} A positive difference means more failures in weeks with narrow spread. The intervals include zero for both regional systems. The unit is percentage points (pp). Page 4 gives the estimates and page 6 describes the calculation.}
+
+\sub{What this changes for the paper}
+The current method can correct forecasts of capacity and of the largest hourly change in demand while preserving the estimated benefit of each discharge schedule. This is a distinct mathematical result. For the weekly capacity decision alone, selecting a higher percentile of the original forecasts reproduces the revised limit exactly.
+
+A rule with two percentiles reduced the difference between the two groups of weeks at SENSE from 8.7 to 1.1 points. The interval for the change in overall accuracy includes zero. The scientific question is whether information from other sites can improve on this rule when local observations are scarce.
+
+\vfill
+\note{We selected studies from 2024--2026 and two earlier energy studies for their relevance to the method, external evaluation and evidence on decisions. The new analyses use archived forecasts and are exploratory.}
+\newpage
+\heading{02 \quad FORECASTING AND TABULAR MODELS}{Which part of the forecast should we learn?}
+\sub{A forecast can be reliable on average and unreliable when used}
+\src{https://proceedings.iclr.cc/paper_files/paper/2026/hash/9af2b1d6acf561af9c4cf70d52c7a49d-Abstract-Conference.html}{Adler et al.} \citetag{ICLR 2026} found no consistent direction of overconfidence across five time series foundation models. \src{https://arxiv.org/abs/2611.03592}{Decker and Tresp} \citetag{NeurIPS 2026, author version} distinguished accuracy across all forecasts from reliability at a given horizon or under particular forecast conditions. These results explain why we should check a specific claim, such as a 90th percentile for a weekly maximum, in situations identifiable before the week begins.
+
+\src{https://doi.org/10.1080/10618600.2026.2652919}{Kock et al.} \citetag{JCGS 2026} already learn local corrections to vectors of forecast percentiles with nearest neighbours or normalising flows. \src{https://proceedings.mlr.press/v306/jung26d.html}{Jung et al.} \citetag{ICML 2026} learn a nonparametric correction that can depend on the predicted distribution. \src{https://proceedings.mlr.press/v235/chung24a.html}{Chung et al.} \citetag{ICML 2024} recalibrate multivariate samples and test a demand decision. A new paper needs to establish what transfers across institutions or operating policies beyond these approaches.
+
+\sub{The closest competitors already forecast complete trajectories}
+\src{https://arxiv.org/abs/2610.22358}{Yao et al., PathFM} \citetag{2026}\pre, generate complete paths directly. \src{https://arxiv.org/abs/2612.23306}{Poludnyakov and Zaytsev, Ask Twice} \citetag{2026}\pre, infer dependence from a second forecast of successive differences. With 96 observations of history, the authors report a 15.5\% reduction in the continuous ranked probability score (CRPS) for the peak against the same sampler with historical correlation. This comparison isolates the value of the second forecast. Keep the paths fixed in our study and vary which sites supply past errors.
+
+\src{https://arxiv.org/abs/2612.07139}{Piao et al., UseCast} \citetag{2026}\pre, evaluate whether forecast paths obey constraints and support event decisions. \src{https://arxiv.org/abs/2509.26468}{Shchur et al., fev-bench} \citetag{2025, benchmark paper} provide 100 tasks across seven domains. Use a public subset with interpretable extremes, multiple related series and enough earlier forecasts. State why each task qualifies. For other domains, use a measured maximum or rate of change with an interpretation specific to the task.
+
+\sub{Tabular models could predict errors across sites}
+\src{https://www.nature.com/articles/s41586-024-08328-6}{Hollmann et al.} \citetag{Nature 2025} evaluated TabPFN on tables with up to 10,000 observations. \src{https://arxiv.org/abs/2501.02945v5}{Hoo et al., TabPFN-TS} \citetag{author version}\pre, turn forecasting into regression with time features. For SENSE, a useful row is one site at one forecast date. The inputs describe the forecast, the preceding demand profile and the errors known by that date. The outcome is the capacity that the site subsequently required.
+
+\src{https://doi.org/10.1016/j.egyai.2026.100942}{Spoek et al.} \citetag{Energy and AI 2026} found lower CRPS for Chronos-2 than for TabPFN-TS in two German heating networks. In our separate study of 121 sites, Chronos-2 also captured more of the attainable peak reduction than Causilo or Kumo with six weeks of meter history. These results leave open whether TabPFN can learn common errors across sites.
+
+\boxnote{\st{Test the role of the model.} Give a linear model, a distributional forest, LightGBM and TabPFN the same rows. Compare direct forecasts of capacity with revisions to the forecast distribution. A gain over a weak time series baseline would leave the source of the improvement unresolved.}
+\newpage
+\heading{03 \quad ENERGY AND HEALTHCARE}{What makes an application convincing?}
+\sub{Energy studies measure the resource as well as reliability}
+\src{https://doi.org/10.1016/j.enbuild.2026.118339}{Jeon, Kim and Kim} \citetag{Energy and Buildings 2026} compared six forecasts for 200 buildings. The model with the lowest root mean squared error gave the highest simulated operating value in only 12\% of buildings. \src{https://arxiv.org/abs/2609.00089}{Lipiecki and Weron} \citetag{2026}\pre, found that TabPFN led on statistical accuracy across three electricity markets, whereas a different model earned more under lower risk tolerance. The distinction between accuracy and value is already well documented.
+
+\src{https://www.nature.com/articles/s41467-026-69015-w}{Terrén-Serrano et al.} \citetag{Nature Communications 2026} use joint forecasts of demand and renewable supply to evaluate operating reserves. \src{https://www.nature.com/articles/s41586-024-08252-9}{Price et al., GenCast} \citetag{Nature 2025} evaluate severe weather and wind power as well as weather variables. Both studies identify the downstream quantity before they compare forecasts. Here a higher limit can prevent failures, so report how much extra capacity each rule proposes.
+
+\src{https://arxiv.org/abs/2611.09815}{Somers} \citetag{2026}\pre, finds that overall coverage can conceal large errors at high forecast wind speeds at two British wind farms. Separate calibration by forecast wind reduced the volume outside the intervals in high winds by over 40\%. This is the closest energy precedent for Figure 1. The hospital experiment needs a transfer test and a stronger comparator than a pooled correction.
+
+\sub{Healthcare studies separate local adaptation from impact}
+\src{https://pmc.ncbi.nlm.nih.gov/articles/PMC11211479/}{Guo et al.} \citetag{npj Digital Medicine 2024} varied the number of labelled examples at an external hospital. After local pretraining, the shared model matched a fully trained boosting model with fewer than 1\% of the examples for the task. \src{https://proceedings.mlr.press/v235/liu24ag.html}{Liu et al.} \citetag{ICML 2024} estimate target quantiles with potentially biased source populations and illustrate the method with hospital stays after paediatric cardiac surgery. Their designs motivate a direct estimate of the value of each additional week of local feedback.
+
+\src{https://www.nature.com/articles/s41467-026-72960-1}{Ryu et al.} \citetag{Nature Communications 2026} alternated whether clinicians saw admission forecasts over 54,394 emergency visits. Median stay fell by 12 minutes, while daily discharges did not change. In the \src{https://www.nature.com/articles/s41467-025-66947-7}{MARS-ED randomised trial} \citetag{Nature Communications 2026}, clinicians reported reassessing only one of 644 patients in response to the risk score. For SENSE, a simulated limit can establish potential planning value. Actual savings require evidence about contracts, dispatch and tariffs.
+
+\sub{What is distinctive about SENSE}
+\src{https://www.mdpi.com/1999-5903/15/4/134}{Taha et al.} \citetag{2023} studied electricity use in an NHS hospital. \src{https://papers.neurips.cc/paper_files/paper/2023/hash/3f17bf868966df01ca125e5bbc9ee24e-Abstract-Datasets_and_Benchmarks.html}{Emami et al., BuildingsBench} \citetag{NeurIPS 2023} compared transfer across buildings. SENSE links half-hourly imports at 84 meters to 77 clinical sites and 18 trusts. This structure lets us withhold whole organisations and distinguish a new site in a familiar trust from a site in a new trust.
+
+\boxnote{\st{A complementary application study.} Compare simultaneous peak risk at the sites in a trust and at their combined load. Assess the combined load only for a resource that the sites can share. A trust can coordinate staff or planning across sites even when spare electrical capacity at one connection cannot serve another.}
+\newpage
+\heading{04 \quad EXPLORATORY RESULTS}{Reliability by forecast spread}
+For each simulated week, we calculate the lowest import limit that a battery could maintain. A higher proposed limit makes a failure less likely. The table compares weeks with narrow and wide spread in this forecast of required capacity. A limit fails if it falls below the requirement calculated from the observed imports.
+
+\sub{The difference is larger at individual meters and sites}
+{\sffamily\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Panel & Series & Weeks & Narrow & Wide & Difference in pp [95\% interval]\\
+\midrule
+SENSE & 73 & 2,814 & 14.8\% & 6.1\% & $+8.67\ [4.50,12.99]$\\
+Portugal & 64 & 3,136 & 12.3\% & 6.5\% & $+5.77\ [2.17,9.92]$\\
+Ontario & 9 & 2,511 & 11.9\% & 8.2\% & $+3.69\ [-0.96,8.52]$\\
+Brazil & 4 & 912 & 10.7\% & 8.7\% & $+2.05\ [-3.67,7.56]$\\
+\bottomrule
+\end{tabular*}\par}
+\note{\st{Table 1. Weeks above the revised 90th percentile.} Both groups include the same series. At SENSE, the comparison includes 1,334 weeks with narrow spread and 1,480 with wide spread. Regional panels differ in geography, dates and scale. The table cannot isolate the effect of aggregation.}
+
+\sub{A simple rule removes most of the difference at SENSE}
+PathFM supplies 112 possible weeks. In each week, rank the 112 capacity requirements from lowest to highest. The original 90th percentile selects rank 101. The current correction selects rank 108 at every clinical site. This adds an average of 13.8 points of recent mean demand in weeks with narrow spread and 25.3 points in weeks with wide spread. The larger increase goes to the group with fewer failures even before correction.
+
+We estimated separate corrections from earlier forecasts in the two groups. They select rank 110 for narrow spread and 105 for wide spread. Table 2 shows how close this brings both groups to 10\%. The difference fell by 7.57 points (paired 95\% interval 4.94 to 11.27).\par
+{\sffamily\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Rule & Narrow & Wide & All weeks & Mean limit & Overrun & Loss at 90\%\\
+\midrule
+One rank &14.8\%&6.1\%&9.55\%&238.77&3.88&7.508\\
+Two ranks &11.3\%&10.2\%&10.07\%&236.41&3.83&7.199\\
+Two ranks, adjusted mean &10.7\%&9.8\%&9.54\%&237.69&3.65&7.202\\
+Constant offset &12.6\%&7.8\%&9.98\%&230.70&5.03&7.774\\
+\bottomrule
+\end{tabular*}\par}
+\note{\st{Table 2. Capacity decisions at SENSE.} The first two percentages use the 73 sites in Table 1. All other columns use 2,841 weeks at 76 sites. The last three columns use points of recent mean imports. Overrun measures the peak above the limit after simulated discharge, with zeros for weeks below the limit. The third rule matches the earlier mean limit of the first rule. The fourth adds the earlier 90th percentile of observed minus predicted requirements to the original 90th percentile.}
+
+\sub{The evidence for improved accuracy is weaker}
+The rule with two ranks reduced capacity CRPS from 18.26 to 18.13 (difference $-0.131$, 95\% interval $[-0.366,0.064]$). Quantile loss fell by 4.1\% ($-0.309$, $[-0.781,0.017]$). The mean limit fell by 2.36 points, while the failure rate rose by 0.52 points $[-0.89,2.32]$. Mean overrun changed by $-0.05$ points $[-0.50,0.32]$. Neither interval establishes equivalent performance.
+
+In Portugal the gap narrowed to 2.25 points, yet quantile loss rose by 0.034. In Ontario and Brazil, changes in quantile loss were smaller than 0.003 in absolute value. All three intervals included zero. The results support a change in how failures are distributed across weeks. Evidence for an overall improvement remains limited.
+\newpage
+\heading{05 \quad PROPOSED STUDY}{How much can a new site learn from others?}
+\sub{1\quad Separate access to meter readings from access to past errors}
+Keep the same 672 hours of meter readings at every forecast date. Exclude all sites in the target trust when the method learns from other organisations. Use only outcomes observed before the forecast date, including at other sites. Then allow 0, 1, 4 or 12 completed forecasts from the target site. Compare the methods on the same dates at each level of access and report which sites qualify. For trusts with several sites, measure the additional value of data from the same trust separately.
+
+The existing study already excludes each trust in a sensitivity analysis. The new comparison asks how many weeks of local feedback a site saves by using other trusts. For example, can four completed weeks with information from other trusts match twelve weeks of local feedback alone? Set a practical tolerance in advance and estimate the difference with uncertainty.
+
+\sub{2\quad Model the error in required capacity}
+Use the median and spread of required capacity, recent demand profiles, calendar, site type and earlier errors. The 3,173 site weeks cover only 49 forecast dates. Test whether disagreement among the 51 temperature forecasts available through \src{https://dynamical.org/catalog/ecmwf-ifs-ens-forecast-15-day-0-25-degree/}{Dynamical} predicts failures beyond the ensemble mean. Use \src{https://open-meteo.com/en/docs/single-runs-api}{Open-Meteo} for a separate comparison with a high resolution forecast. In each case use a single run available before the week began.
+
+Estimate how frequently the observed requirement falls below each forecast percentile at similar sites. Pool the estimates when few local examples exist. As local errors accumulate, test whether site estimates should receive more weight. Include a competitor that reconstructs earlier forecasts from the meter archive. If replay is inexpensive, any advantage from transfer must persist against this alternative.
+
+\boxnote{\st{A useful methodological extension} would allow a correction beyond the largest of the 112 forecasts. In narrow weeks at SENSE, 4.49\% of requirements exceeded every simulated value, compared with 0.86\% in wide weeks. Even the maximum cannot attain 99\% coverage in the observed narrow group. Test whether a model of excess demand learned across sites improves these tails.}
+\sub{3\quad Compare methods at a common resource level}
+Use earlier validation dates to choose each rule for a common mean limit. Report subsequent limits, failures and excess demand, with uncertainty, at several resource levels. Compare CRPS and quantile loss against the original forecast, one and two ranks, an additive offset, rolling error quantiles, local recalibration and a direct capacity forecast. Measure severity across all weeks so a rule that avoids many small failures cannot hide a few large ones.
+
+\sub{4\quad Establish where the trajectory method helps}
+Apply identical capacity corrections to the scalar forecast, the current trajectory revision and whole-path reweighting. Compare the absolute peak after discharge under schedules omitted from model development. Check whether the revision improves these forecasts while retaining estimates of peak reduction. Include the nonlinear reconciliation approaches of \src{https://arxiv.org/abs/2604.26668}{Biswas et al.} \citetag{2026}\pre, where the constraints match. For a second test, withhold battery durations. A larger battery cannot raise the minimum feasible limit on a given path. Test this restriction across configurations.
+\newpage
+\heading{06 \quad INTERPRETATION AND METHODS}{What the evidence can support}
+\sub{Three distinctions for the next paper}
+\st{A percentile and a decision.} The current calibration changes the probability assigned to each rank. For a fixed panel and percentile it selects the same rank for every week. Each such limit is already available by selecting that rank from the original sample. The correction can improve probabilistic scores and guide the choice of rank. It cannot expand the set of options obtained by considering all fixed ranks.
+
+\st{Separate and simultaneous reliability.} After revision, required capacity exceeded its limit in 9.55\% of clinical weeks. The largest absolute hourly change before discharge exceeded its forecast in 9.95\%. Both exceeded their limits in 4.11\%, and at least one did so in 15.39\%. Reweighting gave 15.38\%. Two separate 90th percentiles do not imply 90\% simultaneous coverage. A joint forecast needs a specified joint decision or a score for a joint event.
+
+\st{Simulation and practice.} A weekly limit measures the reserve implied by the forecast under specific storage assumptions. It cannot establish a reduction in a network connection charge, emissions or disruption to patient care. Before an NHS implementation study, establish which limit a site can vary, how often it can change and the consequence of an overrun. Where the connection limit is fixed, forecast the risk and size of an overrun at that limit.
+
+\sub{How we checked the archived forecasts}
+\st{Inputs.} PathFM-125M generated 112 paths of 168 hours from 672 past hours. We use nonnegative imports scaled by the prior mean. Battery power equals 20\% of that mean, with energy for two hours at full power and no recharge. At each hour the controller supplies demand above the limit up to the remaining energy and rated power. The selected ranks reproduce the archived limits, failures, overruns and quantile losses in all four panels.
+
+\st{Groups.} For each series, take the difference between the original 90th and 50th percentiles of required capacity. The narrow group contains weeks at or below the earlier median spread for that series. We require both groups in evaluation and average the two rates within each series before averaging across series. SENSE uses June 2024 to May 2025 for calibration and subsequent weeks through 3 May 2026. Missing readings excluded 504 of 3,345 eligible later weeks. Check how exclusions vary with spread before generalising. The \src{https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014}{Portuguese comparison} follows the same 64 meters from 2013 into 2014.
+
+\st{Sensitivity.} We divided each set of 112 paths into two disjoint halves. One half defined spread, the other estimated and applied the rank correction. Across 20 partitions in both directions, the gap averaged 7.40 points at SENSE, 3.80 in Portugal, 3.38 in Ontario and 1.79 in Brazil. The halves share the same fitted model and sampling scheme. Repeated partitions provide no new observations.
+
+\st{Uncertainty.} We used 3,999 paired sets of exponential weights for common fortnights and trusts, or for fortnights and series outside SENSE. Pointwise intervals condition on the forecasts and fitted corrections. These data were previously examined. A later period or external cohort is necessary to confirm whether the proposed transfer method works.
+\end{document}

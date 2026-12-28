@@ -1,0 +1,367 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xurl,bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\icmltitlerunning{How the Model Time Step Changes Forecast Rankings}
+\begin{document}
+\twocolumn[
+\icmltitle{How the Model Time Step Changes Forecast Rankings}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Probabilistic forecasting, time series foundation models, temporal aggregation, model evaluation}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+Changing the time step of a forecasting model can reverse its ranking even when the observations and targets stay the same. We compare forecasts of identical half-hour means from the same history, first with one position per observation and then with each observation repeated three times. Across 134 wind turbines, TimesFM 2.5 moves from last to first among five pretrained models and its continuous ranked probability score falls by 84\%. We derive bounds which show that it ranks first under every dependence structure consistent with the reported discrete marginals. To investigate why models favour a particular time step, we vary the training interval of Chronos-Bolt on electricity demand. At all 77 clinical sites in England and 78 of 80 Portuguese customers, the more accurate forecast is the one whose time step matches the training interval. At the clinical sites, matching the interval nearly halves the error. For the model trained at half-hour intervals, restoring the original readings lowers the error by a further 1.5\% relative to repeated 90-minute means.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Suppose a hospital records electricity imports every 30 minutes but retains only the average of each three readings. A forecaster must predict the same 90-minute averages for tomorrow. The natural procedure is to give the model one value per 90 minutes and ask for 16 predictions. A second procedure repeats each average three times, requests 48 predictions and combines them in groups of three. Both procedures use exactly the records that the hospital retained. Would they lead the forecaster to choose the same model?
+
+This question arises because the time between observations and the time represented by one model step need not coincide. A model that groups 32 consecutive values into one patch sees 16 hours per patch with half-hour inputs and two days per patch with 90-minute inputs. The daily cycle also spans different numbers of positions in the forecast. These differences matter for pretrained models, which apply the same parameters to series recorded at many intervals \citep{das2024,shchur2026}. A comparison between hourly and daily records typically changes the information in the history, the model time step and the forecast target together. The resulting scores cannot tell a user which of these changes mattered.
+
+We study this problem with a comparison that holds the forecast target, issue time and duration of the history fixed. Figure~\ref{fig:design} shows how an intermediate forecast, which uses repeated averages, separates two questions. How much does accuracy change when the same readings occupy more model steps? How much further does it change when the model receives the actual readings within each average? The distinction matters whenever the first comparison accounts for much of the apparent benefit of more frequent observations.
+
+\begin{figure*}[t]
+\centering
+\fig{design}
+\caption{\textbf{Three forecasts of the same mean.} Each row uses 90 minutes of history to predict mean demand over the next 30 minutes. Direct uses the observed means 3, 7 and 4. Repeated assigns the same three means to nine positions. Original uses the nine readings from which the means were calculated. The shaded region shows illustrative forecasts at one probability level. For Repeated and Original, the mean of the three predictions at that level gives the corresponding quantile under a common rank. The three estimates differ even though the first two procedures have identical observations.}
+\label{fig:design}
+\end{figure*}
+
+We first examine a public wind benchmark. The maintainers of \texttt{fev-bench} had identified low errors for TimesFM 2.5 on ten-minute wind power data \citep{issue}. We use those records to predict half-hour means. TimesFM 3 performs better when both models receive one observation per half hour. When the same observations occupy three positions each, TimesFM 2.5 performs better at every turbine. Forecasts at the finer time step specify marginal quantiles, which leave the distribution of their average undetermined. We derive bounds on the score of that average and show that the choice of dependence cannot account for the reversal.
+
+To investigate how this sensitivity arises, we vary the time step during continued training. We draw the same historical intervals twice and train one copy of a model on half-hour readings and another on 90-minute averages. We compare both fits on the same 90-minute targets at other sites. This experiment distinguishes a general advantage of longer input sequences from an advantage that depends on the training data. The preferred representation changes with the training interval in both a public electricity panel and a restricted panel of clinical sites. This test can inform decisions about how often to record demand.
+
+\section{Related work}
+\label{sec:related}
+
+\textbf{Forecasts at several time scales.}
+Forecasts at different levels of temporal aggregation can capture different features of a series. Temporal hierarchies combine these forecasts subject to the constraints that link observations across levels \citep{athanasopoulos2017}. Here the statistical target is a single level of that hierarchy. We use a reversible transformation of its history to measure what changes when a fixed model processes that history on another time grid. This comparison remains possible when the original measurements are unavailable.
+
+\textbf{Sampling frequency in pretrained models.}
+\citet{graf2026} use seasonality to set the time scale of a continuous representation of a series. \citet{dhekane2026} study how models respond to a reduction in signal bandwidth. They filter the data and interpolate back to a fixed sequence length so that the duration of a patch stays constant. Our first comparison varies that duration while it preserves every observed block mean. Our second compares the original readings with the repeated means at equal sequence length.
+
+Repetition itself is an existing forecasting procedure. For eligible short histories, the default Chronos-3 implementation repeats each value four times and averages the resulting predictions \citep{chronos3}. We use repetition as a control in an evaluation. Our interest is whether the choice changes model rankings, whether those rankings depend on the assumed joint distribution and how they respond to a change in training interval.
+
+\textbf{Benchmark evaluation.}
+Pretraining can include records from a benchmark or related series \citep{meyer,yang}. The overlap declarations in \texttt{fev-bench} refer to a particular data source and frequency \citep{shchur2026}. TimesFM 2.5 declares overlap with the ten-minute wind task but has no corresponding declaration for the half-hour task. We therefore treat this task as a case study and repeat the comparison on five further sources. The controlled experiment uses a separate model and data for which we determine exactly which sites and periods enter continued training. This design allows us to test whether a large difference between representations requires exposure to the target series during that stage.
+
+\section{Forecasts with the same observations}
+\label{sec:method}
+\subsection{The time step and the available history}
+
+Let $X$ denote the fine history up to the forecast origin. For an integer $r\geq 2$, let $A_r$ take the mean of each consecutive block of $r$ values and let $B_r$ repeat each value $r$ times. The recorded history is $Z=A_r X$. The target $Y$ is the mean in one specified future block. We allow a gap of $g$ complete blocks between the end of the history and the first of $h$ target blocks. We forecast all $h$ means and score each separately.
+
+For a fixed model, we construct three predictive distributions. \emph{Direct} uses $Z$ and requests $g+h$ steps. \emph{Repeated} uses $B_r Z$ and requests $r(g+h)$ steps. \emph{Original} uses $X$ and requests the same number of steps as Repeated. We discard the predictions for the gap in each case. For both forecasts on the finer grid, we need a distribution for the mean of each group of $r$ predictions. If $Q_j$ denotes the marginal quantile function for step $j$ in one group, our reference distribution is that of
+\begin{equation}
+ W=\frac{1}{r}\sum_{j=1}^{r} Q_j(U),\qquad U\sim\mathrm{Unif}(0,1).
+ \label{eq:common}
+\end{equation}
+The common rank $U$ implies perfect positive rank dependence within a block. Section~\ref{sec:bounds} examines other dependence structures.
+
+\subsection{Two sources of a change in score}
+\label{sec:contrast}
+
+We evaluate a predictive cumulative distribution function $F$ at an observation $y$ with the continuous ranked probability score (CRPS). With $F_y(t)=\mathbf{1}\{y\leq t\}$ and $\|f\|^2=\int_{\mathbb R} f(t)^2\,dt$, this score is
+\begin{equation}
+ S(F,y)=\|F-F_y\|^2 .
+ \label{eq:crps}
+\end{equation}
+A lower score indicates a more accurate forecast \citep{gneiting}. Write $D$, $R$ and $O$ for the three forecast distributions and $\bar S_D$, $\bar S_R$ and $\bar S_O$ for their mean scores over the same targets. The total reduction in CRPS splits into
+\begin{equation}
+ \bar S_D-\bar S_O =
+ \underbrace{\bar S_D-\bar S_R}_{\text{same observations}}+
+ \underbrace{\bar S_R-\bar S_O}_{\text{additional detail}} .
+ \label{eq:split}
+\end{equation}
+We divide both terms by $\bar S_D$ and multiply by 100. They then add to the percentage reduction relative to Direct. A negative term means that the corresponding change increased error.
+
+The distinction has a population interpretation. The identity $A_r B_r Z=Z$ implies that $Z$ and $B_r Z$ generate the same information. Let $P_Z$ and $P_X$ denote the true conditional distributions of $Y$ given these histories. We condition throughout on any fixed training information common to the comparison. For a forecast $F$ based on a history $H$, define its approximation error as $e(F,H)=\E\|F-P_H\|^2$.
+
+\begin{proposition}
+\label{prop:decomp}
+Suppose all distributions have integrable first moments and the expected scores are finite. For forecasts based only on the stated histories and common information,
+\begin{align}
+ \E[S(D,Y)-S(R,Y)] &= e(D,Z)-e(R,Z), \label{eq:first}\\
+ \E[S(R,Y)-S(O,Y)] &= \E\|P_X-P_Z\|^2 \notag\\
+ &\quad + e(R,Z)-e(O,X). \label{eq:second}
+\end{align}
+\end{proposition}
+
+The first difference measures how closely two procedures approximate the same conditional distribution. An ideal forecast would give the same answer with either history. In the second difference, finer readings can improve the ideal forecast by $\E\|P_X-P_Z\|^2$. The fitted model can still score worse if its approximation error increases sufficiently. The second term of Equation~\eqref{eq:split} therefore measures the benefit that a particular procedure obtains from the extra readings. Appendix~\ref{app:proof} gives the proof.
+
+\subsection{Bounds under unknown dependence}
+\label{sec:bounds}
+
+Before one can attribute a change in ranking to the model time step, one must check whether a different way to combine the finer predictions could restore the original ranking. A univariate forecaster can supply accurate marginal distributions yet leave this question open. We give bounds that require only the reported marginals and the observed block mean. They apply separately to every forecast and allow different dependence structures for different models and cases.
+
+Let $V$ be the mean of any $r$ random variables with the prescribed marginals. Let $W$ be the common rank mean in Equation~\eqref{eq:common} and $W'$ an independent copy. For a realised target $y$, define
+\[
+ a=\E|W-y|,\qquad b=|\E W-y|,\qquad
+ d=\tfrac12\E|W-W'|.
+\]
+We write $S(V,y)$ for the score of the distribution of $V$.
+
+\begin{theorem}
+\label{thm:bounds}
+For fixed integrable marginal distributions and every joint distribution with these marginals,
+\begin{equation}
+ \max\{0,b-d\}\ \leq\ S(V,y)\ \leq\ (a+b)/2 .
+ \label{eq:bounds}
+\end{equation}
+The score under the common rank is $a-d$.
+\end{theorem}
+
+\begin{proof}
+Write $a_V=\E|V-y|$ and $d_V=\frac12\E|V-V'|$ for independent copies. The CRPS equals $a_V-d_V$ \citep{gneiting}. By convexity, $b\leq a_V$. A common rank maximises the expectation of any convex function of a sum with fixed marginals \citep{kaas}, so $a_V\leq a$. The triangle inequality gives $d_V\leq d$ because the differences between two common rank draws all have the same sign. This proves the lower bound. Conditional expectation and the triangle inequality give
+\[
+ 2d_V\geq \E|V-\E V|\geq a_V-b .
+\]
+Thus $a_V-d_V\leq (a_V+b)/2\leq(a+b)/2$.
+\end{proof}
+
+Averaging these bounds with the same nonnegative weights as the scores gives a direct test of the ranking. If the upper bound for one model falls below the lower bound for another, every admissible coupling gives the same order. Overlapping bounds leave the comparison unresolved. The bounds need not be sharp. They concern uncertainty about dependence at fixed marginal forecasts, which differs from uncertainty about the sample of forecast periods.
+
+\section{Experiments on public benchmarks}
+\label{sec:public}
+
+\subsection{Task selection and evaluation}
+
+We began with the submitted results for 100 tasks in \texttt{fev-bench} \citep{shchur2026,archive}. Relative to TimesFM 3, the geometric mean scaled quantile loss of TimesFM 2.5 was 36.9\% lower on the ten tasks for which it declared overlap with training and 10.6\% higher on the remaining 90. Removing wind power and the ProEnFo electricity series reduced the first advantage to 3.85\%. This concentration motivated our choice of case studies. The comparisons are retrospective and the benchmark declarations are reports of overlap at a given frequency. They do not identify which forecast windows entered training.
+
+We reran both models on common inputs and targets \citep{times25,times3}. All experiments use the history of the target alone. We represent each predictive distribution by its nine deciles, with probability 0.15 on each outer decile and 0.10 on each interior decile. This convention corresponds to rounding a uniform probability to the nearest available level. We calculate the exact CRPS of this discrete forecast. A second comparison uses the mean absolute error (MAE) of the predicted median for Direct and the average of the predicted medians for the finer forecasts. This point comparison helps distinguish a change in forecast location from a change in the width of the distribution.
+
+For all paired comparisons, we use the same targets, scales and weights for each method. The brackets report central 95\% intervals from paired reweighting of calendar blocks. All turbines at a wind farm or series in an electricity dataset receive the same weight for a given block. This retains common shocks and avoids treating individual readings as independent replications. Appendix~\ref{app:public} describes the data, model settings and interval calculations.
+
+\begin{figure*}[t]
+\centering
+\fig{wind}
+\caption{\textbf{The preferred wind forecast changes when the same readings occupy three model steps.}
+\textbf{a}, Each point gives mean CRPS for TimesFM 2.5 minus mean CRPS for TimesFM 3 at one turbine over ten forecast windows. Negative values favour TimesFM 2.5. Diamonds weight all turbines equally.
+\textbf{b}, Each symbol compares the two procedures across the wind farm in one 48-hour window. A point below the diagonal favours Repeated.
+\textbf{c}, Each model uses one to four positions per observed half hour. All four settings use the same 127,933 targets. Lines join the tested factors. Only at three positions does TimesFM 2.5 have lower error than TimesFM 3.}
+\label{fig:wind}
+\end{figure*}
+
+\subsection{A reversal at 134 wind turbines}
+
+The SDWPF dataset records active power at 134 turbines in one wind farm \citep{zhou}. The ten-minute and half-hour versions in the benchmark have different forecast origins. We align both to the half-hour origins and forecast the mean power of each turbine in each half hour over the next two days. The history covers 16 days and the ten successive forecast windows do not overlap. We retain 127,933 turbine observations for which all three ten-minute readings in the target half hour are present.
+
+With one step per half hour, TimesFM 3 forecasts more accurately at 131 of 134 turbines. Its mean CRPS is 172.05\,kW, compared with 203.11\,kW for TimesFM 2.5. With three steps per half hour and exactly the same observed means, TimesFM 2.5 forecasts more accurately at all 134 turbines and in all ten windows (Figure~\ref{fig:wind}a,b). Relative to TimesFM 3, its score changes from 18.1\% higher [4.4, 50.7] to 83.5\% lower [80.9, 86.0]. We retain the entire farm in each of five consecutive four-day blocks. With only five blocks, the intervals describe sensitivity to the observed periods at this farm.
+
+Table~\ref{tab:wind} shows why the ranking changes. For TimesFM 2.5, replacing Direct with Repeated lowers CRPS by 84.4\% [81.2, 87.1]. Original lowers the score by a further 1.11\,kW. This comparison also changes how gaps in the history are filled. Preserving each recorded mean when we fill the gaps changes the score by less than 0.01\,kW (Appendix~\ref{app:public}). The point error also falls, from 271.98 to 38.41\,kW with Repeated. TimesFM 3 responds differently. Repeated raises its mean CRPS by 11.2\% [$-3.6$, 41.5], and Original brings the score close to the Direct value. The contribution of finer readings differs across models.
+
+\begin{table}[t]
+\caption{\textbf{Wind power forecasts for identical half hours.} CRPS and MAE are in kW. The last column gives lower and upper bounds on mean CRPS over all joint distributions with the same discrete marginals. Direct supplies the distribution of the target mean itself.}
+\label{tab:wind}
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+TimesFM & History & CRPS & MAE & Bounds\\
+\midrule
+2.5 & Direct   & 203.11 & 271.98 & ---\\
+    & Repeated & 31.62 & 38.41 & $14.84$--$54.14$\\
+    & Original & 30.52 & 36.02 & $12.41$--$53.29$\\
+\midrule
+3   & Direct   & 172.05 & 232.19 & ---\\
+    & Repeated & 191.35 & 269.06 & $161.56$--$326.59$\\
+    & Original & 174.34 & 241.53 & $139.52$--$308.75$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Could the dependence assumption change the winner?}
+For Repeated, the upper bound for TimesFM 2.5 is 54.14\,kW. The lower bound for TimesFM 3 is 161.56\,kW. Thus, even if each model uses a different joint distribution in each half hour, the score for TimesFM 2.5 is at least 66.5\% lower on this sample. The bounds also separate when we average within each turbine or each forecast window. This conclusion applies to the reported marginal distributions. For the much smaller difference between Repeated and Original within TimesFM 2.5, the bounds overlap.
+
+\subsection{How specific is the preferred time step?}
+\label{sec:factors}
+
+To examine whether performance improves steadily with sequence length, we repeat each half-hour value twice and four times, with the corresponding changes to the prediction horizon. Both scores for TimesFM 2.5 exceed 187\,kW (Figure~\ref{fig:wind}c). The drop to 31.62\,kW occurs at the factor that recovers the time step of the ten-minute series. We also evaluate Chronos-2, Chronos-3 Base and Timestral-209M at all four factors \citep{chronos2,chronos3,timestral}. We disable automatic upsampling in Chronos-3 to keep the specified number of steps.
+
+\begin{table}[t]
+\caption{\textbf{Wind power forecasts at four model time steps.} Each column gives mean CRPS in kW on all 134 turbines, with the lowest score in bold. The column heading gives the number of positions per observed half hour. A higher number of positions requires more predictions for the same forecast period.}
+\label{tab:models}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & One & Two & Three & Four\\
+\midrule
+TimesFM 2.5 & 203.11 & 197.08 & \textbf{31.62} & 187.73\\
+TimesFM 3 & 172.05 & 192.46 & 191.35 & 185.78\\
+Chronos-2 & 175.86 & 169.61 & 174.77 & 180.54\\
+Chronos-3 Base & 155.09 & 156.87 & 158.68 & \textbf{155.92}\\
+Timestral-209M & \textbf{152.06} & \textbf{153.38} & 155.99 & 160.56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:models} shows that TimesFM 2.5 moves from last among the five models to first. For the three additional models the change from one to three positions is less than 3\% in either direction. At three positions, the smallest lower bound among the four competitors is 125.34\,kW for Timestral. The upper bound for TimesFM 2.5 is 56.8\% below even this value. Consequently, the change in the preferred model holds for every coupling of the discrete marginals.
+
+\subsection{Electricity forecasts at three-hour intervals}
+
+We next ask whether other sources show a comparable change in accuracy. We use five hourly electricity datasets from \texttt{fev-bench}. For each series, a forecast uses 16 days of history to predict 56 consecutive three-hour means over the next week. This yields 31,920 targets. Three sources belong to ProEnFo, for which TimesFM 2.5 declares overlap at the hourly frequency. Neither model declares such overlap for the hourly ENTSO-E and ERCOT tasks.
+
+\begin{table}[t]
+\caption{\textbf{Which part of the improvement comes from finer observations?} Each pair of columns gives the two terms in Equation~\eqref{eq:split} as percentages of Direct CRPS. Step measures the change from Direct to Repeated. Detail measures the further change with Original. Positive values indicate lower error.}
+\label{tab:electric}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{TimesFM 2.5}&\multicolumn{2}{c}{TimesFM 3}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Source & Step & Detail & Step & Detail\\
+\midrule
+ProEnFo 2012 & 13.3 & 30.5 & $-1.5$ & 0.2\\
+ProEnFo 2014 & 33.2 & 21.6 & 26.0 & 0.4\\
+ProEnFo 2017 & 19.9 & 20.6 & 17.2 & 2.2\\
+ENTSO-E     & 32.5 & $-50.5$ & 31.1 & 0.4\\
+ERCOT       & $-0.1$ & $-22.0$ & 7.2 & $-1.1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference between a finer model time step and finer readings is particularly clear on ENTSO-E (Table~\ref{tab:electric}). Changing the time step reduces CRPS by about one third for both models. Supplying the actual hourly observations has little further effect on TimesFM 3 but offsets the entire improvement for TimesFM 2.5. On the three ProEnFo sources, the original hourly readings improve TimesFM 2.5 forecasts beyond what repetition achieves. A benchmark that compared Direct with Original alone would combine these distinct responses.
+
+\section{Changing the training interval}
+\label{sec:training}
+
+The wind result leaves a question about its interpretation. A model could favour a particular step because it encountered the target records at that interval. It could also learn a pattern that recurs after a fixed number of steps across many different series. For example, a daily cycle occupies 48 half-hour positions and 16 positions of 90 minutes each. To test whether access to the target series is necessary, we vary the interval in continued training and apply both representations to series excluded from that training.
+
+\subsection{Controlled comparison on electricity demand}
+
+We start each fit from the same pretrained Chronos-Bolt Tiny checkpoint \citep{bolt}. We split series into two folds and draw historical windows from one fold up to the first forecast issue. Each window contains seven days of inputs and the next 31.5 hours of targets. For one fit we use 336 half-hour inputs and 63 labels. For the other we average consecutive triples of both inputs and labels to obtain 112 inputs and 21 labels. We pair every origin and series draw, keep the number of optimisation steps constant and normalise the loss to give equal weight to the same physical duration. The two fits differ in the temporal detail available during training and the number of model positions that represent each day.
+
+We evaluate each fit on the opposite fold, exchange the folds and repeat the experiment for three random seeds. Every forecast uses the seven days through 16:30 local time to predict 16 means for the next calendar day. The time from 16:30 to midnight corresponds to five steps for Direct and 15 for Repeated and Original. We require a complete week of observed inputs and a complete target day. We divide the daily mean CRPS by the historical mean for that series and multiply by 100. We average scores across seeds and eligible days, then give each series equal weight. Appendix~\ref{app:training} specifies the sampling procedure and the paired intervals.
+
+\begin{figure*}[t]
+\centering
+\fig{training}
+\caption{\textbf{Changing the training interval changes which forecast is more accurate.} Each line follows the same electricity series under two training conditions. The vertical axis gives Direct minus Repeated CRPS in percentage points of historical mean demand. Below zero, Direct has the lower error (orange squares). Above zero, Repeated has the lower error (blue circles). Diamonds indicate means across series. A line that crosses from below to above zero favours the time step used in training in both comparisons. Counts refer to averages over three training seeds.}
+\label{fig:training}
+\end{figure*}
+
+\subsection{Public electricity demand in Portugal}
+
+We first test the design on the UCI electricity records for Portugal \citep{uci}. The sample includes 27,760 customer days from 80 customers in 2014. We combine pairs of quarter-hour readings before we construct the two training series. The Portuguese data have appeared in earlier work on Chronos \citep{ansari}. The exclusion of a customer from continued training therefore concerns the part of training that we control.
+
+After training on half-hour readings, Repeated reduces mean CRPS by 37.2\% [31.0, 43.1] relative to Direct. After training on 90-minute means, Direct reduces mean CRPS by 44.2\% [37.9, 49.6] relative to Repeated. For 78 of the 80 customers, the forecast with the time step used during training performs better under both conditions (Figure~\ref{fig:training}). The change in the preferred procedure therefore occurs within customers as well as in the average over the panel.
+
+\subsection{Electricity imports at clinical sites in England}
+\label{sec:sense}
+
+The restricted SENSE dataset provides an opportunity to repeat the comparison on records that were unavailable in public pretraining archives \citep{sense}. We analyse half-hour electricity imports from 84 meters at 77 clinical sites in 18 National Health Service trusts. The sample includes acute hospitals, other sites with inpatient services and facilities that provide other clinical services. We sum the participating meters at each site. Each target is the mean of three consecutive amounts of imported electricity. These records describe electricity drawn from the grid and can differ from total use where a site generates electricity.
+
+The evaluation covers 19,964 site days from 1 June 2025 to 8 May 2026. We split sites within trusts where possible so that earlier records at other facilities can inform the forecast. This allows transfer across sites that share an organisation. The question is whether a model needs the history of the particular site in its training sample to show a preference for a time step.
+
+\begin{table}[t]
+\caption{\textbf{Training and forecast intervals for 90-minute targets.} The columns give mean CRPS in percentage points of historical mean demand. Bold entries compare Direct and Repeated, which use the same observations. Original also uses the actual half-hour readings.}
+\label{tab:training}
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Panel & Training & Direct & Repeated & Original\\
+\midrule
+Portugal & 90 min & \textbf{7.62} & 13.66 & 13.57\\
+& 30 min & 11.68 & \textbf{7.33} & 7.29\\
+\midrule
+SENSE & 90 min & \textbf{9.82} & 18.97 & 18.35\\
+& 30 min & 18.84 & \textbf{9.66} & 9.51\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each of the three seeds, all 77 sites favour the time step used in training. After half-hour training, Repeated reduces CRPS by 48.8\% [42.4, 54.7] relative to Direct. After 90-minute training, Direct reduces CRPS by 48.2\% [43.6, 53.1] relative to Repeated. This change in order also holds for the mean score of every trust. Under the dependence bounds in Theorem~\ref{thm:bounds}, the order still changes for the panel mean and for at least 53 individual sites.
+
+A hospital with historical half-hour records can also train a model directly on 90-minute means. Table~\ref{tab:training} shows that the two procedures that match the training interval score 9.82 and 9.66. The relative advantage of Repeated after half-hour training over Direct after 90-minute training is 1.7\% [0.7, 2.6]. In Portugal it is 3.8\% [1.9, 5.4]. The bounds do not establish either smaller advantage for every dependence structure. Most of the gain comes from avoiding a mismatch between training and inference. For a fixed half-hour model, the actual half-hour history lowers the score from 9.66 to 9.51 at clinical sites. The value of retaining those observations will depend on the target, particularly if it concerns changes within a 90-minute interval.
+
+\subsection{Sensitivity to prior access to the target series}
+\label{sec:exposure}
+
+The wind result raises the possibility that a sharp decrease in error at one particular interval could help identify a series that a model encountered in training. In SENSE we can test whether this pattern also arises when we exclude the target sites from continued training. To do so, we compare the full set of time steps used for wind.
+
+We compare one to four positions per 90-minute mean for the same forecast origins. At four positions the model can cover the gap and the first eleven target blocks in a single forecast. We use those eleven blocks for all four factors. Table~\ref{tab:specific} shows a distinct minimum at three positions after half-hour training. The CRPS at three is 62.2\% lower than the geometric mean of the scores at two and four. All 77 sites have their lowest error at three. With the same training windows expressed as 90-minute means, all 77 sites have their lowest error at one.
+
+\begin{table}[t]
+\caption{\textbf{A preferred time step can emerge without access to the target sites.} Mean scaled CRPS for eleven common forecast blocks in SENSE. Columns give the number of model positions per observed 90-minute mean. The two continued fits use earlier records at other sites.}
+\label{tab:specific}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Training & One & Two & Three & Four\\
+\midrule
+Pretrained only & 20.70 & 20.28 & \textbf{15.44} & 23.30\\
+30 min & 21.54 & 27.08 & \textbf{10.51} & 28.62\\
+90 min & \textbf{10.66} & 28.10 & 20.17 & 24.86\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In a separate experiment with 64 half-hour labels per training window, we change which sites and dates enter continued training. Including the same clinical sites through the evaluation period changes the gain from repetition by 0.35 percentage points [$-0.41$, 1.60] relative to earlier records at other sites. The corresponding change in Portugal is 5.91 points [2.48, 11.49]. These contrasts combine changes in site membership and calendar period. Appendix~\ref{app:exposure} separates the two comparisons. A preference for one time step can arise in the absence of target records, and access to those records can alter its magnitude. The shape of the response alone cannot establish what a released model saw.
+
+\section{Discussion}
+\label{sec:discussion}
+
+Our results suggest that evaluations should treat the model time step as part of the forecast specification. Even if two studies use the same observations and predict the same quantities, the model rankings can differ when a step covers a different duration. In the wind experiment, this change is large enough to determine the ranking under every admissible dependence structure. In the controlled experiment, we can change the preferred representation by changing the interval used for training.
+
+\textbf{Implications for benchmarks.}
+A benchmark can report the interval between observations, the duration of one model step and the interval over which the target is averaged. An evaluator can then compare a direct forecast with several reversible representations on identical targets. The comparison is especially useful when the same source occurs in a training archive at another frequency. The ten-minute and half-hour wind series share observations, even though their overlap declarations differ. A record of related sources and their transformations would help users assess this connection without inferring training membership from forecast errors.
+
+\textbf{Selecting a time step from earlier forecasts.}
+To assess whether past errors could have guided the choice, we select the model with the lowest CRPS in the first five wind windows and evaluate it in the final five. Among direct forecasts, this selects Timestral, which scores 159.22\,kW over the later windows. Allowing all four time steps selects TimesFM 2.5 with three positions, which scores 37.02\,kW over those same windows. Choosing a time step separately for each model can also increase error. For Chronos-2 and Timestral, the earlier windows favour three positions and the later scores are worse than Direct. In the five electricity datasets, the analogous choice improves eight of the ten comparisons (Appendix~\ref{app:public}). We had already analysed all these periods. This exercise measures how stable the earlier choice was within the observed sample.
+
+\textbf{Implications for forecast users.}
+Users who retain only block means can compare model time steps at earlier forecast origins. When training is possible, the comparison should include a model trained on the recorded means. In SENSE, Repeated reduces error by 48.8\% against the same half-hour model operated at 90 minutes, but by only 1.7\% against a model trained at 90 minutes. To assess the value of more frequent observations, the relevant comparison is between Repeated and Original. Both process the same number of steps. For a fixed half-hour model in SENSE this difference is small, although it could be larger for forecasts of short peaks or abrupt changes. The relative costs of storing readings, fitting models and producing longer forecasts also enter the decision.
+
+\textbf{Limitations.}
+One wind farm accounts for the largest change in ranking. We chose the task after inspecting benchmark results, and the intervals condition on this choice. We cannot identify the mechanism behind the behaviour of TimesFM 2.5 from the released weights. In the controlled experiment we varied the training interval for one architecture, which also changed the number of labels and the detail in the training histories. At inference, the comparison changes patch boundaries, sequence length, output positions and aggregation together. The bounds remove one source of ambiguity, the dependence between predictions at fixed marginals. They leave the effects of those other changes unresolved.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+A model can forecast a block mean more accurately at a finer time step even when it receives no additional observations. Comparing Direct, Repeated and Original on common targets reveals how much of the observed gain the finer measurements contribute. On the two electricity panels, matching the forecast time step to the training interval explains most of the difference between the two representations. The wind results show that this choice can also determine which pretrained model a benchmark favours.
+
+\newpage
+\hypertarget{declstart}{}\section*{Impact Statement}
+Forecast comparisons can influence the choice of forecasting systems and investments in metering. A gain caused by the model time step could be mistaken for evidence that more frequent measurements are necessary. Conversely, small gains for block means provide little guidance about the need to monitor short peaks or interruptions. The clinical analysis uses electricity imports and contains no patient records. We report aggregate results and omit site and trust identifiers. The study does not estimate operational savings or recommend changes to clinical services.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex assisted with the literature search, study design, mathematical derivations, experimental code, computation, figures and drafting. Checks included alignment of forecast origins and targets, independent reconstruction of aggregate scores, comparison of the score formulas on discrete distributions, numerical tests of the bounds under alternative dependence structures and verification of figure values against the analysis tables. We used the forecasting models described in the experiments to produce the numerical forecasts. The example in Figure~\ref{fig:design} is illustrative.
+
+\clearpage
+\hypertarget{refstart}{}\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{supplements}
+\bookmark[dest=section.1,level=0]{1. Introduction}
+\bookmark[dest=section.2,level=0]{2. Related work}
+\bookmark[dest=section.3,level=0]{3. Forecasts with the same observations}
+\bookmark[dest=section.4,level=0]{4. Experiments on public benchmarks}
+\bookmark[dest=section.5,level=0]{5. Changing the training interval}
+\bookmark[dest=section.6,level=0]{6. Discussion}
+\bookmark[dest=section.7,level=0]{7. Conclusion}
+\bookmark[dest=declstart,level=0]{Impact statement and AI disclosure}
+\bookmark[dest=refstart,level=0]{References}
+\bookmark[dest=appendix.A,level=0]{Appendices}
+\bookmark[dest=appendix.A,level=1]{A. Forecast information and score bounds}
+\bookmark[dest=appendix.B,level=1]{B. Public benchmarks}
+\bookmark[dest=appendix.C,level=1]{C. Controlled training}
+\bookmark[dest=appendix.D,level=1]{D. Access to sites and dates}
+\end{document}

@@ -1,0 +1,15 @@
+import sys
+sys.path.insert(0, "/tmp/claude-1018/s/533246995823/scratchpad/rev")
+from doc import Doc
+m = Doc("/tmp/claude-1018/s/533246995823/scratchpad/draft/paper/main.tex")
+m.sub(r"The gradients in Equation~\eqref{eq:gradient}, taken before any fine-tuning, predict the share left at the other origins with a mean error of 3 to 13 percentage points for Chronos-Bolt Tiny and 5 to 22 for Chronos-2, for which they mostly predict too steep a decline (Appendix~\ref{app:gradients}).",
+      r"The gradients in Equation~\eqref{eq:gradient}, taken before any fine-tuning, predict this decline. Their mean error in the share left at the other origins was 3 to 13 percentage points for Chronos-Bolt Tiny and 5 to 22 for Chronos-2, where the predicted decline is mostly too steep (Appendix~\ref{app:gradients}).")
+m.sub(r"Models were trained at 16:30 only, at midnight only, at \emph{random origins} drawn from the 17 half hours between 16:00 and midnight each time a date was used, or on \emph{sampled windows} drawn from anywhere in the history, as the AutoGluon and Chronos-2 libraries do \citep{agcode,c2fit}. The first three",
+      r"Models were trained at 16:30 only, at midnight only, at \emph{random origins} or on \emph{sampled windows}. A random origin is one of the 17 half hours from 16:00 to midnight, drawn anew each time a date is used. Sampled windows come from anywhere in the history, as in the AutoGluon and Chronos-2 libraries \citep{agcode,c2fit}. The first three")
+m.sub(r"To see how the gap scales, we also trained Chronos-Bolt Tiny for 1 to 16 passes on every day of the same year, which gives 21,966 and 27,120 targets with overlapping histories, on a quarter of these targets and on a sixteenth.",
+      r"To see how the gap scales, we also trained Chronos-Bolt Tiny for 1 to 16 passes on every day of the same year, on a quarter of these days and on a sixteenth. All days give 21,966 and 27,120 targets, whose histories overlap.")
+m.sub(r"We chose these comparisons after earlier analyses of some of the data. A confirmation with fixed hypotheses therefore used TimesFM~2.5 on two datasets on which we had not fine-tuned any model for this paper, hourly traffic in Madrid and hourly load in 11 zones, with forecasts at 16:00 and midnight (Appendix~\ref{app:confirm}).",
+      r"We chose these comparisons after earlier analyses of some of the data. We therefore fixed the hypotheses of a confirmation in advance and tested them with TimesFM~2.5 on hourly traffic in Madrid and hourly load in 11 zones, with forecasts at 16:00 and midnight (Appendix~\ref{app:confirm}). We had not fine-tuned any model on either dataset for this paper.")
+m.sub(r"After eight passes at a rate of $10^{-5}$, the gap of Chronos-2 was 13.2 points in SENSE and 15.0 in Portugal when all weights were trained, but 0.3 and 0.4 with low-rank adapters, which AutoGluon uses for this model by default.",
+      r"After eight passes at a rate of $10^{-5}$ over all weights, the gap of Chronos-2 was 13.2 points in SENSE and 15.0 in Portugal. With low-rank adapters, which AutoGluon uses for this model by default, it was 0.3 and 0.4.")
+m.save()

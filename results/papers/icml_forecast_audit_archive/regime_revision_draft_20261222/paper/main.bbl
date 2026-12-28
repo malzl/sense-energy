@@ -1,0 +1,302 @@
+\begin{thebibliography}{40}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aksu et~al.(2024)Aksu, Woo, Liu, Liu, Liu, Savarese, Xiong, and
+  Sahoo]{gift}
+Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C., and
+  Sahoo, D.
+\newblock {GIFT-Eval}: A benchmark for general time series forecasting model
+  evaluation.
+\newblock \emph{arXiv preprint}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2410.10393}.
+
+\bibitem[Amat~Rodrigo \& Escobar~Ortiz(2026)Amat~Rodrigo and
+  Escobar~Ortiz]{skforecast}
+Amat~Rodrigo, J. and Escobar~Ortiz, J.
+\newblock skforecast.
+\newblock Software and user guides, version 0.28.0, 2026.
+\newblock URL \url{https://skforecast.org/}.
+
+\bibitem[{Amazon}(2024)]{boltweights}
+{Amazon}.
+\newblock {Chronos-Bolt Tiny} model weights, 2024.
+\newblock URL
+  \url{https://huggingface.co/amazon/chronos-bolt-tiny/tree/6904c2c38d12fb281d38cbf589c9171bfc050066}.
+\newblock Original checkpoint, 13 November.
+
+\bibitem[{Amazon Science}(2026)]{c2fit}
+{Amazon Science}.
+\newblock {Chronos-2} fine-tuning and input sampling, version 2.3.1, 2026.
+\newblock URL
+  \url{https://github.com/amazon-science/chronos-forecasting/tree/v2.3.1/src/chronos/chronos2}.
+
+\bibitem[Ansari et~al.(2024)Ansari, Turkmen, Shchur, and Stella]{bolt}
+Ansari, A.~F., Turkmen, C., Shchur, O., and Stella, L.
+\newblock Fast and accurate zero-shot forecasting with {Chronos-Bolt} and
+  {AutoGluon}.
+\newblock {AWS} Machine Learning Blog, December 2024.
+\newblock URL
+  \url{https://aws.amazon.com/blogs/machine-learning/fast-and-accurate-zero-shot-forecasting-with-chronos-bolt-and-autogluon/}.
+
+\bibitem[Ansari et~al.(2025)Ansari, Shchur, K{\"u}ken, Auer, Han, Mercado,
+  Rangapuram, Shen, Stella, Zhang, Goswami, Kapoor, Maddix, Guerron, Hu, Yin,
+  Erickson, Desai, Wang, Rangwala, Karypis, Wang, and
+  Bohlke-Schneider]{chronos2}
+Ansari, A.~F., Shchur, O., K{\"u}ken, J., Auer, A., Han, B., Mercado, P.,
+  Rangapuram, S.~S., Shen, H., Stella, L., Zhang, X., Goswami, M., Kapoor, S.,
+  Maddix, D.~C., Guerron, P., Hu, T., Yin, J., Erickson, N., Desai, P.~M.,
+  Wang, H., Rangwala, H., Karypis, G., Wang, Y., and Bohlke-Schneider, M.
+\newblock {Chronos-2}: From univariate to universal forecasting.
+\newblock \emph{\href{https://arxiv.org/abs/2510.15821}{arXiv:2510.15821}},
+  2025.
+
+\bibitem[{AutoGluon}(2026{\natexlab{a}})]{agcode}
+{AutoGluon}.
+\newblock Time series models for {Chronos}, 2026{\natexlab{a}}.
+\newblock URL \url{https://pypi.org/project/autogluon.timeseries/1.6.1/}.
+\newblock Version 1.6.1, chronos/utils.py and chronos/model.py.
+
+\bibitem[{AutoGluon}(2026{\natexlab{b}})]{fevdata}
+{AutoGluon}.
+\newblock Datasets for forecast evaluation.
+\newblock Hugging Face Datasets, 2026{\natexlab{b}}.
+\newblock URL \url{https://huggingface.co/datasets/autogluon/fev_datasets}.
+\newblock Accessed 21 December 2026.
+
+\bibitem[Bombari \& Mondelli(2024)Bombari and Mondelli]{bombari2024}
+Bombari, S. and Mondelli, M.
+\newblock How spurious features are memorized: Precise analysis for random and
+  {NTK} features.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}, volume 235, pp.\  4267--4299. PMLR, 2024.
+\newblock URL \url{https://proceedings.mlr.press/v235/bombari24a.html}.
+
+\bibitem[Bruned et~al.(2026)Bruned, Ansari, Saidi, Ramirez, Giruzzi, Catana,
+  and Shchur]{bruned2026}
+Bruned, V., Ansari, A.~F., Saidi, B., Ramirez, C., Giruzzi, F., Catana, I., and
+  Shchur, O.
+\newblock How {Decathlon} runs demand forecasting at scale with {Chronos-2}.
+\newblock AWS Machine Learning Blog, 2026.
+\newblock URL
+  \url{https://aws.amazon.com/blogs/machine-learning/how-decathlon-runs-demand-forecasting-at-scale-with-chronos-2/}.
+
+\bibitem[Carlini et~al.(2023)Carlini, Ippolito, Jagielski, Lee, Tram{\`e}r, and
+  Zhang]{carlini}
+Carlini, N., Ippolito, D., Jagielski, M., Lee, K., Tram{\`e}r, F., and Zhang,
+  C.
+\newblock Quantifying memorization across neural language models.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+
+\bibitem[Ding(2026)]{ding2026}
+Ding, P.
+\newblock \emph{Linear Model and Extensions}.
+\newblock Chapman and Hall/CRC, 2026.
+\newblock \doi{10.1201/9781003505068}.
+
+\bibitem[Efron(1986)]{efron1986}
+Efron, B.
+\newblock How biased is the apparent error rate of a prediction rule?
+\newblock \emph{Journal of the American Statistical Association}, 81\penalty0
+  (394):\penalty0 461--470, 1986.
+\newblock \doi{10.1080/01621459.1986.10478291}.
+
+\bibitem[Efron(2004)]{efron2004}
+Efron, B.
+\newblock The estimation of prediction error: Covariance penalties and
+  cross-validation.
+\newblock \emph{Journal of the American Statistical Association}, 99\penalty0
+  (467):\penalty0 619--632, 2004.
+\newblock \doi{10.1198/016214504000000692}.
+
+\bibitem[Ekambaram et~al.(2024)Ekambaram, Jati, Dayama, Mukherjee, Nguyen,
+  Gifford, Reddy, and Kalagnanam]{ttm}
+Ekambaram, V., Jati, A., Dayama, P., Mukherjee, S., Nguyen, N.~H., Gifford,
+  W.~M., Reddy, C., and Kalagnanam, J.
+\newblock {Tiny Time Mixers} ({TTMs}): Fast pre-trained models for enhanced
+  zero/few-shot forecasting of multivariate time series.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, 2024.
+\newblock \doi{10.52202/079017-2359}.
+
+\bibitem[{Energy Systems Catapult}(n.d.{\natexlab{a}})]{senseaccess}
+{Energy Systems Catapult}.
+\newblock {SENSE} frequently asked questions, n.d.{\natexlab{a}}.
+\newblock URL \url{https://www.sdr-sense.org.uk/faqs}.
+\newblock Data access and licensing. Accessed 19 December 2026.
+
+\bibitem[{Energy Systems Catapult}(n.d.{\natexlab{b}})]{sensehospital}
+{Energy Systems Catapult}.
+\newblock Energy consumption profiles for hospital sites, n.d.{\natexlab{b}}.
+\newblock URL \url{https://data.sdr-sense.org.uk/datasets}.
+\newblock {SENSE} dataset catalogue. Accessed 19 December 2026.
+
+\bibitem[Gneiting \& Raftery(2007)Gneiting and Raftery]{gneiting2007}
+Gneiting, T. and Raftery, A.~E.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{Journal of the American Statistical Association}, 102\penalty0
+  (477):\penalty0 359--378, 2007.
+\newblock \doi{10.1198/016214506000001437}.
+
+\bibitem[{Google Research}(2026)]{tfm3}
+{Google Research}.
+\newblock {TimesFM 3.0} ({PyTorch}).
+\newblock Model weights and documentation, 2026.
+\newblock URL \url{https://huggingface.co/google/timesfm-3.0-pytorch}.
+
+\bibitem[{IBM Research}(n.d.)]{ttmr2}
+{IBM Research}.
+\newblock {Granite-TimeSeries-TTM-R2} model card.
+\newblock Hugging Face, n.d.
+\newblock URL
+  \url{https://huggingface.co/ibm-granite/granite-timeseries-ttm-r2}.
+\newblock Accessed 18 December 2026.
+
+\bibitem[Kapoor \& Narayanan(2023)Kapoor and Narayanan]{kapoor2023}
+Kapoor, S. and Narayanan, A.
+\newblock Leakage and the reproducibility crisis in machine-learning-based
+  science.
+\newblock \emph{Patterns}, 4\penalty0 (9):\penalty0 100804, 2023.
+\newblock \doi{10.1016/j.patter.2023.100804}.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and
+  Liu]{lightgbm}
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., and Liu,
+  T.-Y.
+\newblock {LightGBM}: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, pp.\  3146--3154, 2017.
+
+\bibitem[Kozak et~al.(2019)Kozak, Holladay, and Fasshauer]{kozak}
+Kozak, D., Holladay, S., and Fasshauer, G.~E.
+\newblock Intraday load forecasts with uncertainty.
+\newblock \emph{Energies}, 12\penalty0 (10):\penalty0 1833, 2019.
+\newblock \doi{10.3390/en12101833}.
+
+\bibitem[{L{\'o}pez de Prado}(2018)]{lopezdeprado2018}
+{L{\'o}pez de Prado}, M.
+\newblock \emph{Advances in Financial Machine Learning}.
+\newblock John Wiley \& Sons, 2018.
+\newblock ISBN 978-1-119-48208-6.
+
+\bibitem[Meyer et~al.(2025)Meyer, Kaltenpoth, Zalipski, and M{\"u}ller]{meyer}
+Meyer, M., Kaltenpoth, S., Zalipski, K., and M{\"u}ller, O.
+\newblock Rethinking evaluation in the era of time series foundation models:
+  {(Un)known} information leakage challenges.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.13654v3}.
+
+\bibitem[Nie et~al.(2023)Nie, Nguyen, Sinthong, and Kalagnanam]{patchtst}
+Nie, Y., Nguyen, N.~H., Sinthong, P., and Kalagnanam, J.
+\newblock A time series is worth 64 words: Long-term forecasting with
+  transformers.
+\newblock In \emph{International Conference on Learning Representations}, 2023.
+
+\bibitem[{NOAA}(n.d.)]{noaa}
+{NOAA}.
+\newblock {NOAA Global Historical Climatology Network} -- hourly ({GHCN-H}).
+\newblock Registry of Open Data on {AWS}, n.d.
+\newblock URL \url{https://registry.opendata.aws/noaa-ghcnh/}.
+\newblock Accessed 18 December 2026.
+
+\bibitem[Olivares et~al.(2022)Olivares, Challu, Garza, Mergenthaler~Canseco,
+  and Dubrawski]{neuralforecast}
+Olivares, K.~G., Challu, C., Garza, A., Mergenthaler~Canseco, M., and
+  Dubrawski, A.
+\newblock {NeuralForecast}: User friendly state-of-the-art neural forecasting
+  models.
+\newblock PyCon, Salt Lake City, UT, USA. Version 3.4.1 examined, 2022.
+\newblock URL \url{https://github.com/Nixtla/neuralforecast}.
+
+\bibitem[Patton \& Timmermann(2012)Patton and Timmermann]{patton2012}
+Patton, A.~J. and Timmermann, A.
+\newblock Forecast rationality tests based on multi-horizon bounds.
+\newblock \emph{Journal of Business \& Economic Statistics}, 30\penalty0
+  (1):\penalty0 1--17, 2012.
+\newblock \doi{10.1080/07350015.2012.634337}.
+
+\bibitem[Pruthi et~al.(2020)Pruthi, Liu, Kale, and Sundararajan]{pruthi2020}
+Pruthi, G., Liu, F., Kale, S., and Sundararajan, M.
+\newblock Estimating training data influence by tracing gradient descent.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pp.\  19920--19930, 2020.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper_files/paper/2020/hash/e6385d39ec9394f2f3a354d9d2b88eec-Abstract.html}.
+
+\bibitem[Sarkar \& Vafa(2025)Sarkar and Vafa]{sarkar2025}
+Sarkar, S.~K. and Vafa, K.
+\newblock Lookahead bias in pretrained language models.
+\newblock In \emph{ICML Workshop DIG-BUGS: Data in Generative Models (The Bad,
+  the Ugly, and the Greats)}, 2025.
+\newblock URL \url{https://openreview.net/forum?id=fn9cJkB86T}.
+
+\bibitem[Shchur et~al.(2026)Shchur, Ansari, Turkmen, Stella, Erickson, Guerron,
+  Bohlke-Schneider, and Wang]{fev}
+Shchur, O., Ansari, A.~F., Turkmen, C., Stella, L., Erickson, N., Guerron, P.,
+  Bohlke-Schneider, M., and Wang, Y.
+\newblock {fev-bench}: A realistic benchmark for time series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems,
+  Evaluations \& Datasets Track}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2509.26468}.
+
+\bibitem[{Smart Data Research UK}(n.d.)]{sense}
+{Smart Data Research UK}.
+\newblock Data on energy use in {NHS} hospitals, n.d.
+\newblock URL
+  \url{https://www.sdruk.ukri.org/find-data/featured-datasets-and-tools/energy-use-in-nhs-hospitals/}.
+\newblock {SENSE} catalogue entry. Accessed 18 December 2026.
+
+\bibitem[{The Forecasting Company}(2026)]{t0gamma}
+{The Forecasting Company}.
+\newblock {T0 gamma}.
+\newblock Model weights and documentation, 2026.
+\newblock URL \url{https://huggingface.co/theforecastingcompany/t0-gamma}.
+
+\bibitem[Trindade(2015)]{uci}
+Trindade, A.
+\newblock {ElectricityLoadDiagrams20112014}.
+\newblock {UCI} Machine Learning Repository, 2015.
+\newblock URL \url{https://doi.org/10.24432/C58C86}.
+
+\bibitem[{Unit8}(n.d.)]{darts}
+{Unit8}.
+\newblock Multiple time series, pre-trained models and covariates, n.d.
+\newblock URL
+  \url{https://unit8co.github.io/darts/examples/01-multi-time-series-and-covariates.html}.
+\newblock Darts documentation. Accessed 20 December 2026.
+
+\bibitem[Xiao \& Cheng(2026)Xiao and Cheng]{xiaocheng}
+Xiao, X. and Cheng, Y.
+\newblock Contamination inflates scores but rarely reorders large language
+  model leaderboards.
+\newblock \emph{\href{https://arxiv.org/abs/2609.02899}{arXiv:2609.02899}},
+  2026.
+
+\bibitem[Yang et~al.(2026)Yang, Sehgal, and Bayati]{yang2026}
+Yang, R., Sehgal, J., and Bayati, K.
+\newblock How much does pretraining contamination help time series foundation
+  models?
+\newblock \emph{arXiv preprint}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.35071}.
+
+\bibitem[Zhang et~al.(2023)Zhang, Ippolito, Lee, Jagielski, Tram{\`e}r, and
+  Carlini]{zhang2023counterfactual}
+Zhang, C., Ippolito, D., Lee, K., Jagielski, M., Tram{\`e}r, F., and Carlini,
+  N.
+\newblock Counterfactual memorization in neural language models.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, pp.\  39321--39362, 2023.
+\newblock \doi{10.52202/075280-1708}.
+
+\bibitem[Zhang \& Zhang(2022)Zhang and Zhang]{zhangzhang2022}
+Zhang, R. and Zhang, S.
+\newblock Rethinking influence functions of neural networks in the
+  over-parameterized regime.
+\newblock \emph{Proceedings of the AAAI Conference on Artificial Intelligence},
+  36\penalty0 (8):\penalty0 9082--9090, 2022.
+\newblock \doi{10.1609/aaai.v36i8.20893}.
+
+\end{thebibliography}

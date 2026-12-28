@@ -1,0 +1,21 @@
+% Drivers: rhythm of operation and daylight (figures_drivers_rhythm.py; values in drivers_rhythm_values.tex)
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Drivers: rhythm}{Five rhythm hypotheses, each stated before its test}
+    {Daylight, the morning start-up, Christmas, school holidays and the type of site could each shape half-hourly import. Each hypothesis has one primary test and a second check: a placebo, a split of the record or another measure.}
+  \fig{7.2}{24.1}{drivers_rhythm_explain}
+  \slidefoot{Sites without on-site generation (CHP) unless stated; H1 also leaves out the \DrSolarSites{} sites with solar panels. The meter time stamps follow the local clock: on each spring-forward day, \DrStampMin{} to \DrStampMax\% of meters hold filled readings at 01:00 to 02:00. 95\% intervals: Driscoll--Kraay, or 3,999 draws of whole trusts.}
+\end{tikzpicture}\end{frame}
+
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Drivers: rhythm}{Import rises at dusk, and the clock changes confirm it}
+    {At one clock time, import after minus before sunset was \DrStep{} points of site load (\DrStepLo{} to \DrStepHi). When a clock change made an evening hour darker, import in that hour changed \DrClockEve{} points (\DrClockEveLo{} to \DrClockEveHi). H1 is supported.}
+  \fig{7.2}{24.1}{drivers_rhythm_light}
+  \slidefoot{Median site: \DrStepKw{}\,kW, \DrStepPct\% of mean import, \DrStepWm{}\,W/m$^2$, about \DrBenchShare\% of the \DrBenchWm\,W/m$^2$ that 63\,kWh/m$^2$ of lighting a year gives. Halves of the record: \DrStepFirst{} and \DrStepSecond. H2 is rejected: the start-up (median \DrOnsetClock) moved \DrOnset{} min for each $^{\circ}$C of the night minimum (\DrOnsetLo{} to \DrOnsetHi).}
+\end{tikzpicture}\end{frame}
+
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay]
+  \slidehead{Drivers: rhythm}{Christmas weekdays cut little; inpatient sites keep high nights}
+    {Weekdays 24 December to 1 January cut daytime import \DrXmasWeekdayCut\%, \DrXmasRatio{} of the weekend cut (\DrXmasRatioLo{} to \DrXmasRatioHi): H3 is rejected. Half-terms changed nothing: H4 not supported. Inpatient sites hold higher night floors: H5 partly supported.}
+  \fig{7.2}{24.1}{drivers_rhythm_calendar}
+  \slidefoot{Community inpatient minus non-inpatient: \DrGapCommunity{} points (\DrGapCommunityLo{} to \DrGapCommunityHi); each tenfold floor area: \DrFloorArea{} (\DrFloorAreaLo{} to \DrFloorAreaHi); cooled or ventilated floor: none. Steps in the night floor: \DrCpSteps, as many as noise gives (\DrCpNull). Chronos-3 Large, 2 January 2026: reading minus forecast \DrJanBias\% (\DrJanBiasLo{} to \DrJanBiasHi).}
+\end{tikzpicture}\end{frame}

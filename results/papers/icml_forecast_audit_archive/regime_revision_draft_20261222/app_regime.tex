@@ -1,0 +1,118 @@
+\section{Passes, archive size and training budget}
+\label{app:regime}
+
+\subsection{Data and cross-fitting}
+\label{app:regimedata}
+
+The main experiment keeps its windows apart, which leaves 1,190 training targets per fit in SENSE and 1,440 in Portugal. A forecasting team would use every day. We therefore took all days of the same fine-tuning year with 399 complete readings, 21,966 site-days in SENSE and 27,120 customer-days in Portugal, so that consecutive histories overlap. Calendar blocks of 28 days, the same for all series, were assigned at random to five groups. Each fit held out one group and trained on the other four, after dropping every target within eight days of a held-out day. No training window then shares a reading with a held-out window. This left about 13,000 to 21,000 targets per fit. We drew new groups in each of four repetitions. The analysis plan, with hypotheses, was written before the first fit and is in the replication package. It is a planned follow-up and not a blind test, because the results of the other experiments were known.
+
+All schedules were scored on the same random sixteenth of the days of each series, which belongs to every training subset. In-sample losses average the fits that trained on a day, and held-out losses come from the fit that held it out. Scores, scaling and intervals are those of the main experiment.
+
+\subsection{Passes against dates}
+\label{app:passes}
+
+We trained Chronos-Bolt Tiny at 16:30 on all days, on a random quarter of them and on a random sixteenth, and scored it after 1, 2, 4, 8 and 16 passes (Table~\ref{tab:passes}). Optimism at 16:30 depended mainly on the number of passes. It lay between 0.12 and 0.22 units after one pass and between 0.63 and 1.34 after 16. The gap grew with it, from between 0.4 and 1.3 points to between 7.3 and 9.6.
+
+We had predicted that 16 times as many dates would change the gap by less than a factor of two for up to four passes. After one pass, the larger archive instead had about twice the gap, with 0.9 against 0.4 points in SENSE and 1.3 against 0.6 in Portugal, and in SENSE also after two, with 1.6 against 0.7. The intervals for the differences included zero. At the same number of passes, more dates also mean more steps, and with them the model specialises more in the 16:30 forecast. As predicted, the gap fell with the number of dates when the number of steps was fixed. Between 100 and 180 steps make one pass over all days, four over a quarter and 16 over a sixteenth, and the gap was then 0.9, 2.3 and 7.5 points in SENSE and 1.3, 2.3 and 7.8 in Portugal.
+
+Validation at the training origin would not have stopped the passes. Held-out error at 16:30 fell with every doubling for all archive sizes, by 5 to 7\% from the first pass to the last. At midnight it rose when all days were used, by 15.0\% in SENSE and 10.7\% in Portugal over the same range. A forecaster who validates at both origins would therefore have stopped earlier. The mean held-out error over the two was lowest after two passes over all days, after four or eight over a quarter and after eight over a sixteenth, and the gap was then between 1.6 and 4.5 points. Without such a stop, the held-out benefit of updating fell from 4.6\% after one pass over all days to $-15.4$\% after 16 in SENSE, and from 0.4\% to $-17.1$\% in Portugal.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{The gap depends on the passes over each target and hardly on the size of the archive.} Chronos-Bolt Tiny trained at 16:30 with batches of 128 and a constant learning rate of $10^{-5}$, by the share of the days used and the number of passes over them. The third column gives the range of training targets over the 20 fits. Brackets give 95\% intervals.}
+\label{tab:passes}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrr@{}}
+\toprule
+& & Targets & \multicolumn{5}{c}{Passes over each target}\\
+\cmidrule(l){4-8}
+Dataset & Days & per fit & 1 & 2 & 4 & 8 & 16\\
+\midrule
+%ROWS:passes
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Default budgets}
+\label{app:default}
+
+AutoGluon trains Chronos-Bolt for 1,000 steps with batches of 32 and an initial learning rate of $10^{-5}$ \citep{agcode}. The defaults are the same in version 1.6.4, the release examined in Appendix~\ref{app:libraries}. On all days this makes about two passes over each target (1.5 to 2.5), whereas the 365 daily targets of a single series would be passed 88 times. We trained at 16:30 only, at midnight only, at random origins with the target day fixed and on sampled windows, without a validation group. The origin of a sampled window was one of the 48 half hours up to 16:30 on the previous day. Its history therefore held between 289 and 336 readings, and its loss covered the next 63. Table~\ref{tab:default} gives the results.
+
+We had predicted a positive gap after training at 16:30, a negative one after training at midnight, both with intervals that exclude zero, and less than one point with random origins or sampled windows. This held in both datasets. After training at 16:30, the gap was 1.4 points in SENSE (0.6 to 2.6) and in Portugal (0.8 to 2.3). It was positive in each of the four repetitions. After training at midnight it was $-1.1$ and $-1.2$ points. With random origins and with sampled windows it stayed within 0.2 points of zero. After two passes, however, a target has met only about two of the 17 random origins, so single targets can stay biased although their average does not. The gap after training at 16:30 is small in absolute terms but not relative to the benefit in question. Held out, the update lowered CRPS by 1.8\% in SENSE and raised it by 2.3\% in Portugal.
+
+Two passes also changed what the update is worth on later dates. For the model trained at 16:30, updating made no clear difference in SENSE (0.2\%, $-2.0$ to 2.2) and raised CRPS by 2.4\% in Portugal (0.9 to 3.7). The midnight forecasts of the other three models still beat its early forecast, by 1.6 to 8.1\% (last column of Table~\ref{tab:default}). The price of random origins was a CRPS at 16:30 that was 1.8\% higher in SENSE and 2.6\% higher in Portugal than after training at 16:30 only.
+
+Chronos-2 had a similar gap at the default settings of its own library, which also train all weights for 1,000 steps \citep{c2fit}. The batches are eight times as large, so each target is passed 12 to 20 times, but the learning rate is a tenth. After training at 16:30 only, in one repetition of the five folds, the gap was 1.7 points in SENSE (0.6 to 3.9) and 1.6 in Portugal (0.4 to 4.1). We had planned this fit without a separate prediction. The update was worth more to this model, 8.0\% held out against 6.2\% in-sample in SENSE and 3.5\% against 1.9\% in Portugal, so the in-sample backtest still favoured it. At 16:30, the same fits overstated the benefit of the full history over the last 96 readings (Appendix~\ref{app:context}) by 2.8 points (1.3 to 5.4) and 2.6 (1.0 to 6.5).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{With default budgets on a full year of days, the bias is about one and a half points.} Reduction in CRPS from updating at midnight (\%) on the scored days, in-sample and held out, and the difference between the two. Models were fine-tuned on all days with the default budget of 1,000 steps, Chronos-Bolt Tiny with batches of 32 and an initial learning rate of $10^{-5}$ and Chronos-2 with batches of 256 and $10^{-6}$. The rate fell linearly to zero. The last column gives the reduction on later dates from the 16:30 forecast of the model trained at 16:30 to the midnight forecast of the model in each row. Chronos-Bolt Tiny has four repetitions and Chronos-2 one, which was not scored on later dates. Brackets give 95\% intervals.}
+\label{tab:default}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+Dataset & Model & Trained at & In-sample & Held out & Gap (points) & Later dates\\
+\midrule
+%ROWS:default
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Model size, learning rate and adapters}
+\label{app:size}
+
+At the same number of passes, larger networks had larger gaps. We trained the three larger Chronos-Bolt models like Chronos-Bolt Tiny on a sixteenth of the days and had made no prediction. After 16 passes the gap rose with the number of parameters, from 7.5 to 17.3 points in SENSE and from 7.8 to 14.7 in Portugal (Table~\ref{tab:size}). The gap of Chronos-Bolt Base exceeded that of Chronos-Bolt Tiny by 9.8 points (7.1 to 14.4) and 6.9 (4.0 to 10.2).
+
+The larger networks also forecast better, so the model a forecaster would prefer is the one with the larger bias at a given number of passes. They need fewer passes, however. The mean held-out error over both origins was lowest after four passes for Chronos-Bolt Base and after eight for the three smaller models. At these points the gap was between 3.8 and 6.9 points and did not rise with size. It was 3.9 and 4.6 points for the largest model and 3.8 and 4.5 for the smallest.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{At the same number of passes, larger networks leave larger gaps.} In-sample gap in percentage points for the four sizes of Chronos-Bolt, trained at 16:30 on a sixteenth of the days with the settings of Table~\ref{tab:passes}. The number of parameters is in millions. Brackets give 95\% intervals.}
+\label{tab:size}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Model & Parameters & 1 pass & 4 passes & 16 passes\\
+\midrule
+%ROWS:sizes
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The learning rate and the number of trained weights matter as well. Table~\ref{tab:rates} gives the gap after eight passes over the non-overlapping dates. It grew with the learning rate up to $10^{-4}$. At $10^{-3}$, held-out losses rose by 12 to 55\% for every model trained in full, and the pattern broke down. Full fine-tuning of Chronos-2 at $10^{-5}$ left a gap of 13.2 points in SENSE and 15.0 in Portugal. Low-rank adaptation of rank eight at the same rate left 0.3 and 0.4, and at $10^{-3}$ it left 13.7 and 14.4. With adapters, the gap also grew with their rank.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{The gap grows with the learning rate and with the number of trained weights.} In-sample gap in percentage points after eight passes over the non-overlapping dates of the main experiment, for models trained at 16:30 with batches of 128 and a constant learning rate. The loss covered the 63 readings after the forecast origin. Trained weights in millions. LoRA denotes low-rank adaptation. One repetition of the five folds. Brackets give 95\% intervals for dates and organisations.}
+\label{tab:rates}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+& & Trained & \multicolumn{4}{c}{Learning rate}\\
+\cmidrule(l){4-7}
+Dataset & Model & weights & $10^{-6}$ & $10^{-5}$ & $10^{-4}$ & $10^{-3}$\\
+\midrule
+%ROWS:rates
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Gradient-boosted trees}
+\label{app:trees}
+
+LightGBM \citep{lightgbm} predicted each of the 48 readings from one row of features. A row holds the half hour, weekday, month and series, the latest available reading at the same half hour, the readings at that half hour two to seven days before the target day, the last reading, and the means of the last 4, 12 and 48 readings, both now and one week earlier. We divided all readings by the mean of the 336 readings before 16:30 and trained one model per dataset on the absolute error. For the update we recomputed the features at midnight and kept the model. The default model has 100 trees. For the larger one, training stopped when the error on a fourth group had not improved for 50 trees, with rows from the origins used in training. We scored all days with the absolute error.
+
+We had predicted a positive gap for the larger model, with an interval above zero, and found it in both datasets (Table~\ref{tab:trees}). After training at 16:30 it was 22.4 points in SENSE and 23.9 in Portugal, and it was similar in all four repetitions (21.0 to 23.6 and 21.9 to 26.2). Optimism at 16:30 amounted to 30\% of the held-out error in SENSE and 28\% in Portugal, against 14\% and 11\% at midnight. We had made no prediction for the library default, whose gaps were 2.4 and 2.0 points.
+
+We had also planned two further ways of training the larger model, again without a prediction. Training at midnight turned the bias around, to $-11.9$ and $-16.7$ points. That model forecasts poorly from 16:30, an origin it never saw in training, so updating it lowered the held-out error by 54\% in SENSE and 26\% in Portugal. With one row from each origin for every reading, the gap fell to 3.0 and 1.1 points. Compared with training at 16:30 only, the held-out error then rose by 0.1\% and 0.2\% at 16:30 and fell by 9.4\% and 8.1\% at midnight.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Larger boosted trees favour the origin they were trained at by 12 to 24 points.} Reduction in absolute error from recomputing the features at midnight (\%), in-sample and held out, for LightGBM trained to predict the median on all days. The library default grows 100 trees with 31 leaves at a learning rate of 0.1. The larger model has 255 leaves and a rate of 0.05, and its number of trees was chosen on a validation group. Trees gives the median over fits. Every row rests on four repetitions. Brackets give 95\% intervals.}
+\label{tab:trees}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+Dataset & Size & Trained at & Trees & In-sample & Held out & Gap (points)\\
+\midrule
+%ROWS:trees
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,array,graphicx,fancyhdr,microtype}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Compression and forecast accuracy for peak reduction}}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{teal}{HTML}{006862}
+\definecolor{muted}{HTML}{395468}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{muted}PEAK REDUCTION \quad / \quad RESEARCH NOTE}
+\rhead{\small\sffamily\color{muted}16 DECEMBER 2026}
+\rfoot{\small\sffamily\color{muted}\thepage}
+\lfoot{\small\sffamily\color{muted}Exploratory analysis \quad / \quad SENSE and public benchmarks}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{ink}\fontsize{19}{23}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\captionline}[1]{{\small\color{muted}#1\par}}
+\newcommand{\studytable}[2]{\par\smallskip{\sffamily\small\renewcommand{\arraystretch}{1.12}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2 \bottomrule\end{tabular*}}\par}
+\begin{document}
+\color{ink}
+\titleline{Compression and forecast accuracy for peak reduction}
+
+@lead@
+
+\sub{Which inputs improve the choice of start}
+
+We predicted the distribution of the interval a discharge must cover, which we call the span. All models received the time of day and weekday. Table~1 compares their decisions with a forecast of 28 trajectories. On SENSE the trajectories combine Chronos-3 quantiles with historical error ranks at 77 clinical sites in England. The public tasks use historical profiles. All results are simulations.
+
+\textbf{Table 1. Capacity used (\%).} The three fitted models differ in their inputs. The last column gives the change in percentage points after adding spans to the trajectories, with a paired 95\% interval.
+\studytable{lrrrrrl}{
+Sample & Profiles & Ensemble & Spans & Trajectories & Both & Change [95\% interval]\\ \midrule
+@inputs@
+}
+\captionline{We select the best predicted start for 2, 4 or 6 hours at 5, 10 or 20\% of the historical mean. Capacity used is the realised fall in the peak divided by scheduled power. We average over the nine settings, dates within a series and then series.}
+
+@cross@
+
+\sub{How much the next highest reading matters}
+
+Table~2 tests a simpler approximation. For each of the 28 trajectories, keep the times and values of the largest readings and set the rest to zero. The change in the decision depends on how often a competing peak remains outside the chosen interval.
+
+\textbf{Table 2. Capacity used (\%) as the number of retained readings increases.} The exact representation on page~3 reproduces the full ensemble. No model is fitted here.
+\studytable{lrrrrr}{
+Sample & Highest only & Top two & Top four & Top eight & Exact\\\midrule
+@top@
+}
+Using four readings cost 0.10 points on SENSE and 2.99 on ENTSO-E, which has only 20 test dates.
+
+At a cost equivalent to 5\% of historical mean imports, the SENSE forecast selected a two-hour discharge at 20\% power or four hours at 10\% on 59.15\% of days. This rose to 66.66\% for the top four readings and fell to 52.95\% if omitted readings took the fifth largest value. Exact compression preserved the original choices.
+
+\newpage
+\titleline{What the forecasts learn}
+
+\sub{Predicting a distribution or predicting the benefit directly}
+
+With compressed inputs alone or with both inputs, we asked the same network to predict either the expected fraction of power used for each action or a probability distribution over spans in each of four power bands. We also tested a smaller model. For a span from $i$ to $j$, the model adds a score for $i$, a score for $j$ and one for the duration. A softmax over valid intervals and one overflow state gives the probabilities. For 48 periods this reduces the number of scores the model emits per band from 511 to 109. It still evaluates the full distribution during training.
+
+\textbf{Table 3. Capacity used (\%) by prediction target.} The first two pairs use the same inputs within each pair. The smaller model uses compressed inputs. The last column gives the original nested model with 54 predictors.
+\studytable{lrrrrrr}{
+& \multicolumn{2}{c}{Compressed inputs} & \multicolumn{2}{c}{Both inputs} & Smaller & Original\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Sample & Direct & Spans & Direct & Spans & model & nested\\\midrule
+@outputs@
+}
+@outputnote@
+
+\sub{How the comparison was made}
+
+We kept the original evaluation periods for 49,138 profiles. The final fifth of the training dates served as validation dates. The training sample excluded the preceding day and labels that were unavailable at the forecast origin. We refitted each model on eligible training profiles, scored the decisions from three random initialisations separately and averaged their outcomes.
+
+Each new model used 24 hidden channels. Validation selected the number of epochs (5, 15 or 30) and the weight on the fitted forecast (0, 0.25, 0.50, 0.75 or 1). The rest of the weight went to the original ensemble. To isolate the span features, we removed them and repeated the fit with the settings selected for both inputs. This can favour the model with both inputs. In the comparison that removed the original readings, each model used its own validation settings.
+
+Intervals use 3,999 paired draws with common weights on 14-day blocks and on series or trusts. They condition on the fitted models. We have previously examined these panels and did not adjust for multiple comparisons. The Solar tasks use one record at two resolutions. Redset instances also recur across resolutions. The eight rows are not independent replications.
+
+\sub{Storage and time}
+
+On SENSE, two-byte endpoints and 64-bit levels require 26.67 MB, compared with 228.37 MB for the full arrays and 20.95 MB for an alternative that retains selected differences from the maximum. On one CPU thread, construction and selection for nine settings took 4.73 microseconds per case with prefix and suffix maxima and 14.31 with spans. At five-minute resolution on Redset, the corresponding times were 27.90 and 27.92 microseconds. These timings exclude the initial forecast and data transfer.
+
+\newpage
+\titleline{An exact result for finite ensembles}
+
+Suppose there are $p$ indexed trajectories with equal weights, each with $T$ nonnegative readings. A discharge lowers demand by up to $d$ per period in one interval $W$ of at most $H$ periods, where $2\le H<T$ and $0\le d\le D$ with $D>0$.
+
+\textbf{Claim.} The minimum number of continuous real coordinates that determine all expected reductions is exactly $pH$. The same result holds on a grid of $B$ positive power levels if $p\le B(T-H+1)$. For the clinical forecasts, this gives 336 coordinates for 28 trajectories of 48 readings each and a longest interval of 12 periods.
+
+\sub{Retaining only the attainable reductions}
+
+Number the periods from zero. On trajectory $y$, define $g_t=\max_i y_i-y_t$ and $G_W=\min_{t\notin W}g_t$. The reduction is $\min(d,G_W)$. Set
+\[
+ q=\min\{D,\max_{|W|=H}G_W\},\quad
+ z_t=\max\{\min_{u\le t}g_u,\min_{u\ge t}g_u\},\quad h_t=(q-z_t)_+ .
+\]
+For $0<s\le q$, period $t$ belongs to the interval between the first and last readings with gap below $s$ exactly when $z_t<s$, or equivalently $h_t>q-s$. Thus $h_t$ is the total width of the ranges of attainable targets whose spans include $t$. Its maximum is $q$. Its positive entries fit inside one interval of length $H$. For any feasible window, the reduction equals $\min(d,q-\max_{t\notin W}h_t)$. This also holds if $q=0$.
+
+\sub{Recovering location and magnitude from exactly $H$ numbers}
+
+Write $m=H-1$. Keep the $m$ sums $r_j=\sum_{t\bmod m=j}h_t$ and the first moment $v=\sum_t t h_t$. If the support fits in $[a,a+m]$, every residue occurs once except the shared residue of the endpoints. Hence all interior entries are known. With $A_a=\sum_{t=a}^{a+m-1}t\,r_{t\bmod m}$ we have
+\[
+ A_a\le v\le A_{a+1},\qquad A_{a+1}-A_a=m\,r_{a\bmod m}.
+\]
+Choose any feasible $a$ whose interval contains $v$. The last entry is $(v-A_a)/m$ and the first is $r_{a\bmod m}$ minus this amount. At a shared boundary the reconstructions agree. Zero-width intervals move no mass. The encoder is continuous even at ties. Repeating the construction on each trajectory gives $pH$ coordinates. The compressed inputs on pages~1--2 use $h$ directly. The smaller model also restricts the predicted distribution.
+
+\sub{Why fewer coordinates cannot suffice}
+
+Assign each trajectory a distinct pair of a start and a power band. There are $B(T-H+1)$ such pairs. For each pair choose $H$ strictly ordered gaps in its band. With the peak at the chosen start, let the first $H-1$ gaps enlarge the span by one period at a time to the right. The last gap makes it too long. Differences of expected reductions across powers and endpoints recover each span width within each band. These identify all $pH$ gaps successively. A continuous representation must therefore be injective on an open subset of $\mathbb R^{pH}$. Invariance of domain rules out fewer coordinates. The accompanying proof gives the boundary cases and the extension to other grids.
+
+\sub{Why the average code can fail}
+
+For $H=2$, $D=1$ and equally likely profiles $(1,0,0)$ and $(0,0,1)$, the codes are $(1,0)$ and $(1,2)$. Their mean decodes to $(0,1,0)$. A one-period discharge then selects the middle and earns zero. Either end earns 0.5 in expectation. The operator must average the benefits across scenarios before choosing a start.
+
+\textbf{Numerical checks.} The construction reproduced 17,648,280 capped gaps exactly on small profiles with ties. Across 1,375,864 ensemble members, the largest error in any mean fraction of capacity used for the tested starts, durations and levels was below $5\times10^{-14}$. This verifies the calculation on the available arrays. The mathematical claim still requires independent review.
+
+\end{document}

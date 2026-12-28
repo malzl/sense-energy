@@ -1,0 +1,340 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{multirow}
+\usepackage{xurl}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\icmltitlerunning{Calibrating Electricity Demand Trajectories for Peaks and Ramps}
+\begin{document}
+\twocolumn[
+\icmltitle{Calibrating Electricity Demand Trajectories for Peaks and Ramps}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Probabilistic forecasting, time series, ensemble forecasts, peak demand, forecast reconciliation}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+A site with a battery can limit its peak electricity imports, but how much grid capacity it needs depends on the entire demand trajectory. Recalibrating a forecast of the required capacity can change the preferred discharge schedule and the forecast of the largest hourly change in demand, or ramp. We identify exactly which capacity and ramp forecasts can be realised on each trajectory while preserving the peak reduction from every feasible schedule. Our algorithm attains these targets with the smallest possible maximum change to any hourly reading. Across 3,423 weekly forecasts in Ontario and Brazil, recalibration raised the simulated import limits at the 90th percentile and reduced failure rates from 17.0\% to 10.3\% and from 16.4\% to 9.8\%, respectively. At 76 English clinical sites, joint revision reduced the continuous ranked probability score for the ramp by 5.7\% relative to PathFM and retained hourly accuracy more closely than a correction that rescaled and shifted each trajectory.
+\end{abstract}
+
+\section{Introduction}
+
+A site with a battery can operate with a grid connection that supplies less power than its peak demand. The required capacity depends on how far demand exceeds a proposed import limit and for how long. Even a short excess can require more power than the battery can deliver. Several smaller excesses can exhaust the available energy. A forecast of the highest demand alone cannot distinguish these cases.
+
+A forecast of complete demand trajectories supports a wider range of decisions. For each trajectory, the operator can calculate the lowest import limit that a battery can maintain, the largest hourly change in demand and the reduction in peak demand under each proposed discharge schedule. These quantities depend on different features of the same trajectory. The lowest feasible limit depends on the highest readings, irrespective of their order. The largest hourly change, or ramp, depends on which readings occur next to each other. The value of a discharge schedule also depends on the timing of the high readings.
+
+A problem arises when one of these forecasts needs correction. For example, a limit set at the forecast 90th percentile of required capacity should suffice in about nine weeks out of ten. If it fails twice as often as expected, past observations can help revise the forecast percentile. They do not specify which hourly values should change. Increasing all readings by the same amount can revise the limit but leave an underestimate of the ramp intact. Giving more weight to weeks with high demand can also change the preferred time to discharge.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/example.pdf}
+\caption{Two demand trajectories with identical peak reductions. \textbf{a}, Dashed lines show the lowest feasible import limits in an illustrative 14-hour period. The revision raises the limit from 1.03 to 1.11 and the largest hourly change from 0.30 to 0.40, between hours 3 and 4. \textbf{b}, At the respective limits both trajectories require the same discharge in hours 5 to 8. The battery can deliver 0.20 units of power and 0.40 units of energy. No revision that meets these targets can move every reading by less than 0.08.}
+\label{fig:example}
+\end{figure}
+
+Figure~\ref{fig:example} illustrates an alternative. The two trajectories require different import limits, but the excess above each limit is the same at every hour. We show that this excess determines the reduction in the peak under \emph{every} feasible schedule. Consequently, we can revise the forecast of how much capacity the site needs and retain the estimated benefit of each schedule. A separate adjustment to the ramp can also be possible, even when the hour of the largest change is unknown.
+
+We study how to construct trajectories from these corrected forecasts. First, we characterise which capacity and ramp values can occur together if the estimated peak reductions must remain unchanged. Second, we give a linear time algorithm, once the original capacity is known, for the smallest possible adjustment in maximum absolute error. Third, we distinguish the empirical benefit of recalibration from the effect of the trajectory construction. We assess import limits on two regional electricity systems and examine the joint correction on metered imports at clinical sites and individual customers. The same scalar calibration is available to every construction.
+
+\section{Related work}
+
+\paragraph{Forecasts for electricity systems.}
+Forecasts of peaks support decisions on when to discharge storage \citep{johnson,soman}. Forecasts of hourly demand and daily peaks can draw on different sources of information \citep{gilbert}. The timing of changes within a trajectory also matters for forecasts of ramps \citep{worsnop}. A forecast of hourly distributions can acquire temporal dependence through ranks from previous observations or a model ensemble \citep{schaake,ecc,choi}. Generative models such as PathFM forecast trajectories directly \citep{pathfm}. We start from a trajectory forecast and ask which of its properties must change when a user revises a forecast of an extreme.
+
+\paragraph{Calibration and reconciliation.}
+A map from forecast probabilities to empirical frequencies can recalibrate predictive distributions \citep{kuleshov}. Proper scores can assess the resulting forecasts of specified functions of a trajectory \citep{gneiting,pic}. Reconciliation addresses agreement between forecasts, for example across geographic totals and their components \citep{taieb,pana}. Recent work considers nonlinear relationships and the distinction between coherent distributions and compatible decisions \citep{biswas,hu}. Here the relationships involve a minimum over schedules and a maximum over adjacent differences. A bound on the differences alone permits a trajectory whose largest change falls short of its target.
+
+\paragraph{Dependence and constrained scenarios.}
+Rearrangement methods bound distributions of functions of dependent variables with given marginals \citep{puccetti}. Scenario generation can also target the outcomes that matter for a particular loss \citep{fairbrother}. In our setting the hourly distributions can change, while the peak reductions under all schedules remain fixed. Our construction uses classical Lipschitz extension bounds \citep{mcshane,gutev2020,shvartsman2023} and distance transforms \citep{felzenszwalb2012}. The additional step identifies where an exact ramp can occur and how much the hourly readings must change to attain it.
+
+\section{Method}
+\subsection{The import limit and the discharge schedule}
+
+Let $x=(x_1,\ldots,x_T)$ denote nonnegative hourly demand, with $T\ge2$. A battery starts full, can deliver power $C>0$ and has usable energy $B>0$. It cannot recharge during the forecast period. With one hour per step the set of feasible discharge schedules is
+\[
+ \mathcal U=\{u\in[0,C]^T:\textstyle\sum_i u_i\le B\}.
+\]
+We measure imports after discharge and give no credit for exports. Write $z_+=\max\{z,0\}$. The remaining peak under schedule $u$ is $R_u(x)=(\max_i(x_i-u_i))_+$. We define the \emph{required capacity} and the \emph{ramp} by
+\begin{equation}\label{eq:targets}
+ m(x)=\min_{u\in\mathcal U}R_u(x),\qquad
+ A(x)=\max_{i<T}|x_{i+1}-x_i|.
+\end{equation}
+The ramp describes demand before discharge. A fixed schedule reduces the peak by $G_u(x)=R_0(x)-R_u(x)$.
+
+The minimum in Eq.~\eqref{eq:targets} has a direct interpretation for a controller that observes the present demand. Let $q\ge0$ denote a proposed import limit. At hour $i$, discharge the smallest of $(x_i-q)_+$, the power limit and the remaining energy in units of one hour. This rule succeeds throughout the period if and only if $m(x)\le q$. Indeed, any schedule that meets the limit must supply at least $(x_i-q)_+$ at each hour. If these discharges are feasible, the rule supplies them without knowledge of future demand. The equivalence concerns success at a given limit. It does not imply that the controller minimises the extent of an overrun when the limit is infeasible.
+
+To compute $m$, sort the readings as $x_{(1)}\ge\ldots\ge x_{(T)}$. The power and energy constraints give
+\begin{equation}\label{eq:capacity}
+ m=\max\left\{0,x_{(1)}-C,\max_{1\le k\le T}
+ \frac{\sum_{j=1}^k x_{(j)}-B}{k}\right\}.
+\end{equation}
+The last term accounts for the energy needed over all hours above a proposed limit. Define $D_i(x)=(x_i-m)_+$ and write $d=D(x)$. The vector $d$ is feasible. If $m>0$, either $\max_i d_i=C$ or $\sum_i d_i=B$, as otherwise a smaller limit would suffice. We call such a vector saturated.
+
+\subsection{Which changes preserve the value of discharge?}
+
+\begin{theorem}\label{thm:gains}
+Two trajectories give the same peak reduction for every $u\in\mathcal U$ if and only if they have the same $D$. For any feasible schedule,
+\begin{equation}\label{eq:gains}
+ G_u(x)=\max_i d_i-\max_i(d_i-u_i)_+ .
+\end{equation}
+\end{theorem}
+
+To see why $D$ is necessary, compare the largest achievable peak reduction with the largest reduction when discharge is prohibited at hour $i$. The difference is exactly $d_i$. To see why it suffices, note that no feasible schedule can take the peak below $m$. Only the excesses above $m$ can contribute to the residual peak above that level. Appendix~\ref{app:derivations} proves these statements and a distributional result. Even the separate distributions of $G_u$ over all schedules determine the joint law of $D$.
+
+If the forecast retains $D$ on every ensemble member, it retains the distribution of reductions for any fixed schedule. This includes schedules for a battery with less energy or lower power. The absolute peaks can move. In fact, a change in $m$ shifts the required capacity for every smaller battery by the same amount on that trajectory (Corollary~\ref{cor:smaller}). This provides a way to check how well an adjustment transfers to devices for which we did not fit it.
+
+\subsection{Compatible capacity and ramp forecasts}
+
+Fix a saturated vector $d$. For a revised trajectory $y$ with capacity $q$ to retain $d$, every hour with $d_i>0$ must have $y_i=q+d_i$. The remaining hours can take any value between zero and $q$. This observation gives an exact range for the revised ramp. When at least one entry of $d$ is zero, define
+\[
+ \rho(d)=\max_{i:d_i=0}\max_{j:|i-j|=1}d_j .
+\]
+This is the largest excess next to an hour with no required discharge.
+
+\begin{theorem}\label{thm:joint}
+For saturated $d$ with a zero entry, the values $m(y)=q\ge0$ and $A(y)=a$ are compatible with $D(y)=d$ exactly when
+\begin{equation}\label{eq:range}
+ A(d)\le a\le\max\{A(d),q+\rho(d)\}.
+\end{equation}
+If every entry is positive, $a=A(d)$ is necessary and sufficient. If $d$ is unsaturated, the only trajectory is $y=d$.
+\end{theorem}
+
+Clipping a trajectory at a common threshold cannot increase a difference, which gives the lower bound. To attain a larger ramp, one endpoint must have zero excess. Its neighbour cannot exceed $q+\rho(d)$. Starting with $q\mathbf 1+d$, lower the zero-excess endpoint next to $\rho(d)$ until the difference is $a$. No other adjacent difference can then exceed $a$.
+
+The same result tests a proposed capacity distribution when the joint law of $(D,A)$ must remain fixed. For saturated $D$, the lowest possible capacity is $L=0$ if $A=A(D)$ and $L=A-\rho(D)$ otherwise. Write $K$ for its cumulative distribution function (CDF). A proposed capacity CDF $F$ is compatible exactly when $F(t)\le K(t)$ for all $t\ge0$. Necessity follows from $m\ge L$. Sufficiency follows by matching quantiles \citep{strassen}. The closest compatible CDF to a proposed $F_0$ in integrated squared distance is $\min(F_0,K)$. This minimises expected continuous ranked probability score (CRPS) under $F_0$. It gives no guarantee of better scores on future observations.
+
+\subsection{Revising an ensemble}
+
+We consider two situations. When the ramp forecast is adequate, we revise capacity alone and retain an adjacent pair that attains the largest change. When both forecasts need correction, we allow the largest change to move to any pair of hours. In either case we first obtain target values from completed forecasts.
+
+\paragraph{Calibration of each quantity.}
+For a scalar target and an ensemble of $n$ members, let $l$ and $e$ count predictions below and equal to the observation. We calculate the rank $(l+e/2+1/2)/(n+1)$ for each earlier forecast. Let $H$ be the empirical CDF of these ranks, with equal weight per series and equal weight per week within each series. On a new forecast with ordered values $z_{(1)},\ldots,z_{(n)}$, assign cumulative probability $H(j/n)$ to rank $j$. Evaluate this distribution at probabilities $(k-1/2)/n$ for $k=1,\ldots,n$ and return the values to the original rank order. We estimate the map once for each panel and target. This adjustment changes the frequency of existing predictions and cannot extend their range.
+
+\paragraph{Revision of capacity alone.}
+Take $m>0$ and let $P$ contain all hours with $x_i\ge m$ and the endpoints of the first largest change. We shift these hours by $q-m$ and limit all other readings to $[0,q]$. These extra restrictions retain the timing of one original ramp.
+
+\begin{theorem}\label{thm:local}
+The prescribed shifts are feasible with ramp $A(x)$ if and only if $q\ge\max\{0,m-\min_{j\in P}x_j\}$. Under these restrictions a single trajectory minimises the absolute change at every hour simultaneously.
+\end{theorem}
+
+The construction propagates the lower and upper bounds at each hour in both directions. Each successive bound can relax by at most $A(x)$ per hour. We then clip each original reading to its resulting interval. When the target capacities cannot be assigned directly, we project their CDF onto the feasible set and match the ordered values to eligible members (Appendix~\ref{app:pairing}). We leave original zero capacities unchanged.
+
+\paragraph{Joint revision.}
+Apply the two scalar maps to capacity and ramp separately, in their respective rank orders. Retain the proposed capacity $q$ and clip the proposed ramp to the interval in Eq.~\eqref{eq:range}. This gives priority to the capacity forecast. We now need a trajectory whose largest change \emph{equals} the resulting $a$. Simply imposing a bound of $a$ on successive changes can miss this target.
+
+\begin{theorem}\label{thm:exact}
+For each feasible $(q,a)$ and fixed $d=D(x)$, a trajectory that solves
+\[
+ \min_{y:D(y)=d,\,m(y)=q,\,A(y)=a}\|y-x\|_\infty
+\]
+can be constructed in $O(T)$ time and space given $d$.
+\end{theorem}
+
+To explain the algorithm, write $[\ell_i,h_i]$ for the interval of possible readings at hour $i$ given $q$ and $d$. For an allowed change of $r$ from the original trajectory, intersect each interval with $[x_i-r,x_i+r]$. The largest permitted difference of $a$ between adjacent readings then gives the tight lower and upper bounds
+\begin{align*}
+ L_i(r)&=\max_j\{\max(\ell_j,x_j-r)-a|i-j|\},\\
+ U_i(r)&=\min_j\{\min(h_j,x_j+r)+a|i-j|\}.
+\end{align*}
+The condition $L(r)\le U(r)$ suffices for a ramp of \emph{at most} $a$. To attain $a$, at least one ordered adjacent pair $(i,j)$ must also satisfy
+\begin{equation}\label{eq:pair}
+ U_i(r)-L_j(r)\ge a .
+\end{equation}
+Together, these conditions are sufficient. We can choose $y_j$ in $[L_j(r),U_i(r)-a]$, set $y_i=y_j+a$ and propagate the two prescribed values to the remaining intervals.
+
+Each lower bound is the maximum of a constant and a term linear in $-r$. Each upper bound is the minimum of a constant and a term linear in $r$. Consequently, the algorithm computes the smallest $r$ for each ordered pair directly and takes the minimum over the $2(T-1)$ pairs. The forward and reverse passes needed for the bounds each take linear time. Appendix~\ref{app:exact} gives the explicit formula and the rule for the remaining readings. Algorithm~\ref{alg:exact} summarises the construction. The optimum is conditional on the assigned targets for each member. It does not optimise the rank pairing between capacity and ramp.
+
+\begin{algorithm}[t]
+\caption{Joint revision of a demand trajectory}\label{alg:exact}
+\begin{algorithmic}[1]
+\REQUIRE Original $x$, saturated $d=D(x)$, proposed capacity $q\ge0$ and proposed ramp $\tilde a$.
+\STATE Clip $\tilde a$ to the feasible range of Theorem~\ref{thm:joint} to obtain $a$.
+\STATE Set $h=q\mathbf 1+d$. Set $\ell_i=h_i$ where $d_i>0$ and $\ell_i=0$ elsewhere.
+\STATE Propagate the lower bounds $\ell,x$ and upper bounds $h,x$ forwards and backwards at rate $a$ to obtain $P,S$ and $H,V$, respectively.
+\STATE Compute $r_0$ from Eq.~\eqref{eq:boundradius}, the least radius for which all intervals overlap at their respective hours.
+\FOR{each ordered adjacent pair $(i,j)$ with $H_i-P_j\ge a$}
+\STATE Find the smallest $r\ge r_0$ that satisfies Eq.~\eqref{eq:pair} for this pair.
+\ENDFOR
+\STATE Select a pair with minimum $r$, fix its difference to $a$ and propagate the two readings into the bounds at $r$.
+\STATE Return the midpoint $(S+V)/2$ clipped to these bounds.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experiments}\label{sec:experiments}
+\subsection{Data and forecasts}
+
+We forecast demand for the next 168 hours from the preceding 672 hours. Each forecast uses 112 trajectories from PathFM-125M \citep{pathfm}. We truncate negative predictions at zero and divide forecasts and observations by mean demand over the input period. We set battery power to 20\% of that mean and energy to two hours at full power ($C=0.20$, $B=0.40$). The calculation describes a common storage scenario across series. Neither battery size nor availability is inferred from the demand records.
+
+\paragraph{Development data.}
+We developed the comparison on 2,699 weeks across 49 series. Five panels use weekly electricity tasks from fev-bench \citep{fev}. Two others cover national demand in Great Britain \citep{neso} and demand in 14 European countries \citep{lu}. A preliminary comparison reconstructed trajectories from hourly Chronos-2 quantiles and past forecast errors \citep{chronos2}. Smoothing these trajectories reduced ramp errors, but PathFM gave a lower ramp CRPS than the fitted revision in all seven panels (Appendix~\ref{app:development}). This result motivated the choice of PathFM. Its capacity forecasts had a separate weakness. In six panels the limit at the 90th percentile failed in at least one week in five.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/regional.pdf}
+\caption{Frequency of exceeding the forecast import limit. \textbf{a}, Each row compares the original and revised 90th percentiles over the same weeks. The first nine rows are Ontario zones and the last four are Brazilian subsystems (SE and CW denotes Southeast and Central-West). \textbf{b,c}, Observed frequency minus nominal frequency in percentage points (pp) at four forecast percentiles. Positive values indicate more failures than expected. Each zone or subsystem receives the same weight. The calibration map is common to all series within each panel.}
+\label{fig:regional}
+\end{figure*}
+
+\paragraph{Geographic evaluation.}
+We next used nine zones in Ontario \citep{ieso} and four subsystems in Brazil \citep{ons}. We fixed the capacity comparison before scoring either panel. Each panel supplied 52 earlier weeks per series for calibration. The subsequent evaluation covered 2,511 zone weeks from August 2020 in Ontario and 912 subsystem weeks from August 2021 in Brazil, both through December 2025. No results from either region informed the choice of the capacity map. The joint revision of capacity and ramp was developed subsequently. We report that comparison as exploratory.
+
+\paragraph{Reference forecasts.}
+We compare PathFM with the empirical distribution of up to 28 recent outcomes, Chronos-2 with ranks of earlier forecast errors, and a distributional forest that predicts each target directly from summaries of the Chronos-2 forecast. The forest and climatology provide separate distributions. To isolate the effect of constructing trajectories, we also compare methods that receive the same corrected capacity targets. These resample entire members, shift all readings by the same amount, rescale demand, or change only the readings needed to retain $D$. Appendix~\ref{app:design} gives the implementations.
+
+\subsection{Forecast accuracy and risk of exceeding a limit}
+
+For an observation $v$ and a predictive CDF $F$, we use
+\[
+ \mathrm{CRPS}(F,v)=\int_{\mathbb R}
+ \left(F(t)-\ind\{v\le t\}\right)^2\,dt .
+\]
+For required capacity, this is the integrated Brier score for whether the controller meets each possible import limit. We also evaluate the ramp, the peak before discharge and each hourly reading. We report scores and power in percentage points of recent mean demand. Lower scores indicate greater accuracy. We average across weeks within each series, then across series within each panel.
+
+To assess the upper tail, we set the import limit to the lower 90th percentile of each forecast of $m$. We report how often the controller fails, the mean limit and the mean positive excess of the realised peak over that limit, including weeks without an excess. A high limit can reduce failures at the expense of unused capacity. We therefore also report the quantile loss $0.9(m-q)_++0.1(q-m)_+$. This loss prices errors in the proposed limit relative to the required capacity. The realised overrun can differ from $(m-q)_+$ after the battery runs out.
+
+For paired 95\% intervals we use 3,999 draws of common exponential weights for two-week calendar blocks and independent weights for regions or clinical trusts. Intervals describe variation across the observed series and dates conditional on the fitted forecasts. They exclude uncertainty from method selection. Appendix~\ref{app:checks} examines longer blocks and reports coverage at four probability levels.
+
+\begin{table*}[t]
+\centering
+\caption{Forecasts of the required capacity and largest ramp. Each pair of columns gives CRPS and the percentage of observations above the forecast 90th percentile. Lower CRPS is preferable. The nominal exceedance rate is 10\%. The first revision changes capacity alone. The last row applies the exploratory joint revision. Both use the same calibration of capacity.}
+\label{tab:reference}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Ontario, 2,511 forecasts}&\multicolumn{4}{c}{Brazil, 912 forecasts}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+&\multicolumn{2}{c}{Capacity}&\multicolumn{2}{c}{Ramp}&\multicolumn{2}{c}{Capacity}&\multicolumn{2}{c}{Ramp}\\
+Forecast&CRPS&Above (\%)&CRPS&Above (\%)&CRPS&Above (\%)&CRPS&Above (\%)\\
+\midrule
+Previous 28 weeks&6.847&9.3&1.706&11.1&2.921&12.5&1.212&14.1\\
+Chronos-2 with past errors&4.685&14.3&2.340&3.3&2.132&12.7&1.484&3.4\\
+Distributional forest&4.596&7.4&1.608&11.8&2.136&10.9&0.884&9.8\\
+PathFM&4.530&17.0&1.437&13.7&2.108&16.4&0.874&12.1\\
+\midrule
+Capacity revision&4.487&10.3&1.437&13.7&1.994&9.8&0.874&12.1\\
+Joint revision&4.487&10.3&1.427&10.5&1.994&9.8&0.873&9.5\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\subsection{Required capacity in Ontario and Brazil}
+
+PathFM gave lower capacity CRPS than each of the three reference forecasts in both panels, yet its 90th percentile was exceeded more often (Table~\ref{tab:reference}). The largest discrepancy occurred in Southwest Ontario, where 23.3\% of weeks exceeded the proposed limit. After calibration, all 13 regional exceedance rates moved closer to 10\% (Figure~\ref{fig:regional}). The rates still ranged from 7.5\% to 14.3\% in Ontario. A common map can correct a regional average while leaving differences between zones.
+
+In Ontario, the mean limit rose from 125.7\% to 129.1\% of recent mean demand. The failure rate fell from 17.0\% to 10.3\% (difference $-6.8$ percentage points, 95\% interval $[-8.9,-4.9]$). In Brazil, a smaller increase in the mean limit, from 118.0\% to 119.3\%, accompanied a similar fall in failures, from 16.4\% to 9.8\% ($-6.7$ points, $[-9.7,-4.2]$). The average overrun fell by 37\% in Ontario and 40\% in Brazil.
+
+The improvement in capacity CRPS was less uniform. The score fell by 1.0\% in Ontario (difference $-0.043$, $[-0.181,0.081]$) and by 5.4\% in Brazil ($-0.114$, $[-0.215,-0.024]$). The 90th percentile loss fell in both panels, but both intervals included zero. The data therefore support a reduction in the frequency and size of overruns more clearly than a reduction in the cost of choosing a limit.
+
+\subsection{What the trajectory construction adds}
+
+Every calibrated capacity distribution in the two geographic panels was feasible with the original ramp. All five ways of imposing the capacity correction therefore gave the same capacity scores. They differed in the hourly values they changed. The revision in Theorem~\ref{thm:local} changed readings by an average of 0.18 points in Ontario and 0.17 in Brazil, compared with 1.96 and 1.37 for a uniform shift. Both constructions preserved every peak reduction and the largest ramp.
+
+Smaller adjustments did not guarantee better hourly forecasts. In Brazil, rescaling the entire trajectory improved hourly CRPS by 0.056 points relative to our capacity revision ($[0.012,0.103]$). Changing only the high readings increased ramp CRPS by 0.032 points in Brazil but lowered it by 0.022 in Ontario. Neither regional comparison with whole-member resampling gave a clear difference in ramp CRPS. The case for retaining a ramp forecast therefore depends on how well it describes the observed changes in demand.
+
+To examine whether the correction transfers to smaller batteries, we applied the same revised trajectories to devices with a quarter, half and three quarters of the original power and energy limits. In Brazil, capacity CRPS fell by 0.107 to 0.115 points for these three devices. All three paired intervals excluded zero. In Ontario, the reductions ranged from 0.046 to 0.053 points and all three intervals included zero (Table~\ref{tab:device}). Reusing the same correction therefore gave results consistent with those for the original device, even though no smaller device entered the fit.
+
+\section{Application to metered electricity imports}\label{sec:sites}
+
+\subsection{Clinical sites in England}
+
+The SENSE data record half-hourly grid imports at 84 meters across 77 clinical sites in 18 National Health Service trusts in England \citep{sense,sdruk}. The sites include acute hospitals, other inpatient facilities and clinical services without inpatient care. We sum simultaneous readings within each site and combine successive half hours. The measurements describe imports, which can differ from total consumption at sites with local generation. These records allow us to examine demand at individual facilities, where a change at a single site can account for the entire ramp.
+
+We used 3,173 site weeks from June 2024 to May 2025 to estimate the two calibration maps. Of 3,345 eligible site weeks in the subsequent period, 504 lacked complete observations. This left 2,841 weeks at 76 sites through 3 May 2026. PathFM underestimated both upper tails. Demand required more capacity than the forecast 90th percentile in 18.7\% of weeks, and the ramp exceeded its corresponding forecast in 20.8\%. Preserving the original ramp would retain the second error.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/paired.pdf}
+\caption{Accuracy after joint revision of capacity and ramp. Each point gives the mean paired difference in CRPS between the joint revision and a reference forecast. Bars show pointwise 95\% intervals. Negative values favour the joint revision. \textbf{a}, Both corrections impose the same capacity targets. \textbf{b}, They also produce similar ramp scores. \textbf{c}, Their hourly scores differ most at individual meters. Portugal comprises the 258 meters excluded from calibration. The panels use different horizontal scales.}
+\label{fig:paired}
+\end{figure*}
+
+\subsection{Correction of both upper tails}
+
+The joint revision reduced the exceedance rates to 9.6\% for capacity and 9.9\% for the ramp. The mean proposed import limit rose from 218.8\% to 238.8\% of recent mean imports. Across the complete predictive distributions, ramp CRPS fell from 15.15 to 14.30 (difference $-0.86$, $[-1.91,-0.12]$). Capacity CRPS fell from 18.87 to 18.26 ($-0.61$, $[-1.62,0.31]$). The ramp score improved at 49 of 76 sites. The corresponding number for capacity was 41.
+
+To isolate the effect of the reconstruction, we rescaled each trajectory to match its target ramp and shifted it to match its target capacity. We then truncated negative forecasts at zero. This affine correction gave a ramp CRPS of 14.29, close to the joint revision. The difference appeared at the hourly scale (Figure~\ref{fig:paired}). Hourly CRPS rose from 10.78 to 11.37 with the affine correction and to 10.79 with the joint revision. The paired difference between corrections was $-0.59$ points ($[-0.91,-0.37]$). When we excluded every site in the test trust from calibration, the difference remained $-0.57$ points ($[-0.87,-0.37]$).
+
+\begin{table}[t]
+\centering
+\caption{Forecasts at the 76 clinical sites. The first two columns give CRPS for required capacity and ramp. The last column averages CRPS over the 168 hourly forecasts. A dash indicates a reference forecast for which we evaluate only the two quantities.}
+\label{tab:clinical}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Forecast & Capacity & Ramp & Hourly\\
+\midrule
+Previous 28 weeks & 23.68 & 18.24 & --\\
+Distributional forest & 19.59 & 15.53 & --\\
+Chronos-2 with past errors & 19.84 & 15.92 & 10.88\\
+PathFM & 18.87 & 15.15 & 10.78\\
+\midrule
+Capacity revision & 18.26 & 15.15 & 10.80\\
+Affine correction & 18.26 & 14.29 & 11.37\\
+Reweighted trajectories & 18.27 & 14.34 & 10.86\\
+Joint revision & 18.26 & 14.30 & 10.79\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:clinical} compares these corrections with the separate forecasts and an alternative that keeps the original trajectories and changes their probabilities. We fitted the probabilities to minimise the sum of integrated squared distances to the two recalibrated CDFs. At the clinical sites, the joint revision improved capacity and ramp CRPS by only 0.018 and 0.044 points relative to this alternative. The hourly difference was uncertain ($-0.075$, $[-0.197,0.060]$). In Ontario and Brazil, both target scores differed by less than 0.001 points. Reweighting was more accurate for hourly demand in Brazil. 
+
+The difference between the two methods depends in part on the number of trajectories available. With 112 members at clinical sites, reweighting reduced the initial squared distance to the two target CDFs by 99.7\%. With 14 members it reduced that distance by 96.7\%. The joint revision then gave a lower hourly CRPS than reweighting (difference $-0.20$, $[-0.33,-0.05]$). Across three panels and four ensemble sizes, the unrounded ramp CRPS favoured joint revision in all 12 comparisons. Capacity CRPS favoured reweighting in ten (Table~\ref{tab:sizes}). The comparisons share forecasts and outcomes. Only four of the 12 intervals for ramp CRPS excluded zero.
+
+\subsection{Transfer to other meters}
+
+To assess whether the contrast with an affine correction also arises outside healthcare, we used the public Portuguese electricity archive \citep{uci}. We estimated both maps on 64 meters in 2013 and applied them without refitting to 12,630 weeks at 258 other meters in 2014. Ramp exceedances fell from 19.2\% to 10.4\%. Ramp CRPS fell from 10.62 to 10.36 ($-0.26$, $[-0.48,-0.07]$). Hourly CRPS was 7.72 for PathFM, 7.99 for the affine correction and 7.73 for the joint revision. This comparison tests transfer of the calibration maps across meters. The public series may overlap with pretraining data.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/schedules.pdf}
+\caption{Changes in discharge schedules after reweighting PathFM trajectories. \textbf{a}, Each bar gives the percentage of weeks with a change in start or duration. Each series has equal weight. The colours distinguish whether the revised schedule gave a larger, equal or smaller realised reduction. \textbf{b}, Signed change in mean realised peak reduction, reweighting minus PathFM, with paired 95\% intervals. The joint revision has the same schedules and reductions as PathFM in every case.}
+\label{fig:schedule}
+\end{figure*}
+
+\subsection{How often the forecast changes the schedule}
+
+Similar scores for the two extremes can conceal differences in the timing of discharge. To measure these differences, we compared schedules of two hours at full power or four hours at half power. At the start of each week, we chose the duration and start time with the greatest expected peak reduction. We then applied the schedule to that week of observed demand. Both rules have the same energy budget, but the block is fixed before the week begins.
+
+Reweighting the original trajectories changed the preferred schedule in 35.7\% of weeks in Ontario, 42.1\% in Brazil and 47.4\% at the clinical sites. The joint revision retained all the original choices, as required by Theorem~\ref{thm:gains}. At the clinical sites the mean absolute difference in realised reduction between reweighting and PathFM was 0.68 points of mean imports. With equal weight per site, a different schedule produced the same reduction in 37.4\% of weeks (Figure~\ref{fig:schedule}). Where the reduction changed, it could rise or fall. The signed difference was $-0.09$ points ($[-0.30,0.22]$). The corresponding intervals in Ontario and Brazil also included zero (Table~\ref{tab:schedules}).
+
+The timing of a single block was difficult to predict. At clinical sites a fixed choice based on the previous year reduced the peak by 1.14 points. PathFM and the joint revision both achieved 1.34 points. The best block selected after observation achieved 8.26 points. Thus even a schedule that maximised the forecast reduction captured only 16\% of the mean reduction available with knowledge of the entire week.
+
+\section{Discussion and conclusion}
+
+The frequency with which a battery fails to maintain an import limit can be poorly estimated even when the underlying forecast has the best capacity CRPS among several alternatives. Across two regional systems, a correction based on earlier forecast ranks brought the failure rate close to the nominal 10\%. The additional capacity required to do so varied between systems. For a user concerned only with this limit, the scalar forecast of required capacity suffices.
+
+The trajectory construction addresses a different requirement. A user may wish to revise one or both extreme forecasts and still compare the same discharge schedules on the same ensemble members. At individual meters, the joint revision achieved this with less loss of hourly accuracy than a common change in scale and location. The strongest comparison, a fit of probabilities over whole trajectories, yielded similar target scores. The choice between the two depends on whether the distribution of peak reductions should remain fixed.
+
+One reason to retain the estimated reductions is that an operator may have validated the timing of the high readings separately. If that timing is unreliable, the restriction also retains the error. In our experiments many changes of schedule had little net effect on mean realised reduction. An accuracy comparison for the two extremes alone would miss both the frequency of these changes and their modest average consequence.
+
+The analysis assumes immediate response to hourly demand, a full battery at the start of each week and no recharge. It cannot establish the storage needs of a particular hospital or the effect of installing a battery. Access to current demand, power losses and opportunities to recharge would change the control problem. The practical choice is which forecasts to retain. The feasible range then identifies the corrections that one set of trajectories can support, and the algorithm limits how far each reading needs to move.
+
+\clearpage
+\section*{Impact Statement}
+The forecasts concern electricity imports. A lower simulated frequency of overruns can require more contracted capacity. A deployment decision would require local tariffs, measurements at the control interval and equipment specifications. Clinical facilities also require independent provision for essential services and backup power. We report aggregate results for the clinical sites. The accompanying materials exclude their individual observations, trajectories and fitted calibration maps.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex helped formulate the problem, derived the mathematical results, drafted the proofs, searched the literature and designed the experiments. It wrote and ran code for data preparation, forecasting, analysis and figures, interpreted the output and drafted the manuscript. Checks included direct enumeration, a separate linear programming formulation, verification of the observation dates and forecast histories, and comparisons of reported scores with the output of the analysis scripts. Appendix~\ref{app:derivations} gives the proofs. Appendix~\ref{app:checks} describes the numerical checks and the scope of the empirical evidence. The illustrative example in Figure~\ref{fig:example} is constructed. Empirical outcomes come from the stated data sources.
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{supplements}
+\end{document}

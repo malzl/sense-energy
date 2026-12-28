@@ -1,0 +1,47 @@
+# Method details for the resolution comparison
+
+The [sampling and alignment record](INPUTS.md) gives the source versions, roster, issue times and instructions for the original PathFM-300M trajectories. The [results](RESULTS.md) compare independent implementations on these same cases. No clinical observations or checkpoints need to leave this machine.
+
+## Forecast definitions
+
+1. Fix the issue time and 24-hour target. For each resolution, take the last value of each group of observations. Use the same threshold for all resolutions of a case, equal to the 90th percentile of the finest available historical input. The supplied threshold thus uses information at the finest interval in every arm. The statistic is strictly greater than the threshold. Only the two exceedance outcomes use this threshold.
+2. Let \(H\) be the number of observations in 24 hours. The peak is the maximum. The ramp is the largest absolute difference among the \(H-1\) consecutive pairs within the day. Duration is the number of exceedances times \(24/H\) hours. First passage is the index of the first exceedance times \(24/H\), with indices starting at one. If there is no exceedance, we assign the index \(H+1\). This last score depends on the specified censoring convention.
+3. For the direct [Chronos-3 Base](https://huggingface.co/amazon/chronos-3-base) query, request the maximum of the original series, the maximum of its absolute changes, and the sum of its exceedance indicators. Mask the first change of the target day to exclude the overnight boundary. Each prefix maximum gives the chance of at least one exceedance up to that step. We approximate these probabilities from 128 quantile midpoints, enforce monotonicity by least squares isotonic regression and invert the resulting distribution. In the grouped version, add the level history to the histories of changes and indicators in separate calls. The peak and first passage queries remain identical.
+4. For a common alternative, compute each target in complete 24-hour blocks of history aligned with the forecast period. Retain the position of missing days. Forecast each daily series separately. For the grouped version, include all four daily series and the daily mean in the same model input. In the public series the next block is the target. In SENSE the partial issue day is excluded, so the second block is the target. The original issue through 16:00 gives 16 intervening half hours. The history comparator is the empirical distribution of past complete blocks.
+5. The three forecast calls used 103 available quantiles for Chronos-3 Base, 21 requested probabilities for [Timestral 209M](https://huggingface.co/mistralai/Timestral-209M) and nine for [TimesFM 3](https://huggingface.co/google/timesfm-3.0-pytorch). Interpolate the sorted quantiles linearly in probability with constant tails for direct and rank forecasts. Constrain the queried ramp to be nonnegative and round the output probabilities of duration and first passage to the available time grid before interpolation. SENSE level and peak quantiles have a lower bound of zero.
+6. For trajectory forecasts, calculate the four statistics on each simulated path. We compare the released PathFM sampler with reimplementations of the [Baron et al. history copula](https://arxiv.org/abs/2510.02224) and [Ask Twice](https://arxiv.org/abs/2612.23306). The [implementation record](../../icml_path_pilots/BASELINES.md) specifies quadrature, calibration of the Gaussian correlations, tails and clipping. The latter two procedures use the input model for level and, where needed, signed difference quantiles. The independent draws use the 21-knot grid from the implementation record. For TimesFM 3 this entails extrapolation beyond its deciles. Each rank variant assigns the same fixed marginal values according to the simulated ranks. The code checks equality of the resulting marginal scores.
+7. For \(m=8,16,32\) give equal mass to each member or to each direct forecast at probabilities \((j-1/2)/m\), for \(j=1,\ldots,m\). Use exact empirical CRPS for each outcome. The scale divides the peak and ramp scores by one common historical scale per case at all intervals. The remaining scores are in hours. The finite ensemble comparison includes both forecast quality and the accuracy of its numerical representation. It makes no correction for Monte Carlo sampling error. The original PathFM comparison uses one random stream.
+8. Average public losses first within each forecast origin and channel, then across channels, then across origins within each source. Report 100 times one minus the geometric mean of paired source score ratios. For SENSE we give each site equal weight, with 11 cases per site. The sensitivity intervals use 3,999 paired positive exponential weights on trusts and on 14-day calendar blocks. Each case receives the product of those two weights, normalised across cases.
+
+## Finite quantile constraints
+
+Write \(z_{tj}\) for the value at time \(t\) and rank \(j\). Let \(B\) be the largest absolute change in any one rank across adjacent times and \(g\) the smallest separation between adjacent ranks at any time. A path that never changes rank has maximum change at most \(B\). A path that switches rank has a change of at least \(g-B\). A nonempty gap between these two ranges therefore requires \(g>2B\). Multiplication by the reciprocal sampling interval preserves this condition. The bound assumes every marginal value must occur exactly once.
+
+For a more general test, fix a candidate maximum change \(r\). We ask whether \(j\) disjoint paths can move through the ordered columns of values with every move at most \(r\). The band constraint admits an ordered matching. Crossing pairs can be uncrossed without enlarging the maximum difference. Among feasible chains, the coordinatewise minimum is feasible. A scan advances the lower endpoint of every incompatible adjacent pair until it finds the first feasible chain or exhausts a column. Remove the chosen values, retain the larger candidates and repeat. In an ordered feasible set this first chain cannot exceed the first of the original chains at any coordinate. Removing it leaves the other chains available. Any remaining unused values can be completed without a restriction on their changes.
+
+Bisection with 24 iterations gives a conservative lower endpoint \(d_j\) for the smallest attainable \(j\)-th ordered ramp. The individual minima need not be jointly attainable. If a direct ordered ramp forecast \(q_j\) lies below \(d_j\), the vector cannot arise from the prescribed marginal grid. We count differences above \(10^{-7}\) on the normalised scale. Replacing \(q_j\) by \(\max(q_j,d_j)\) minimises expected empirical CRPS against the direct forecast under these relaxed coordinatewise constraints. Subtracting the entropy of the direct forecast gives a lower bound on squared CDF distance to that forecast. This calculation treats the direct forecast as the reference distribution. It does not assume this forecast is the true distribution.
+
+## Reproduction and checks
+
+Use the project root and the [input commands](INPUTS.md) first. The model revisions are recorded in `code/scripts/icml_path_pilots/panel.py`, `code/scripts/icml_path_pilots/forecast.py` and `functional.py`. The inputs stay local. The following commands reuse cached forecast files if present.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+P=code/scripts/icml_comparison/resolution
+export PYTHONPATH="$HOME/.cache/uv/git-v0/checkouts/0c0a38ed9ae0c32d/a534bdb/src"
+"$HOME/fm-envs/chronos3/bin/python" -Bu "$P/functional.py" --model base
+"$HOME/fm-envs/chronos3/bin/python" -Bu "$P/functional.py" --model timestral
+"$HOME/fm-envs/timesfm3/bin/python" -Bu "$P/functional.py" --model timesfm
+.venv/bin/python -Bu "$P/score_resolution.py"
+.venv/bin/python -Bu "$P/attainability.py"
+.venv/bin/python -Bu "$P/nested.py"
+.venv/bin/python -Bu "$P/aggregate_resolution.py"
+.venv/bin/python -Bu "$P/cadence.py"
+.venv/bin/python -Bu "$P/fixed_target.py"
+.venv/bin/python -B -m pytest -q -p no:cacheprovider "$P/resolution_test.py" code/scripts/icml_path_pilots/baselines_test.py
+```
+
+The corrected script calculates the daily forecast lead from the gap. To replace daily blocks in an earlier archive, run `reissue.py` once for each model with the same model environment, then with the argument `merge` and the project interpreter before scoring. The six corrected SENSE archives record a daily lead of two. The scoring script checks this value. The project environment also computes a shared array of historical thresholds. The TimesFM environment originally rounded some percentiles differently. We verified equality of every historical input to its daily models across these thresholds. All scores use the same threshold within each case.
+
+The tests cover the calendar gap, probability grid, first passage, CRPS, ties, and exhaustive small path assignments. A separate pairwise calculation checks 36,272 scores across the four outcomes for PathFM and the original Chronos-3 query. The [summary directory](../../../../results/experiments/icml_comparison/resolution/summary/) contains source scores, paired reductions for all comparators, matched intervals across sources, clinical estimates, constraints, fixed path comparisons and results for a common hourly target.

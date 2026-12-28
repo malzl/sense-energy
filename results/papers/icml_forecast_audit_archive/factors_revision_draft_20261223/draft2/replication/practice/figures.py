@@ -1,0 +1,270 @@
+"""Figures on the bias of an in-sample backtest, its two factors and the ways to estimate it.
+
+Aggregates only. Run from the replication folder: python practice/figures.py [name ...]
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import bias as B  # noqa: E402
+import figure_style as fs  # noqa: E402
+
+DATA = HERE / "tables"
+DEST = Path(os.environ.get("AUDIT_FIGURES", HERE.parent / "figures"))
+SOURCES = {"sense": "SENSE", "uci": "Portugal"}
+MODELS = {"bolt": "Chronos-Bolt Tiny", "c2": "Chronos-2"}
+RIDGE = "#7A7A7A"
+LOOKS = {"bolt": (fs.INK, "o", "Chronos-Bolt Tiny"), "c2": ("#CC79A7", "D", "Chronos-2"), "tfm25": ("#6A4C93", "v", "TimesFM 2.5"),
+         "t3": ("#56B4E9", "^", "TimesFM 3.0"), "t0": ("#E69F00", "s", "T0 gamma"), "lightgbm": ("#8C6D31", "P", "LightGBM"),
+         "nhits": (fs.GREY, "X", "NHITS")}
+AT = np.arange(-1, 16)  # readings that arrived after 16:30: 16:00 to midnight
+CLOCK = {-1: "16:00", 3: "18:00", 7: "20:00", 11: "22:00", 15: "00:00"}
+
+
+def ridge(src, trained, share=1.0, lam=1.0):
+    """Share of optimism kept by the ridge: removal formula from one fit, and cross-fitting."""
+    d = pd.read_csv(DATA / f"ridge_{src}.csv")
+    d = d[(~d.fixed) & (d.share == share) & (d.lam == lam) & (d.trained == trained)].set_index("extra").loc[AT]
+    own = 0 if trained == "16:30" else 15
+    r = pd.DataFrame({"closed": d.predicted - d.inside, "measured": d.held - d.inside})
+    return 100 * r / r.loc[own]
+
+
+def origins():
+    """Figure 2: share of the optimism at the training origin that is left at every other origin."""
+    fig = fs.figure(fs.TEXT_WIDTH, 1.8)
+    axes = fig.subplots(1, 4, sharey=True)
+    k = 0
+    for src, dataset in SOURCES.items():
+        for arm, label, trained in (("incumbent", "16:30", "16:30"), ("midnight", "midnight", "00:00")):
+            ax = axes[k]
+            fs.heading(ax, "abcd"[k], f"{dataset}, {label}")
+            for m, line in (("bolt", "-"), ("c2", (0, (3, 1.5)))):
+                d = pd.read_csv(DATA / f"saved_curves_{src}_{m}.csv")
+                v = d[(d.arm == arm) & (d.metric == "share")].set_index("at").loc[AT]
+                c = fs.MODEL_COLOURS[m]
+                ax.fill_between(AT, v.lo, v.hi, color=c, alpha=0.13, lw=0)
+                ax.plot(AT, v.value, color=c, ls=line, lw=1.3, label=MODELS[m])
+            r = ridge(src, trained)
+            ax.plot(AT, r.closed, color=RIDGE, ls=(0, (1.2, 1.2)), lw=1.2, label="ridge, removal formula")
+            ax.plot(AT, r.measured, "o", ms=2.4, mfc="white", mec=RIDGE, mew=0.7, label="ridge, cross-fitted")
+            ax.set(xlim=(-1.4, 15.4), ylim=(0, 112), yticks=[0, 25, 50, 75, 100])
+            ax.set_xticks(list(CLOCK)[::2], list(CLOCK.values())[::2])
+            ax.set_xticks(list(CLOCK)[1::2], minor=True)
+            k += 1
+    axes[0].set_ylabel("Optimism (% of value\nat the training origin)")
+    fig.supxlabel("Forecast origin", fontsize=fs.LABEL)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncol=4)
+    fs.save(fig, DEST, "origins")
+
+
+def similarity():
+    """Share of optimism left at every origin: gradient products at the pretrained weights and cross-fitting."""
+    d = pd.read_csv(DATA / "similarity.csv")
+    d = d[d.kind == "scaled"].set_index(["model", "src", "arm", "at"]).sort_index()
+    fig = fs.figure(fs.TEXT_WIDTH, 3.1)
+    axes = fig.subplots(2, 4, sharex=True, sharey=True)
+    for r, (m, key) in enumerate((("bolt", "bolt_tiny"), ("c2", "c2"))):
+        k = 0
+        for src, dataset in SOURCES.items():
+            for arm, label in (("incumbent", "16:30"), ("midnight", "midnight")):
+                ax = axes[r, k]
+                fs.heading(ax, "abcdefgh"[4 * r + k], f"{dataset}, {label}")
+                v = pd.read_csv(DATA / f"saved_curves_{src}_{m}.csv")
+                v = v[(v.arm == arm) & (v.metric == "share")].set_index("at").loc[AT]
+                q = d.loc[(key, src, arm)].loc[AT]
+                ax.fill_between(AT, v.lo, v.hi, color=fs.INK, alpha=0.12, lw=0)
+                ax.plot(AT, v.value, color=fs.INK, lw=1.3, label="measured by cross-fitting")
+                ax.plot(AT, q.predicted, color=fs.MIDNIGHT, ls=(0, (3, 1.5)), lw=1.3, label="predicted from gradients")
+                ax.set(xlim=(-1.4, 15.4), ylim=(0, 125), yticks=[0, 25, 50, 75, 100])
+                ax.set_xticks(list(CLOCK)[::2], list(CLOCK.values())[::2])
+                ax.set_xticks(list(CLOCK)[1::2], minor=True)
+                k += 1
+        axes[r, 0].set_ylabel(f"{MODELS[m]}\noptimism (%)")
+    fig.supxlabel("Forecast origin", fontsize=fs.LABEL)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside upper center", ncol=2)
+    fs.save(fig, DEST, "similarity")
+
+
+def gradients():
+    """Bias estimated from the gradients of one fit against the bias measured by cross-fitting."""
+    d = pd.read_csv(DATA / "gradients.csv")
+    d = d[d.kind == "mean"]  # one clipping factor per pass
+    assert (d.bias > 0).all() and (d.measured_bias > 0).all()  # both axes are logarithmic
+    fig = fs.figure(fs.TEXT_WIDTH, 2.35)
+    axes = fig.subplots(1, 3, sharex=True, sharey=True)
+    ends = 0.7 * min(d.bias.min(), d.measured_bias.min()), 1.4 * max(d.bias.max(), d.measured_bias.max())
+    for k, (ax, e) in enumerate(zip(axes, (1, 4, 16), strict=True)):
+        v = d[d.passes == e]
+        fs.heading(ax, "abc"[k], f"{e} pass" + "es" * (e > 1))
+        ax.plot(ends, ends, color=fs.LIGHT, lw=0.8, zorder=1)
+        for m in ("bolt", "t3", "t0"):
+            q, (colour, marker, label) = v[v.model == m], LOOKS[m]
+            assert len(q) == 8
+            ax.plot(q.measured_bias, q.bias, marker, ms=4.4 if marker == "^" else 3.8, color=colour, mew=0, alpha=0.85, label=label, zorder=3)
+        ax.set(xscale="log", yscale="log", xlim=ends, ylim=ends, aspect="equal")
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(lambda x, _: f"{x:g}")
+        ax.minorticks_off()
+    axes[0].set_ylabel("Estimated bias (%)")
+    fig.supxlabel("Measured bias (%)", fontsize=fs.LABEL)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncol=3)
+    fs.save(fig, DEST, "gradients")
+
+
+def confirm():
+    """The confirmation: bias by passes for three training origins, and optimism at every hourly origin after eight."""
+    d = pd.read_csv(DATA / "confirm.csv").set_index(["src", "arm", "passes", "metric"], verify_integrity=True).sort_index()
+    arms = [("early", "trained at 16:00", fs.EARLY, "o"), ("late", "trained at midnight", fs.MIDNIGHT, "^"),
+            ("random", "trained at random origins", fs.VARIED, "s")]
+    sets = {"m_dense": ("Madrid traffic", "-", None), "gfc12": ("Load in 11 zones", (0, (3, 1.5)), "white")}
+    epochs, hours = [1, 2, 4, 8], np.arange(9, -1, -1)  # hours before midnight
+    fig = fs.figure(fs.TEXT_WIDTH, 2.2)
+    axes = fig.subplots(1, 3)
+    fs.heading(axes[0], "a", "Bias")
+    for src, (_, line, face) in sets.items():
+        for arm, _, colour, marker in arms:
+            v = [B.one("bias", study="confirm", src=src, trained=arm, setting="all", passes=e).value for e in epochs]
+            axes[0].plot(epochs, v, color=colour, ls=line, lw=1.3, marker=marker, ms=3.4, mew=0.9, mfc=face or colour)
+    axes[0].set_xscale("log", base=2)
+    axes[0].set_xticks(epochs, epochs)
+    axes[0].minorticks_off()
+    axes[0].set_xlabel("Passes over each target")
+    axes[0].set_ylabel("Bias (%)")
+    for k, (src, (dataset, line, face)) in enumerate(sets.items(), 1):
+        fs.heading(axes[k], "abc"[k], dataset)
+        for arm, label, colour, marker in arms:
+            v = d.loc[[(src, arm, 8, f"optimism_{h}") for h in hours]]
+            axes[k].fill_between(-hours, v.lo, v.hi, color=colour, alpha=0.12, lw=0)
+            axes[k].plot(-hours, v.value, color=colour, ls=line, lw=1.3, marker=marker, ms=3.4, mew=0.9, mfc=face or colour, label=label)
+        axes[k].set_xticks([-8, -4, 0], ["16:00", "20:00", "00:00"])
+        axes[k].set_xticks([-6, -2], minor=True)
+        axes[k].set_xlabel("Forecast origin")
+        axes[k].set_ylabel("Optimism (scaled CRPS)")
+        axes[k].set_ylim(bottom=min(0, axes[k].get_ylim()[0]))
+    for ax in axes:
+        fs.zero(ax, "y")
+    fig.legend(*axes[1].get_legend_handles_labels(), loc="outside upper center", ncol=3)
+    fs.save(fig, DEST, "confirm")
+
+
+def factors():
+    """Figure 3: optimism against the summed learning rate, both factors of the bias for every study, and training budgets."""
+    fig = fs.figure(fs.TEXT_WIDTH, 2.1)
+    a, b, c = fig.subplots(1, 3, width_ratios=[1, 1, 1.02])
+
+    fs.heading(a, "a", "Optimism acquired")
+    every = pd.concat([B.ALL[B.ALL.study != "grid"], B.fixed().query("not setting.str.startswith('0.001')")])
+    every = every[(every.trained == "early") & (every.axis == "origin") & every.src.isin(list(SOURCES)) & (every.dose > 0) & (every.study != "main")]
+    every = every.assign(form=np.select([every.setting.str.endswith("linear"), every.setting == "default budget"], ["falling", "default"], "constant"))
+    lora = (LOOKS["c2"][0], "*", "Chronos-2, LoRA")
+    for model, (colour, marker, _) in (("bolt_tiny", LOOKS["bolt"]), ("c2", LOOKS["c2"]), ("c2_lora", lora), ("tfm25", LOOKS["tfm25"])):
+        size = {"*": 3.6, "v": 3.0, "o": 2.5, "D": 2.4}[marker]
+        for form, line in (("constant", "-"), ("falling", (0, (2, 1.2)))):
+            for _, v in every[(every.model == model) & (every.form == form)].groupby(["study", "setting"]):
+                assert (v.groupby("passes").size() == 2).all()  # both datasets
+                x = np.exp(np.log(v[["dose", "acquired"]].clip(lower=1e-6)).groupby(v.passes).mean()).to_numpy()
+                a.plot(1e-5 * x[:, 0], x[:, 1], marker=marker, ls=line, lw=0.6, ms=size, color=colour, mew=0, alpha=0.8, zorder=3)
+        v = every[(every.model == model) & (every.form == "default")]
+        a.plot(1e-5 * v.dose, v.acquired, marker, ms=2.4 * size, color=colour, mec="white", mew=0.8, zorder=4)
+    a.set(xscale="log", yscale="log", ylim=(0.007, 110), xlim=(6e-7, 3e-3))
+    a.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
+    a.minorticks_off()
+    a.set_xlabel("Learning rate summed over passes")
+    a.set_ylabel("Optimism (%)")
+    a.legend(handles=[fs.Line2D([], [], color=fs.INK, lw=0.9, label="constant"), fs.Line2D([], [], color=fs.INK, lw=0.9, ls=(0, (2, 1.2)), label="falling"),
+                      fs.Line2D([], [], marker="o", ms=5.6, color=fs.INK, mec="white", mew=0.8, lw=0, label="default"),
+                      fs.Line2D([], [], marker="*", ms=4.4, color=lora[0], mew=0, lw=0, label="LoRA")],
+             loc="lower right", handlelength=1.5, labelspacing=0.25, borderpad=0.1)
+
+    fs.heading(b, "b", "Both factors of the bias")
+    x = np.geomspace(0.8, 110, 300)
+    for level in (1, 3, 10, 30):
+        y = 100 * level / x
+        b.plot(x[y <= 104], y[y <= 104], color=fs.LIGHT, lw=0.8, zorder=1)
+    points = B.compared()
+    assert len(points) == 40
+    for r in points.itertuples():
+        colour, marker, _ = LOOKS[r.model.replace("bolt_tiny", "bolt")]
+        b.plot(r.acquired, 100 * r.bias / r.acquired, marker, color=colour, ms=3.6 if marker in "osD" else 4.4, mew=0, alpha=0.85, zorder=3)
+    b.set(xscale="log", xlim=(0.8, 110), ylim=(0, 104))
+    b.set_xticks([1, 3, 10, 30, 100], ["1", "3", "10", "30", "100"])
+    b.minorticks_off()
+    b.set_xlabel("Optimism (%)")
+    b.set_ylabel("Share lost (%)")
+
+    fs.heading(c, "c", "Bias by training budget")
+    rows = [("default", "early", "random", "Chronos-Bolt\nTiny, default"), ("chronos2", "early", None, "Chronos-2,\ndefault"),
+            ("trees", "default", None, "LightGBM,\ndefault"), ("trees", "large", "large_both", "LightGBM,\nlarger")]
+    for i, (study, single, several, _) in enumerate(rows):
+        arms = [(single, fs.EARLY, "o")] + ([(several, fs.VARIED, "s")] if several else [])
+        for j, (arm, colour, marker) in enumerate(arms):
+            for k, src in enumerate(SOURCES):
+                r = B.one("bias", study=study, src=src, **{"setting" if study == "trees" else "trained": arm})
+                y = i + (0.2 * k - 0.1) + (0.4 * j - 0.2 if several else 0)
+                c.plot([r.lo, r.hi], [y, y], color=colour, lw=1.1, solid_capstyle="butt", zorder=2)
+                c.plot(r.value, y, marker, ms=3.6, mfc="white" if k else colour, mec=colour, mew=0.9, zorder=3)
+    for face, label in ((fs.INK, "SENSE"), ("white", "Portugal")):
+        c.plot([], [], "o", ms=3.6, mfc=face, mec=fs.INK, mew=0.9, label=label)
+    c.set_yticks(range(len(rows)), [r[-1] for r in rows])
+    c.set_ylim(len(rows) - 0.5, -0.5)
+    c.tick_params(axis="y", length=0)
+    c.spines["left"].set_visible(False)
+    c.axvline(0, color=fs.INK, lw=0.6, zorder=1)
+    c.set_xlabel("Bias (%)")
+    c.legend(loc="upper right")
+    names = [fs.Line2D([], [], marker=m, ms=4.2, lw=0, color=k, label=n) for k, m, n in LOOKS.values()]
+    fig.legend(handles=names, loc="outside upper center", ncol=len(names), handlelength=1, columnspacing=1.0)
+    fs.save(fig, DEST, "factors")
+
+
+def shares():
+    """Difference in optimism against the share of dates trained at 16:30 for seven configurations and the ridge. One loss
+    divides the difference at every share, because the line of the proposition holds for the difference and not for a ratio."""
+    d = B.shares().query("setting == 'common' and dates == 'all' and decay == 'flat'").set_index(["model", "src", "metric"]).sort_index()
+    names = {"bolt_tiny": "Chronos-Bolt Tiny", "bolt_mini": "Chronos-Bolt Mini", "c2": "Chronos-2", "c2_lora": "Chronos-2 (LoRA)",
+             "ttm": "TinyTimeMixer R2", "linear": "Linear", "patch": "PatchTST variant"}
+    at = np.array([0, 10, 30, 50, 70, 90, 100])
+    looks = {"sense": (fs.INK, "SENSE", -1.2), "uci": ("white", "Portugal", 1.2)}
+    fig = fs.figure(fs.TEXT_WIDTH, 3.2)
+    axes = fig.subplots(2, 4, sharex=True).ravel()
+    for k, (model, name) in enumerate(names.items()):
+        ax = axes[k]
+        fs.heading(ax, "abcdefg"[k], name)
+        for src, (face, label, off) in looks.items():
+            v = d.loc[[(model, src, f"fixed_{s}") for s in at]]
+            ax.plot(at[[0, -1]] + off, v.value.iloc[[0, -1]], color=fs.LIGHT, lw=1.0, zorder=1)
+            ax.vlines(at + off, v.lo, v.hi, color=fs.INK, lw=0.8, zorder=2)
+            ax.plot(at + off, v.value, "o", ms=3.4, mfc=face, mec=fs.INK, mew=0.8, label=label, zorder=3)
+        ax.set_ylim(*((-12, 17) if k < 5 else (-21, 21)))
+    ax = axes[7]
+    fs.heading(ax, "h", "Ridge regression")
+    for src, (face, _, off) in looks.items():
+        r = pd.read_csv(DATA / f"ridge_shares_{src}.csv").query("lam == 1 and dates == 'all'").groupby("share").mean(numeric_only=True)
+        closed, found = r.distance + r["size"], r.measured_early - r.measured_late
+        ax.plot(at + off, 100 * closed / closed[100], color=RIDGE, ls=(0, (1.2, 1.2)), lw=1.2, label="Proposition 1" if off < 0 else None, zorder=2)
+        ax.plot(at + off, 100 * found / found[100], "o", ms=3.4, mfc=face, mec=fs.INK, mew=0.8, zorder=3)
+    ax.set_ylim(-125, 125)
+    ax.set_ylabel("Difference (% of value\nat a share of 100%)")
+    ax.legend(loc="upper left")
+    for ax in axes:
+        fs.zero(ax, "y")
+        ax.set_xticks([0, 50, 100])
+        ax.set_xticks([10, 30, 70, 90], minor=True)
+    for ax in axes[[0, 4]]:
+        ax.set_ylabel("Difference (% of the\nheld-out loss)")
+    fig.supxlabel("Dates trained at 16:30 (%)", fontsize=fs.LABEL)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncol=2)
+    fs.save(fig, DEST, "shares")
+
+
+if __name__ == "__main__":
+    DEST.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[1:] or ["origins", "factors", "shares", "confirm", "similarity", "gradients"]:
+        globals()[name]()

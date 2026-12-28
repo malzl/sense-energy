@@ -1,0 +1,10 @@
+AMENDMENT 1 (made after the titles and abstracts of F_arxiv and F_doaj were seen, before any full text was opened)
+Reason: F_arxiv returned 29 records with at most 7 candidates (quota 8) and F_doaj 8 records with at most 2 (quota 4).
+        Version 1 gave no fallback for F_arxiv.
+Change: two supplementary strings, F2_arxiv and F2_doaj (in strings.json), with a wider model vocabulary and the domain
+        word required in the TITLE. Top-up order for stratum F:
+          F_arxiv short -> F2_arxiv in relevance order; F_doaj short -> F2_doaj in relevance order;
+          if F2_doaj is also exhausted -> F2_arxiv.
+Clarification of the domains: "electricity load" includes system, zonal, building, household and EV charging load;
+        "electricity price" excludes commodity, stock and crypto prices; "retail demand" includes product sales.
+        "Renewable generation" means solar or wind power output (not wind speed or irradiance only).

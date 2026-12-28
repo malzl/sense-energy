@@ -1,0 +1,457 @@
+\section{Peak responses and compatible demand forecasts}\label{app:proofs}
+
+\subsection{Which features of a trajectory determine the remaining peak?}
+
+For demand $x\in[0,\infty)^T$ and a schedule $u$ fixed before demand is observed, let
+\[
+ R_u(x)=\max\{0,\max_{1\le i\le T}(x_i-u_i)\},
+ \qquad m(x)=\min_{u\in\mathcal U} R_u(x).
+\]
+We first allow any nonempty compact set $\mathcal U\subset\mathbb R^T$. A negative entry in $u$ increases demand in that period. We then specialise to nonnegative schedules for which every smaller reduction is also feasible.
+
+\begin{proof}[Proof of Theorem~\ref{thm:peak}]
+\emph{Identification for a fixed trajectory.}
+Define the envelope by $H_i(x)=\min_{u\in\mathcal U}\{R_u(x)+u_i\}$. Compactness and continuity ensure that all minima are attained. For every $u\in\mathcal U$,
+\[
+ x\le H(x)\le R_u(x)\mathbf 1+u .
+\]
+The first inequality gives $R_u(H(x))\ge R_u(x)$ and the second gives the reverse. Thus $H(H(x))=H(x)$. Every trajectory with the same responses as $x$ has the same envelope and lies below it. In particular, $H(x)$ is the greatest trajectory in coordinate order with these responses.
+
+For two trajectories $x,y$, a change in a minimum cannot exceed the largest absolute change in the values over which the minimum is taken. Apply this bound to each $H_i$, then use the Lipschitz bound for the maximum to obtain
+\[
+ \|H(x)-H(y)\|_\infty
+ \le \sup_{u\in\mathcal U}|R_u(x)-R_u(y)|
+ =\sup_{u\in\mathcal U}|R_u(H(x))-R_u(H(y))|
+ \le \|H(x)-H(y)\|_\infty .
+\]
+Hence equality holds throughout. The envelope and the full response function determine each other by continuous maps, so the law of either determines the law of the other.
+
+\emph{Nonnegative reductions.}
+Assume now that $\mathcal U\subset[0,\infty)^T$ is downward closed, so $0\le w\le u\in\mathcal U$ implies $w\in\mathcal U$. Each $R_u(x)+u_i$ is at least both $x_i$ and $m(x)$. Take a schedule that attains $m(x)$ and set its $i$th component to zero. This change is feasible and leaves a peak of $\max\{x_i,m(x)\}$. Thus
+\[
+ H_i(x)=\min_{u\in\mathcal U,\ u_i=0} R_u(x)=\max\{x_i,m(x)\}.
+\]
+
+\emph{Identification from separate peak distributions.}
+For any $k\ge1$, take schedules $u^1,\ldots,u^k\in\mathcal U$ and thresholds $t_1,\ldots,t_k\ge0$. Put $t=\min_j t_j$ and $w_i=\min_j(t_j+u_i^j)-t$. If $t_{j^*}=t$, then $0\le w\le u^{j^*}$, so $w\in\mathcal U$. For any random trajectory $X$,
+\[
+ \bigcap_{j=1}^k\{R_{u^j}(X)\le t_j\}
+ =\bigcap_{i=1}^T\{X_i\le t+w_i\}
+ =\{R_w(X)\le t\}.
+\]
+A negative threshold makes the intersection empty. Consequently the separate distributions determine all finite joint distributions. Each response function is continuous in $u$. On the compact metric space $\mathcal U$, evaluations on a countable dense subset generate the Borel sets of $C(\mathcal U)$ with the uniform norm. Indeed, distances to fixed functions are suprema over this subset and $C(\mathcal U)$ is separable. The finite joint distributions therefore determine the law of the response function and hence the law of $H(X)$. Conversely, $R_u(X)=R_u(H(X))$ recovers every separate distribution.
+\end{proof}
+
+\paragraph{Power limits.}
+For the box $0\le u_i\le C_i$, full reduction in every period gives $m(x)=\max\{0,\max_i(x_i-C_i)\}$. There is an additional equality for any two demand laws $P,Q$. Let $F_P,F_Q$ denote the joint cumulative distribution functions (CDFs) of their envelopes. Then
+\[
+ \sup_{u\in\mathcal U,\,t\ge0}|P(R_u\le t)-Q(R_u\le t)|
+ =\sup_{v\in[0,\infty)^T}|F_P(v)-F_Q(v)|.
+\]
+For the forward inequality use $\{R_u\le t\}=\{H\le t\mathbf 1+u\}$. Conversely, for $v\ge0$ put $t=\min_i v_i$ and $u_i=\min\{C_i,v_i-t\}$. The event $H\le v$ requires both $X_i\le v_i$ and $X_i\le t+C_i$ for every $i$. These are exactly the inequalities $X_i\le t+u_i$. This argument includes zero limits and atoms in the demand law.
+
+\paragraph{Power and energy limits.}
+For $0\le u_i\le C$ and $\sum_i u_i\le B$, write $x_{(1)}\ge\cdots\ge x_{(T)}$ for demand in descending order. If the readings are mean power, $B$ is the energy budget divided by the duration of a period. A peak at most $a\ge0$ requires at least $(x_i-a)_+=\max\{x_i-a,0\}$ in period $i$, and these reductions suffice if feasible. Their sum is the largest prefix sum of the ordered values $x_{(j)}-a$, including the empty sum. The smallest feasible level is therefore
+\[
+ m(x)=\max\left\{0,\ x_{(1)}-C,\
+       \max_{1\le k\le T}\frac{\sum_{j=1}^k x_{(j)}-B}{k}\right\}.
+\]
+The law identification result still holds, but the equality of CDF discrepancies for a box need not hold. For $C=B=1$ let $P$ put equal masses on $(0,1,0),(0,0,1)$ and $Q$ on $(0,1,1),(1,0,0)$. At $v=(0,1,1)$ the envelope CDFs are 1 and 0, since $m(0,1,1)=1/2$. Every peak event $\{R_u\le t\}$ is a lower orthant in demand. Any such orthant that contains both points of either law contains at least one point of the other law. The largest discrepancy for a single peak is consequently $1/2$, attained at $u=(1,0,0)$ and $t=0$.
+
+\paragraph{Finite menus and ties.}
+A finite menu need not identify the joint response law from separate distributions. Take $\mathcal U=\{(0,0),(2,0),(0,2)\}$. The equally weighted pairs of trajectories $\{(1,1),(2,0)\}$ and $\{(1,0),(2,1)\}$ give the same distribution for each schedule. The last two responses are $X_2$ and $X_1$, whose joint distributions differ.
+
+For any compact menu, call $i$ binding at $u$ if $x_i-u_i=R_u(x)$, with zero included separately in the maximum. Thus a negative residual does not count as a tie at zero. Attainment of the minimum in $H_i$ implies that $i$ binds for at least one schedule exactly when $x_i=H_i(x)$. Preserving all responses and all binding sets requires a replacement $y$ to satisfy $y_i=x_i$ at these indices and $0\le y_i<H_i(x)$ elsewhere. Conversely, these conditions preserve every former equality and leave each other residual strictly below the corresponding peak. The response values alone impose weaker restrictions. With $C=1$ and no energy limit, $(2,0)$ and $(2,1)$ have the same envelope, but only the second path has a tie under $(1,0)$.
+
+\subsection{Compatibility with prescribed hourly distributions}
+
+\begin{proof}[Proof of Proposition~\ref{prop:compat}]
+Assume $C>0$ and, if imposed, $B>0$. Let $\nu$ be a candidate envelope law supported on $h$ with $H(h)=h$. For each $i$, write $\nu_i$ for its marginal and $\mu_i$ for the proposed demand law on $[0,\infty)$. We first establish the exact coordinate restrictions
+\[
+ H(x)=h\quad\Longleftrightarrow\quad
+ 0\le x\le h\quad\text{and}\quad x_i=h_i\ \text{whenever }h_i>m(h).
+ \tag{*}
+\]
+Necessity follows from $m(x)=m(H(x))$ and the formula for $H_i(x)$. For sufficiency, put $a=m(h)$. Monotonicity gives $m(x)\le a$, with equality if $a=0$. If $a>0$, at least one constraint on the reductions $(h_i-a)_+$ is tight, since otherwise a slightly lower level would be feasible. These reductions are identical for $x$ and $h$. A tight power constraint has a strictly positive reduction since $C>0$. A tight sum constraint also contains a positive reduction since $B>0$. In either case every lower level violates that constraint for $x$. Hence $m(x)=a$ and $H(x)=h$.
+
+For a Borel set $D$, put $\lambda_i(D)=\nu\{h:h_i>m(h),\ h_i\in D\}$. By $(*)$, compatibility requires
+\[
+ \mu_i(D)\ge\lambda_i(D)\quad\text{for every Borel }D,\qquad
+ F_{\mu_i}(s)\ge F_{\nu_i}(s)\quad\text{for every real }s
+\]
+at every period. The first condition supplies the mass at required values. The second follows from $X_i\le H_i(X)$.
+
+Conversely, draw $h\sim\nu$ and set $X_i=h_i$ whenever $h_i>m(h)$. On the complementary event, the required residual measures are $\mu_i-\lambda_i$ and $\nu_i-\lambda_i$. They are nonnegative and have the same mass. If that mass is positive, normalise both and denote their CDFs by $F$ and $G$, respectively. Subtraction of the same measure leaves $F\ge G$. For an independent uniform variable $V_i$ on $(0,1)$, set
+\[
+ W_i=G(h_i-)+V_i\{G(h_i)-G(h_i-)\},\qquad X_i=F^{-1}(W_i),
+\]
+where $F^{-1}(p)=\inf\{s:F(s)\ge p\}$. Conditional on the complementary event, $W_i$ is uniform and $G^{-1}(W_i)=h_i$ almost surely. Indeed, a uniform rank under $G^{-1}$ allocates to each atom exactly the interval between its two CDF limits and elsewhere the rank equals the CDF almost surely. Consequently $X_i\le h_i$ and $X_i$ has the required conditional law. The construction uses the same $h$ for all periods, with independent auxiliary uniforms. By $(*)$ it recovers $\nu$ and every $\mu_i$ simultaneously.
+\end{proof}
+
+\subsection{Sharp bounds and feasibility for the largest ramp}\label{app:lp}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lp}]
+Let $A(x)=\max_{i<T}|x_{i+1}-x_i|$, with $A(x)=0$ for $T=1$. Suppose the hourly laws have finite supports $S_i$ and each envelope $h$ has mass $\nu_h$ in a finite law. Write $S_{hi}\subseteq S_i$ for the values permitted by $(*)$. In particular, if a required value is absent then $S_{hi}$ is empty. The proof uses the fact that \emph{every} choice from $\prod_i S_{hi}$ is admissible. It also applies when ties must be retained, provided each row records its binding indices and the stricter sets above are used. We allow probability mass to split, even when the input consists of $n$ equally weighted members.
+
+\emph{A bound within each group.}
+Split each row into finitely many groups $g$ of unknown mass $q_g$, with row $h(g)$, allowed sets $S_{gi}\subseteq S_{h(g)i}$ and bound $r_g\in[0,\infty]$. Let $p_{gi}(v)$ be the unconditional probability of group $g$ and $X_i=v$. All variables are nonnegative, with $p_{gi}(v)=0$ outside $S_{gi}$. Impose
+\[
+ \sum_{g:h(g)=h}q_g=\nu_h,\qquad
+ \sum_{v\in S_i}p_{gi}(v)=q_g,\qquad
+ \sum_g p_{gi}(v)=\mu_i(\{v\}).
+\]
+For $G_{gi}(s)=\sum_{v\le s}p_{gi}(v)$, each finite bound requires the following inequalities for all adjacent periods and all real $s$,
+\[
+ G_{gi}(s)\le G_{g,i+1}(s+r_g),\qquad
+ G_{g,i+1}(s)\le G_{gi}(s+r_g).
+\]
+It suffices to check each inequality on the support of its left side. Necessity follows because within group $g$, $X_i\le s$ and $A(X)\le r_g$ imply $X_{i+1}\le s+r_g$, and conversely with the indices exchanged.
+
+For sufficiency, choose $g$ with probability $q_g$. Within a group of positive mass, draw a \emph{single} uniform rank on $(0,q_g)$ and take the generalised inverse of each $G_{gi}$ at that rank. If the value at $i$ is $s$, the first inequality puts the next value at most $r_g$ above $s$. The second bounds the decrease. Thus every adjacent pair satisfies the bound simultaneously, and the coordinate restrictions preserve the envelope. The mass constraints recover all prescribed marginals. With cumulative masses as variables, adjacent differences give the atom masses, so each group needs only $O(\sum_i |S_i|)$ variables and nonzero constraint coefficients.
+
+\emph{A single threshold.}
+For each $h$, use one group with bound $r\ge0$ and one without a bound, both with sets $S_{hi}$. Maximise the total mass in the bounded groups. Every compatible law induces a feasible split according to $A\le r$ and $A>r$. Conversely the construction above gives a law with at least the objective mass in $A\le r$. Thus, whenever the prescribed laws are compatible, the optimum equals the largest attainable $\Pr(A\le r)$. Its complement is the sharp lower bound on $\Pr(A>r)$.
+
+\emph{Simultaneous bounds.}
+For a target law $\rho$ of finite support in $[0,\infty)$, use one group per pair $(h,r)$ with bound $r$ and require $\sum_h q_{hr}=\rho(\{r\})$. This is feasible exactly when one compatible law satisfies $\Pr(A\le s)\ge F_\rho(s)$ for every $s$. Indeed, a feasible solution couples $A$ to a variable $Z\sim\rho$ with $A\le Z$. Conversely, the CDF order gives this coupling by evaluating both quantiles at one uniform rank. Conditional on the sampled ramp, draw the trajectory and envelope from the compatible law given that ramp. Group the resulting law by $(h,Z)$. This proves the required instance of the stochastic order coupling theorem directly.
+
+\emph{An exact ramp distribution.}
+For each $r>0$, split $(h,r)$ further by an index $i<T$ and values $v\in S_{hi}$, $w\in S_{h,i+1}$ with $|w-v|=r$. Restrict those two periods to the singletons $\{v\}$ and $\{w\}$ in that group. The total mass across all groups at $r$ must still equal $\rho(\{r\})$. The bound now holds with equality on every path since the designated pair attains it. Conversely, each trajectory of positive ramp belongs to the group specified by its first maximising pair, so ties require no additional mass. The bound at $r=0$ already implies equality.
+\end{proof}
+
+\paragraph{Why separate thresholds do not suffice.}
+Take $C=1$, no energy limit and $h=(9,8,8)$. Demand in the first period is 9. The next two marginals are uniform on $\{7,8\}$ and $\{4,5\}$, respectively. Matching equal ranks gives $A=3$ throughout. Opposite ranks give 2 and 4 with equal probabilities. Every coupling is a mixture of these two. A target with equal mass at 2 and 3 passes each separate upper bound on its CDF. Yet $\Pr(A\le3)=1$ requires equal ranks, which gives $\Pr(A\le2)=0$. A target concentrated at 4 satisfies the simultaneous bounds but fails the exact distribution test.
+
+\paragraph{Numerical verification.}
+We enumerated all trajectories on 80 synthetic grids with one to four periods. Each input law had six weighted members with integer readings from 0 to 4. All grids had $C=1$ and half also had $B=1$. As a reference, we computed the envelope and ramp of each possible trajectory and assigned one probability variable to each trajectory. Across 400 threshold comparisons the maximum absolute difference in attainable CDFs was below $3.4\times10^{-16}$. The two formulations agreed on all 240 simultaneous feasibility tests and all 240 exact distribution tests. For each of the 645 feasible cases we reconstructed a joint law and checked its envelope, hourly marginals and ramp criterion to tolerance $10^{-8}$.
+
+\subsection{Computing the matching bound}
+
+We represent a repeated envelope by separate copies of equal mass. At period $i$ we first reserve the required atoms with $h_i>m(h)$. Any allocation of equal values can be relabelled to give each required row its own copy. The remaining copies can go to any free row whose limit is at least the value of the copy. This test permits a value equal to the limit. The reordering method uses a stricter inequality to preserve ties.
+
+For a fixed row, consider a path that ends at $v$ at time $i$. Its largest change up to that point is the larger of the preceding largest change and the last change into $v$. Minimising over predecessors gives Equation~\eqref{eq:dynamic} by induction. A forward and a reverse optimum through $v$ can be joined at $v$. Their larger cost is therefore the smallest ramp attainable on any path through that reading in that row. The two passes require $O(Tn^3)$ operations for $n$ rows with at most $n$ available values per time. They are shared across all thresholds.
+
+At a fixed threshold $r$ consider the graph of feasible assignments at each time. For a law that preserves the marginal and envelope masses, each assignment has probability at most $1/n$ and the incident probabilities at a vertex sum to $1/n$. Restrict to paths with $A\le r$ and multiply their probabilities by $n$. The resulting matrix is doubly substochastic, supported on the graph. Its total mass cannot exceed the maximum matching size. One proof augments the matrix to a doubly stochastic matrix with dummy rows and columns, then decomposes that matrix into permutation matrices. Each permutation on the real vertices contributes at most $K_i(r)$ edges. Taking the smallest bound over times gives Equation~\eqref{eq:matching}.
+
+For each proposed CDF $F$ we compute $\max_r\{F(r)-U(r+\delta)\}$ over its support. Between successive atoms, $F$ is constant and $U$ is nondecreasing. We allow $10^{-11}$ in normalised demand for the limits, $10^{-10}$ for the ramp test, and count only excess probability above $10^{-7}$. In the primary analysis $\delta=0$. With $\delta=0.01$ we grant a compatible path an additional change of one percentage point of historical mean demand. The count of conflicts for the separate forecast then falls from 428 to 282. We compared the path recursion with enumeration on 80 small examples and the matching sizes with a separate assignment algorithm on 300 random graphs.
+
+\section{Method details for the public experiments}
+\label{app:fit}
+
+\subsection{Data and forecast origins}
+
+Table~\ref{tab:dates} gives the dates and sample sizes for the weekly forecasts. We used the data and test windows from fev-bench \citep{fev}, with the forecast origins of version 0.10.0. We extended the weekly sequence backwards from the first test origin for each task. The first 28 days provide the input to an hourly forecast, followed by up to 28 complete weeks to estimate the ranks of previous forecast errors. The weekly targets for estimation do not overlap one another or the first test week. Test observations enter the history of later forecasts only after the week is complete. We used the supplied clocks and indexed the beginning of each 24-hour block by its first observation. For a missing input we used the corresponding reading a week earlier. We excluded incomplete outcomes from the fit and the archive of earlier errors.
+
+\begin{table}[htbp]
+\centering
+\caption{Chronology of weekly forecasts. The first two dates bound the target days available to estimate the dependence model, including validation. The next two bound the test targets. Dates refer to the first hour of each 24-hour block. The numbers of cases count all series. In the 14-country panel the final date varies by country. Each block for uncertainty estimates spans 14 days.}
+\label{tab:dates}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Panel & Fit start & Fit end & Cases & Test start & Test end & Cases & Blocks\\
+\midrule
+GEFCom 2012 & 23 Apr 2007 & 20 Apr 2008 & 572 & 21 Apr 2008 & 29 Jun 2008 & 110 & 5\\
+GEFCom 2014 & 30 Jan 2014 & 13 Aug 2014 & 28 & 14 Aug 2014 & 31 Dec 2014 & 20 & 10\\
+GEFCom 2017 & 30 Jan 2017 & 13 Aug 2017 & 224 & 14 Aug 2017 & 31 Dec 2017 & 160 & 10\\
+ERCOT & 15 Apr 2020 & 13 Apr 2021 & 408 & 14 Apr 2021 & 31 Aug 2021 & 160 & 10\\
+ENTSO-E & 14 Aug 2018 & 12 Aug 2019 & 312 & 13 Aug 2019 & 30 Dec 2019 & 120 & 10\\
+Great Britain & 19 Aug 2019 & 16 Aug 2020 & 52 & 17 Aug 2020 & 16 Aug 2026 & 313 & 157\\
+14 countries & 17 Aug 2015 & 14 Aug 2016 & 728 & 15 Aug 2016 & 24 Mar 2019 & 1,816 & 68\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For Great Britain we used the national demand series from the National Energy System Operator \citep{neso}. Settlement periods count elapsed half hours from local midnight. We converted these times to UTC and averaged consecutive pairs of readings. The series includes the short and long days at clock changes. For the archive of \citet{lu} we retained the continuous hourly clock as supplied. We excluded Belgium, Germany, Hungary and the Netherlands because they were common to this archive and the ENTSO-E panel. The remaining series cover Croatia, Denmark, Finland, France, Ireland, Italy, Latvia, Lithuania, Norway, Poland, Romania, Slovenia, Sweden and Switzerland. Each contributes 124 to 136 complete test weeks.
+
+These forecasts are retrospective. We assume that the most recent hourly reading was available at issue. Publication delays and later revisions of historical demand are unknown. We also cannot independently exclude overlap between public series and the pretraining data of the forecasting model. In Section~\ref{app:checks} we examine forecasts from a local model. The SENSE records require separate access and are outside the public benchmarks.
+
+\subsection{Original demand trajectories}
+
+Chronos-2 \citep{chronos2} takes 672 hourly observations of one series at a time, without covariates or information from other series in the batch. We request quantiles at $(j-1/2)/28$ for $j=1,\ldots,28$. For each hour we sort the predictions and set negative values to zero. Write $q_{ji}$ for these ordered forecasts at hour $i$ of an earlier week and $b$ for the mean demand in the four weeks before that forecast. With observed demand $y_i$, the standardised error is
+\[
+ e_i=\frac{y_i-(q_{14,i}+q_{15,i})/2}
+ {\max\{q_{25,i}-q_{4,i},\,0.01b\}} .
+\]
+Each of the 28 most recent eligible weeks contributes one vector of errors. At each hour, the row with the smallest error receives the smallest current quantile, and so on. Ties use the original order of the rows. If only 20 to 27 weeks are available, we take the empirical quantiles of their chronological indices at the same 28 midpoint probabilities. Fewer than 20 weeks preclude a forecast. We divide the trajectories and outcomes by the current four-week mean. The public weekly power and energy limits on this scale are $C=0.2$ and $B=0.4$.
+
+\subsection{Candidate ensembles and estimation}
+\label{app:candidates}
+
+For every column we order its available readings from largest to smallest. If a reading $v$ is assigned to a row with preferred value $d_2$ while another eligible row with preference $d_1\ge d_2$ receives $v'\le v$, exchanging them reduces the squared error by $2(v-v')(d_1-d_2)$. The exchange is feasible because the first row can accept a smaller value. Induction from the largest reading proves optimality of the assignment in that column. The original assignment is feasible at the outset. With $n$ rows, a direct search uses $O(n^2)$ time per column. Sorting by the limits and maintaining eligible rows in a priority queue would reduce this to $O(n\log n)$.
+
+For the smoothing rule in Equation~\eqref{eq:target}, this column objective is proportional, up to a constant, to the part of
+\[
+ \sum_j\sum_{i=1}^{T-1}(z_{j,i+1}-z_{ji})^2+
+ \lambda\sum_j\sum_{i=1}^{T}(z_{ji}-x_{ji})^2
+\]
+that varies with the column. Columns of the same parity have no term in common. A full pass processes hours $1,3,\ldots$ before hours $2,4,\ldots$. The descent property applies to this quadratic objective. The maximum change and its forecast score need not decrease at each update.
+
+The nine candidates are the original trajectories, three single passes with $\lambda=12,3,0$, two passes with $\lambda=0$, and four further assignments. For the latter, let $M_j=\max_i x_{ji}$ and let $s_i$ be the standard deviation across original members in period $i$. The four preferences for row $j$ in period $i$ are independent standard normal draws, $M_j$, $x_{ji}+0.5s_i\epsilon_{ji}$ for fresh independent standard normal draws $\epsilon_{ji}$, and $x_{ji}+1.5M_j$. Each of the four assignments starts from the original ensemble. A tie between eligible preferences goes to the first available row. We use the same random draws for the unrestricted and constrained fits.
+
+For target $Y$, let $Z_k$ be the forecast value of that target under candidate $k$. For an observation $y$, define
+\[
+ Q_{k\ell}(y)=\tfrac12\left(\mathbb E|Z_k-y|+\mathbb E|Z_\ell-y|
+ -\mathbb E|Z_k-Z'_\ell|\right),
+\]
+with independent draws, including when $k=\ell$. Equation~\eqref{eq:crps} gives the mixture score $w^\top Q(y)w$. It is convex on the simplex because the mixture CDF is linear in $w$ and CRPS integrates its squared difference from the observed step function. We divide each target matrix by the mean original training score for that target, then average the two matrices over targets and training observations. We give each series equal weight and average uniformly within a series. Sequential least squares programming starts at equal weights with tolerance $10^{-13}$ and at most 250 iterations.
+
+For conditional weights, the inputs describe the forecast before observing demand. We compute the peak, mean and ramp of the ensemble mean profile and of the profile of standard deviations. For each of the nine candidates we also use the mean and standard deviation of each of the three targets across members. We apply $\log(1+x)$ to these features and append seven indicators for the weekday of the first target. We standardise each feature with its training mean and a standard deviation of at least 0.01, then truncate at $\pm5$. A network with 24 hidden units, hyperbolic tangent activation, dropout probability 0.2 and a softmax output minimises the same weighted quadratic loss. We use 100 full batch AdamW steps, a learning rate of 0.025 and weight decay of 0.03. At issue we average the probability vectors from three fits with seeds 413, 103 and 1709. The public results in Table~\ref{tab:public} use fixed weights throughout.
+
+\subsection{Alternative forecasts}
+
+We selected one joint forecast and one separate ramp forecast on the final fifth of earlier forecast dates in each panel. The first validation origin has index $\lfloor4D/5\rfloor$ among $D$ earlier dates indexed from zero. Only complete outcomes before that origin enter the initial fit. Selection minimises ramp CRPS, with equal weight per series. We refit selected models using all complete earlier outcomes before the test period.
+
+\paragraph{Single joint forecasts.}
+Nine alternatives reorder the 28 values per hour. They use historical error ranks, historical demand ranks, the same rank for a row at all times, independent ranks across hours, Gaussian combinations of the error ranks, independent permutations of consecutive four-hour blocks, a common random effect, a local average of neighbouring ranks, or ranks centred within a row. For the Gaussian construction, transform the ranks to standard normal quantiles at the 28 midpoint probabilities and multiply the resulting matrix on the left by a matrix of independent normal draws. The common effect adds one normal draw per row with standard deviation 1.5 to all its normal scores. The local average uses weights proportional to $(1,2,1)$ and repeats the endpoint at each boundary.
+
+Five further Gaussian forecasts use estimated dependence, with nine groups of 28 members each. We transform the rank of the observation among the forecasts to a normal score, with half weight for ties and a half count added before division by 29. For each series, normalise the empirical second moment matrix to have diagonal one, with or without prior centring. We average this matrix with the corresponding panel matrix, with weight $n_s/(n_s+28)$ on a series with $n_s$ training observations. The simulated normal vectors combine this correlation estimate and the current normal scores of historical errors. Their variance weights on the latter are 0, 0.5 and 1, with the duplicate at 1 omitted. Two analogue forecasts use ranks of observed loads or transformed errors from earlier weeks with similar median and spread profiles and weekday. Each draw uses 28 of the 84 nearest records, with repetition for short histories and the panel as a source when there are fewer than 28 series records. Every group receives the same hourly values.
+
+\paragraph{Mixtures of five joint forecasts.}
+These combine the original forecast, historical demand ranks, a common rank across all hours, the common random effect and the local average. We fit one set of weights to ramp CRPS alone and another to the average of scaled peak, mean and ramp CRPS. Both use the simplex optimisation above. Their assignments have no peak restriction. They differ in both candidates and objectives from the paired unrestricted comparison in Figure~\ref{fig:decisions}.
+
+\paragraph{Separate ramp forecasts.}
+The first fits nondecreasing cumulative probabilities to the ordered ramps of the original ensemble by isotonic regression. For each gap between adjacent atoms, the weight is its length and the response is the fraction of the gap above the observed ramp. This minimises the integrated squared CDF error on the given support. The second uses a neural network to assign probabilities to the same values. The third uses a neural network to shift and rescale the values about their mean, with truncation at zero. With original mean $a$ and standard deviation $s$, the location shift lies within twice $\max(s,0.05a,0.01)$ of zero and the scale lies between $\exp(-1.5)$ and $\exp(1.5)$. Both networks have the same hidden layer and training settings as the conditional mixture and use summaries of the original and alternative forecasts. Each minimises ramp CRPS. These forecasts specify only the ramp distribution.
+
+Validation selected the affine forecast on GEFCom 2012 and 2017, the neural probabilities on ERCOT and the isotonic forecast elsewhere. The selected joint forecasts used local averages on GEFCom 2012 and the 14-country panel, historical demand on GEFCom 2014 and Great Britain, common ranks on GEFCom 2017 and ENTSO-E, and the common random effect on ERCOT. An affine forecast can put atoms outside the support of any change in the supplied hourly values. Restricting attention to the five panels where recalibration only changes probabilities, 319 of 2,429 separate forecasts exceed the matching bound. In 190 cases the discrepancy persists after the allowance of one percentage point of recent mean demand.
+
+\subsection{Paired uncertainty estimates}
+
+Let $d_{st}$ be the difference of the two losses for series $s$ at origin $t$ and let $I_s$ be the set of its observed origins. We first average $d_{st}$ over $I_s$, then take the unweighted average over series. Percentage reductions compare the resulting panel scores before rounding. For each of 3,999 draws we generate independent unit exponential weights $a_b$ for nonoverlapping blocks $b$ of 14 days and $v_c$ for clusters $c$. All series share the time weights. In the public panels a cluster is a series. At clinical sites it is a trust. The draw of the difference is
+\[
+ \frac{\sum_s v_{c(s)}
+   \left\{\sum_{t\in I_s} a_{b(t)}d_{st}\,/\,\sum_{t\in I_s} a_{b(t)}\right\}}
+ {\sum_s v_{c(s)}}.
+\]
+We take the 2.5th and 97.5th percentiles. Series weights cancel for a single series, so that only time weights contribute. The procedure keeps forecasts paired on the same realised demand. Longer dependence, a small number of blocks and selection of the comparisons can affect interval coverage.
+
+\section{Additional comparisons and sensitivity analyses}
+\label{app:checks}
+
+\subsection{Accuracy relative to alternative forecasts}
+
+Table~\ref{tab:paired} reports the differences underlying Table~\ref{tab:public}. The constrained forecast improves on the original in 47 series and on the selected single joint forecast in 45 series. The corresponding counts are 34 against a separate ramp forecast and 19 against the unrestricted forecast. A difference of zero lies in every interval for the latter comparison. We did not specify an equivalence margin.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired differences in ramp CRPS with 95\% intervals. Each cell gives the constrained forecast minus the comparison in the column heading. Units are percentage points of recent mean demand. The lower part compares the same constrained forecast with the unrestricted fit and with mixtures of five alternative joint forecasts. The two mixtures target the ramp alone or all three quantities (peak, mean and ramp).}
+\label{tab:paired}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Panel & Original & Selected joint & Separate ramp\\
+\midrule
+GEFCom 2012 & ${-1.211}\;[-3.031,-0.413]$ & ${-0.343}\;[-1.207,0.323]$ & ${-0.365}\;[-2.225,0.392]$\\
+GEFCom 2014 & ${-0.302}\;[-0.534,-0.111]$ & ${-0.446}\;[-0.936,-0.105]$ & ${-0.158}\;[-0.279,-0.022]$\\
+GEFCom 2017 & ${-0.584}\;[-0.848,-0.358]$ & ${-0.268}\;[-0.524,-0.043]$ & ${0.017}\;[-0.119,0.161]$\\
+ERCOT & ${-0.696}\;[-1.023,-0.390]$ & ${-0.237}\;[-0.349,-0.127]$ & ${0.190}\;[0.025,0.394]$\\
+ENTSO-E & ${-0.307}\;[-0.987,0.044]$ & ${-0.398}\;[-1.301,0.236]$ & ${-0.161}\;[-0.286,-0.034]$\\
+Great Britain & ${-0.530}\;[-0.653,-0.417]$ & ${-0.296}\;[-0.392,-0.205]$ & ${-0.006}\;[-0.042,0.027]$\\
+14 countries & ${-0.174}\;[-0.303,-0.082]$ & ${-0.011}\;[-0.031,0.005]$ & ${-0.042}\;[-0.080,-0.014]$\\
+\midrule
+Panel & Unrestricted & Mixture for ramp & Mixture for three targets\\
+\midrule
+GEFCom 2012 & ${-0.003}\;[-0.141,0.138]$ & ${-0.110}\;[-0.677,0.216]$ & ${-0.079}\;[-0.596,0.349]$\\
+GEFCom 2014 & ${0.011}\;[-0.025,0.079]$ & ${-0.032}\;[-0.106,0.019]$ & ${-0.052}\;[-0.128,0.015]$\\
+GEFCom 2017 & ${0.034}\;[-0.049,0.125]$ & ${-0.029}\;[-0.139,0.096]$ & ${-0.007}\;[-0.046,0.045]$\\
+ERCOT & ${0.081}\;[-0.094,0.277]$ & ${0.032}\;[-0.132,0.237]$ & ${0.007}\;[-0.084,0.120]$\\
+ENTSO-E & ${0.074}\;[-0.038,0.229]$ & ${0.068}\;[-0.079,0.215]$ & ${0.058}\;[-0.009,0.154]$\\
+Great Britain & ${-0.008}\;[-0.040,0.026]$ & ${-0.036}\;[-0.070,0.001]$ & ${-0.042}\;[-0.070,-0.013]$\\
+14 countries & ${0.000}\;[-0.010,0.009]$ & ${0.000}\;[-0.013,0.012]$ & ${-0.006}\;[-0.024,0.008]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Contribution of the fitted weights}
+
+To assess how much the fitted weights contribute, we also apply the two passes with $\lambda=0$ on their own. We chose this comparison after inspecting the weights. Both forecasts preserve the same hourly and peak distributions. Table~\ref{tab:passes} reports the ramp comparison and changes to mean demand CRPS. Two passes account for the full fitted weight to numerical precision on GEFCom 2014, GEFCom 2017, ERCOT and Great Britain. For these panels the fitted weights add no measurable benefit. In the 14-country panel the fitted mixture combines the original forecast and three smoothing rules. It reduces ramp CRPS by 4.8\% relative to two passes. The mean is included in the fitting objective but its distribution can change. Relative to the original forecast, mean demand CRPS changes by less than 0.02 points in every panel.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison with two smoothing passes without estimation of weights. The ramp difference compares the fitted constrained forecast with two passes alone. The mean difference compares the same fitted forecast with the original forecast for the weekly mean. Both differences include paired 95\% intervals. Values within $10^{-10}$ of zero are shown as zero.}
+\label{tab:passes}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrcrc@{}}
+\toprule
+&\multicolumn{3}{c}{Ramp CRPS}&\multicolumn{2}{c}{Mean demand CRPS}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Panel & Two passes & Fitted & Difference & Fitted & Difference\\
+\midrule
+GEFCom 2012 & 4.256 & 4.049 & ${-0.207}\;[-1.127,0.147]$ & 5.750 & ${-0.007}\;[-0.019,0.002]$\\
+GEFCom 2014 & 0.564 & 0.564 & $0\;[0,0]$ & 1.910 & ${0.003}\;[-0.005,0.011]$\\
+GEFCom 2017 & 0.993 & 0.993 & $0\;[0,0]$ & 3.910 & ${-0.003}\;[-0.011,0.004]$\\
+ERCOT & 0.874 & 0.874 & $0\;[0,0]$ & 3.413 & ${-0.010}\;[-0.0219,-0.0002]$\\
+ENTSO-E & 1.367 & 1.389 & ${0.022}\;[-0.220,0.201]$ & 1.971 & ${-0.017}\;[-0.053,0.010]$\\
+Great Britain & 1.042 & 1.042 & $0\;[0,0]$ & 3.041 & ${-0.005}\;[-0.010,0.001]$\\
+14 countries & 0.974 & 0.928 & ${-0.047}\;[-0.084,-0.015]$ & 2.202 & ${-0.004}\;[-0.006,-0.002]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Discharge and provision for ramps}
+
+For a block of length $k$ with constant reduction $c$, let $M$ be the original maximum and $M_{\mathrm{out}}$ the maximum outside the block. The peak reduction equals $\min\{c,M-M_{\mathrm{out}}\}$ when the block contains a maximum, and is zero otherwise. The same formula covers both cases because $M_{\mathrm{out}}=M$ when the maximum lies outside. We compare every two-hour block with $c=0.2$ and every four-hour block with $c=0.1$ in units of recent mean demand. The chosen schedule maximises expected peak reduction. We treat values within $10^{-12}$ of the maximum as tied, and count a strict deterioration under the original forecast if the difference exceeds $10^{-10}$. To calculate simulated reductions we subtract the chosen block from observed demand. This assumes full delivery with no change in demand at other times.
+
+For a ramp $a$ and a provision $p$, we use loss $0.9(a-p)_++0.1(p-a)_+$. The smallest $p$ at which the forecast CDF reaches 0.9 is optimal for this loss. The shortfall event is $a>p$. Table~\ref{tab:decisions} separates this use of the forecasts from the discharge decision. The units of loss reflect an illustrative ratio of costs. They have no monetary interpretation.
+
+\begin{table}[htbp]
+\centering
+\caption{Simulated decisions on weekly demand. The change in peak reduction compares the unrestricted schedule with the original schedule. A positive value indicates a larger reduction. For provision, the loss difference compares the constrained forecast with the original forecast. A negative value indicates a smaller loss. Values in brackets give 95\% paired intervals in points of recent mean demand. The last two columns report the share of cases with insufficient provision.}
+\label{tab:decisions}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccrrr@{}}
+\toprule
+& & & Loss & \multicolumn{2}{c}{Shortfall (\%)}\\
+\cmidrule(l){5-6}
+Panel & Change in peak reduction & Loss difference & gain (\%) & Original & Constrained\\
+\midrule
+GEFCom 2012 & ${0.065}\;[-0.436,0.703]$ & ${-0.307}\;[-0.813,0.175]$ & 14.2 & 0.9 & 11.8\\
+GEFCom 2014 & ${-0.129}\;[-0.524,0.078]$ & ${-0.163}\;[-0.263,-0.056]$ & 38.6 & 0.0 & 0.0\\
+GEFCom 2017 & ${0.186}\;[-0.056,0.513]$ & ${-0.276}\;[-0.346,-0.198]$ & 32.8 & 1.2 & 3.1\\
+ERCOT & ${0.068}\;[-0.180,0.396]$ & ${-0.254}\;[-0.371,-0.134]$ & 34.3 & 1.2 & 2.5\\
+ENTSO-E & ${-0.045}\;[-0.205,0.066]$ & ${-0.110}\;[-0.255,0.017]$ & 16.6 & 10.0 & 23.3\\
+Great Britain & ${0.087}\;[-0.044,0.222]$ & ${-0.291}\;[-0.327,-0.249]$ & 44.6 & 0.3 & 8.6\\
+14 countries & ${0.006}\;[-0.036,0.046]$ & ${-0.122}\;[-0.173,-0.074]$ & 24.5 & 4.4 & 12.5\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Alternatives to exact preservation}
+
+In an unrestricted fit we add a penalty with weight $\eta$ to the sum of the two scaled losses. The first penalty is the CRPS for the weekly peak. The second is the integral of the squared difference between the revised and original CDFs of that peak. Both use the original training CRPS for the peak as the denominator. The penalty concerns the peak before discharge. Even exact agreement about that peak would leave the best schedule undetermined.
+
+Table~\ref{tab:penalties} shows how the median changes with $\eta$. At $\eta=25$ the peak score penalty reduces both scores in six panels. With a weight of 100 on the distributional distance the share of changed schedules still ranges from 12.5\% to 21.8\%. The two exact restrictions correspond to different feasible sets, with fixed weights refitted for each. Adding the energy budget to the power constraint reduces the number of schedules for which we require agreement. This leaves more scope to reassign demand readings.
+
+\begin{table}[htbp]
+\centering
+\caption{Median changes relative to the original forecast across seven public panels. Positive gains indicate reductions in CRPS. A strict change selects a schedule with lower expected peak reduction under the original forecast. The two rows for exact preservation use the same power limit. The final row also imposes an energy budget of two hours at full power.}
+\label{tab:penalties}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Penalty or constraint & Weight & Ramp gain (\%) & Peak gain (\%) & Changed (\%) & Strict change (\%)\\
+\midrule
+None & -- & 33.17 & -3.20 & 50.00 & 46.25\\
+\midrule
+Peak CRPS & 1 & 34.50 & -0.69 & 45.00 & 44.55\\
+Peak CRPS & 5 & 30.90 & 0.53 & 42.57 & 37.50\\
+Peak CRPS & 25 & 16.34 & 1.57 & 40.00 & 32.50\\
+Peak CRPS & 100 & 3.67 & 1.95 & 38.75 & 30.27\\
+\midrule
+CDF distance & 1 & 34.23 & -0.97 & 45.00 & 40.00\\
+CDF distance & 5 & 34.30 & 0.10 & 38.12 & 37.27\\
+CDF distance & 25 & 29.14 & 0.26 & 28.75 & 23.00\\
+CDF distance & 100 & 15.58 & 0.16 & 17.50 & 10.00\\
+\midrule
+Power limit & -- & 28.96 & 0.00 & 0.00 & 0.00\\
+Power and energy limits & -- & 33.71 & 0.00 & 0.00 & 0.00\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We also restrict preservation to the 332 fixed blocks and the option of no discharge. In a separate menu each discharge must be followed immediately by four hours of recharge. The charging rate is $0.1/0.9$ times recent mean demand for a round trip efficiency of 90\%, with the entire cycle inside the week. We recompute the coordinate limits for each menu, including no action. The median reductions in ramp CRPS are 29.2\% for fixed blocks and 33.4\% for blocks with recharge. These forecasts preserve responses only on the menus used to construct them.
+
+\subsection{Alternative hourly models and scores}
+
+To examine dependence on the original hourly forecasting model, we fitted a neural quantile model separately within each benchmark panel. It uses two hidden layers of 48 units with the sigmoid linear activation function, four weeks of historical readings, the most recent day and calendar inputs. We fit it by quantile loss before constructing the archive of earlier forecasts. The archive uses daily origins for overlapping weekly targets. Thus the comparison changes the density of training examples as well as the model. The same official weekly test windows apply. Table~\ref{tab:local} shows a median improvement of 9.4\% over the original ranks. The separate ramp forecast has lower CRPS on all five tasks with this alternative model.
+
+To investigate the effect of the score used for estimation, we adapt score-optimised copula coupling \citep{lakatos} to 168 successive hours. We initialise one rank template per series with observed loads in the last 28 complete training weeks, each divided by its preceding four-week mean. A proposal exchanges two members at a uniformly selected hour. We accept a proposal if it reduces the average of the energy and order-one variogram scores, each scaled by its initial value. We allow 50,000 proposals. We also try a version that gives positive variogram weight only to adjacent hours. This is a temporal adaptation of a method developed for spatial forecasts.
+
+\begin{table}[htbp]
+\centering
+\caption{Alternative marginal forecasts and dependence estimation. The first two columns report percentage reductions in ramp CRPS from the local model with historical ranks or a separate ramp forecast to the constrained forecast with that local model. Negative values favour the comparison. The last three columns use Chronos-2 marginals and report ramp CRPS for historical ranks and for two estimates of the rank template.}
+\label{tab:local}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Local model, gain (\%)} & \multicolumn{3}{c}{Chronos-2, ramp CRPS}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Panel & Historical ranks & Separate ramp & Original & All pairs & Adjacent pairs\\
+\midrule
+GEFCom 2012 & -1.92 & -22.26 & 5.260 & 11.718 & 6.344\\
+GEFCom 2014 & 7.00 & -73.98 & 0.866 & 4.365 & 3.403\\
+GEFCom 2017 & 9.36 & -20.25 & 1.576 & 7.017 & 5.164\\
+ERCOT & 54.04 & -56.71 & 1.571 & 8.498 & 2.255\\
+ENTSO-E & 16.06 & -0.02 & 1.696 & 3.314 & 2.610\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On ERCOT the estimate with all pairs reduces the energy score by 0.79\% and the variogram score by 1.15\% relative to the original forecast. Its ramp CRPS increases by 6.927 points (95\% interval $[5.293,8.858]$). Only 167 of 14,028 unordered pairs of hours are adjacent. Restricting the variogram term to these pairs reduces ramp CRPS from 8.498 to 2.255. This illustrates the difference between average agreement across pairs and accuracy for the single largest change. The comparison concerns this application and implementation.
+
+\section{Clinical sites and Portuguese meters}\label{app:sites}
+
+\subsection{Electricity imports at clinical sites}
+
+The restricted SENSE data cover 84 electricity meters at 77 clinical sites in 18 National Health Service trusts in England \citep{sense,sdruk}. The sites comprise 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites. Imports from the grid can differ from consumption at sites with local generation. We summed simultaneous readings across the meters at each site. A trust total covers only the sites in the study. We required an observed reading from every constituent meter for each target interval. We excluded estimates, interpolated readings, source zeros coded as missing and extreme readings identified from earlier data.
+
+\paragraph{Weekly forecasts.}
+We summed pairs of half-hourly readings to obtain hourly energy. At midnight each Monday, Chronos-2 used the previous 672 hours to forecast the next 168 hours. We required a positive mean, observations for at least 80\% of the preceding hours and at least one complete hour on Sunday. We carried the last half-hourly input forward for up to two intervals, then used the same interval one week earlier where available. We carried the last available value through any remaining gaps and set leading gaps to zero. We excluded target weeks with a clock change. To assign ranks, we used up to 28 earlier complete and eligible weeks from the same series. With 20 to 27 weeks, we sampled the ordered weeks at the 28 midpoint probabilities, which repeated some weeks. We excluded origins with fewer than 20 weeks.
+
+The fit used 3,173 site weeks and 504 trust weeks entirely within June 2024 to May 2025. The test covered 46 weeks between 2 June 2025 and 3 May 2026 after exclusion of the two weeks with clock changes. Of 3,345 site weeks and 585 trust weeks that met the requirements at issue, 504 and 195 lacked a complete outcome, respectively. This left 2,841 weeks at 76 sites and 390 weeks for 15 trusts. One trust contributed only one week and two others contributed three weeks each.
+
+\paragraph{Daily forecasts.}
+At 16:30 local time on the preceding day, Chronos-3 Large used up to 32,768 half-hourly readings, bank holidays and temperature forecasts from the ECMWF ensemble control archived in TIGGE \citep{chronos3,tigge}. We used the 00:00 UTC run on the issue date and interpolated six-hourly temperatures in time. All evaluated forecasts had complete temperature inputs for the forecast horizon. We linearly interpolated 13 demand quantiles onto 28 midpoint probabilities, with constant values outside the reported range. The ranks came from standardised forecast errors on the 28 most recent complete eligible days within the study year, up to two days before the target. We divided imports by the site mean over complete days before that study year. The daily ramp is the largest absolute change between adjacent half hours. At the same relative power limit, two hours of energy correspond to four half-hourly intervals at full power.
+
+The first validation forecast targeted 24 March 2025. The fit used 19,205 profiles through 22 March and excluded 73 profiles from 23 March, which had yet to finish at issue. Validation used 4,362 profiles through 30 May. We refitted the selected models on all 23,640 earlier profiles. Of 22,399 eligible site days with sufficient history, 1,159 lacked complete outcomes. The remaining 21,240 profiles span 311 dates from 30 June 2025 to 8 May 2026. The daily and weekly analyses share observations.
+
+\subsection{Transfer across trusts and meters}
+
+For each trust in turn, we excluded all its sites from the fit of the fixed and conditional weights. Each test site retained its own meter history and past forecast errors. Table~\ref{tab:sitechecks} compares these forecasts with the original forecast. At clinical sites the separate ramp forecast used neural rank probabilities at both horizons. For trust totals it used a neural adjustment to location and scale. The separate ramp forecast had lower daily CRPS than the constrained forecast with conditional weights. The corresponding weekly interval included zero.
+
+\paragraph{Consequences of smoothing.}
+In Figure~\ref{fig:transfer} we compare means after normalising each case by its historical mean. We first average over cases within a series and then over series. Panel a reports the difference between the mean predicted ramp and the mean observed ramp, divided by the latter. Panel b reports the difference in CRPS divided by original CRPS. Positive values in panel a indicate overestimation, whereas positive values in panel b indicate poorer accuracy. Two passes without fitted weights increase CRPS relative to the original by 4.723 points at clinical sites over a week (95\% interval $[2.884,6.591]$) and by 3.504 points over a day ($[2.069,4.886]$). For the weekly forecasts, the fitted fixed weights lower CRPS relative to two passes at 74 of 76 sites (difference $-5.435$, interval $[-7.113,-3.790]$). These comparisons use the same hourly or half-hourly quantiles throughout.
+
+\begin{table}[htbp]
+\centering
+\caption{Additional comparisons of ramp CRPS. The difference is the score of the first forecast minus the reference score, in percentage points of historical mean demand. Gain is the percentage reduction relative to the reference. For estimates from other trusts, the fit excludes the test trust. The two Portuguese groups comprise the meters used for estimation and the additional meters, both evaluated in 2014.}
+\label{tab:sitechecks}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Forecast & Reference & Gain (\%) & Difference & 95\% interval \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Clinical sites, weekly}}\\
+Fixed weights, other trusts & Original forecast & 4.18 & $-0.666$ & $[-1.219,-0.100]$ \\
+Conditional weights, other trusts & Original forecast & 4.26 & $-0.678$ & $[-1.527,0.015]$ \\
+Conditional weights & Fixed weights & 1.40 & $-0.213$ & $[-0.733,0.275]$ \\
+Conditional weights & Separate ramp forecast & $-1.40$ & $0.206$ & $[-0.989,1.164]$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Clinical sites, daily}}\\
+Fixed weights, other trusts & Original forecast & 0.62 & $-0.067$ & $[-0.316,0.188]$ \\
+Conditional weights, other trusts & Original forecast & 3.64 & $-0.396$ & $[-0.951,-0.122]$ \\
+Conditional weights & Fixed weights & 3.47 & $-0.373$ & $[-0.729,-0.153]$ \\
+Conditional weights & Separate ramp forecast & $-1.80$ & $0.184$ & $[0.038,0.494]$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Trust totals, weekly}}\\
+Conditional weights & Fixed weights & 2.31 & $-0.398$ & $[-1.762,0.872]$ \\
+Conditional weights & Separate ramp forecast & $-0.79$ & $0.133$ & $[-1.297,1.681]$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Portugal, 64 meters used for estimation}}\\
+Fixed weights & Original forecast & 7.82 & $-0.773$ & $[-1.561,-0.264]$ \\
+Conditional weights & Fixed weights & 6.42 & $-0.585$ & $[-1.241,-0.196]$ \\
+\multicolumn{5}{@{}l}{\textit{Portugal, 258 additional meters}}\\
+Fixed weights & Original forecast & 5.75 & $-0.696$ & $[-1.298,-0.297]$ \\
+Conditional weights & Fixed weights & 2.55 & $-0.292$ & $[-0.724,0.047]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Portuguese meters.}
+The UCI electricity archive contains 370 meters \citep{uci}. Of these, 323 had complete records and a positive mean over the first 90 days of 2012 after exclusion of clock changes. We sorted the identifiers by their SHA-256 digest and fitted the weights on the first 64 meters in 2013. We used the weekly Chronos-2 procedure with local histories from 2012 onwards. Each year contained 51 complete Monday to Sunday weeks, of which two included a clock change. We excluded these weeks from targets and donor histories and repeated the last hourly value across missing days in the input. The first 64 meters supplied 3,136 weeks in each of 2013 and 2014. Of the 259 additional meters, one had no eligible week in 2014. A zero mean over the preceding four weeks excluded 61 of 12,691 potential cases, which left 12,630 weeks from 258 meters. Both groups used the same fitted weights or the same fitted network without further estimation. This comparison assesses transfer across meters within one country and year. Two passes raise ramp CRPS by 1.543 points (95\% interval $[0.368,2.441]$) at the additional meters. The score rises at 225 of these 258 meters.
+
+\paragraph{Uncertainty and coverage.}
+We used the paired procedure in Appendix~\ref{app:fit}, with one weight per trust or Portuguese meter. To assess sensitivity to sparse records, we required at least 24 test weeks or 120 test days per series. Relative to the original forecast, conditional weights reduced CRPS by 6.22\% at 63 sites for weekly forecasts and by 4.50\% at 76 sites for daily forecasts. For the nine trusts with at least 24 weeks, the difference was $-2.257$ (95\% interval $[-5.957,-0.222]$). These estimates concern complete outcomes and cannot establish performance in periods with missing imports.
+
+\section{Data and code availability}
+\label{app:data}
+
+Public inputs include \href{https://huggingface.co/datasets/autogluon/fev_datasets/tree/d3e7e720f4158eab03ebcb021f1cce779cd92acc}{the archived fev-bench datasets}, \href{https://www.neso.energy/data-portal/historic-demand-data}{NESO historic demand data}, \href{https://github.com/hkuedl/Heat-Cold_Wave_Load_Forecasting/tree/0036608424c12597a4dbebf564842593831d0b54}{the European electricity archive} \citep{lu} and \href{https://doi.org/10.24432/C58C86}{the UCI electricity archive}. The study contains NESO open data and uses the \href{https://huggingface.co/amazon/chronos-2/tree/29ec3766d36d6f73f0696f85560a422f50e8498c}{Chronos-2 checkpoint}. Access to the SENSE meter records is restricted \citep{sense,sdruk}. We exclude clinical observations, individual forecasts and fitted clinical models.
+
+The code reproduces the original forecasts and both fixed mixtures in Table~\ref{tab:public} and includes numerical tests and plotting scripts. For other models, SENSE and Portugal, we provide aggregate comparisons and consistency checks only.

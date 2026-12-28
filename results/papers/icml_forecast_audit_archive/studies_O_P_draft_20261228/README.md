@@ -1,0 +1,5 @@
+# Sources of the version installed on 28 December 2026
+
+The paper with the outcomes of studies O (fits repeated with every forecast kept, three scores) and P (stored searches with one validation objective). Built from `draft4/` with the scripts beside it: `check4.sh` (50 text tests), `final_build4.sh` (166 tests, then `install`), `save_draft4.sh`. The scripts use a scratch folder; set `S` in each to a copy of this folder to run them again.
+
+The version before is in `../before_studies_O_P_20261228/`, its sources in `../claims_review_draft_20261227/`. Study O is incomplete: Chronos-Bolt Tiny was repeated on three of eight datasets, so the paper reports 19 of 24 cases. After the missing 200 fits, run `keep/three_scores.py domains` and `report`, copy `keep/tables/scores_domains.csv` and `reproduction.csv` to `draft4/replication/practice/tables/`, and change the passages that say 19 (Appendix A.4 with its table, three outcomes and the caption of the table of predictions, the limitations, `STATUS.md.in`, `CLAIMS.md.in`, `test_paper.py::test_scores_of_repeated_fits`).

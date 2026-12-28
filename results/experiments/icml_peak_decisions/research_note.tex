@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scale=.91]{tgheros}
+\usepackage{microtype,amsmath,amssymb,booktabs,tabularx,fancyhdr,tikz}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{teal}{HTML}{006C70}
+\definecolor{warm}{HTML}{B55423}
+\definecolor{mist}{HTML}{E8F4F2}
+\definecolor{soft}{HTML}{536574}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\linespread{1.045}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\bfseries SENSE \quad\color{soft}\mdseries Forecasting electricity imports at NHS sites}
+\fancyhead[R]{\sffamily\small\color{soft}Research note \quad 15 December 2026}
+\fancyfoot[L]{\sffamily\small\color{soft}Exploratory analysis \quad\textbullet\quad Separate from the journal manuscript}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{ink}\fontsize{20}{23}\selectfont\raggedright #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1\par}\nopagebreak}
+\newcommand{\captext}[1]{{\small\color{soft}#1\par}}
+\newcommand{\emphline}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\color{ink}#1}}\par\endgroup}
+\newcommand{\compacttable}{\small\sffamily\renewcommand{\arraystretch}{1.13}}
+\newcommand{\prb}{\mathbb P}
+\newcommand{\ex}{\mathbb E}
+\begin{document}
+\color{ink}
+
+\titleline{What must a forecast capture when a peak can move?}
+At a hospital that draws 1,000\,kW in the morning and 990\,kW in the afternoon, a 100\,kW reduction in the morning lowers the daily maximum by only 10\,kW. The afternoon now sets the maximum. To choose a period in advance, the forecaster needs to identify which high readings must fall within the same period.
+
+\emphline{\textbf{Research question.} Can a model forecast the first and last times at which demand approaches the daily maximum? These two times describe the dependence that matters for a continuous period of limited capacity. Both can be measured directly from the meter record.}
+
+\sub{What changes when only the dependence model changes?}
+We used 21,240 complete site-days of half-hourly electricity imports at 77 clinical sites in 18 NHS trusts. At each half-hour, we fixed the same 28 possible values from Chronos-3 Large with the calendar and issued temperature forecast. We then changed how those values formed daily profiles. Table~1 shows the results for the same sites, days and forecast origins.
+
+{\compacttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Construction of daily profiles & Peak CRPS & Time CRPS & Peak in period & Reduction used\\
+& (\% of scale) & (hours) & (\%) & (\%)\\
+\midrule
+Same rank throughout &17.84&2.129&61.51&48.48\\
+Independent half-hours &17.41&1.686&65.44&47.41\\
+Six-hour blocks &13.78&1.630&66.45&48.81\\
+Rolling Gaussian copula &13.61&1.628&66.70&48.94\\
+Ranks of earlier meter readings &13.79&1.645&66.99&49.56\\
+Ranks of earlier forecast errors &13.33&1.612&66.93&49.06\\
+\bottomrule
+\end{tabular*}\par}
+\captext{\textbf{Table 1.} Lower continuous ranked probability scores (CRPS) indicate better forecasts. The last two columns use different rules to select four hours. The first maximises the probability of including the peak. The second maximises the expected reduction in the daily maximum if imports can fall by 10\% of historical mean demand during those hours. We report the average fraction of available power that lowered the maximum in the simulation. With an allowance of 100\,kW, 49.06\% would represent a reduction of 49.06\,kW.}
+
+\sub{How much of this improvement changes the decision?}
+Historical errors reduced peak CRPS by 23.4\% relative to independence. The corresponding gain in the fraction of available reduction used was 1.66 percentage points (paired 95\% interval 0.72 to 3.10). The relative change in CRPS and the difference in percentage points measure different outcomes.
+
+The comparison with earlier meter readings is more informative. Historical errors lowered peak CRPS by 0.45 points (0.18 to 0.71), yet the estimated change in the fraction used was $-0.50$ points ($-1.09$ to 0.03). Neither this comparison nor the earlier year establishes a reversal in the ranking of decisions. Both show why the forecasting score alone gives an incomplete assessment.
+
+\sub{Implication for the project}
+A model for the first and last high readings improved the forecast of their separation at 74 of the 77 sites. A model trained solely on that separation did equally well. The wider value of the proposed method is that the same forecast also supports a choice of period and capacity. The current evidence shows little gain in that choice relative to simple alternatives (Table~2).
+\newpage
+
+\titleline{What can remain unknown when the peak is certain?}
+Consider a synthetic day with five readings. The maximum is always 100 units in period 3. An operator can lower demand by 10 units in either periods 2--3 or periods 3--4. Both choices include the daily peak on every day. Whether either choice also includes \emph{all} readings above 90 determines the reduction.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\foreach \x/\lab/\i/\j in {0/Population A/2/3,8.5/Population B/1/2}{
+ \begin{scope}[xshift=\x cm]
+ \node[anchor=west,font=\sffamily\bfseries] at (0,3.8) {\lab};
+ \foreach \k in {1,...,5}{\node[text=soft] at (1.10*\k,3.12) {$t_{\k}$};}
+ \node at (6.65,3.12) {Probability};
+ \draw[teal,line width=1.1pt] (1.1*\i+0.65,2.77) -- (1.1*\j+1.55,2.77);
+ \end{scope}}
+\foreach \x/\line/\r in {0/1/{90,90,100,99,90},0/2/{90,99,100,90,99},0/3/{99,90,100,99,99},0/4/{99,99,100,90,90},8.5/1/{90,99,100,90,90},8.5/2/{90,90,100,99,99},8.5/3/{99,99,100,90,99},8.5/4/{99,90,100,99,90}}{
+ \foreach \val [count=\k] in \r {
+ \ifnum\val=100 \def\shade{teal}\def\fg{white}\else
+ \ifnum\val=99 \def\shade{warm!18}\def\fg{warm}\else \def\shade{ink!5}\def\fg{soft}\fi\fi
+ \node[fill=\shade,text=\fg,minimum width=1.02cm,minimum height=.56cm] at (\x+1.10*\k,3.03-.64*\line) {\val};}
+ \node[text=soft] at (\x+6.65,3.03-.64*\line) {$1/4$};}
+\node[teal,font=\sffamily\bfseries] at (3.85,-.18) {Choose 3--4};
+\node[teal,font=\sffamily\bfseries] at (12.35,-.18) {Choose 2--3};
+\end{tikzpicture}
+\end{center}
+\captext{\textbf{Figure 1.} Each row is an equally likely day. Green lines mark the optimal periods. In the first row of each population only the optimal period contains both 100 and 99. In the other three rows, at least one 99 lies outside both candidate periods.}
+
+The two populations agree on the joint distribution of every pair of readings and every proper contiguous part of the day. To see this, compare the first four columns in each population and then the last four. The rows agree up to permutation in both comparisons. The two endpoints also have the same joint distribution. Even the distribution of the five sorted readings agrees.
+
+In population A, the expected reductions for the two central choices are 1 and $(10+1+1+1)/4=3.25$. In population B the order reverses. A rule based only on the common information must use the same choice probabilities in both populations. Even a randomised rule loses at least 1.125 units in one population. A deterministic rule loses at least 2.25.
+
+\sub{What if a model forecasts maxima over arbitrary subsets?}
+A separate two-period example tests a different information set. Give equal weight to $(11,9)$, $(12,10)$, $(10,11)$ and $(9,12)$. In the second population, reverse the two components of each row. Every individual subset maximum has the same distribution in both populations, as does the joint distribution of peak height and time. A reduction of two units in one period yields expected reductions of 1 and 0.75. Swapping the two columns reverses the preferred period.
+
+Separate forecasts of the overall and outside maxima suffice for an unlimited reduction because expectations subtract. With a finite limit, the dependence between those maxima determines the expectation of the capped difference. Both examples concern the information in forecasts. Neither implies a particular empirical gain.
+\newpage
+
+\titleline{A forecast for all continuous periods}
+Let $Y_t\geq0$ be electricity imports at time $t$, $M=\max_tY_t$ and $W$ a contiguous, proper subset of the day. Suppose imports can fall by up to $d$ in each period inside $W$, with no change outside. Define $G_W=M-\max_{t\notin W}Y_t$. The reduction in the daily maximum is
+\[
+ R(W,d)=\min(d,G_W).
+\]
+If a maximum lies outside $W$, the reduction is zero. Otherwise the highest reading outside $W$ limits the reduction. Clipping imports at zero does not change this result.
+
+\sub{From near-peak readings to the expected reduction}
+For $s>0$, let $I_s$ run from the first to the last time with $Y_t>M-s$. For any forecast information $X$, the expected reduction is
+\[
+ V(W,d\mid X)=\int_0^d \prb(I_s\subseteq W\mid X)\,{\rm d}s .
+\]
+This follows because $G_W\geq s$ exactly when $W$ contains all such readings. Strict inequality in the definition of $I_s$ deals with ties. The result holds when high readings occur in separate parts of the day. The duration of $I_s$ includes the time between them.
+
+We divide $[0,D]$ into bands $(a,b]$. For each band draw a margin uniformly within it, independently of demand. The conditional probability that its span fits inside $W$ equals $[V(W,b)-V(W,a)]/(b-a)$. For observed data, substitute $R$ for $V$ to compute exact labels without random draws. Call this fraction $C(i,j)$ for $W=[i,j]$ and set $C=0$ on empty intervals. The probability assigned to the exact span $[i,j]$ is
+\[
+ C(i,j)-C(i+1,j)-C(i,j-1)+C(i+1,j-1).
+\]
+Thus the full set of expected reductions for all starts, widths up to $H$ and band endpoints determines these probabilities and conversely. This equivalence concerns the values of all choices. A single optimal choice contains less information.
+
+\sub{A forecast that respects the ordering of the spans}
+A larger margin can only expand $I_s$. For 48 time steps and $H=12$, each band has 510 possible spans plus one class for all longer spans. We fit a conditional random field over nested spans. A temporal convolutional network gives each possible span a score in each band. The probability of a nested sequence is proportional to the exponential of the sum of those scores. All other sequences have probability zero. The model uses the exact labels above to fit the marginal probabilities through a joint likelihood.
+
+\captext{\textbf{Scope.} A forecast of these spans suffices for expected reductions at the chosen capacities. To forecast the distribution of the remaining maximum we also need the dependence between the spans and $M$. Recharging, rebound and multiple disjoint periods change the problem.}
+\newpage
+
+\titleline{What did the model learn from hospital records?}
+\sub{An observable target for probabilistic forecasts}
+We scored the length of the shortest interval that contains all readings within a given distance of the daily maximum. This duration counts intervening periods of lower demand. We grouped durations above six hours in one final category at 6.5 hours. For each of four bands of distance from the peak, we averaged CRPS over uniformly distributed margins within the band, then averaged the four scores. This puts equal weight on the bands from zero to 20\% of historical mean demand.
+
+{\compacttable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Forecast & Duration CRPS & Four hours & Nine settings\\
+& (hours) & (\% used) & (\% used)\\
+\midrule
+Historical forecast errors &0.887&49.06&46.58\\
+Average of error ranks and reading ranks &0.892&49.67&47.02\\
+Nested spans &0.863&49.31&46.91\\
+Nested spans with historical errors &0.856&49.65&47.24\\
+Direct duration with historical errors &0.856&---&---\\
+Direct value with historical errors &---&49.62&47.07\\
+\bottomrule
+\end{tabular*}\par}
+\captext{\textbf{Table 2.} All combinations give equal weight to two predictive distributions or expected values before selection. Dashes indicate outputs outside the scope of the specialised model. The nine settings combine three durations with three capacities. The training labels covered all nine settings. We use the same initialisation and processor settings for the nested and direct models.}
+
+Relative to historical errors, the combined span forecast reduced duration CRPS at 74 of 77 sites. The mean reduction was 0.031 hours (95\% interval 0.019 to 0.044). A specialised duration forecast with the same historical component gave a similar score. The difference was 0.0005 hours ($-0.0032$ to 0.0048). The span forecast also gave a lower CRPS for the gap $G_W$ capped at 20\% of mean demand than the full empirical mixture of both rank forecasts (1.077 versus 1.092 points on a scale of 100 for historical mean demand, difference $-0.0145$, interval $-0.0230$ to $-0.0059$).
+
+\sub{How much difference does this make to schedules?}
+For four hours at 10\% capacity, the difference between the combined span forecast and the simple mixture of two rank forecasts was $-0.02$ percentage points ($-0.52$ to 0.44). Relative to direct prediction of value with historical errors, the difference was 0.03 points ($-0.44$ to 0.44). Across the nine settings the latter advantage was 0.17 points ($-0.01$ to 0.35). The nine comparisons concern the same days and are correlated.
+
+When we retained the fitted model and substituted other forecasts, the four-hour advantage over the simple mixture was 0.72 points (0.35 to 1.21) for refitted LightGBM and 0.39 points ($-0.07$ to 0.80) for Chronos-2. These comparisons use the same sites. None establishes transfer to new hospitals.
+
+\sub{Sensitivity to model fitting}
+One of three direct fits with squared loss performed poorly (11.75\% versus 49.21\% and 49.44\% before combination). Table~2 therefore reports a separate comparison with a soft binary cross-entropy loss. A repeat fit of the combined span model with four CPU threads instead of three gave 49.75\% in the main setting. That difference alone reversed the order relative to the simple mixture.
+\newpage
+
+\titleline{What the method can guarantee}
+\sub{Why uncertainty about the forecast affects the decision}
+Let the band widths be $\Delta_b$, with sum $D$, and let $P_b$ and $Q_b$ denote the true and predicted conditional distributions of the span in band $b$. For one case, let $L$ be the weighted average of their Kullback--Leibler divergences in natural units, with weights $\Delta_b/D$. Write $a^*$ and $\hat a$ for the choices that maximise the true and forecast values over all windows and capacity endpoints. The same known cost can be subtracted from either value for each choice. Then
+\[
+ \underbrace{V(a^*)-V(\hat a)}_{\text{regret}}
+ \ \leq\ 2\sum_b\Delta_b\,\mathrm{TV}(P_b,Q_b)
+ \ \leq\ D\sqrt{2L}.
+\]
+Each containment probability differs by at most the total variation distance for its band. Summing these errors bounds the largest error in expected value uniformly over all choices. Maximisation costs at most twice that error. The second inequality follows from the inequality of Pinsker and concavity of the square root. This is a population statement. We cannot observe $L$ from one realised path.
+
+For capacities inside a band, linear interpolation underestimates the true concave value by at most one quarter of the band width. For each profile the function $\min(d,G_W)$ has one bend. The largest error occurs when the bend is at the midpoint. The one-sided error adds at most $\max_b\Delta_b/4$ to the regret bound for an arbitrary capacity. We tested the grid values only.
+
+\sub{How to extend the argument beyond one application}
+For any finite family of allowed sets closed under intersections, include the whole domain as an extra state. Replace a time interval by the smallest allowed set that contains every near-maximum observation. The same containment identity applies. For rectangular regions this is the bounding box. For descendants of a node in a tree it is the subtree of the lowest common ancestor. These statements require a maximum over the controlled entries. A maximum of a sum across meters is a different target.
+
+\sub{Which information would be required for a risk forecast?}
+Let $A_z$ be the shortest interval containing all readings above a fixed capacity $z\geq0$, or the empty set if none exceed it. Let $M'$ be the maximum after a uniform reduction. Then
+\[
+ \prb(M'\leq z)=\prb(M\leq z)+\prb(z<M\leq z+d,\,A_z\subseteq W).
+\]
+This version gives a direct forecasting question for an estates team. Where would one have to monitor demand to capture every exceedance of a known limit? Actual capacity limits would be needed to interpret this as an engineering assessment. The pilot used relative margins only.
+\newpage
+
+\titleline{What would distinguish an ICML contribution?}
+\sub{Which claims already have close precedents?}
+\textbf{Dependence from marginal forecasts.} \href{https://arxiv.org/abs/2510.19345}{Perez-Diaz et al.} establish that marginal forecasts do not determine probabilities of events that depend on the whole path. \href{https://arxiv.org/abs/2609.25980}{Choi et al.} hold empirical margins fixed when they construct trajectories. Recent preprints also propose \href{https://arxiv.org/abs/2612.00100}{joint scenarios from a frozen forecaster} and \href{https://arxiv.org/abs/2610.22358}{direct generation of trajectories with PathFM}. The \href{https://github.com/amazon-science/chronos-forecasting/blob/main/src/chronos/chronos3/pipeline.py}{Chronos-3 implementation} supports maximum forecasts over a chosen subset of future steps. The test on page 2 distinguishes separate maxima from the joint information needed at finite capacity.
+
+\textbf{Learning for a decision.} \href{https://proceedings.mlr.press/v286/kong25a.html}{Kong et al.} learn expected objectives directly. \href{https://ijcai.org/proceedings/2026/260}{Schutte et al.} study which representations of uncertainty suffice for decisions. \href{https://arxiv.org/abs/2612.06888}{Kodaira} evaluates Chronos-2 for battery planning around an external system peak. In the present problem the intervention can change the time of the maximum at the meter itself.
+
+\textbf{Mathematical tools.} The approach draws on \href{https://www.cemmap.ac.uk/wp-content/legacy/resources/molchanov_mc/lectures_sets.pdf}{containment probabilities of random sets}, \href{https://proceedings.mlr.press/v48/adams16.html}{conditional random fields on intervals}, \href{https://people.eecs.berkeley.edu/~jordan/sail/readings/wainwright-jordan-fnt.pdf}{exponential families} and \href{https://ascmo.copernicus.org/articles/11/23/2025/index.html}{proper scores for transformed outcomes}. The contribution to investigate is the characterisation of the information required across windows and capacities, its coherent estimation, and its consequences for decisions. Priority remains to be established.
+
+\sub{What would change the recommendation?}
+\textbf{External evidence.} Use a public study such as \href{https://github.com/buds-lab/building-data-genome-project-2}{Building Data Genome 2} and a second domain such as \href{https://github.com/google/cluster-data/blob/master/ClusterData2019.md}{Google cluster workloads}. Define realistic constraints independently of the test results. Split by facility and time. Report the duration score, gap score and regret against the same strong alternatives everywhere. A workload study must specify a resource whose allocation actually changes the target maximum.
+
+\textbf{Comparators and cost.} Include native maximum forecasts, a modern trajectory model, a historical ensemble matched by day type and a model that predicts values directly. Compare training data requirements and inference time at a fixed accuracy. A contribution could also arise if the coherent forecast sustains comparable performance at lower cost. The pilot has not tested this.
+
+\emphline{\textbf{Recommendation.} Protect the journal paper and ISF talk. Pursue ICML only if an independent comparison shows a useful advantage or the theoretical contribution stands on its own. The \href{https://icml.cc/Conferences/2027/CallForPapers}{ICML call} prohibits substantially similar parallel submissions. An ICML paper would also require \href{https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors}{disclosure of the AI assistance} in the derivations, code and analysis.}
+\newpage
+
+\titleline{Study design and limits of inference}
+\sub{Data available at the time of each forecast}
+The SENSE hospital archive links 84 electricity meters to 77 NHS clinical sites in England. We used 23,640 site-days from 30 June 2024 to 30 May 2025 for model development and 21,240 from 30 June 2025 to 8 May 2026 for evaluation. The later period covers 311 dates, including 3,043 site-days at 11 acute hospitals in seven trusts. The periods share sites. Both have already informed exploratory work. No period provides independent external confirmation.
+
+We used the archived one-day forecasts available by 16:30 local time on the previous day. The 28 most recent complete days ended at least two calendar dates before the target. We excluded incomplete days and changes of local clock time. The primary forecast had 13 quantiles for each half-hour. We interpolated to 28 midpoint probabilities, held both tails constant and permuted the values according to the specified dependence model. Historical error ranks use errors relative to the median divided by the greater of the 80\% interval width and 1\% of the site scale.
+
+\sub{Training and evaluation}
+The neural models use a shared temporal convolutional architecture with 48 channels. Inputs include summaries of the forecast profile, the calendar, the previous 28 complete profiles and the 28 profiles from historical error ranks. Thus the neural models also use the historical dependence estimate. The current implementation does not eliminate scenario construction. We trained for 15 epochs with AdamW and a cosine learning rate schedule. Two models predict span probabilities either separately by band or jointly subject to nesting. Further controls predict the value of every window directly or the distribution of duration alone.
+
+We used four bands of width 5\% of historical mean demand. The network saw all widths from 30 minutes to six hours. The nine reported settings cross two, four and six hours with 5, 10 and 20\% capacity. We averaged equally over tied choices. We gave each site equal weight. For paired intervals we drew 3,999 sets of exponential weights for shared 14-day blocks and trusts. Intervals condition on fitted forecasts, omit variability from model fitting and have no correction for multiple comparisons.
+
+\sub{Reproducibility}
+The companion archive contains code, aggregate tables and the derivation checks. It excludes meter records and individual forecasts. The script \texttt{verify.py} checks both counterexamples, compares the label calculation with 271,320 simulated choices, and tests the probabilities from the forward and backward recursions against automatic differentiation. The largest absolute discrepancy in the label test was below $4.1\times10^{-9}$ in normalised units.
+
+\captext{The reported peak CRPS uses the existing study scale and 13 peak quantiles. Each randomised control in Table~1 uses one fixed draw. The journal analysis averages eight draws, which explains the small differences. The decision calculations use mean imports over complete days before 1 June of each period for the capacity scale.}
+\end{document}

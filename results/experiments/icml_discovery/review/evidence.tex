@@ -1,0 +1,234 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=20mm,top=20mm,bottom=20mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgpagella}
+\usepackage[scale=.93]{tgheros}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,array,tabularx,fancyhdr,microtype}
+\definecolor{ink}{HTML}{183348}\definecolor{ocean}{HTML}{006C64}
+\definecolor{dim}{HTML}{485F71}\definecolor{line}{HTML}{C8D7DA}
+\usepackage[colorlinks=true,urlcolor=ocean,linkcolor=ocean,pdftitle={Forecasting changes in electricity demand while preserving peak forecasts}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{dim} Electricity demand \enspace / \enspace Probabilistic forecasts}
+\fancyhead[R]{\sffamily\small\color{ocean} Research review \enspace \textbf{\thepage}}
+\fancyfoot[L]{\sffamily\footnotesize\color{dim} Research results for author review \quad $\cdot$ \quad December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{dim}Exploratory analysis}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.8pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\emergencystretch}{1.4em}
+\newcommand{\heading}[1]{{\sffamily\bfseries\color{ink}\fontsize{20}{22}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\sffamily\bfseries\color{ocean}\fontsize{12}{13.5}\selectfont #1\par}\nopagebreak\vspace{-2pt}}
+\newcommand{\captext}[2]{{\sffamily\small\color{dim}\textbf{\color{ink}#1}\enspace #2\par}}
+\newcommand{\fig}[2]{\par\noindent\makebox[\linewidth]{\includegraphics[width=#1\linewidth]{#2.pdf}}\par}
+\newcommand{\lead}[1]{{\large\color{ink}#1\par}}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\U}{\mathcal U}
+\makeatletter\let\inputrows\@@input\makeatother
+\begin{document}
+\color{ink}
+\heading{Forecasting changes in electricity demand\\while preserving peak forecasts}
+\lead{An operator uses a forecast of hourly electricity demand to schedule a battery. The same forecast must also describe how quickly demand can change. Can we improve the second forecast and leave the first decision intact?}
+The method identifies the hourly readings that could determine the peak after discharge. We can change how the other readings occur together across time. Figure~1 gives a simple example. The revision preserves every hourly distribution and the entire distribution of the remaining peak under every fixed schedule within the specified limits.
+
+\fig{.88}{swap}
+\captext{Figure 1. Two equally likely demand profiles.}{The two profiles exchange their values in period 2. The largest change between successive periods falls from 5 to 2\,MW in both profiles. At most 2\,MW can be removed in any period, so the remaining peak must be at least 8\,MW. The green band contains all readings that can determine that peak. This example illustrates feasibility. Whether the smaller changes are more accurate depends on observed demand.}
+
+\sub{What the data show}
+We tested the method on 2,699 forecasts of weekly electricity demand from 49 public series. We define the ramp as the largest absolute change in demand between successive hours of the week. The continuous ranked probability score (CRPS) for the ramp fell in 47 series. Table~1 shows the comparison with the original joint forecast, which uses ranks of earlier forecast errors. The median reduction across the seven panels was 33.7\%. A separate model can predict the ramp more accurately, but in 428 cases its forecast could not describe the same possible weeks as the hourly and peak forecasts (Figure~4).
+
+\captext{Table 1. Ramp CRPS for public demand forecasts.}{Each forecast permits a reduction of up to 20\% of recent mean demand, with energy for two hours at that power. A score of one corresponds to 1\% of the mean demand of the previous four weeks. A negative paired difference favours the revision. The first five panels use the official weekly test windows of fev-bench.}
+\begin{center}\small\sffamily
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrc@{}}
+\toprule
+Panel & Series & Weeks$^*$ & Original & Revised & Gain (\%) & 95\% interval for difference\\
+\midrule
+\inputrows panel_rows.tex 
+\bottomrule
+\end{tabular*}
+\end{center}
+\vspace{-5pt}{\sffamily\footnotesize\color{dim}$^*$ Each observation is one series over one week. Series in a panel often share the same forecast dates.\\}
+\sub{Where the contribution lies}
+The revision also improved on the single alternative joint forecast selected on validation data in every panel. Against a mixture trained for ramp CRPS alone, 24 of 49 series improved and every paired interval included zero. The empirical contribution is the combination of ramp accuracy and an exact guarantee for existing peak decisions. The experiments do not establish that the revised model generally predicts ramps better than an unrestricted model.
+
+\newpage
+\heading{Which readings can determine the peak?}
+Let $x_i\ge0$ denote demand in period $i$ and $u_i$ a scheduled reduction. A schedule is fixed before we observe demand. Write $\U$ for the compact set of admissible schedules. We first consider nonnegative reductions for which any smaller reduction is feasible. A power limit and an energy budget satisfy this condition. Define
+\[
+ R_u(x)=\max\{0,\max_i(x_i-u_i)\},\qquad
+ m(x)=\min_{u\in\U}R_u(x),\qquad H_i(x)=\max\{x_i,m(x)\}.
+\]
+The value $m(x)$ is the lowest peak achievable on that path with perfect foresight. It serves only to determine which entries can change. The operator does not observe the future path.
+
+\sub{The separate distributions determine the joint response}
+For any admissible schedule, replacing $x$ by $H(x)$ leaves the remaining peak unchanged. The reverse relation is equally useful. To recover $H_i$, take a schedule that attains the lowest peak and set its reduction in period $i$ to zero. This change is feasible and gives the lowest remaining peak among the schedules with $u_i=0$. Hence
+\[
+ H_i(x)=\min_{u\in\U,\,u_i=0}R_u(x),\qquad
+ \sup_{u\in\U}|R_u(x)-R_u(y)|=\|H(x)-H(y)\|_\infty.
+\]
+The equality follows because maxima and minima change by at most the largest change in their inputs. More importantly, the separate distributions of $R_u$ identify the \emph{joint} law of all these responses. For finitely many schedules $u^j$ with thresholds $t_j\ge0$, let $t=\min_j t_j$ and $w_i=\min_j(t_j+u_i^j)-t$. The schedule $w$ is nonnegative and no larger than a schedule attaining the smallest threshold. It belongs to $\U$, and
+\[
+ \bigcap_j\{R_{u^j}(x)\le t_j\}=\{R_w(x)\le t\}.
+\]
+This gives every finite joint probability from one response distribution. Continuity in the schedule extends the result to the full response curve. The coordinate formula then gives the law of $H$. This result requires distributions at all admissible schedules. A finite list of expected peak reductions generally supplies less information.
+
+\sub{How to revise a forecast}
+For an hourly power limit $C$ and a total budget $B$ in units of power summed over periods, sort each trajectory from highest to lowest, $x_{(1)}\ge\cdots\ge x_{(T)}$. A level $a$ is feasible if every excess $(x_i-a)_+$ respects the power limit and their sum respects the budget. This gives
+\[
+ m(x)=\max\left\{0,x_{(1)}-C,\max_{1\le k\le T}\frac{\sum_{j=1}^k x_{(j)}-B}{k}\right\}.
+\]
+For each member, retain all readings at or above this level. At each hour, reassign lower readings among members subject to their individual limits. For a smooth trajectory, the requested value is the average of the two adjacent readings, or the sole neighbour at an endpoint. Process the available readings from highest to lowest. Give each to the eligible member with the largest requested value.
+
+A swap argument proves that this assignment minimises squared error in that column. The member passed over for a large reading can always accept a smaller one. Alternating even and odd columns reduces or preserves the sum of squared hourly changes. This property alone does not guarantee a better forecast. We use observed ramps and mean demand from earlier weeks to select the weights of alternative revisions.
+
+\sub{A fixed menu can include recharge}
+If a schedule can also increase imports, let $u_i$ be negative at those times. For any compact menu, replace the common floor by a bound for each period, $H_i(x)=\min_{u\in\U}(R_u(x)+u_i)$. For every schedule, $x_i\le H_i(x)\le R_u(x)+u_i$. Thus the remaining peak is identical on $x$ and $H(x)$. Retain each entry equal to its bound and keep replacement entries strictly below their respective bounds. This preserves even the set of times at which the remaining peak occurs. The identification result from separate distributions requires additional structure and need not hold for a finite menu.
+
+\newpage
+\heading{What changes when the constraint is removed?}
+The original forecast and both revisions in Figure~2 have the same 28 values at each hour. The two revisions minimise the same training loss for ramps and mean demand. Only one must retain the peak for each schedule. A schedule lasts two hours at full power or four hours at half power. There are 332 possible choices of start and duration in a week. The operator selects the largest expected peak reduction. Ties favour two hours, then the earliest start.
+
+\fig{.92}{public}
+\captext{Figure 2. Ramp accuracy and choice of schedule.}{\textbf{a}, Both revisions reduce ramp CRPS relative to historical error ranks. None of the paired intervals for the difference between the two revisions excludes zero. This does not establish equivalence. \textbf{b}, The unrestricted revision changes the selected schedule in 32--57\% of forecasts across panels. The constrained revision retains all 2,699 choices. We checked each option for every member of every proposed ensemble.}
+
+\sub{A penalty can retain average accuracy while changing a decision}
+A forecast can improve the score for the weekly peak and still put that peak at a different hour. To test whether a simpler adjustment was sufficient, we added peak CRPS to the unrestricted training loss. Figure~3 also shows a penalty on the integrated squared distance between the original and revised peak distribution functions. The weights on both penalties vary relative to one standardised term in the original objective.
+
+\fig{.91}{penalties}
+\captext{Figure 3. Median results across seven panels.}{The reference is the original forecast. Positive reductions indicate lower CRPS. At a weight of 25, both scores improved in six panels, yet a median of 40\% of schedules changed. The shaded rows preserve the peaks for all reductions within the indicated limits. Restricting energy to two hours at full power reduces the median share of fixed entries from 35.1\% to 7.9\%.}
+
+\sub{The observed decision outcome}
+For each selected schedule we subtracted the proposed reduction from recorded load and calculated the new maximum. Differences in the mean simulated reduction had mixed signs. All seven intervals comparing unrestricted and original decisions included zero. The guarantee matters when a second use of the forecast must leave an existing schedule or risk assessment intact. The data do not establish a financial cost of changing the schedule.
+
+\newpage
+\heading{When two forecasts are incompatible}
+One alternative is to keep the original demand forecast and predict the ramp separately. On ERCOT this gave a ramp CRPS of 0.684, compared with 0.874 for the constrained forecast. If a user needs only a ramp distribution, the separate model is the stronger choice in this comparison. A second question arises when both forecasts describe the same possible weeks. Can any joint distribution agree with both?
+
+\sub{A test for impossible combinations}
+Write $A(x)$ for the largest ramp on path $x$. Raising low readings to one common level cannot increase any absolute difference, so $A(H(x))\le A(x)$. The distribution of $A(H)$ therefore gives an upper bound on the probability of a small ramp. We can tighten this bound by also requiring the original distribution at each hour. For a given threshold $r$ the calculation has three steps.
+
+\textbf{1. Identify permissible readings.} For each of the 28 original members, retain readings strictly above its minimum achievable peak. The remaining readings can take available values up to and including that level. We allow ties here so that the test applies even to forecasts that need only retain the peak values.
+
+\textbf{2. Find feasible paths.} For each member, hour and permissible value, compute the smallest possible largest change from the first hour to that value. At each step minimise the larger of the preceding cost and the current change. Repeat from the final hour. A complete path through the value can respect $r$ if both costs are at most $r$.
+
+\textbf{3. Account for competition for the same readings.} At each hour, match as many members as possible to distinct copies of the permissible values on these paths. If at most $k$ can be matched, then the probability of a ramp at most $r$ cannot exceed $k/28$. This bound also applies to randomised mixtures because a fractional bipartite matching has the same maximum size as an integral one.
+
+\fig{.90}{incompatibility}
+\captext{Figure 4. Incompatibility with the original hourly distributions and the peak response.}{Each bar shows the share of forecasts for which some cumulative probability exceeds the bound. The darker segment indicates a discrepancy of at least five percentage points. The separate model fails the test on 428 of 2,699 forecasts. The unrestricted mixture already has the correct hourly distributions, yet 312 of its ramp forecasts cannot coexist with the original peak response.}
+
+\sub{How large is the discrepancy?}
+On ERCOT the separate forecast fails in 122 of 160 weeks across series. In 93 cases the gap is at least five percentage points. Even if the compatible forecast can use a ramp threshold one percentage point of historical mean demand higher, 100 cases still fail. Across all panels the corresponding count falls from 428 to 282. The difference between ERCOT and the 14-country panel cautions against generalising from one benchmark.
+
+The test gives a lower bound on the frequency of incompatibility. Passing all individual thresholds need not imply joint feasibility. A separate linear programme tests simultaneous feasibility on finite supports. It agreed with exhaustive path enumeration in all 880 small comparisons. We used the faster necessary conditions for the empirical study.
+
+For example, consider three periods with fixed demand of 9 in the first, equally likely values of 7 and 8 in the second and equally likely values of 4 and 5 in the third. A power limit of 1 fixes the same peak response in every case. Pairing low with low gives a ramp of 3 with certainty. Pairing low with high gives 2 and 4 with equal probability. A target that gives equal probability to 2 and 3 satisfies the separate upper bounds at both thresholds. No mixture of the possible pairings can produce that target.
+
+\newpage
+\heading{From national demand to individual sites}
+The SENSE records cover 84 meters at 77 clinical sites in 18 National Health Service trusts in England. The sites comprise 11 acute hospitals, 26 other inpatient sites and 40 other clinical sites. The meters record electricity imports. Onsite generation can cause imports and electricity consumption to differ. The records provide a test of dependence at individual facilities, where a single change in equipment use can account for a larger share of demand than in a national series.
+
+\sub{Weekly and daily changes in imports}
+We used the weekly protocol from Table~1 at clinical sites and at the sum of participating sites in each trust. Table~2 also reports a separate daily experiment. For each day, we reconstructed a forecast at 16:30 local time on the preceding day. Chronos-3 Large used past imports, bank holidays and the temperature forecast issued by ECMWF. We joined its half-hourly quantiles using errors on 28 earlier days. We normalised the daily forecasts by mean imports on complete days before the corresponding study year. For this shorter horizon the ramp is the largest change between consecutive half hours.
+
+\captext{Table 2. Ramp forecasts at clinical sites and Portuguese meters.}{All revisions retain the hourly or half-hourly distributions and all residual peaks under a 20\% power limit with two hours of energy. Fixed weights apply to the entire panel. Conditional weights depend on the issued forecast. The last column gives the paired 95\% interval for conditional minus original CRPS.}
+\begin{center}\small\sffamily
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrc@{}}
+\toprule
+Panel & Series & Cases & Original & Fixed & Conditional & 95\% interval\\
+\midrule
+Clinical sites, weekly & 76 & 2,841 & 15.919 & 15.207 & 14.995 & $[-1.743,-0.264]$\\
+Trust totals, weekly & 15 & 390 & 18.349 & 17.213 & 16.814 & $[-4.132,0.080]$\\
+Clinical sites, daily & 77 & 21,240 & 10.878 & 10.764 & 10.391 & $[-1.027,-0.217]$\\
+\midrule
+Portugal, original & 64 & 3,136 & 9.886 & 9.113 & 8.528 & $[-2.740,-0.522]$\\
+Portugal, additional & 258 & 12,630 & 12.119 & 11.423 & 11.131 & $[-1.983,-0.340]$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The fixed mixture reduced weekly ramp CRPS by 4.5\% at clinical sites. When the fit excluded all sites from the trust under evaluation, the reduction was 4.2\% (paired difference $-0.666$, 95\% interval $[-1.219,-0.100]$). We still used past meter readings and forecast errors from each site. This comparison tests whether the weights transfer across trusts with local history available.
+
+The conditional model reduced daily ramp CRPS by 4.5\% and improved 68 of 77 sites. When we excluded the corresponding trust from the fit, the reduction was 3.6\% (paired difference $-0.396$, 95\% interval $[-0.951,-0.122]$). The fixed mixture improved daily scores by 1.0\%, with an interval for the difference that included zero. A separate ramp model reduced CRPS by 6.2\%. For the separate ramp models, the test in Figure~4 ruled out a common distribution on at least 2,200 of 21,240 daily forecasts and 244 of 2,841 weekly forecasts.
+
+\sub{Coverage and transfer}
+The weekly test covers complete weeks from 2 June 2025 to 3 May 2026. Missing observations excluded 504 of 3,345 eligible site weeks and 195 of 585 trust weeks. One trust supplied just one complete week. These restrictions limit inference about trust totals. The daily analysis covers 311 dates from 30 June 2025 to 8 May 2026, following 23,640 earlier daily profiles available for fitting and validation.
+
+To assess transfer across meters, we fitted the model on 64 clients in the public \src{https://doi.org/10.24432/C58C86}{Portuguese electricity archive} in 2013. We applied the weights without refitting to the same clients and to another 259 clients in 2014. One additional client had no week with positive mean demand in the preceding four weeks. Across the 258 evaluable clients, fixed weights reduced ramp CRPS by 5.7\% and conditional weights by 8.2\%. The two groups share the calendar year and country. The archive does not identify client type.
+
+\newpage
+\heading{Which comparisons matter for the paper?}
+The strongest question is whether a single distribution can serve two uses of a forecast. The experiments distinguish the ability to improve on a particular dependence model from the ability to retain decisions. Table~3 compares the same constrained model with increasingly flexible alternatives. The score is CRPS for the largest hourly change. Positive gains indicate that the constrained forecast scored better.
+
+\captext{Table 3. Seven public panels and 49 series.}{We summarise gains by the median across panels. The last two columns count panels in which the paired 95\% interval favours the constrained model or its comparator. The counts do not adjust for the number of comparisons.}
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Comparator & Median gain & Panels lower & Series lower & Favours revision & Favours other\\
+\midrule
+Historical error ranks & 33.71\% & 7 & 47 & 6 & 0\\
+Selected joint forecast & 21.31\% & 7 & 45 & 4 & 0\\
+Selected ramp forecast & 4.35\% & 5 & 34 & 3 & 1\\
+Mixture for ramps & 2.64\% & 5 & 24 & 0 & 0\\
+Mixture for three targets & 0.67\% & 5 & 28 & 1 & 0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The single joint forecast was selected from rank, Gaussian and analogue methods. The separate ramp forecast recalibrates ranks or location and scale. The two mixtures in Table~3 combine five alternatives without a peak constraint. They differ from the unrestricted version of the nine proposals in Figure~2. That comparison isolates the constraint more closely. In four public panels, including Great Britain, the entire fitted weight under the energy budget fell on two smoothing passes. For these panels, two passes alone reproduce the fitted mixture.
+
+To test dependence on pretraining, we replaced Chronos-2 with a neural quantile model fitted to earlier data in each of the five benchmark panels. The constrained revision reduced ramp CRPS relative to historical error ranks in four panels, with a median reduction of 9.4\% across the five. The separate ramp forecast scored better in all five, although the difference on ENTSO-E was below 0.1\%. The advantage over a model that forecasts ramps alone therefore depends on the initial hourly distributions.
+
+\sub{What a multivariate score can miss}
+On ERCOT, our adaptation of \src{https://arxiv.org/abs/2610.24591}{score-optimised copula coupling} reduced the energy score by 0.79\% and the variogram score by 1.15\% relative to historical error ranks. Yet the expected largest hourly change rose from 12.03\% to 21.29\% of recent mean demand, compared with an observed average of 9.39\%. Ramp CRPS increased from 1.571 to 8.498. Giving only adjacent hours positive variogram weight reduced it to 2.255.
+
+We fitted one rank template per series with 50,000 proposed swaps. This adapts a method developed for spatial forecasts to 168 successive hours. The results describe this implementation and objective. They do not establish that the original method performs poorly in its intended setting. A separate analytical example gives two imperfect forecasts with identical time marginals for which expected energy and variogram scores both favour the forecast with higher decision loss. This ordering is consistent with the propriety of these scores.
+
+\sub{The cost of insufficient ramp capacity}
+Suppose that one unit of insufficient capacity for a ramp costs nine times as much as one unit of excess capacity. The optimal forecast is then the 90th percentile of the ramp distribution. Relative to historical error ranks, the constrained forecasts reduced the corresponding quantile loss in all seven panels, by a median of 32.8\%. Five intervals excluded zero. Underprovision in Great Britain rose from 0.3\% to 8.6\%, closer to the nominal 10\%. In ENTSO-E it rose from 10.0\% to 23.3\%. Lower average loss does not guarantee adequate coverage for each user. These costs illustrate a decision rule and do not estimate the cost of reserves.
+
+\newpage
+\heading{What the other experiments establish}
+\sub{The value of updating the forecast depends on the available history}
+For the 77 clinical sites we reconstructed five updates per day, at 04:00, 08:00, 12:00, 16:00 and 20:00. The targets were the half-hour intervals ending one, two and four hours later. The neural corrections used the preceding four hours of readings and the original forecast. Chronos-3 Large received the updated meter history. The weather forecast stayed fixed. Table~4 compares the methods on the same 102,300 issues.
+
+\captext{Table 4. Intraday CRPS for clinical imports.}{The longer reissue completed 102,360 of 106,200 issues before the time limit. Batch order was independent of scores. We retained 20,460 site days with all five issues, across all 77 sites and 311 dates. We averaged over leads and issue times within each site day. CRPS is in percentage points of historical mean imports. Reductions are relative to the original day-ahead forecast.}
+\begin{center}\small\sffamily
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Forecast & CRPS & Reduction (\%)\\
+\midrule
+\inputrows intraday_rows.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+\input{long_result}
+\sub{A different objective changes the discharge policy}
+A second experiment allowed the controller to revise later actions using earlier observations. In this simulation each half hour delivered an independent uniform fraction between 90\% and 100\% of the command. We asked how often the controller could reduce the daily peak by at least 5\% of historical mean imports. Reserving some energy for that target increased attainment from 57.46\% to 70.51\% relative to a continuous controller selected on validation data. The difference was 13.06 percentage points (95\% interval $[11.01,15.48]$).
+
+Mean peak reduction fell by 0.67 points. A separate rank policy reached 76.96\%. The gain in a weighted objective reversed if the requested reduction rose from 5\% to 5.5\% after planning. This result depends on the specified service and the assumed delivery process. The fixed schedule guarantee does not apply to a controller that reacts to the realised path.
+
+\sub{Solar generation and causal interpretation}
+When synthetic reductions followed local irradiance, an hourly detector that used the covariance of forecast errors improved detection. Only two independently recorded solar connections matched both the meter number and postcode. The detector flagged both before their recorded connection dates. The available evidence does not establish a causal reduction in hospital imports from the programme.
+
+\newpage
+\heading{Study design and limits of inference}
+\sub{Data and forecast origins}
+The first five panels use the 168-hour windows of the \src{https://huggingface.co/datasets/autogluon/fev_datasets/tree/d3e7e720f4158eab03ebcb021f1cce779cd92acc}{archived fev-bench datasets}. GEFCom 2012 supplies ten forecast dates. Each of the other four supplies twenty. The outcome is a derived ramp score, outside the standard leaderboard. We added \src{https://www.neso.energy/data-portal/historic-demand-data}{NESO national demand} for Great Britain and \src{https://github.com/hkuedl/Heat-Cold_Wave_Load_Forecasting/tree/0036608424c12597a4dbebf564842593831d0b54}{14 additional European countries}. These provide 313 British weeks and 124--136 weeks per country. We excluded the four countries common to the European archive and the earlier ENTSO-E panel.
+
+The weekly reference forecast uses \src{https://arxiv.org/abs/2510.15821}{Chronos-2} with 672 past hourly readings, one series at a time. At each hour it gives 28 quantiles at probabilities $(j-0.5)/28$, $j=1,\ldots,28$. We sort the values, truncate negatives at zero and use past forecast errors to assign their ranks across trajectories. Errors are relative to the median and divided by the distance between the fourth and 25th quantiles, with a floor of 1\% of recent mean load. The method uses 28 completed earlier weeks where available. In SENSE we require at least 20 eligible earlier weeks and repeat ranks if fewer than 28 are available.
+
+\sub{Estimation and evaluation}
+For each forecast we construct nine alternative ensembles. These include the original trajectories, four degrees of smoothing and four alternative assignments based on random requests, peak ranks or perturbations of the original values. Each ensemble retains the same empirical distribution at every time. A mixture draws one component for the full trajectory and gives equal weight to all original members within that component. It therefore preserves the full peak response distribution even when the weights depend on forecast features.
+
+For a forecast distribution $F$ and observation $y$, we compute $\mathrm{CRPS}(F,y)=E|X-y|-\tfrac12 E|X-X'|$, with $X,X'$ independent draws from $F$. We use every pair of members. Fixed weights minimise the equally weighted sum of training CRPS for the ramp and mean demand, each divided by the corresponding original training score. Conditional weights use a neural network with 24 hidden units and an average over three fits. All reported daily and weekly conditional models use the same objective.
+
+We selected individual alternatives on the last fifth of earlier forecast dates and refitted the learned alternatives on eligible earlier data. Weekly training targets ended before validation or test forecasts began. We gave equal weight to each series and used 3,999 paired reweightings of 14-day blocks and series or NHS trusts. The same time weights apply to all series. We report the 2.5th and 97.5th percentiles of the paired differences. The intervals condition on fitted forecasts, exclude uncertainty from model search and use no adjustment for multiple comparisons. The shortest panels contain only five or ten blocks.
+
+\sub{How to interpret these results}
+These experiments followed inspection of earlier results on some of the same observations. The comparisons are exploratory. We reproduced the British forecasts independently from the public files and checkpoint. Publication delays, later revisions and pretraining overlap on public data cannot be excluded. SENSE is available under restricted access. The retrospective forecasts assume that readings up to the stated issue time were available. They do not describe an intervention at a hospital.
+
+The distinction between forecasts is important for practical use. A user who wants the most accurate forecast of one ramp can compare scalar forecasts directly. A user who accepts the current forecast of peaks and wants a single set of trajectories for a second decision faces a compatibility constraint. The gains described here concern that case. If the peak forecast is biased, its bias is retained.
+
+The method builds on \src{https://journals.ametsoc.org/view/journals/hydr/5/1/1525-7541_2004_005_0243_tssamf_2_0_co_2.xml}{rank reordering}, \src{https://wes.copernicus.org/articles/3/371/2018/}{scenario forecasts of ramps} and \src{https://ascmo.copernicus.org/articles/11/23/2025/index.html}{scores for transformed quantities}. The greatest feasible path for a finite menu is a form of \src{https://arxiv.org/abs/1101.3431}{max-plus residuation}. The research case rests on the identification and compatibility results, their use in forecast revision and the empirical trade-off. Priority for these results requires a separate literature assessment.
+\end{document}

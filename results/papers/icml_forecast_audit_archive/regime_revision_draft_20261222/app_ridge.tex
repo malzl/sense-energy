@@ -1,0 +1,91 @@
+\section{Optimism at a second input}
+\label{app:ridge}
+
+\subsection{Proof of Proposition~\ref{prop:terms}}
+\label{app:proof}
+
+The coefficients that minimise $\sum_{i,u}w_i(u)\,(y_i-x_i(u)^\top\beta)^2+\lambda\|\beta\|^2$ are $\hat\beta=G\sum_jm_jy_j$, because the weights of each date multiply the same outcome. The forecast of date $i$ from origin $t$ is therefore $\hat y_i(t)=x_i(t)^\top G\sum_jm_jy_j$, and with independent noise its covariance with $y_i$ is $\sigma^2x_i(t)^\top G\,m_i$. For squared error and any rule $\hat y_i$, the expected error on a fresh draw of the outcome exceeds the expected in-sample error by twice this covariance \citep{efron2004}, which gives $\Omega_i(t)$. For any vectors $a$, $b$ and $m$, expanding the squares gives
+\begin{equation}
+ 2(a-b)^\top G\,m=\|b-m\|_G^2-\|a-m\|_G^2+\|a\|_G^2-\|b\|_G^2 .
+ \label{eq:squares}
+\end{equation}
+Setting $a=x_i(s)$, $b=x_i(t)$ and $m=m_i$ and multiplying by $\sigma^2$ gives Equation~\eqref{eq:terms}. \qed
+
+Suppose date $i$ is trained at $s$ with weight $w$ and at $t$ with weight $1-w$. The distance term is then $(2w-1)\,\|x_i(s)-x_i(t)\|_G^2$. It is proportional to the imbalance between the two origins, vanishes for $w=\tfrac12$ and points toward $t$ for $w<\tfrac12$. Since $G$ is positive definite for $\lambda>0$, it is otherwise zero only if the two inputs coincide. Summed over dates, the size term is the trace of $G\,(X_s^\top X_s-X_t^\top X_t)$, where the rows of $X_s$ and $X_t$ are the inputs at the two origins. It vanishes if the inputs at both origins have the same second moments. With several outputs, as in our regressions, $\sigma^2$ is the sum of their noise variances.
+
+\subsection{Removing dates from a ridge regression}
+\label{app:deletion}
+
+A backtest compares in-sample errors with errors on dates that the fit has not seen. For a fit at one origin $s$, both follow from the same fit. Let the rows of $X$ be the inputs $x_i(s)^\top$ at the training origin, $G=(X^\top X+\lambda I)^{-1}$ and $\hat\beta=GX^\top y$. Let $B$ be a set of dates, $X_B(t)$ their inputs at origin $t$ and $H_B(t)=X_B(t)\,G\,X_B(s)^\top$. The in-sample errors at origin $t$ are $r_B(t)=y_B-X_B(t)\hat\beta$. Removing $B$ from the fit changes the coefficients to $\hat\beta-GX_B(s)^\top e_B(s)$, where
+\begin{equation}
+ e_B(s)=\big(I-H_B(s)\big)^{-1}r_B(s)
+ \label{eq:deletion}
+\end{equation}
+are the errors at the training origin of the fit without $B$ \citep{ding2026}. Multiplying by $X_B(t)$ gives the errors of that fit at any other origin,
+\begin{equation}
+ e_B(t)=r_B(t)+H_B(t)\,e_B(s).
+ \label{eq:deletionshift}
+\end{equation}
+Every term on the right comes from the fit that includes $B$, so one fit gives the optimism $\|e_B(t)\|^2-\|r_B(t)\|^2$ at all origins. For a single date with cross-leverage $h_i(t)=x_i(t)^\top G\,x_i(s)$ it reduces to
+\begin{equation}
+ e_i(t)^2-r_i(t)^2=2h_i(t)\,e_i(t)\,e_i(s)-h_i(t)^2e_i(s)^2 ,
+ \label{eq:ridge}
+\end{equation}
+which is Proposition~2 of \citet{zhangzhang2022} with a linear kernel and a test point that carries the outcome of the removed training point. To first order in the leverages, its expectation is the $2\sigma^2h_i(t)$ of Proposition~\ref{prop:terms}. Neither result makes the training origin the most optimistic one for every single date, because the size term of a date can outweigh its distance term. The backtest averages over dates.
+
+\subsection{Ridge regressions on the electricity data}
+\label{app:ridgedata}
+
+We applied the formula to the targets of the main experiment. The inputs were the 335 readings before the forecast origin, so that the input was full at every origin from 16:00 to midnight. We subtracted the mean and divided by the standard deviation of the first 335 readings of each window at all origins, and added seven indicators for the day of the week. One regression with 48 outputs forecast the target day. We used penalties $\lambda$ of 0.1, 1 and 10, all targets, half of them and a quarter, and trained at 16:30 and at midnight. The two dates of a pair were removed together. We compared the prediction from each fit with the mean squared error of the same fit on dates in a held-out fifth, over five folds and four repetitions.
+
+The held-out loss predicted from a single fit differed from the measured one by 0.13\% in the median over all settings and origins and by at most 1.8\%. Figure~\ref{fig:transfer} shows $\lambda=1$ with all targets, where the predicted share of optimism left at an origin was within 4.4 percentage points of the cross-fitted share. Across the 72 combinations of dataset, input layout, penalty, sample size and training origin, the share left at the other origin closely followed the mean cross-leverage relative to the mean leverage (correlation 0.996). A larger penalty smooths over neighbouring inputs and keeps more optimism: with $\lambda=10$, 20\% was left at midnight in SENSE and 24\% in Portugal after training at 16:30, and with $\lambda=0.1$, 2\% and 4\%.
+
+Table~\ref{tab:terms} splits the bias between 16:30 and midnight into the two terms of Proposition~\ref{prop:terms}. Both follow from the inputs alone once they are divided by the optimism at 16:30, because $\sigma^2$ cancels. After training at one origin, the distance term was 1.3 to 2.1 times this optimism. The size term had the opposite sign and took back 32 to 54\% of it. Inputs from the other origin are longer in the norm of $G$, which gives most weight to directions in which the training inputs vary little. Their second moments also differ, because moving the origin shifts the window against the daily cycle. The sum of the two terms, 80 to 98\%, was close to the 76 to 100\% measured by cross-fitting.
+
+Training every date at both origins removed the distance term and left a size term of $-0.1$ to 1.4\%. Cross-fitting gave $-5.4$ to 3.1\%. When one date of each pair was trained at each origin, both groups kept their distance term, with opposite signs, and a bias of 87 to 103\% toward their own origin (72 to 120\% measured). A regression trained at all 17 origins, the counterpart of random origins, had a predicted bias of 0.1 to 2.9\%.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Training at both origins cancels the distance term, whereas dividing the dates leaves it in each group.} Difference in optimism between 16:30 and midnight for ridge regressions, split into the two terms of Proposition~\ref{prop:terms}, in per cent of the optimism at 16:30 of the regression trained only there. Positive values favour the 16:30 forecast. Sum is the predicted bias, and Measured is the bias found by cross-fitting (five folds, four repetitions). In the divided design one date of each pair is trained at 16:30 and the other at midnight.}
+\label{tab:terms}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{SENSE} & \multicolumn{4}{c}{Portugal}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Trained at & Distance & Size & Sum & Measured & Distance & Size & Sum & Measured\\
+\midrule
+%ROWS:terms
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Input layout}
+\label{app:layout}
+
+In these regressions, as in the neural models, inputs count back from the forecast origin, so 15 new readings move every earlier reading by 15 columns. We also gave each reading its own column at every origin and set readings that had not arrived to zero. Training at 16:30 then leaves the coefficients of the later readings at zero, and the forecast and its optimism are the same at every later origin. The distance term of Proposition~\ref{prop:terms} is still positive, because the inputs differ, and the size term cancels it exactly. Training at midnight and removing the last readings left 94\% of the optimism at 16:30 in SENSE and 87\% in Portugal.
+
+Table~\ref{tab:layout} tests the same prediction on models trained by gradient descent. Each was trained at 16:30 for 16 passes, with batches of 128 and a constant learning rate of $10^{-5}$ for Chronos-Bolt Tiny and $10^{-4}$ for the models trained from scratch. The first column shifts inputs and outputs with the origin, as usual. In the second we hid the new readings but kept the shift. For the models trained from scratch the share of optimism left at midnight hardly changed, so the shift accounts for the loss. For Chronos-Bolt Tiny it rose from 46 to 59\% in SENSE and from 42 to 47\% in Portugal, so the new readings account for a part of it. In the next two columns we shifted only the inputs or only the output index, and each removed as much optimism as the full shift or nearly as much.
+
+In the last column, a separate model kept every reading and target at its midnight position. The linear model, the two-layer network and the PatchTST variant then kept almost all of their optimism. These models started from random weights and never used the inputs of the last 15 readings in training, so the new readings at midnight could change their forecasts little. Chronos-Bolt Tiny had used every input position in pretraining and kept 60\% in SENSE and 76\% in Portugal.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Optimism is lost when positions shift and kept when they are fixed.} Share of the optimism at 16:30 that is left at midnight (\%), for models trained at 16:30. The columns shift inputs and output index with the origin, do so with the new readings hidden, shift only the inputs, shift only the output index, or fix all positions relative to midnight. The first row in each block gives the closed form for a ridge regression with $\lambda=1$. Brackets give conditional 95\% intervals.}
+\label{tab:layout}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Dataset & Model & Shifted & New readings hidden & Inputs shifted & Outputs shifted & Fixed\\
+\midrule
+%POSITIONS
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Shifts by whole patches}
+\label{app:patches}
+
+Chronos-2 reads its input in patches of 16 values without overlap, counted back from the forecast origin. Moving the origin forward by 16 half hours puts the same 16 readings together in a patch again, one patch further from the end of the input. If the similarity of the inputs matters, optimism should recover at that distance.
+
+Among our 17 origins, only 16:00 and midnight are 16 readings apart. After training Chronos-2 at midnight, the share of optimism left at 16:00 was 80\% in SENSE (71 to 89) and 83\% in Portugal (68 to 100). At 16:30, 15 readings from midnight, it was 67\% and 69\%, and at 20:00, eight readings away, 47\% in both. The rise from eight to 16 readings was 0.31 scaled CRPS units in SENSE (0.18 to 0.53) and 0.36 in Portugal (0.21 to 0.60). The main comparison between 16:30 and midnight, 15 readings apart, is therefore close to a whole patch and understates how much optimism Chronos-2 loses at shorter distances. Chronos-Bolt Tiny also reads patches of 16 values without overlap and recovered less. Its share rose from 45\% at 12 readings to 59\% at 16 in SENSE and from 44\% to 51\% in Portugal.

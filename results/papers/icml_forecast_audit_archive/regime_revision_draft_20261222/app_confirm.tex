@@ -1,0 +1,72 @@
+\section{Confirmation on a further model and two datasets}
+\label{app:confirm}
+
+\subsection{Design}
+\label{app:confirmdesign}
+
+We had chosen the comparisons in the main text after earlier analyses of some of the data. This experiment was therefore fixed in writing, with its hypotheses, settings and code, before the model had been run on any data in this project and before any model had been fine-tuned on either dataset for this paper. In earlier work we had scored pretrained models on both datasets. The plan with its time stamp and all later notes is in the replication package.
+
+The three primary hypotheses concern the gap after eight passes in both datasets. It should be positive after training at 16:00 and negative after training at midnight, both with intervals that exclude zero, and with random origins less than half as large as after training at 16:00. The secondary hypotheses were that the gap grows between the first and the eighth pass, that the in-sample error dips most at 16:00 after training there but not with random origins, and that optimism is higher one whole patch before the training origin than four hours to either side of that point.
+
+The model is TimesFM~2.5 with 231 million parameters, which reads patches of 32 values \citep{tfm25}. The first dataset gives hourly traffic counts at 30 sensors in Madrid in 2018 and 2019 \citep{medrano2020,libcity}, with 10,680 sensor-days for fine-tuning and as many in the later period. The second gives hourly electricity load in 11 zones from the Global Energy Forecasting Competition 2012 \citep{gefcom2012}, with 3,916 zone-days in each period. We took both from the collection used for the other public datasets \citep{fevdata}. Three of the zones carry the same series up to scale, and a fourth follows it closely (correlation 0.9995). The planned analysis keeps all 11, and we also report intervals that give these four a common weight.
+
+Every forecast covers the 24 hours of a day and reads the last 168 hours before its origin. The early forecast is made at 16:00 on the previous day and the update at midnight, eight readings later. The model was trained on all eligible days for eight passes, with batches of 128 and a constant learning rate of $10^{-5}$, at 16:00 only, at midnight only or at origins drawn at random from the nine hours between them. There was no choice of checkpoint. Calendar blocks of 28 days formed five held-out groups, training days kept a distance of at least 11 days from held-out ones, and four repetitions used new groups and seeds. Scores and intervals are those of Appendix~\ref{app:uncertainty}.
+
+\subsection{Results}
+
+The three primary hypotheses held in both datasets (Table~\ref{tab:confirm} and Figure~\ref{fig:confirm}). After eight passes at 16:00, the in-sample gap was 47.2 points for traffic and 146.2 for load. After training at midnight it was $-21.7$ and $-51.4$. With random origins it was 1.1 and 8.3 points, or 2 and 6\% of the gap after training at 16:00. Giving the four similar zones a common weight left the estimates for load unchanged and widened the interval after training at 16:00 to 83 to 232 points.
+
+The gaps are so wide because the in-sample error at the training origin became small. For load, eight passes at 16:00 lowered the CRPS of the early forecast on training days from 6.7 to 2.5, while that of the update stayed near 5.5. The in-sample backtest therefore suggested that waiting raises CRPS by 127\%. On held-out days waiting lowered it by 19\%, and on later dates by 21\%. For traffic, training at 16:00 harmed the update, which was 17\% worse than the early forecast both held out and on later dates. The in-sample backtest put this loss at 65\%. Relative to the held-out loss at 16:00, which does not shrink with training, the two gaps would be 26 points for traffic and 60 for load (Appendix~\ref{app:gap}).
+
+Copies of a target act like further passes. The model normalises each history, so the four similar zones showed it almost the same target four times in every pass. We had noticed these zones before the first fit but had not planned to analyse them separately. Their gap was 32.1 points after one pass and 331.6 after eight. In the other seven zones it was 9.5 (6.1 to 13.2) and 112.6 (65.7 to 165.2), and the three primary hypotheses held there as well (last rows of Table~\ref{tab:confirm}). After one pass, with four views of each target, the gap of the similar zones lay between those of the others after two passes (21.4) and four (49.0).
+
+Eight passes are more than validation would have chosen. Held-out CRPS at 16:00 was lowest after four passes for traffic and after one for load, where the gap was 25.8 (19.0 to 33.7) and 14.9 points (9.6 to 22.0).
+
+The gap grew between the first and the eighth pass by 37.3 points (28.8 to 47.1) for traffic and by 131.3 (79.2 to 197.1) for load, as predicted. The prediction for the dip held only in part. After training at 16:00, the mean in-sample CRPS one hour earlier and later was 35.5 and 54.0\% higher than at 16:00, by far the largest such difference at any origin. We had also expected no dip at 16:00 with random origins. There it was 4.6 and 4.2\%, again the largest, because 16:00 was the first of the nine training origins and the error rises outside of their range. A small dip can thus mark the edge of a range of training origins.
+
+The last hypothesis concerned the patches. If optimism depends on how similar two inputs look to the model, it should return where the shift is a whole patch and the readings fall into the same positions. For origins 28, 32 and 36 hours before 16:00, optimism at 32 hours, exactly one patch, exceeded the mean of the other two by 0.41 (0.22 to 0.65) for traffic and 0.42 (0.25 to 0.63) for load. It was also higher after 24 hours than after 20 or 28, where the daily cycle lines up again, although we had not planned this comparison.
+
+\begin{figure}[htbp]
+\centering
+\fig{confirm}
+\caption{\textbf{On new data and with a new model, the bias again followed the training origin and grew with every pass.} \textbf{a,} In-sample gap after one to eight passes over each target, for TimesFM~2.5 trained at 16:00 only, at midnight only or at random origins between them. Filled symbols show Madrid traffic and open ones load in 11 zones. \textbf{b, c,} Optimism at each hourly forecast origin after eight passes. It peaks at the origin used in training. With random origins it is nearly level for traffic and falls by about 30\% from 16:00 to midnight for load. The target day is the same at every origin. Shading shows 95\% intervals.}
+\label{fig:confirm}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{After eight passes at 16:00, the in-sample backtest put the benefit of updating 47 and 146 points too low.} Reduction in CRPS from updating the 16:00 forecast at midnight (\%), on training days, on the same days held out and on later dates, for TimesFM~2.5 trained at one origin or at origins drawn at random between 16:00 and midnight. The last block leaves out the four zones with nearly the same series. Brackets give 95\% intervals.}
+\label{tab:confirm}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Trained at & In-sample & Held out & Gap (points) & Later dates\\
+\midrule
+%ROWS:confirm
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Exchanging models and data}
+\label{app:crossed}
+
+These gaps are several times as wide as those in the main text after as many passes. Across the three models and eight datasets of Section~\ref{sec:domains}, the median was 0.9 points after one pass and 5.9 after eight. Both the model and the data were new here, so we exchanged them. Chronos-Bolt Tiny was trained at 16:00 on the two new datasets, with the same folds, seeds and order of targets. TimesFM~2.5 was trained at 16:30 on SENSE and Portugal, on a quarter and on a sixteenth of the days as in Appendix~\ref{app:passes}, in one repetition. We decided on this comparison after the results above and predicted no direction.
+
+Model and data both mattered, and the model mattered more (Table~\ref{tab:crossed}). On the same data, the gap of TimesFM~2.5 was four to seven times that of Chronos-Bolt Tiny after one pass and five to 14 times after eight. Between datasets, the gap after one pass was two to four times as large for traffic and load as for SENSE and Portugal, with either model.
+
+The two models differ most in how much they learn from a pass. After the first, the optimism of TimesFM~2.5 at the training origin was 13\% of the held-out loss for traffic, 19\% for load, 5\% in SENSE and 6\% in Portugal. For Chronos-Bolt Tiny it was 4, 3, 1 and 2\%. After eight passes, TimesFM~2.5 also carried a smaller share of its optimism over to midnight, 10 to 23\% against 22 to 41\%. Both differences widen its gap. The number of parameters does not explain them. TimesFM~3.0 and T0~gamma are larger, with 331 and 256 million, and on SENSE and Portugal their gaps were 1.5 to 2.7 points after one pass and 9.3 to 15.0 after eight.
+
+For TimesFM~2.5, too, a longer archive offered no protection. With a sixteenth of the days its gap was 3.8 points in SENSE and 5.4 in Portugal after one pass and 42.1 and 42.6 after eight, against 3.8, 4.7, 59.9 and 51.8 with a quarter. Nor did a sensible number of passes remove it. With a quarter of the days, the mean held-out loss over the two origins was lowest after two passes, where the gap was 8.2 points in SENSE (5.8 to 11.8) and 10.1 in Portugal (5.8 to 18.4).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{On the same data, TimesFM~2.5 had a much larger gap than Chronos-Bolt Tiny.} In-sample gap in percentage points after training at the earlier origin only, by the number of passes. In SENSE and Portugal both models trained on the same quarter of the days. TimesFM~2.5 has one repetition there, all other rows four. Brackets give 95\% intervals.}
+\label{tab:crossed}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Model & 1 pass & 2 passes & 4 passes & 8 passes\\
+\midrule
+%ROWS:crossed
+\bottomrule
+\end{tabular*}
+\end{table}

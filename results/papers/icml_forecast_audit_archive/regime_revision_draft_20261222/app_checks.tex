@@ -1,0 +1,56 @@
+\section{Checks without held-out dates}
+\label{app:checks}
+
+\subsection{A dip at the training origin}
+\label{app:dip}
+
+Optimism that peaks at the training origin leaves a mark on the in-sample errors alone. We scored each model at half-hourly origins from 16:00 to midnight and measured the dip at origin $t$ as
+\begin{equation}
+ \tfrac12\big[L_{\mathrm{in}}(t-1)+L_{\mathrm{in}}(t+1)\big]-L_{\mathrm{in}}(t),
+ \label{eq:dip}
+\end{equation}
+where $t\pm1$ are the neighbouring origins. Table~\ref{tab:dip} gives it as a percentage of the loss at 16:30 on the same dates, so that the in-sample column uses only what a forecaster without held-out dates can see. After training at 16:30, the dip there was 2.3 to 3.4\%, and its interval excluded zero for both models and both datasets. Elsewhere it was at most 1.3\% in absolute value. After training at random origins it was close to zero at 16:30.
+
+Optimism explains only part of the dip. A model is also more accurate on held-out dates at the origin where it was trained. For Chronos-Bolt Tiny about a third of the dip in Table~\ref{tab:dip} remained on held-out dates. With the default budget on all days (Appendix~\ref{app:default}), where optimism is small, most of it did. The dip at 16:30 was then 1.0\% in SENSE (0.2 to 1.8) and 2.7\% in Portugal (1.9 to 3.9) in-sample, and 0.7\% ($-0.2$ to 1.6) and 2.2\% (1.4 to 3.2) held out. A dip therefore shows which origin the model was fitted to. It does not give the size of the in-sample gap.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{In-sample errors dip at the training origin.} Dip of the loss (Equation~\ref{eq:dip}) as a percentage of the loss at 16:30 on the same dates, for models trained at 16:30. The first two numeric columns give the dip at 16:30 on training dates and on the same dates held out. The third gives the largest absolute dip at any other origin on training dates. The last gives the dip at 16:30 on training dates for models trained at random origins. Brackets give 95\% intervals.}
+\label{tab:dip}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Model & In-sample & Held out & Largest elsewhere & Random origins\\
+\midrule
+%KINKS
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Estimating optimism from gradients}
+\label{app:gradients}
+
+Equation~\eqref{eq:gradient} predicts how optimism falls as the origin moves away from the training origin, and how large it is. The decline was right in half of the cases that we tested, and the size was of the right order for two of three models.
+
+\paragraph{Decline across origins.}
+The decline can be predicted before any fine-tuning. For 128 training targets in each electricity dataset we took the gradient of the training loss at the training origin and the gradient of the CRPS at each of the 17 origins, all at the pretrained weights. We divided each coordinate by the root mean square of a batch gradient, as Adam does. The mean inner product at an origin, relative to its value at the training origin, is the predicted share of optimism left there. Figure~\ref{fig:similarity} compares it with cross-fitting. For Chronos-Bolt Tiny it missed the share at the other 16 origins by 3 to 5 percentage points on average in three of the four cases and by 13 after training at midnight in SENSE, with correlations of 0.91 to 0.98. For Chronos-2 it falls too fast in three of the four cases and misses the share by 5 to 22 points on average, with correlations of 0.73 to 0.90, but it has the right shape and recovers near a whole patch. Without the scaling by Adam the agreement is weaker, with correlations of 0.30 to 0.91.
+
+\begin{figure}[htbp]
+\centering
+\fig{similarity}
+\caption{\textbf{Gradients at the pretrained weights predict how optimism declines.} Share of optimism left at each half-hourly origin, in per cent of its value at the training origin, for models trained at 16:30 or at midnight. Solid lines show the share measured by cross-fitting, with shading for 95\% intervals. Dashed lines show the inner product of two gradients relative to its value at the training origin, one of the training loss at the training origin and one of the CRPS at the origin on the horizontal axis. No fine-tuned model enters the prediction.}
+\label{fig:similarity}
+\end{figure}
+
+\paragraph{Size of the gap.}
+The sum in Equation~\eqref{eq:gradient} also gives the optimism itself. We replayed one fit per model and dataset from Section~\ref{sec:domains}, trained at the earlier origin, and took the gradients of 64 training targets at the pretrained weights and after 1, 2, 4, 8 and 16 passes. The step size includes the scaling by Adam and the mean factor by which clipping shrank the batch gradients of a pass. With the exact factor of each batch, the estimated gaps of Chronos-Bolt Tiny changed by only 2\% in the median. Adding the estimated optimism to the in-sample losses of the same fit gives a predicted gap without any held-out date (Figure~\ref{fig:gradients}).
+
+The estimated gap was positive in all 24 cases and after every number of passes, as the measured gap was, but its size depended on the model. It was 0.6 to 3.8 times the measured gap for TimesFM~3.0 and 1.0 to 6.2 times for T0~gamma. The median ratio lay between 1.2 and 1.5 for the first and between 1.7 and 2.9 for the second. For Chronos-Bolt Tiny it was 40 after one pass and 9 after 16, and single cases ranged from 2 to 231. The estimate ranked the eight datasets much as cross-fitting did for TimesFM~3.0 from four passes on and for T0~gamma after 16, with rank correlations of 0.76 to 0.86. Otherwise they lay between $-0.55$ and 0.33.
+
+A direct check shows why the sum is too large for Chronos-Bolt Tiny. After one pass at 16:30 we repeated the next step with a single target masked, for 24 targets in each electricity dataset, and compared the losses. For a typical target the first-order effect right after the step was two to three times the measured one. One Portuguese target had a gradient so large that its first-order effect was 160 times the measured one, and such targets dominate the mean. Later steps on other targets then undid most of the effect. After 20 further steps, a typical target kept about 15\% of its first-order contribution.
+
+\begin{figure}[htbp]
+\centering
+\fig{gradients}
+\caption{\textbf{Gradients give a gap of the right order for TimesFM~3.0 and T0~gamma but far too large a gap for Chronos-Bolt Tiny.} In-sample gap estimated from the gradients of one fit, without any held-out date, against the gap measured by cross-fitting, after 1, 4 and 16 passes at the earlier origin. Each point is one of the eight datasets. On the grey line the two would agree. Both axes are logarithmic.}
+\label{fig:gradients}
+\end{figure}

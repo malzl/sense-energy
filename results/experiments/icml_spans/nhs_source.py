@@ -1,0 +1,99 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from peak_spans import gap as gap
+from scipy.special import ndtri
+
+A = Path("results/experiments/clinical_review")
+sys.path.insert(0, str(A / "checks"))
+from forecast_timing import GRID, MODELS, TAU, V2, interpolate, panel  # noqa: E402
+
+with np.load(V2 / "panel.npz") as a:
+    y = a["y"].reshape(-1, 48, 77).transpose(0, 2, 1).astype(float)
+    clock = a["clock_change"][::48].astype(bool)
+    date = pd.DatetimeIndex(a["day"][::48])
+r = pd.read_csv(V2 / "roster.csv").sort_values("j")
+valid = np.isfinite(y).all(2) & ~clock[:, None]
+acute = np.flatnonzero(r.acute)
+
+
+def mass(z, k):
+    b = np.c_[np.zeros(len(z)), np.cumsum(z, axis=1)]
+    return b[:, k:] - b[:, :-k]
+
+
+def select(z):
+    ok = np.isclose(z, z.max(1, keepdims=True), rtol=0, atol=1e-12)
+    return ok / ok.sum(1, keepdims=True)
+
+
+def score(S, z):
+    return (S * z).sum(1)
+
+
+def setup(early):
+    if early:
+        df = pd.read_parquet(V2 / "inputs/confirm.parquet")
+        df["d"] = df["first"] // 48
+        df["slotday"] = (df.day - pd.Timestamp("2024-06-01")).dt.days
+        df = df[df.slotday < 364]
+        sub = df.loc[np.load(A / "dependence/earlier_peak_forecasts.npz")["case"]]
+        scale = np.nanmean(y[date < "2024-05-31"], axis=(0, 2))
+    else:
+        _, df, sub = panel()
+        scale = r.scale_kwh.to_numpy()
+    start = pd.Timestamp(2024 if early else 2025, 6, 1)
+    path = "confirm_d01" if early else "d01"
+    fc = np.load(V2 / "forecasts" / path / (MODELS["issued temperature"] + ".npy"), mmap_mode="r")
+    return df, sub, scale, start, fc
+
+
+OUT = Path(__file__).resolve().parent
+
+
+def cases(early, model="issued temperature"):
+    df, sub, scale, start, fc = setup(early)
+    if model != "issued temperature":
+        assert not early
+        fc = np.load(V2 / "forecasts/d01" / (MODELS[model] + ".npy"), mmap_mode="r")
+    for j in range(77):
+        f = df[(df.j == j) & ~df.clock_change & df.observed.eq(48)].sort_values("d")
+        d = f.d.to_numpy()
+        end = np.searchsorted(d, d - 2, side="right")
+        t = np.flatnonzero(end >= 28)
+        a = end[t, None] + np.arange(-28, 0)
+        assert np.all(d[a] <= d[t, None] - 2)
+        assert set(f.index[t]) == set(sub.index[sub.j == j])
+        q = np.maximum(fc[f.index].astype(float), 0)
+        err = (y[d, j] - q[..., 6]) / np.maximum(0.01 * scale[j], q[..., 11] - q[..., 1])
+        rank = err[a].transpose(0, 2, 1).argsort(-1, kind="stable").argsort(-1)
+
+        assert np.isfinite(q).all()
+        hist = y[valid[:, j] & (date < start), j]
+        mean = hist.mean()
+        trial = y[d[t], j]
+        assert mean > 0 and (trial >= 0).all()
+        assert np.all(np.diff(q[t], axis=2) >= -1e-8)
+        meta = pd.DataFrame(
+            {
+                "j": j,
+                "b": f.slotday.to_numpy()[t] // 14,
+                "day": f.slotday.to_numpy()[t],
+                "week": date[d[t]].dayofweek,
+                "acute": r.acute.iloc[j],
+            }
+        )
+        yield meta, q[t] / mean, rank, trial / mean, y[d[a], j] / mean, mean / scale[j], hist / mean
+
+
+def assemble(q, rank, extend=False):
+    u = interpolate(GRID, TAU, q)
+    if extend:
+        u[:, :, -1] += (
+            (q[:, :, -1] - q[:, :, -2])
+            * (ndtri(GRID[-1]) - ndtri(0.95))
+            / (ndtri(0.95) - ndtri(0.90))
+        )
+    return np.take_along_axis(u, rank, axis=-1).transpose(0, 2, 1)

@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=21mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{182D45}
+\definecolor{accent}{HTML}{006D69}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Temperature forecast updates}\rhead{\small Research note \quad 21 December 2026}
+\rfoot{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\heading}[1]{\phantomsection\pdfbookmark[1]{#1}{page.\thepage.note}{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par{\large\bfseries\color{accent}#1\par}}
+\newcommand{\fig}[3]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par{\small\textbf{Figure #2.} #3\par}}
+\raggedbottom
+\hypersetup{pdftitle={Comparing temperature forecasts after calibration},pdfauthor={}}
+\begin{document}
+\heading{Comparing temperature forecasts after calibration}
+
+The value of a forecast update depends on the information already available to the forecaster. We compared the same 48 hourly temperatures at 58 US stations across 969 forecasts that began between 1 October and 30 December 2025. At 09:00 UTC on the preceding day, the calibrated forecast from the European Centre for Medium-Range Weather Forecasts (ECMWF) was already more accurate than the forecast from Chronos-Bolt Tiny at midnight (Table~1).
+
+\sub{The benefit of a later forecast}
+We matched every case in the original \href{https://registry.opendata.aws/noaa-ghcnh/}{NOAA station sample} to two \href{https://open-meteo.com/en/docs/single-runs-api}{archived runs of the ECMWF Integrated Forecasting System (IFS)} at 9\,km resolution. We used the previous day at 00 UTC for the early forecast and 12 UTC for the update. These choices allow 9 and 12 hours for delivery, respectively. The archive includes historical reconstructions and gives initialisation times. We could not verify the actual delivery time of each run.
+
+\begin{center}\small
+\textbf{Table 1. Forecast accuracy on the same 46 start dates.}\\[4pt]
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Forecast & 09:00 & Midnight & Reduction in CRPS (\%)\\
+\midrule
+Chronos-Bolt Tiny, pretrained & 3.326 & 2.684 & 19.3 [13.4, 24.7]\\
+Fine-tuned at 09:00 & 3.612 & 2.931 & 18.9 [13.7, 23.1]\\
+Fine-tuned at both times & 3.615 & 2.912 & 19.4 [13.6, 24.2]\\
+Fine-tuned on sampled windows & 3.319 & 2.685 & 19.1 [12.8, 24.6]\\
+\addlinespace
+ECMWF IFS, calibrated by cycle & 1.396 & 1.381 & 1.1 [$-1.6$, 3.1]\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small The first two columns give mean continuous ranked probability score (CRPS) in $^\circ$C. Lower values indicate better forecasts. Each percentage compares the two times within a row. Intervals use 3,999 paired draws that vary the weights of stations and 14-day periods and resample the four repetitions for fine-tuned models. They condition on the archived runs and the fitted IFS corrections.}
+
+Chronos-Bolt received 15 more hourly station readings at midnight. IFS supplied a new atmospheric forecast. The two updates therefore answer different questions. Compared with pretrained Chronos-Bolt, calibrated IFS reduced CRPS by 58.0\% at 09:00 and 48.5\% at midnight. The benefit of the later IFS run was small and its interval included zero. These results illustrate why the percentage improvement alone cannot determine which forecast to use.
+
+\sub{Calibration and evaluation}
+We used 30 consecutive two-day forecasts from 1 August to 29 September to estimate nine deciles of the error at each station, target hour and cycle. We added the deciles to each IFS point forecast and scored the resulting distribution with the same weights as Chronos-Bolt. We interpolated the nearest grid value to the usual reporting minute at each station, estimated from the earlier records. Evaluation at the hour gave the same 1.1\% reduction. The uncalibrated point forecasts had mean absolute errors of 1.80 and 1.76\,$^\circ$C.
+
+To test reuse during calibration, we divided the 30 earlier periods into five consecutive groups. We estimated the correction on four groups and compared each date across fits that included or withheld it. When we applied the deciles of the early errors to both runs, the apparent gain fell from 4.5\% on withheld dates to 2.5\% on reused dates. With separate deciles for each run, both gains rounded to 5.0\%.
+
+For Chronos-Bolt, we also trained on both issue times for each target in each batch. On the earlier NOAA records, this narrowed the gap between the training and withheld estimates from 16.4 to 3.4 percentage points. On later dates the resulting midnight forecast still had 8.5\% higher CRPS than the pretrained model (95\% interval 3.8 to 13.1).
+
+\newpage
+\heading{How calibration can reverse the preferred forecast}
+An analyst can introduce the same problem after the weather forecasts have already been issued. Suppose the analyst estimates a distribution of errors from the early run and adds that distribution to both forecasts. Each calibration date contributes an error that corrects the early forecast exactly on that date. When applied to the update, that error misses the outcome by the size of the forecast revision.
+
+\sub{An exact correction for empirical distributions}
+Let $e_i$ and $m_i$ denote the early and updated point forecasts of outcome $y_i$. For both forecasts, use the same additive correction, which places mass $1/n$ on each of $n>1$ observed errors. Define $B_i$ as early minus updated CRPS when the calibration set includes case $i$ and $V_i$ as the same difference after removal of that case. Let $A_i=|m_i-e_i|$ and set $s=-1$ for errors from the early run or $s=+1$ for errors from the updated run. Then
+\[
+  B_i=\frac{n-1}{n}V_i+\frac{s}{n}A_i,
+  \qquad
+  V_i=\frac{nB_i-sA_i}{n-1}.
+\]
+For an additive error $r$, the difference in the two absolute errors is
+$|y_i-e_i-r|-|y_i-m_i-r|$. The term in CRPS that measures spread cancels because the two distributions differ only by a translation. The contribution from case $i$ is $sA_i$ and the other $n-1$ contributions average to $V_i$. This proves the identity. With early errors, the preferred forecast reverses if $0<V_i<A_i/(n-1)$. The same equations hold for averages over hours at a common $n$. Figure~1 illustrates how the effect varies with the size of the calibration set.
+
+\fig{calibration}{1}{\textbf{The choice of calibration errors determines the direction of the shift.} Positive values favour the update. Each point averages comparisons over subsets of the indicated size at 28 stations with at least 25 complete periods (730 cases). Conditional on inclusion or exclusion, all other periods have equal weight. The mean withheld difference is independent of sample size for this common correction. Shading gives pointwise 95\% intervals from reweighting stations and 14-day periods. Only five time blocks contribute.}
+
+\sub{Verification on station observations}
+We also formed consecutive groups of eight complete periods within stations (1,192 cases). With early errors, the mean reduction changed from $-0.0405$ to $+0.0403$\,$^\circ$C after removal of each case. The formula reproduced direct removal to within $10^{-13}$\,$^\circ$C. In the full earlier sample of 1,362 cases the respective means were both positive, 0.017 and 0.044\,$^\circ$C.
+
+The correction requires a common empirical distribution of errors. It does not apply directly to the nine fitted deciles in Table~1 or to neural fine-tuning. The comparison with eight periods illustrates the mechanism. It does not estimate how often a reversal occurs in practice.
+\end{document}

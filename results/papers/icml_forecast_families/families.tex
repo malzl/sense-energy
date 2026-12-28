@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=21mm,bottom=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{182D45}
+\definecolor{accent}{HTML}{006D69}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Forecast updates across model families}\rhead{\small Research note \quad 21 December 2026}
+\rfoot{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\heading}[1]{\phantomsection\pdfbookmark[1]{#1}{page.\thepage.note}{\LARGE\bfseries #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par{\large\bfseries\color{accent}#1\par}}
+\newcommand{\fig}[3]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par{\small\textbf{Figure #2.} #3\par}}
+\raggedbottom
+\hypersetup{pdftitle={The value of new observations after fine-tuning},pdfauthor={}}
+\begin{document}
+\heading{The value of new observations after fine-tuning}
+
+A hospital that updates a forecast of electricity imports at midnight has 15 more half-hourly readings than it had at 16:30. How much do those readings help? For TimesFM~3.0 and T0~gamma, a comparison on records used to fine-tune the model at 16:30 understated the improvement at midnight by 8.2--11.4 percentage points. When we alternated the issue time for each target day across epochs, the discrepancy fell to 0.2--1.3 points.
+
+\sub{Which forecast would a backtest favour?}
+We compared forecasts for the same 48 half hours at 77 clinical sites in England (SENSE) and for 80 electricity customers in Portugal (UCI). For each day, we first compared the two forecasts from fits that included the outcome. We then repeated the comparison for the same day with a fit that excluded it. As shown in Table~1, the estimates favoured 16:30 on training records and midnight on withheld records in all four comparisons. Only for T0~gamma in Portugal did both intervals exclude zero. All four intervals for the underestimate excluded zero.
+
+{\small\textbf{Table 1. Estimated benefit of the midnight update.} Positive values in the first two columns of estimates indicate a reduction in the continuous ranked probability score (CRPS) at midnight relative to 16:30. The final two columns give the withheld estimate minus the training estimate for each schedule in percentage points. Brackets give 95\% intervals. Differences use unrounded scores.\par}
+\begin{center}\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Benefit after training at 16:30 (\%)} & \multicolumn{2}{c}{Underestimate (points)}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Model & Dataset & Training & Withheld & 16:30 only & Alternating\\
+\midrule
+TimesFM 3.0 & SENSE & $-8.8$ [$-14.4,-4.8$] & $1.8$ [$-2.3,5.9$] & $10.6$ [$8.1,14.4$] & $0.4$ [$-1.5,2.4$]\\
+ & Portugal & $-8.4$ [$-14.6,-3.6$] & $3.0$ [$-1.4,7.8$] & $11.4$ [$7.9,16.2$] & $0.2$ [$-2.7,2.4$]\\
+\addlinespace
+T0 gamma & SENSE & $-1.8$ [$-5.4,1.6$] & $6.4$ [$3.6,9.7$] & $8.2$ [$6.0,12.1$] & $0.9$ [$-0.3,2.9$]\\
+ & Portugal & $-5.0$ [$-11.3,-0.4$] & $6.3$ [$3.2,11.0$] & $11.4$ [$6.7,18.2$] & $1.3$ [$-0.6,4.5$]\\
+\bottomrule
+\end{tabular*}\end{center}
+
+\sub{How much of the gain carries over to another issue time?}
+For T0~gamma in SENSE, the benefit of fine-tuning on later days differed from that of including a particular outcome. On later dates, fine-tuning at 16:30 reduced CRPS by 6.4\% at each issue time relative to the pretrained model. The benefit of waiting remained at 7.7\% (change of $-0.01$ points, 95\% interval $-0.83$ to $0.74$). On earlier dates, however, including the outcome in fine-tuning reduced scaled CRPS by 0.97 units at 16:30 and only 0.22 at midnight. A model can therefore use new readings on later dates even when the backtest suggests little reason to wait.
+
+\sub{Can one model serve both issue times?}
+For a hospital that needs both forecasts, the relevant test is whether training for both times preserves the early forecast and improves the update. Table~2 compares the two training schedules at each time on later dates. Alternating the issue time reduced midnight CRPS in all four comparisons. The largest estimated cost at 16:30 was 0.17\% for T0~gamma in SENSE.
+
+{\small\textbf{Table 2. Forecast accuracy on later dates.} The first three estimates give the reduction in CRPS at midnight relative to 16:30 within each model. The final two give the reduction from changing the training schedule at a fixed issue time. All values are percentages.\par}
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Benefit of waiting} & \multicolumn{2}{c}{Benefit of alternating times}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Model & Dataset & Pretrained & 16:30 only & Alternating & At 16:30 & At midnight\\
+\midrule
+TimesFM 3.0 & SENSE & 7.4 & 4.2 & 7.8 & $0.47$ [$0.19,0.78$] & $4.27$ [$3.14,5.40$]\\
+ & Portugal & 5.2 & 3.1 & 5.1 & $0.57$ [$0.10,1.17$] & $2.58$ [$1.59,3.88$]\\
+\addlinespace
+T0 gamma & SENSE & 7.7 & 7.7 & 8.8 & $-0.17$ [$-0.52,0.16$] & $0.99$ [$0.26,1.68$]\\
+ & Portugal & 7.1 & 5.4 & 6.3 & $0.57$ [$0.16,1.38$] & $1.58$ [$0.70,2.77$]\\
+\bottomrule
+\end{tabular*}\end{center}
+\newpage
+\heading{Why the issue time matters during fine-tuning}
+To isolate the role of issue time, we presented each target once per epoch in the same order under both schedules. In all three model families, repeated training at 16:30 increased the discrepancy. Alternating the time for each day kept it smaller (Figure~1).
+
+\fig{epochs}{1}{\textbf{Underestimation of the benefit of waiting, in percentage points.} The vertical axis gives the withheld estimate minus the training estimate. Each point compares the two issue times at the same epoch. Bars show pointwise 95\% intervals. With alternating times, each day starts at a randomly assigned time and switches at each subsequent epoch. At epoch one, each day has appeared at only one time. Chronos-Bolt Tiny used the same splits and presentation counts in the earlier experiment. The training losses differ between model families.}
+
+\sub{What changes when validation selects the epoch?}
+We selected the epoch separately for each schedule in Tables~1 and~2. To compare schedules after the same number of updates, we also selected a common epoch in each fold. Alternating the time reduced the discrepancy by 9.1--16.2 points with a common epoch and by 4.5--8.0 points after four epochs. All eight paired intervals excluded zero.
+
+\sub{Design and interpretation}
+We used 1,986 earlier site days from 18 NHS trusts and 2,400 earlier customer days in Portugal. Each pair of dates from one series lay 14 days apart. We kept each pair in one of five groups, trained on three groups, validated on one and evaluated on the other. We rotated the groups and repeated the experiment four times with new splits and seeds. The 160 fits excluded all 19,950 later site days and 27,760 later customer days from training and validation.
+
+We fine-tuned all weights of TimesFM~3.0 and T0~gamma with AdamW, a learning rate of $10^{-5}$ and batches of 128. We minimised the mean quantile loss across nine deciles and 48 outcomes, scaled by the standard deviation of each history. Validation used mean scaled CRPS across both times at epochs 0, 1, 2, 4, 8 and 16. The 3,999 paired resamples varied the weights of trusts or customers, 14-day blocks and repetitions. The intervals describe uncertainty within these retrospective experiments.
+
+These results concern full fine-tuning on fixed dates. The frequency of this effect in pretraining remains unknown. To decide when to update, withhold each target at every issue time. If both forecasts are required, compare the two schedules on later dates.
+\end{document}

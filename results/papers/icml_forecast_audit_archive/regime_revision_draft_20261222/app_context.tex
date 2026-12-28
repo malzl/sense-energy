@@ -1,0 +1,27 @@
+\section{Context length}
+\label{app:context}
+
+A comparison of context lengths on training dates is exposed to the same bias, because the model learned each target from a history of one length. We scored the models of Appendix~\ref{app:regime} at 16:30 with the full history of 336 readings and with only the last 48, 96 or 192. We also trained a further model at 16:30 on the last 96 readings alone. Table~\ref{tab:context} compares the full history with the last 96 readings.
+
+The bias again favours the input used in training. After four passes over a quarter of the days with the full history, the in-sample backtest overstated the benefit of that history by 2.4 points in SENSE (1.4 to 4.1) and 2.5 in Portugal (1.4 to 4.0). After as many passes with the last 96 readings, it understated the same benefit by 1.2 points (0.1 to 2.6) and 0.9 (0.2 to 1.9). Both biases grew with the number of passes. After 16 they reached 5.7 points in both datasets with the full history and 5.2 and 6.4 with the short one, while after one or two passes the interval of the second still included zero.
+
+The training length also changed the real benefit, as the training origin does in Section~\ref{sec:real}. Held out, the full history reduced CRPS by 35.9\% in SENSE and 26.0\% in Portugal after training on it, but by only 13.7\% and 11.4\% after training on the last 96 readings.
+
+Schedules that protect comparisons of forecast origins do not remove this bias, because they vary the origin but hardly the length of the history. A random origin between 16:00 and midnight has at least 335 readings behind it, and a sampled window had at least 289 (Appendix~\ref{app:default}). With the default budget on all days, the in-sample backtest overstated the benefit of the full history by 1.1 points in SENSE (0.3 to 2.2) and 0.9 in Portugal (0.3 to 1.9) after training at random origins, and by 0.8 (0.1 to 1.6) and 0.7 (0.0 to 1.4) after training on sampled windows.
+
+Series seen in pretraining might bias such comparisons as well. As a small test, we trained the architecture of Chronos-Bolt Tiny from random weights for 16 passes over sampled windows from all days, with two repetitions of the five folds and batches of 128. The learning rate rose to $10^{-3}$ over the first 100 steps and then fell linearly to zero. One version always received the full history, the other the last 48, 96, 192 or 336 readings, with the length drawn anew for each window. We had predicted that the first version would overstate the benefit of the full history in both datasets and that mixed lengths would cut this bias by more than half.
+
+Neither prediction held, and the test is inconclusive. After training on the full history, the in-sample backtest overstated its benefit by 2.8 points in SENSE ($-2.1$ to 6.9) and 0.5 in Portugal ($-1.2$ to 2.2), and mixed lengths still left 1.8 and 0.3 points. The intervals are 2 to 6 times as wide as those of the pretrained network trained on sampled windows, so a bias of several points cannot be ruled out in SENSE. These models also had little optimism to lose. At 16:30 it came to 3\% of the held-out loss in SENSE and 1\% in Portugal, and that loss was still falling, by 22 and 10\% over the last eight passes. As predicted, the gap between 16:30 and midnight stayed below one point in both versions, though with similarly wide intervals.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{The in-sample backtest favours the context length used in training.} Reduction in CRPS at 16:30 from using the full history of 336 readings in place of the last 96 (\%), in-sample and held out, and by how much the in-sample backtest overstates it. The first two models trained on a quarter of the days. Sampled windows used all days. The last two rows of each block show models trained from random weights, for which every interval in the last column includes zero. Brackets give 95\% intervals.}
+\label{tab:context}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrr@{}}
+\toprule
+Dataset & Training & Budget & In-sample & Held out & Overstated by\\
+\midrule
+%ROWS:context
+\bottomrule
+\end{tabular*}
+\end{table}

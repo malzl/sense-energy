@@ -1,0 +1,459 @@
+{
+  "bucket": "https://noaa-ghcnh-pds.s3.amazonaws.com/",
+  "prefix": "hourly/access/by-year/2025/parquet/GHCNh_",
+  "salt": "icml27-noaa-ghcnh-usw-2025-v1",
+  "min_bytes": 600000,
+  "max_bytes": 1600000,
+  "eligible": 2118,
+  "eligible_sha256": "6c7cc82deaade1517cb15a8fb4fab8f05042432704a4b6baf816f04642da71ee",
+  "records": [
+    {
+      "station": "USW00012978",
+      "size": 1364505,
+      "etag": "1c8c3b9da7999c6b261d1a75a2085c3f",
+      "modified": "2026-12-02T08:43:09.000Z",
+      "sha256": "c06cc4586b53bde3c9095a912271d64ed667d4ed95d9f31096b549d076c01df8"
+    },
+    {
+      "station": "USW00014990",
+      "size": 867080,
+      "etag": "4f3fbfb3e246e101915cf629d6b15ef1",
+      "modified": "2026-12-02T08:45:08.000Z",
+      "sha256": "24fd967685512eef1854848a99ab57591a071b84d12ea5c125a4baa9103ed15f"
+    },
+    {
+      "station": "USW00013762",
+      "size": 888647,
+      "etag": "d14e0fd54f4071d18ae29f5c6ec93ad1",
+      "modified": "2026-12-02T08:43:55.000Z",
+      "sha256": "965f10e6edd87b3e9f84e327f25254dab34c7da4a39603885c32eaaf9d01cd93"
+    },
+    {
+      "station": "USW00003024",
+      "size": 748150,
+      "etag": "a609093fc8de52e34e60ac5fe8ec0008",
+      "modified": "2026-12-02T08:39:03.000Z",
+      "sha256": "0560fc9d65e573bae24e475438482e0dd7d90785a8d19888e8499113de89e0ea"
+    },
+    {
+      "station": "USW00063887",
+      "size": 1102912,
+      "etag": "6ea329726cb4eef74a2b816338e3b6af",
+      "modified": "2026-12-02T08:52:55.000Z",
+      "sha256": "e76c847ed03d561b8d11567b7aff068a1da7ae2a73c7affc3781794c4adc88d4"
+    },
+    {
+      "station": "USW00094227",
+      "size": 1077720,
+      "etag": "f476b823556e5d4be3e50aadd816c746",
+      "modified": "2026-12-02T08:55:32.000Z",
+      "sha256": "c6a6e6430f49a528b9802d80dd70aacbb06d336479690bbf947b197d97e7f09c"
+    },
+    {
+      "station": "USW00063857",
+      "size": 957148,
+      "etag": "2497787aa30967e643b7ab633a6f7cff",
+      "modified": "2026-12-02T08:52:29.000Z",
+      "sha256": "d29f9e65689fffd3d0cd7687e996ab6cd35671f4f45705500f4a3d0b6809d9bd"
+    },
+    {
+      "station": "USW00025628",
+      "size": 930211,
+      "etag": "78dbef1b6ca84d875ce4e4f16d105a7c",
+      "modified": "2026-12-02T08:47:38.000Z",
+      "sha256": "d4a2bdc083dc7adf9035c8b2d65ab2a4e12339d62aa2326b5fb946a963c49732"
+    },
+    {
+      "station": "USW00004904",
+      "size": 1099952,
+      "etag": "2de0b99bbc7fa0001039299a72f3c5af",
+      "modified": "2026-12-02T08:42:01.000Z",
+      "sha256": "76c104b05610c70948a098c2c9f119aef2cf5e01b314e04e629b669e32c12bd4"
+    },
+    {
+      "station": "USW00003183",
+      "size": 806666,
+      "etag": "c95018c4986106a573573a2081ff0764",
+      "modified": "2026-12-02T08:39:21.000Z",
+      "sha256": "38cc512f2e59b61df2156fb1d6bbbf25a3ba98d63b81bc2d13f049d1cc8ce388"
+    },
+    {
+      "station": "USW00013993",
+      "size": 875523,
+      "etag": "7ff057c7757ed442dd9bd86159ad9b6c",
+      "modified": "2026-12-02T08:44:18.000Z",
+      "sha256": "a2c9ab01386ec9fda13f8e48801aca4b0f2a21ca510baafd173395bc246ae713"
+    },
+    {
+      "station": "USW00054825",
+      "size": 1263580,
+      "etag": "19c3eb62a559f125d5df9868722a5713",
+      "modified": "2026-12-02T08:50:16.000Z",
+      "sha256": "418a0f40ecdc8b7134f7eb0af36b1fa46f68b29546677648e47abaf17e5971c0"
+    },
+    {
+      "station": "USW00094933",
+      "size": 842597,
+      "etag": "27509e36764e36f9197672749d488bc5",
+      "modified": "2026-12-02T08:56:12.000Z",
+      "sha256": "e8b1f0ef9048255a15d67e83698c806d008b7db89d88a2e7b1afb740df9df020"
+    },
+    {
+      "station": "USW00054908",
+      "size": 1335141,
+      "etag": "9836fb6c0b21391c8d097b2f4c316200",
+      "modified": "2026-12-02T08:51:19.000Z",
+      "sha256": "d5066ab19ebca7f34659d0811a74e1bc579be6ebfb211fd18320e9adde00e919"
+    },
+    {
+      "station": "USW00094624",
+      "size": 916228,
+      "etag": "cecd8286cd1c63daba20e8a0a6582d18",
+      "modified": "2026-12-02T08:55:47.000Z",
+      "sha256": "25b526c49d150c7a1e9051a13224ffbd2e7b9c3b1fa4d07b753aac3f95bdaf5f"
+    },
+    {
+      "station": "USW00024207",
+      "size": 1308688,
+      "etag": "cc41c2451cb19a3732be6f1ec13da430",
+      "modified": "2026-12-02T08:47:18.000Z",
+      "sha256": "0a487f0c4c23dd6fe9d2b1307586834f1d2364ab9439219cdf5bb4565dea1693"
+    },
+    {
+      "station": "USW00004918",
+      "size": 1050301,
+      "etag": "d5d9efa82c79b57407193da51b5ad3b4",
+      "modified": "2026-12-02T08:42:19.000Z",
+      "sha256": "ed03a8bd86d9059883b909aa535f67954a8fe67d759aaba1acdd1015e90cf793"
+    },
+    {
+      "station": "USW00000111",
+      "size": 977138,
+      "etag": "ed34f9c11595b82cff5cce9252456e05",
+      "modified": "2026-12-02T08:35:20.000Z",
+      "sha256": "4ed14ecd91aa5104c673213cf4144c10a262ffcef9c17aa36cecd796918de7e0"
+    },
+    {
+      "station": "USW00026435",
+      "size": 816607,
+      "etag": "6f7e18509ef5094f8173d01d5b0d06fa",
+      "modified": "2026-12-02T08:47:56.000Z",
+      "sha256": "75fa217b3a071806f39f8e1b222b82bee704c1694c2c7405e703af4033f9d7b4"
+    },
+    {
+      "station": "USW00000286",
+      "size": 1315381,
+      "etag": "22bec69647b066e57765c95c1b8dbc5f",
+      "modified": "2026-12-02T08:37:21.000Z",
+      "sha256": "82280343d18d5bce56887a293cdc30d1eee644ce21b02282e68cd9e79fa7ecb4"
+    },
+    {
+      "station": "USW00003904",
+      "size": 873741,
+      "etag": "02b3320f0b157bb482a80daca85a85ff",
+      "modified": "2026-12-02T08:40:23.000Z",
+      "sha256": "8772d2b8c6f4cd59e7e5d66b5a52cc4ff8197aa45ec312f6f1a809156ce1dcdd"
+    },
+    {
+      "station": "USW00093084",
+      "size": 621713,
+      "etag": "a98d4e8b0f8c194f5b1a2bfbbb793028",
+      "modified": "2026-12-02T08:53:30.000Z",
+      "sha256": "299a4e386418664288c7ffa057c5c8eb1f61ac933df6c83dbddbb6974b498c6e"
+    },
+    {
+      "station": "USW00064708",
+      "size": 789533,
+      "etag": "8b80d5a3de58ce4a5cce501c9cbf09a4",
+      "modified": "2026-12-02T08:53:22.000Z",
+      "sha256": "c5377a55532a1f5c98b7c6843729a2e19c63d1d2ce126e23f5684da4f3d2983a"
+    },
+    {
+      "station": "USW00026561",
+      "size": 924035,
+      "etag": "6644de708968929afbfaa28d8ef8dd50",
+      "modified": "2026-12-02T08:47:55.000Z",
+      "sha256": "a8798e00d686edbf1c42f3dff880f308a07c52c911df9ded8ff948e5387e24a4"
+    },
+    {
+      "station": "USW00003041",
+      "size": 945992,
+      "etag": "54370f1096c040fff5210aa0c9832c06",
+      "modified": "2026-12-02T08:38:56.000Z",
+      "sha256": "927f90966e999e3566b9254402f2973e9cd8635071365fb5fd6302beab8944a2"
+    },
+    {
+      "station": "USW00053886",
+      "size": 815764,
+      "etag": "c3e1f71a4f013f763cad6c715fe525fa",
+      "modified": "2026-12-02T08:48:59.000Z",
+      "sha256": "9fbf598db5d20c065f8d14fe1791119f32da48c0c3ad57e8c9babd7a5110ed32"
+    },
+    {
+      "station": "USW00013911",
+      "size": 796455,
+      "etag": "e8b14d79a033fc48a74272948a42fbfb",
+      "modified": "2026-12-02T08:44:12.000Z",
+      "sha256": "8584da467b0ee8f7799abf5a25e7625ef259a2c4e720cd1ccd888af7af06c5f1"
+    },
+    {
+      "station": "USW00054788",
+      "size": 863323,
+      "etag": "059f4814a8f381cb9638024f5a7c5ef9",
+      "modified": "2026-12-02T08:51:10.000Z",
+      "sha256": "49d3df6d7e13fb102f0caad0a6018636f4a9c1b5e7dd3f6bad0dc44918b96614"
+    },
+    {
+      "station": "USW00000281",
+      "size": 1119345,
+      "etag": "02ce66da25dc1980a5ec7a1b70d06251",
+      "modified": "2026-12-02T08:37:19.000Z",
+      "sha256": "a1f77d13da7f1175860b6b33aec466d499ea95847d98e3e82904b5f07ebdf748"
+    },
+    {
+      "station": "USW00053925",
+      "size": 924408,
+      "etag": "31762313b825c6253b9dcd5b0a17f5ff",
+      "modified": "2026-12-02T08:49:53.000Z",
+      "sha256": "0a70274282430eae685765d95c8ba3b6a0463b6509169b133292c08f755357c0"
+    },
+    {
+      "station": "USW00003702",
+      "size": 1549393,
+      "etag": "252d0ef404400c5d56a3fb4f4949d02b",
+      "modified": "2026-12-02T08:39:30.000Z",
+      "sha256": "5674f3258c4c51b816d169b205e57ea633c18d1c7d07214e04acc2624085f266"
+    },
+    {
+      "station": "USW00024044",
+      "size": 841401,
+      "etag": "680ead1b728264a678a5a4e9e13f517d",
+      "modified": "2026-12-02T08:46:14.000Z",
+      "sha256": "9bc7d70869e70dd7dff43b8ee38f7f57df4bbe33afc6279ba397fce89fc94171"
+    },
+    {
+      "station": "USW00053999",
+      "size": 1012079,
+      "etag": "b694dcf2733be96f4b85a273b3558165",
+      "modified": "2026-12-02T08:50:26.000Z",
+      "sha256": "49c6ac5fde228626367c787584477a133e5070732a4445453e3316a3bbd6cf76"
+    },
+    {
+      "station": "USW00004969",
+      "size": 1201472,
+      "etag": "de6e7001873a27743a65844560cdf872",
+      "modified": "2026-12-02T08:42:05.000Z",
+      "sha256": "24d9e24590e044a1aa5b89b53baa9d0e2889cc819bfb62050cfa1c9b12a1b058"
+    },
+    {
+      "station": "USW00025522",
+      "size": 984605,
+      "etag": "c1505a0c7a91d2fcf8173dd9e54d97aa",
+      "modified": "2026-12-02T08:47:37.000Z",
+      "sha256": "f6e24c02dba67c406cea0c3f29c4b16bac57233af57290565584deca0fc02874"
+    },
+    {
+      "station": "USW00012916",
+      "size": 1134818,
+      "etag": "0790a18361f64fa7e1cd109a16e2d04b",
+      "modified": "2026-12-02T08:43:17.000Z",
+      "sha256": "1b8584172bf1e21df1bf97c0f025f52ce2fb488fa03ed9f69034265b91bfd2bb"
+    },
+    {
+      "station": "USW00023213",
+      "size": 861755,
+      "etag": "d49d056d9abec1a501f2cc6baca4d9ba",
+      "modified": "2026-12-02T08:46:12.000Z",
+      "sha256": "ea7ec779832808f4ab33f97cd204937ced1661eacaf98a3fea8ce38e20db1198"
+    },
+    {
+      "station": "USW00013824",
+      "size": 921512,
+      "etag": "00d077b99a47a85b4b63af07a2fa5259",
+      "modified": "2026-12-02T08:43:34.000Z",
+      "sha256": "cf207e5b8b0d3da144ca0d21028a49bcd6febf3b0d0a774e46ae546b812be721"
+    },
+    {
+      "station": "USW00013731",
+      "size": 1010398,
+      "etag": "b94e852af0a003a821187b21124b726d",
+      "modified": "2026-12-02T08:43:45.000Z",
+      "sha256": "9ad18be514cb3078dada012e15afde17d3c18e107cf97d152e130a91d6172003"
+    },
+    {
+      "station": "USW00014836",
+      "size": 1177937,
+      "etag": "a0143583c9a662749a2b27b3a8669f4d",
+      "modified": "2026-12-02T08:45:08.000Z",
+      "sha256": "4c32a135ec69b010bacb974cc8390ba5de2277798e8bfa497a76a65a6a25d6fa"
+    },
+    {
+      "station": "USW00000130",
+      "size": 1315082,
+      "etag": "6705d19f25328a329ddc566804517d98",
+      "modified": "2026-12-02T08:35:30.000Z",
+      "sha256": "6483dbffbd724ddb68cbdfe3e5394f6866e0d8a71d6e005db18a17dec9db66c1"
+    },
+    {
+      "station": "USW00000477",
+      "size": 1312570,
+      "etag": "cecfc565a3bf10e68f210f527602c1a3",
+      "modified": "2026-12-02T08:38:45.000Z",
+      "sha256": "0bc8d0108a2a8932fe8b136a9ea9c69f403d6e7d65becc869f05dabbd4aefdb4"
+    },
+    {
+      "station": "USW00063879",
+      "size": 1400611,
+      "etag": "e5e5bdef74c3639b7ce7ee66c26a13af",
+      "modified": "2026-12-02T08:52:46.000Z",
+      "sha256": "599324102fa9805ed433e8de0d9c71bc23c7f7f87cec7e9252f934c779bd788f"
+    },
+    {
+      "station": "USW00023206",
+      "size": 982936,
+      "etag": "58f1723faac291938bdf74e998ccc510",
+      "modified": "2026-12-02T08:46:13.000Z",
+      "sha256": "5027a6332a54f72be90dc0d51c76d267e396b8cdafc1780e0aed8a6b448b7bf5"
+    },
+    {
+      "station": "USW00000105",
+      "size": 626705,
+      "etag": "f17e7f620c386ff5e8475af604a1baa5",
+      "modified": "2026-12-02T08:35:02.000Z",
+      "sha256": "62ea09776efb79ce75ebb915cf0090da34c1736fabf666c555e5a1d55b418089"
+    },
+    {
+      "station": "USW00063867",
+      "size": 803567,
+      "etag": "2483d43d024c4f5aaea63baa9817d832",
+      "modified": "2026-12-02T08:52:35.000Z",
+      "sha256": "81efb85241d7bcceea26f2949de674757155fc2627d81ba79857e3202e1eb6e5"
+    },
+    {
+      "station": "USW00013740",
+      "size": 1121687,
+      "etag": "cc0417ba9debc67b406a932adb7962db",
+      "modified": "2026-12-02T08:43:48.000Z",
+      "sha256": "15ff118676f039eef2f63712542aed4af6ac438a265969fc17f27335b5a8b510"
+    },
+    {
+      "station": "USW00013958",
+      "size": 807500,
+      "etag": "fe413bf578f0e5312a2d95a55b6349d3",
+      "modified": "2026-12-02T08:44:23.000Z",
+      "sha256": "a65f0961f75e88fa443b4b7f8e857af7cc25b91c9579f1ef156ccb6e0f7569f9"
+    },
+    {
+      "station": "USW00000220",
+      "size": 1053491,
+      "etag": "b01dc25f3c435bd15034f1aa4cd4cc00",
+      "modified": "2026-12-02T08:36:29.000Z",
+      "sha256": "4297be1b7a5c743fa6d06e61811e244f83e853a75a705112b3529142eb033635"
+    },
+    {
+      "station": "USW00004224",
+      "size": 1098273,
+      "etag": "3581b81933122430d6c8f99510589379",
+      "modified": "2026-12-02T08:41:07.000Z",
+      "sha256": "0d469429fd8aec5820355ed3904be1ff034a3bd15f5bd3b0432ebe6ceb92ce74"
+    },
+    {
+      "station": "USW00094623",
+      "size": 899371,
+      "etag": "bcbb8ab7d124e0335230794fcd8685be",
+      "modified": "2026-12-02T08:55:46.000Z",
+      "sha256": "5c4781d66c8f7faba87ede4430947b3aa64185278f28357e0fad53a98e794037"
+    },
+    {
+      "station": "USW00053863",
+      "size": 864629,
+      "etag": "46de2184a08cc9a23159496a7de4e204",
+      "modified": "2026-12-02T08:48:35.000Z",
+      "sha256": "647086cceed778e44eacf8e188e719babc5d2ce5bb64ff0cdd78ee082b758895"
+    },
+    {
+      "station": "USW00094099",
+      "size": 882915,
+      "etag": "cfa53c875746b310339232953088fb9f",
+      "modified": "2026-12-02T08:55:09.000Z",
+      "sha256": "8f415f81e6ce229919ef462a0fb817122234bed72729788cdd2cb0357d106f82"
+    },
+    {
+      "station": "USW00094959",
+      "size": 1301138,
+      "etag": "b62e6d346582b894cfcd743b23ab3f13",
+      "modified": "2026-12-02T08:56:22.000Z",
+      "sha256": "03b0994801d2eec26435c857b30347ec92532ded72a8ecf85f763c4656ee7300"
+    },
+    {
+      "station": "USW00053903",
+      "size": 860845,
+      "etag": "328f276cbea12b6fa5ec01fb2cda2678",
+      "modified": "2026-12-02T08:49:30.000Z",
+      "sha256": "4eec8c3df97f4341a264eb47c00f181128bffc386926b03e8e035137fe13ad2a"
+    },
+    {
+      "station": "USW00094073",
+      "size": 1321482,
+      "etag": "87a8662f6dac27f4bd739a09db079488",
+      "modified": "2026-12-02T08:54:45.000Z",
+      "sha256": "b1205fecd966f7ccf5f6fce7ef345a1b0bc6aeed6367f9c197c16dfe6a09a751"
+    },
+    {
+      "station": "USW00000279",
+      "size": 996366,
+      "etag": "e897a3629299201277b767fec1db927b",
+      "modified": "2026-12-02T08:37:16.000Z",
+      "sha256": "99cf0af07967d95934b6f6489da663fce262804a6d1793051ae5ed2421f1e69c"
+    },
+    {
+      "station": "USW00094644",
+      "size": 966973,
+      "etag": "8ed294a3ba67919da5e89fa5c0543716",
+      "modified": "2026-12-02T08:55:56.000Z",
+      "sha256": "a83e3f692215be391355700e062bffca22c0cdd58a336d24741d97a1869947bb"
+    },
+    {
+      "station": "USW00094737",
+      "size": 909232,
+      "etag": "90214bd5d5d372ae1056d52d6378be73",
+      "modified": "2026-12-02T08:55:34.000Z",
+      "sha256": "4dd914320ab1d4ad9088e5cb583b8c0181bb97b4b05b3975ffe7be53111cd61a"
+    },
+    {
+      "station": "USW00024196",
+      "size": 710712,
+      "etag": "960a4bd8a4e1ef1123fe1fe364493710",
+      "modified": "2026-12-02T08:47:07.000Z",
+      "sha256": "09dcef9763a72e5077657356a68e5eb1b396e0e08408fc9867e2f4e9efb2072f"
+    },
+    {
+      "station": "USW00053969",
+      "size": 1195303,
+      "etag": "1c8745e905159496c3ce13e6c3e409e4",
+      "modified": "2026-12-02T08:49:32.000Z",
+      "sha256": "0fff65671bb54561013b38de69f4eb3ac2298d80a832b7d039108b993b0c98a2"
+    },
+    {
+      "station": "USW00013963",
+      "size": 782963,
+      "etag": "f6eca1c4707698d3547a896d2b93cf8a",
+      "modified": "2026-12-02T08:44:26.000Z",
+      "sha256": "8c292e58df4b3ee22b1c7a20fe62eb34c75e12b2b8d34db903d84e120fc571bb"
+    },
+    {
+      "station": "USW00093823",
+      "size": 788041,
+      "etag": "8ea0a14754b0aab19122e5d4caceb1d4",
+      "modified": "2026-07-11T14:15:53.000Z",
+      "sha256": "43da105fcad7c3d8ef6217b840ba405771909a5332279791dae626e8d72ca20f"
+    },
+    {
+      "station": "USW00053864",
+      "size": 881981,
+      "etag": "f8a8aa3f601444538ced58e764daaf67",
+      "modified": "2026-12-02T08:48:43.000Z",
+      "sha256": "305a4daf4b52f6c78425f5bbfc537e301dc9e411710a4e7fba0adcbd2845a3eb"
+    }
+  ]
+}

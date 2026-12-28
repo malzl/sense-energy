@@ -1,0 +1,187 @@
+{
+  "assignments": {
+    "register_sense_tiny_718_issue.npy": "7c8c610941c612eea359f1adab76b62a8e0386e38b7e68993f44532d9884c568",
+    "register_uci_tiny_718_issue.npy": "186015cd9ee8286a0c8223df6a0116b1b1d3a811d290763d740615f3c2228bb6",
+    "study_sense_fresh_6201.npy": "f23dd4eca6051d593d3be3dc8fcf6c86d22cc6a43affb12f853346d5c427f343",
+    "study_sense_fresh_6202.npy": "62d6fd2da5521a82aa45eb7e71e6c2017ac29c5b4acdc5a923b20b9bae61716d",
+    "study_sense_fresh_6203.npy": "eb85091813d863436757e77b85e66eda15c716265c3e2a3446bc981e2456ee96",
+    "study_sense_history_6100.npy": "a9e19bb2d986abba7a19a6c03e62390ea166b6bd04f724df68bf00e7eb060b6b",
+    "study_sense_history_6101.npy": "d758d9ef65ef62aa7d15204f7607d05a00d9a949bbf3f4c71fde106bbaa4a72f",
+    "study_sense_history_6102.npy": "cc3d9250d351af7321f7b641a271ae0601fca7f979df1b45c948261b23f52e00",
+    "study_sense_history_6103.npy": "f4b0c5d4d0192a882351e10d02a60f3e961c520c8ed87518d2da0caee33c818e",
+    "study_sense_history_6104.npy": "7737e7fdc5f0c7e1e2dd446cf72406b48e01730afb419106f98db834ba561b4b",
+    "study_sense_history_6105.npy": "b769e983b1df1759c82b53be1b00f8faa9511fa1e0671c7d82b230777618a4f2",
+    "study_sense_repeat_6310.npy": "5408e6d929f6dadba8657a9cc5de09a9f0fe2abba273369dcb244d0ae72dcb4c",
+    "study_sense_repeat_6311.npy": "6df44466a2bb87ec2437d4873bda94c016e87d5bbbb69c663c9507cffba683bc",
+    "study_sense_repeat_6312.npy": "3207f4d07402b3d6e8f78c5f16403891e9061affba37eff936b9b0cd5d9ac6ad",
+    "study_sense_repeat_6313.npy": "be1ecef8fa8055e44f0c324640002c43d7ac4cbe4eba8d9985781ca4534781e7",
+    "study_sense_repeat_6314.npy": "53f68dff454b978b7dd2a51af690723902a6f39914fa8b7966483d837cafe6d5",
+    "study_sense_repeat_6320.npy": "73e1c0edd5c2ca5239d9421e997c93e7ce156d07996b1a44decb5edcfaf88bb2",
+    "study_sense_repeat_6321.npy": "14bfcb374f7cafa231f8704d64a8ceffe79c90b255c401e1eb53c8163dabf5ed",
+    "study_sense_repeat_6322.npy": "dfe59e2e72e6b34c5400b939e14f42b7efc661edca2cbaea84f776af94331bdf",
+    "study_sense_repeat_6323.npy": "9edaca80d3b3d9a9dcd61e6d147f2089a43cd8169cc9ff2458fbad0a2367b318",
+    "study_sense_repeat_6324.npy": "e36ae6145ffa416f9132ae6861e052dbc12b166b45a9a718bccc04924433f23a",
+    "study_sense_repeat_6330.npy": "32f3dad4b24e949ea374b9542d557ea60d61ef07f33272db75d2748005999f04",
+    "study_sense_repeat_6331.npy": "c16aeac9adb6dc219164e58346190e138f27889140f0cb3f42b35cbd18ad867e",
+    "study_sense_repeat_6332.npy": "4315c776777351dd597282a81cf64a975466c3d584d93b2a8519f04ea28a7ea7",
+    "study_sense_repeat_6333.npy": "5ccc673af8771e357fb7f10be5a20fb27461b05c4793d16b826efc90474f58ab",
+    "study_sense_repeat_6334.npy": "055036a78d9afc5604d5ca1dc909785bce45a93ae99f100a6b63d7a523a55c30",
+    "study_uci_fresh_6201.npy": "da5f531d3be0bb6f52d7597e817475ef58d2371df0e99b910e20b6829a208c39",
+    "study_uci_fresh_6202.npy": "824ffebc15ceac2850c1ef2f99af89cb1b176c1f046d2dd642fbe10f6722196b",
+    "study_uci_fresh_6203.npy": "771d5b9a9bc66aa3c6d962f99293f53e0f5958dc52f7fdccaf506a3396f778a7",
+    "study_uci_history_6100.npy": "81f766275787ec91d25f21c0ca7ef0b0617211960fe0e1b903e0055b8e809bfa",
+    "study_uci_history_6101.npy": "70a34bcb85db6af08f096508e952c7385afcfeafb8496c356bb239450668d1eb",
+    "study_uci_history_6102.npy": "a13082ea3077e67e5e22b5a3100906b525fdf00ccc0a3095f0e91efd2b2f3537",
+    "study_uci_history_6103.npy": "1d33f34396449e9613359074b9f94ca02d43389dbd9c24756ec4be392aacde9f",
+    "study_uci_history_6104.npy": "64280194ada24425df78213c4e72d29bad2183ea357cb94fe2c024eca9fc3c98",
+    "study_uci_history_6105.npy": "3652b28c8b76c6fc5e5f3f7163690e64e80506fdf9a76ebbd4f4e7fab55bd6a2",
+    "study_uci_repeat_6310.npy": "f6ec8b67f96504c612b6f72a2c9ff8507822be3653a1e1e5bca234d81a2d40b1",
+    "study_uci_repeat_6311.npy": "8350cc7d96cd1f49cbadf4a9b9af88e37723df4c146b01f1db32b3c358f1482a",
+    "study_uci_repeat_6312.npy": "51d4c4524afb143bb81606b55aea13ab6f1bfdb749ccef6a27c0c46e1c81faa6",
+    "study_uci_repeat_6313.npy": "31e6ba8415936ae1aeea778ea4c44f8e671f2a637a7f32ccf9f00e4284814874",
+    "study_uci_repeat_6314.npy": "661f048ac28ba0a4d3dc4949b7a46496053e2001057a2f8a7377e59679f19519",
+    "study_uci_repeat_6320.npy": "027bb2b54089be2caceecb8c97f2e2b88bc4087bd2b2de10aa89116a51a32b23",
+    "study_uci_repeat_6321.npy": "87f8d26adc472cf8f66ee3f1f1e6dc1c30864a52f4f7cfb423ae9e136a0aa129",
+    "study_uci_repeat_6322.npy": "7d0e736adbfd3abdc54c7d5e4c985578ced1d2efab96d35d33e040ee3bbb48c5",
+    "study_uci_repeat_6323.npy": "f8699b67e9a16fa7e95aa4b798fb6dd2cf7c1638178c3a19d68311bef61eb892",
+    "study_uci_repeat_6324.npy": "ef6fe1727c022bbc4904b1fa74bf04f3c5bce10a3c29bf4a4328e496e7ee07f1",
+    "study_uci_repeat_6330.npy": "5f7ec217bbd991d7988663176f0d6d68c13498bc3e6848f66820d76a755fd611",
+    "study_uci_repeat_6331.npy": "da1933a4207b0eb3e1ae6dacc6b4d5b8947d1371a4397e12b9b0e13f87827cdf",
+    "study_uci_repeat_6332.npy": "1ee97deed2403d485293001d73551ddbd1169767c2346090963b955035fd27b6",
+    "study_uci_repeat_6333.npy": "fbea0d013eacedf1c890d7a3e72f8f34c10b253927b540585bf916239a258a57",
+    "study_uci_repeat_6334.npy": "0391081ec5102615dd874279548b016ae28cadc77ddf1100288311f5d1903a7c"
+  },
+  "experiment": "Chronos-Bolt Tiny at 1e-4, balanced full fit seed 6100. Five matched folds at 50% and 70% two-day histories. Split seed 411089, optimisation seeds 6101 through 6105. Give both dates A on a random 40% of retained pairs at 70%, to nearest pair. Same signs, folds and seeds across shares. Each date is evaluated under both tasks by the four models that used it and by the one that did not.",
+  "predictions": {
+    "sense": {
+      "1": {
+        "P70": 0.8014039335528373,
+        "V50": 30.655859133882004,
+        "V70": 29.854455200329166,
+        "cells": [
+          15.493374278701838,
+          11.05427051100592,
+          15.511999758211394,
+          10.446139737217965
+        ],
+        "g": 0.31337812664875475
+      },
+      "16": {
+        "P70": 5.54050246386867,
+        "V50": 27.54331166994858,
+        "V70": 22.00280920607991,
+        "cells": [
+          11.348220043662304,
+          9.867120460164726,
+          13.097880952172902,
+          7.845714747237188
+        ],
+        "g": 1.8855333107190684
+      },
+      "2": {
+        "P70": 1.2436315668468474,
+        "V50": 27.57506613277263,
+        "V70": 26.331434565925782,
+        "cells": [
+          14.146433524817455,
+          10.68665246096837,
+          14.284047036533234,
+          9.9041042837248
+        ],
+        "g": 0.46008084447967423
+      },
+      "4": {
+        "P70": 1.981248749405406,
+        "V50": 29.332491504721425,
+        "V70": 27.35124275531602,
+        "cells": [
+          13.837414401196458,
+          10.479269664085624,
+          14.869064577274886,
+          9.80688380672097
+        ],
+        "g": 0.8520180167215408
+      },
+      "8": {
+        "P70": 3.6940330660269147,
+        "V50": 27.314938081823637,
+        "V70": 23.620905015796723,
+        "cells": [
+          11.979496776815795,
+          9.849039357023011,
+          13.257892736911007,
+          8.494772837560664
+        ],
+        "g": 1.3163312397787799
+      }
+    },
+    "uci": {
+      "1": {
+        "P70": 0.14428095851641842,
+        "V50": 22.91132805386762,
+        "V70": 22.767047095351202,
+        "cells": [
+          10.299706547847977,
+          7.977018155802977,
+          10.262626477303565,
+          7.874211294427334
+        ],
+        "g": 0.032863395415615226
+      },
+      "16": {
+        "P70": 7.1974162988437715,
+        "V50": 22.89252951196643,
+        "V70": 15.695113213122658,
+        "cells": [
+          7.594761120055534,
+          7.313779049960926,
+          9.28211521329721,
+          5.699553388080964
+        ],
+        "g": 1.6507898775608196
+      },
+      "2": {
+        "P70": 0.5741813817537462,
+        "V50": 24.096876811850443,
+        "V70": 23.522695430096697,
+        "cells": [
+          9.967175221019946,
+          7.708698213592011,
+          10.019833653831911,
+          7.462065754313182
+        ],
+        "g": 0.1496454460453971
+      },
+      "4": {
+        "P70": 2.2086764982573115,
+        "V50": 24.32751879997933,
+        "V70": 22.11884230172202,
+        "cells": [
+          9.4310774295746,
+          7.664040549310765,
+          9.826806284270749,
+          6.908877883570699
+        ],
+        "g": 0.5754457602181073
+      },
+      "8": {
+        "P70": 4.978720134761918,
+        "V50": 23.19530643973714,
+        "V70": 18.216586304975223,
+        "cells": [
+          8.507163739661422,
+          7.638796031613845,
+          9.739751083184148,
+          6.375690982274873
+        ],
+        "g": 1.247846196430849
+      }
+    }
+  },
+  "primary": "Portugal (uci), 16 passes, target B(0.7), predicted by P70. Report signed error B(0.7) minus P70 in percentage points, absolute error against predicting zero and directions.",
+  "purpose": "Prediction from precisely one balanced fit per panel, before any history-length refits for this check. Earlier analyses used these data and informed this design.",
+  "secondary": "SENSE at 16 passes and both panels after 1, 2, 4 and 8 passes. Compare V70 to the actual reused gain and P70 to B(0.7)-B(0.5). Estimate conditional intervals with 14 and 28 day blocks as for issue time.",
+  "signs": "V=100(1-L_B/L_A) so positive V favours seven days. B(s)=V_withheld(s)-V_reused(s), P70=V50-V70. Positive P predicts that reuse understates the benefit of longer history. V50 and V70 are predictions on reused dates. Cell order AA,AB,BA,BB, assignment first.",
+  "target": "A is the last 96 half hours, B is the last 336, ending at 16:30 before the same 48 target half hours. Training loss uses a common divisor from the last 96 readings for each date. Nine-quantile CRPS, same panel-specific scaling and date sets as for issue time.",
+  "utc": "2026-12-19T13:40:46+00:00"
+}
