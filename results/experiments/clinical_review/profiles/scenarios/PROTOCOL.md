@@ -210,3 +210,31 @@ tables without forecasts were seen before this section was written; the Chronos 
 4. Added after the Chronos runs were seen: the increase that the meters show on the same hot days ("measured" in `attribution_forecast.csv`), because the forecasts and the curves of the readings gave
    different effects of the warming (2.3% and 5.1% at an average site). The meters show +10.0%, Chronos-3 Large +5.9%, the curves +12.8%; the effect is therefore given as 2 to 5%.
    Chronos runs: every third issue; winter 2025-26 has only 9 issues in 4 fortnights with days among the coldest 5%.
+
+## 28 December 2026, 22:50 UTC: city heat, temperature within the day, buildings in bad condition
+
+Asked by the user in the evening ("why only daily mean temperatures", "get realistic city heat everywhere", "how did we get the bad condition
+sites", "run all of it overnight"). Written before any result with the 2 km data. Already seen: (a) in the readings, the daily mean explains
+summer demand better than the daily maximum or minimum, and both together add nothing in summer; (b) the first table on buildings in bad condition.
+
+**Data.** Air temperature: hourly 2 m temperature of the 2 km Met Office model (UKV, Open-Meteo archive), summers 2022 to 2026 at 1,596 cells with NHS
+sites or weather stations, and all months from April 2022 at the metered sites. Surface temperature: MODIS Terra and Aqua, 1 km, June to August 2018 to 2026.
+Check against 76 weather stations (error and bias of UKV and ERA5 for daily maximum, daily minimum and the number of hot days and warm nights).
+
+**A. City heat.** (1) How much warmer are cities at night and by day, in air (UKV) and at the surface (MODIS)? (2) Maps of England at 1 km: hot days
+(maximum above 25 deg C) and warm nights (minimum above 15 deg C), from UKV with the surface temperature as a covariate, checked by leaving out blocks of 50 km.
+(3) The risk map again with the local values in place of ERA5; same thirds, same draws of trusts. Main measures: hot days and warm nights, both reported.
+
+**B. Does it matter for demand?** (1) Readings: share of the variation explained with UKV against ERA5 at the site. (2) Forecasts without new training,
+temperature as the only weather input, history and future from the same source, all 399 issues, Chronos-3 Base and Large:
+issued forecast as in the comparison; issued as daily means only; issued with a city correction that is learned before February 2025;
+and with perfect weather: ERA5 as daily means, six-hourly, hourly; UKV six-hourly, hourly. Measure: CRPS over seven days, difference with 95% interval over fortnights;
+also for the hottest 5% of days and for the daily peak.
+
+**C. Rule for the full comparison.** LightGBM and TimeXer are fitted again, and all models run with the city temperature, only if the city correction
+lowers the CRPS of the issued forecast for Base or Large with an interval below zero, or perfect hourly UKV beats perfect six-hourly ERA5 by more than 0.1 points.
+Otherwise the comparison stays as it is.
+
+**D. Buildings in bad condition.** Condition alone (severe backlog per m2) and age alone, next to the combined measure; ranks within the kind of site as a check,
+because acute hospitals report more backlog per m2. Incidents, floods, overheating, energy use and spending against sites of the same kind and size.
+For the metered sites: rise of demand per deg C in heat and cold by condition and age, within the clinical group.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "code/scripts/hospital_rolling"))
 
-from grid import HALF, PANEL, load  # noqa: E402
+from grid import HALF, PANEL, PRIV, load  # noqa: E402, F401 (PRIV is used by other modules)
 
 HOME = ROOT / "results/experiments/clinical_review/profiles/scenarios"
 PRIVATE = HOME / "private"

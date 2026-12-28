@@ -9,7 +9,7 @@ exec 8>/tmp/card$CARD.lane; flock 8
 for task in "$@"; do
   echo "$(date -u +%H:%M:%S) START $task"
   bash /home/malzn/site-agent/scripts/gpu_guarded.sh sense_tasks$CARD \
-    "cd /home/malzn/sense-energy && nice -n 5 /home/malzn/fm-envs/chronos3/bin/python -u code/scripts/hospital_extremes/run_rich.py $task" 8>&-
+    "cd /home/malzn/sense-energy && nice -n 5 /home/malzn/fm-envs/chronos3/bin/python -u code/scripts/hospital_extremes/${SCRIPT:-run_rich.py} $task" 8>&-
   echo "$(date -u +%H:%M:%S) DONE $task"
 done
 echo "TASKS OF CARD $CARD FINISHED"
