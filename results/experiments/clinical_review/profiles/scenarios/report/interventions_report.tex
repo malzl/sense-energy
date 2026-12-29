@@ -1,0 +1,51 @@
+\section*{Interventions on top of the forecasts, and the link between demand and vulnerability}
+\noindent The tests were written down before the results (\texttt{INTERVENTIONS.md}). All estimates come from observations, not from trials. Values in brackets are 95\% confidence intervals. The live article is unchanged.
+
+\subsection*{1. The forecast as the baseline (Fig.~\ref{fig:interventions}a)}
+\textbf{A rolling forecast cannot measure a lasting change.} We found 142 sudden changes of at least 10\% in the level of demand at 60 sites. A forecast for the next day misses only 26\% [18, 31] of such a change in the first three days. A forecast for seven days ahead misses 59\% [42, 70]. After four weeks, both contain the full change. The reason is that the model reads the meter after the change. For new equipment, the baseline must therefore stop reading the meter on the day of the installation.
+
+\textbf{For weather, the forecast works as a baseline, but it is not better than the readings.} We used Chronos-3 Large without weather as the baseline and compared its error with the unexpected heat. Three days ahead, demand rises by 1.2\% [0.7, 1.5] for each $^\circ$C above 16\,$^\circ$C, and a regression on the readings gives 1.1\% [0.6, 1.5]. The weather of a wrong year gives no effect ($-$0.1\% [$-$1.1, 0.5]). One day ahead, the forecast shows only half of the effect (0.6\% [0.4, 0.8]), probably because the last readings already contain much of the heat. The uncertainty is about the same.
+
+\subsection*{2. What real changes of equipment did (Fig.~\ref{fig:interventions}b)}
+\textbf{LED lights have no measurable effect on the electricity use of a site.} We compared changes from year to year at NHS sites in England without CHP units (ERIC, 2022 to 2026; 3,958 pairs of years). With ten percentage points more LED lighting, electricity use changes by 0.1\% [$-$0.3, 0.5] in the same year and by $-$0.2\% [$-$1.0, 0.5] within three years. A full change from no LED to only LED lights would thus save at most about 3\% in the first year and 10\% within three years. Errors in the reported LED share can hide a part of the effect.
+
+\textbf{Electricity use increases after the first heat pump, but the heating fuel does not clearly decrease.} Electricity use is 7.8\% [0.6, 15.8] higher in the same year and 10.4\% [3.1, 18.5] higher within two years (78 and 87 sites). There was no such difference in the year before (0.2\% [$-$6.9, 6.4]). Within trusts, the increase is not clear (5.3\% [$-$2.0, 13.7]).
+
+\subsection*{3. More cooling (Fig.~\ref{fig:interventions}c)}
+\textbf{We can give limits for the effect of cooling, but not one value.} ERIC does not record cooling. The display energy certificates do, for 58 of the 69 metered sites without a CHP unit at an acute hospital. We need two assumptions. First, more cooling never lowers demand on a hot day. Second, sites with cooling would react to heat at least as much as the others if all had the same cooling. The effect then lies between zero and the measured difference.
+
+\textbf{On a day with a mean of 24\,$^\circ$C, full cooling adds between 0\% and 4\% to the demand of the day.} The upper limit comes from the share of the area with cooling (0.5\% per $^\circ$C [$-$0.4, 1.3]) and could be as high as 10\% with its confidence interval. If we count every building with any air conditioning, the upper limit is 10\% for the day (1.3\% per $^\circ$C [0.4, 2.8]) and 27\% for the daily peak. The method with the forecast as the baseline does not confirm this difference (0.1\% per $^\circ$C [$-$0.9, 1.3]). Only two of the other inpatient sites have much cooling, so the limits do not apply to them.
+
+\subsection*{4. The link between demand and vulnerability (Fig.~\ref{fig:interventions}d, e)}
+\textbf{The first idea was wrong.} We expected that sites with little electricity use have little cooling and therefore report more overheating. The data do not show this. With the exact floor area and the same trust, overheating reports have no clear relation to electricity use (0.5 points [$-$0.5, 1.5] for twice the use). In 2025 to 2026, 45\% of the acute hospitals reported overheating.
+
+\textbf{Older sites in worse condition have less free capacity in their grid connection.} We ranked the sites by building age and severe backlog from 0 to 100. For ten ranks, the share of the connection that the highest demand uses increases by 1.1 points [0.4, 1.8] at sites of the same kind and size. The result holds within trusts and in three of four years. These sites do not need more power for their area. Their connections are smaller. The link comes mainly from the age of the buildings, it is absent at acute hospitals, and it is weaker with a stricter check of the reported values (0.6 points [$-$0.1, 1.3]).
+
+\textbf{The sites that most need new equipment thus have the least room for it.} If new equipment increased the highest demand by 20\%, 27\% [23, 32] of the old sites in bad condition would use more than 95\% of their connection, compared with 21\% [17, 25] of the other sites. Today, the shares are 10\% and 7\%. A part of this difference comes from the kind and size of the sites. Cooling needs power in summer, when more is free: at a typical metered site, the winter peak is 22\% above the summer peak. Heat pumps need it in winter.
+
+\textbf{There is no such link with people or heat.} Free capacity has no relation to hot days, to the share of older people and people in bad health nearby, or to deprivation. The link is therefore between demand and the vulnerability of buildings, not of people.
+
+\subsection*{5. SHAP values (Fig.~\ref{fig:shap})}
+%SHAPTEXT%
+
+\subsection*{6. What is still missing}
+\textbf{A better answer needs dates and equipment, not a more complex model.} ERIC gives the year of a change but not the day, and it does not record cooling. For the 77 metered sites, a list with the day and the size of each installation (cooling, heat pumps, LED lights, insulation) would make a real before-and-after study possible, with other sites as controls and a baseline that stops at the installation. The link with free capacity is one of 18 relations that we tested, so it needs a test with the ERIC data of the next year.
+
+\clearpage
+\begin{figure}[p]
+\centering
+\panelrow{\panel{a}{int_steps}\hfill\panel{b}{int_equipment}}
+\panelrow{\panel{c}{int_cooling}\hfill\panel{d}{int_grid}}
+\panelrow{\panel{e}{int_room}\hfill}
+\caption{\textbf{Effects of interventions and free grid capacity.}
+\newline\textbf{a}, Share of a sudden lasting change in demand that Chronos-3 Large with temperature forecasts still misses, by days since the change. After four weeks, the forecast contains the full change, so it cannot show the effect of new equipment.
+\newline\textbf{b}, Change in electricity use at NHS sites in England after more LED lighting or the first heat pump, compared with sites of the same kind and size. The last row uses the change of the next year, which cannot have an effect yet.
+\newline\textbf{c}, Difference in the rise of demand for each $^\circ$C above 16\,$^\circ$C between metered sites with full cooling and sites without cooling, for three definitions of cooling. Acute hospitals with CHP units are left out.
+\newline\textbf{d}, Change in the used share of the grid connection for ten ranks of building age and severe backlog (from 0 to 100). Older sites in worse condition have less free capacity.
+\newline\textbf{e}, Share of sites above 95\% of their grid connection if the highest demand of the year increases.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:interventions}
+\end{figure}
+%SHAPFIGURE%
+\clearpage
+%SHAPTABLE%

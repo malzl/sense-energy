@@ -52,13 +52,10 @@ def site(y):
     )
     out["tenure"] = d.get("tenure", "")
     out["area"] = number(d, "gross internal floor area")
-    parts = [
-        c[: -len(" costs")] for c in d if c.startswith("electricity - ") and c.endswith(" costs")
-    ]
-    out["elec_gbp"] = sum(number(d, p + " costs").fillna(0) for p in parts)
-    out["elec_kwh"] = sum(
-        number(d, p.replace(" tariff", " tariff") + " consumed").fillna(0) for p in parts
-    )
+    # The names of the cost and the use columns differ for the green tariff, so each set is read by its own ending.
+    power = [c for c in d if c.startswith("electricity - ")]
+    out["elec_gbp"] = sum(number(d, c).fillna(0) for c in power if c.endswith(" costs"))
+    out["elec_kwh"] = sum(number(d, c).fillna(0) for c in power if c.endswith(" consumed"))
     out["gas_gbp"], out["gas_kwh"] = (
         number(d, "gas costs").fillna(0),
         number(d, "gas consumed").fillna(0),

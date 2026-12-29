@@ -1,0 +1,15 @@
+\begin{figure}[p]
+\centering
+\panelrow{\panel{a}{int_predictors}}
+\panelrow{\panel{b}{int_inputs}\hfill\panel{c}{int_temperature}}
+\panelrow{\panel{d}{int_sites}}
+\panelrow{\panel{e}{int_led}\hfill}
+\caption{\textbf{SHAP values: what the models use.}
+\newline\textbf{a}, Mean absolute SHAP value of each group of predictors for the median forecast of two models. The scale is logarithmic. Over all hours, meter readings contribute about ten times as much as any other group. Cold and hot hours have a forecast temperature below the 5th or above the 95th percentile of the site.
+\newline\textbf{b}, Mean SHAP value of five weather forecasts with one definition for all models. A value shows how much the forecast changes when typical weather of the month is replaced by the weather forecast.
+\newline\textbf{c}, SHAP value of the temperature forecast. Lines show the median and shaded areas the middle half of the half-hours, without acute hospitals with CHP units. Colours as in a.
+\newline\textbf{d}, Seven most important properties of a site in models of energy use and of the used share of the grid connection. The models predict trusts that they have not seen.
+\newline\textbf{e}, LED lighting: SHAP value at all sites, and measured change after more LED lights were installed. SHAP describes differences between sites and does not show the effect of an installation.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:shap}
+\end{figure}

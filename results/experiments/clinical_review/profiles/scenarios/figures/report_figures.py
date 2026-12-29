@@ -409,7 +409,7 @@ def e_money():
                 f = r.gbp_m / r.share
                 ax.barh(i + (q - 0.5) * 0.36, r.gbp_m, height=0.34, color=c, lw=0, zorder=2)
                 ax.hlines(i + (q - 0.5) * 0.36, r.lo * f, r.hi * f, color=BLACK, lw=0.6, zorder=3)
-        ax.set(ylim=(3.6, -0.6), yticks=range(4), xlim=(0, 88), xticks=[0, 40, 80])
+        ax.set(ylim=(3.6, -0.6), yticks=range(4), xlim=(0, 112), xticks=[0, 50, 100])
         ax.set_yticklabels([v for _, v in kinds] if not k else [])
         ax.tick_params(axis="y", length=0)
         title(ax, text)
