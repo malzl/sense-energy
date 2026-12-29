@@ -1,27 +1,52 @@
 # NHS hospital electricity forecasting handoff
 
-## Continue on another machine · 28 December 2026
+## Continue on another machine · 29 December 2026
 
-The repository is public. It contains all code, text, protocols and LaTeX sources. It does not contain data, results about single hospitals or keys. To continue elsewhere, clone the branch `feature/nhs-data-cleaning` and copy the parts below from the original machine with an encrypted connection (e.g., `rsync` over `ssh`), never through this repository.
+Two places together hold everything. This repository is public and has all code, text, protocols and LaTeX sources. A private S3 bucket has an encrypted copy of the whole working folder, with the data, stored forecasts, figures, compiled documents and the ICML experiments. The one other thing you need is the key file. It is in neither place.
 
-| Copy | Size | Needed for |
+**Set up**
+
+1. Clone the branch `feature/nhs-data-cleaning`, if possible to `/home/malzn/sense-energy`. 137 scripts contain this path. Elsewhere, make a link with this name or replace the path.
+2. Install the AWS command line, `gpg`, `zstd` and Python 3.11 or newer. The restore program needs no Python packages.
+3. Put the key into `~/.config/sense-energy/workspace_key` (`chmod 600`) and `.env` into the repository folder (`.env.example` lists the names). `README.txt` in the bucket explains how to recover the key with the SSH key that opened the old machine.
+4. Log in with `aws login --profile NAME`, then `export SENSE_AWS_PROFILE=NAME SENSE_BUCKET=BUCKET`. The bucket name stays out of this public file. It is the only bucket of the account in London whose name starts with `research-`.
+5. Restore what you need. Existing files are never replaced unless you add `--force`:
+
+```
+python3 code/scripts/workspace_s3.py list TEXT                    files whose path contains TEXT
+python3 code/scripts/workspace_s3.py restore repo/code/data       one part
+python3 code/scripts/workspace_s3.py restore repo/                the repository folder without the runs in memory (220 GB)
+python3 code/scripts/workspace_s3.py restore                      everything (590 GB)
+```
+
+| Part (text for `restore`) | Size | Needed for |
 |---|---|---|
-| `code/data/` | 21 GB | every analysis (meter readings, estates returns, weather, boundaries) |
-| `results/experiments/hospital_forecast_v2/` | 8 GB | list of the 77 sites, inputs and stored forecasts of the comparison |
-| `results/experiments/clinical_review/profiles/revision/` | 16 MB | figures and tables of the current manuscript (`main.tex` compiles only with `figures/`) |
-| `results/experiments/clinical_review/profiles/scenarios/` | 160 MB | results and figure report on extreme weather, places and buildings |
-| `results/experiments/clinical_review/profiles/rolling/` | 97 GB | stored forecasts of the daily test; can be computed again with GPUs |
-| `.env` | | keys; `.env.example` lists the names |
+| `repo/code/data` | 23 GB | every analysis (meter readings, estates returns, weather, boundaries) |
+| `repo/results/experiments/hospital_forecast_v2` | 8 GB | list of the 77 sites, inputs and stored forecasts of the comparison |
+| `repo/results/experiments/clinical_review/profiles/revision` | 16 MB | figures and tables of the current manuscript (`main.tex` compiles only with `figures/`) |
+| `repo/results/experiments/clinical_review/profiles/scenarios` | 160 MB | extreme weather, buildings, vulnerable people, both article drafts |
+| `repo/results/experiments/clinical_review/profiles/rolling` | 97 GB | stored forecasts of the daily test |
+| `repo/results/experiments/icml_` | 55 GB | all ICML experiments on disk |
+| `repo/results/papers` | | compiled papers and other files that are too large for GitHub |
+| `ram/sense-rolling` | 210 GB | runs of the daily test that lay in `/dev/shm`; restored there, or below `--ram DIR` |
+| `ram/sense-extremes` | 139 GB | runs with changed weather; same |
+| `notes/` | 26 GB | session records and memory of the agents, package lists, temporary folders of this project |
 
-Environments: `code/configs/environments/main.txt` (analysis, LightGBM, figures) and `code/configs/environments/chronos3.txt` (Chronos on a GPU). Both are lists of exact versions for `uv pip install -r`.
+19 GB of older ICML experiments were moved to the bucket on 23 December: `code/scripts/archive_s3.py restore` (path pilots, spans, tomography; not encrypted, private bucket).
+
+**Environments.** Python 3.13: `uv pip install -r code/configs/environments/main.txt` (analysis, LightGBM, figures). Python 3.12: `chronos3.txt` (Chronos on a GPU). Python 3.11: `tabpfn_ts14.txt` and `timesfm3.txt` (two of the ICML comparisons). Model weights are not in the copy; the packages download them again.
+
+**Agents.** The memory of Claude Code is in `notes/claude_project/memory`. Copy it to `~/.claude/projects/<path of the clone with - instead of />/memory`. Session records are in `notes/claude_project` and `notes/codex`, with known passwords and keys blanked.
 
 | Thread | Start here |
 |---|---|
 | Hospital manuscript | `results/experiments/clinical_review/profiles/revision/README.md`, code in `code/scripts/hospital_rolling`, figures in `results/experiments/clinical_review/profiles/figure_agent` |
-| Extreme weather, attribution to past warming, risk map | `results/experiments/clinical_review/profiles/scenarios/README.md` and `PROTOCOL.md`, code in `code/scripts/hospital_extremes`, `hospital_places`, `hospital_clusters`, `hospital_hierarchy`. Nothing of this is in the manuscript yet |
-| Forecast updates (ICML draft) | `results/papers/icml_forecast_audit/`, code in `code/scripts/icml_comparison` |
+| Shorter article with extremes, buildings and vulnerable people | `results/experiments/clinical_review/profiles/scenarios/article_short/` (`BASELINES.md`, `build_short.py`). Finished as a proposal on 29 December. The live manuscript is unchanged, and the authors have not decided yet whether this version replaces it |
+| Extreme weather, attribution to past warming, risk map | `results/experiments/clinical_review/profiles/scenarios/README.md` and `PROTOCOL.md`, code in `code/scripts/hospital_extremes`, `hospital_places`, `hospital_clusters`, `hospital_hierarchy` |
+| Forecast updates (ICML draft) | `results/papers/icml_forecast_audit/` (`STATUS.md`, `main.tex`), code in `code/scripts/icml_comparison`, earlier versions in `results/papers/icml_forecast_audit_archive` |
+| Other ICML drafts and scouting | `results/papers/icml_*`, code in `code/scripts/icml_*` |
 
-Compiled PDF files above 1 MB stay local, because a commit check rejects them. They can be built from the LaTeX sources.
+To bring the copy up to date from the old machine: `python3 code/scripts/workspace_s3.py save`. It sends only new and changed files. `verify 5` compares every pack with S3 and downloads five of them for a full check.
 
 ## Current manuscript · 22 December 2026, 17:13 UTC
 
