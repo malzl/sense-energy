@@ -1,0 +1,97 @@
+\clearpage
+\section{Further results}
+
+\subsection{Settings of LightGBM and the kernel density forecast}
+
+The accuracy of a fitted model depends on its settings. For TimeXer, we compared 24 settings (Supplementary Table~\ref{tab:transformer}). To give the other two methods the same opportunity, we also compared settings of LightGBM and of the kernel density forecast. We wrote the plan and the selection rule before we calculated any new test score. We compared the settings only with the daily issues at 16:30 for which all seven days were in the validation period (1 February to 30 March 2025), and we selected the setting with the lowest mean CRPS. We then calculated the test scores once.
+
+Larger LightGBM models had lower validation scores, but the difference between 400 and 1,000 trees was small (Supplementary Table~\ref{tab:settings}). The site as an input and further temperature inputs gave no improvement. The largest improvement came from nine separate models for the quantiles. With meter readings alone, they decreased the validation CRPS from 16.79\% to 15.17\%. A point forecast with added errors has the same relative spread at all hours for each site and lead group, but the uncertainty of demand changes with the hour and with the recent readings.
+
+For the kernel density forecast, we compared 210 combinations of four settings and selected one combination for each day after issue. For the first day, the weight of a reading decreased by 40\% for each week of age. This was the fastest decrease that we compared, and the next value gave almost the same score (12.98\% and 13.02\%). For the later days, the weight decreased by 5\% to 10\% for each week. The selected forecasts used only readings from the same type of day (Monday to Friday, Saturday or Sunday).
+
+@@settings_table@@
+
+The selected settings made both methods much more accurate in the test (Supplementary Table~\ref{tab:newscores}). The weekly CRPS decreased from 18.94\% to @@kde:week@@\% for the kernel density forecast and from 12.87\% to @@uni:week@@\% for LightGBM with meter readings alone. LightGBM then had almost the same error as TimeXer (11.63\%). The main result did not change, because Chronos-3 Large had a lower CRPS (9.99\%) than each of these three methods at all 77 sites.
+
+The selection also changed the result for the temperature forecast. With the initial settings, this forecast did not change the weekly CRPS of LightGBM (0.01 percentage points; $-0.03$ to 0.05). With the selected settings, it decreased the CRPS by 0.18 points (95\% CI, 0.11--0.26) and at 64 of the 77 sites. The selected model had 400 trees with the calendar and 1,000 trees with the temperature forecast. We added one comparison after we knew the test scores, with 1,000 trees for both. The decrease was then 0.14 points (0.09--0.20) and occurred at 59 sites, so the size of the model explains about a quarter of it. For irradiance, air pollution, pollen, hospital beds and visits, we used the settings that we selected with the temperature forecast (Supplementary Table~\ref{tab:moreinputs}). Supplementary Data~5 gives all these scores for each day after issue.
+
+@@newscores_table@@
+
+\subsection{Errors of the median forecast and errors in kW}
+
+The conclusions do not depend on the measure of error. The mean absolute error (MAE) of the median forecast gave almost the same order of the methods as CRPS (Supplementary Fig.~\ref{fig:moreerrors}a). An error in per cent can hide the consequences for the electrical supply, because an error of 10\,kW is small for an acute hospital but almost equal to the median grid demand of the other clinical sites (11\,kW). Larger sites had larger errors in kW (Supplementary Fig.~\ref{fig:moreerrors}b), and the rank correlation with floor area was 0.89. For the errors in per cent, this correlation was only $-0.22$. Acute hospitals had a higher weekly CRPS (15.1\%) than other inpatient sites (9.1\%) and other clinical sites (9.2\%).
+
+\begin{figure}[!ht]
+\panelrow{\panel{a}{short_mae}\hfill\panel{b}{error_area}}
+\caption{\textbf{Errors of the median forecast by lead time and errors in kW by floor area.}
+Forecasts use meter readings alone.
+\newline\textbf{a}, Mean absolute error (MAE) of the median forecast, i.e., of one best value for each half-hour, as a percentage of mean demand. The methods, colours and symbols are those of Fig.~\paperref{fig:benchmark}a. The order of the methods is almost the same as for CRPS.
+\newline\textbf{b}, CRPS of Chronos-3 Large in kW for half-hourly demand on the first day. Each symbol is one site. Larger sites have larger errors in kW, because their demand is higher. Fifteen sites did not report a floor area.}
+\label{fig:moreerrors}
+\end{figure}
+
+\subsection{Electricity use and forecast error across England}
+
+We compared electricity use across England with the annual ERIC data of 1,736 NHS sites. Sites in London used 25\% more electricity per square metre than sites in the rest of England (95\% CI, 11--41\%; Supplementary Fig.~\ref{fig:geography}b). This estimate allows for differences in site type, floor area, age of the building, CHP and realised temperature. In the next year, the difference was almost the same (24\%; 13--36\%). The higher use in London could be a result of more specialised services or longer hours of operation, which ERIC does not record.
+
+To compare the daily patterns, we divided the 77 sites with meter readings into three groups of equal size by latitude (Supplementary Fig.~\ref{fig:geography}a). The daily pattern was similar in the north, the middle and the south of England (Supplementary Fig.~\ref{fig:geography}c). On days with a realised temperature near 0\,$^\circ$C, mean demand was 118\% of the weekday mean in the north and 120\% in the south (Supplementary Fig.~\ref{fig:geography}d). In the middle group, demand increased more on these days, to 133\%.
+
+Mean grid demand was more than twice as high in the north as in the south. It was 191\,kW per site in the northern group and 80\,kW per site in the southern group (difference, 111\,kW; 95\% CI, $-27$ to 383). With the same realised weather in both groups, the difference was almost unchanged. With the same proportions of the three clinical groups, it decreased to 14\,kW, and with both adjustments to 10\,kW ($-80$ to 118). The northern group contained seven of the 11 acute hospitals, which explains most of the initial difference. The weekly CRPS of Chronos-3 Large with meter readings alone was 1.05 percentage points higher in the north than in the south ($-0.96$ to 4.72; Supplementary Fig.~\ref{fig:geography}f). With the same proportions of the clinical groups, this difference disappeared ($-0.01$; $-1.68$ to 1.76). The mean correlation of daily grid demand was 0.17 for sites less than 50\,km apart and 0.18 for sites at least 200\,km apart, although their realised temperatures were almost identical at short distances (0.995).
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{geography_sites}\hfill\panel{b}{places_national}}
+\panelrow{\panel{c}{geography_curves}}
+\panelrow{\panel{d}{places_temperature}\hfill\panel{e}{places_power}\hfill\panel{f}{places_crps}}
+\panelrow{\includegraphics{figures/places_key.pdf}}
+\caption{\textbf{Electricity use, grid demand and forecast error across England.}
+\newline\textbf{a}, The 77 sites in three groups by latitude (colour) and the clinical groups in each third (bars). Most acute hospitals are in the northern third, which is important for \textbf{e} and \textbf{f}.
+\newline\textbf{b}, Annual electricity use per square metre at 1,736 NHS sites from April 2024 to March 2025. Boxes show the middle half of the sites. The right plot gives the difference between the two places in each pair. Filled symbols compare sites with the same site type, floor area, age, combined heat and power and realised temperature. Only the difference for London is clearly above zero. The last two pairs exclude London.
+\newline\textbf{c}, Daily pattern of grid demand. Thick lines show the group in the title and thin lines the other two groups. The lines almost overlap, so the daily pattern is similar across England. In \textbf{c,d}, 100 is the mean weekday demand of each site.
+\newline\textbf{d}, Grid demand by realised temperature. All three groups had higher demand on cold days.
+\newline\textbf{e}, Difference in mean grid demand between the northern and southern thirds. The difference stays the same if both groups have the same realised weather, but almost disappears if they have the same proportions of clinical groups. Clinical services thus explain it better than weather.
+\newline\textbf{f}, Forecast error (continuous ranked probability score, CRPS) of Chronos-3 Large from meter readings alone. The confidence intervals overlap, so we find no clear difference between the three groups.
+\newline Bars in \textbf{b,e,f} and bands in \textbf{d} show 95\% confidence intervals.}
+\label{fig:geography}
+\end{figure}
+
+\subsection{Weekly patterns, the calendar and earlier reactions to temperature}
+
+Acute hospitals had median decreases in daytime demand of 24\% on Saturdays and 23\% on Sundays, and their largest decrease (32\%) occurred on bank holidays. The median difference between winter and summer was 9\% at acute hospitals, 19\% at other inpatient sites and 26\% at other clinical sites. At acute hospitals, 68\% of the weekday peaks occurred between 08:00 and noon. This proportion was 21.6 percentage points higher than at other inpatient sites (95\% CI, 6.8--33.0).
+
+The calendar was most valuable at sites that use much less electricity at weekends. Across all sites and the 11 bank holidays, the CRPS decreased by a further 2.18 percentage points for each 10 percentage points of weekend decrease (95\% CI, 1.22--3.15). At other clinical sites, the bank holiday indicator decreased the CRPS on bank holidays at all 40 sites. On ordinary weekdays, the decrease was only 0.05 percentage points (0.03--0.08).
+
+Earlier meter readings also showed at which sites a temperature forecast is most valuable. Sites with a large increase in demand on earlier cold days had the largest decrease in CRPS on later cold days (Spearman rank correlation, 0.49), and the same was true for hot days (0.61). The reaction to cold gave little information about hot days (0.09), and the reaction to heat gave little information about cold days (0.06).
+
+\subsection{Demand at night on hot days and the use of gas}
+
+For Fig.~\paperref{fig:extremes}h, we used the sites with eight or more of the hottest days in the readings at every hour. These are seven acute hospitals with CHP units, three acute hospitals without them, 20 other inpatient sites and 38 other clinical sites. Between 13:00 and 18:00, grid demand on the five hottest days of a summer was higher by 44.4\% of mean demand at the acute hospitals with CHP units (95\% CI, 35.0--57.5), 12.1\% at the acute hospitals without them, 14.6\% at other inpatient sites (10.4--28.6) and 12.1\% at other clinical sites (7.0--19.1). Between 01:00 and 05:00, these differences were 19.9\% (7.8--34.8), 3.7\%, $-0.3$\% ($-0.8$ to 1.0) and $-0.1$\% ($-1.2$ to 0.9). On cold days, demand at night was higher at most other sites, but not at the acute hospitals with CHP units.
+
+One acute hospital with CHP units had half-hourly gas readings on 118 summer weekdays in 2023 and 2024. Temperature alone explained 18\% of the variance in its daily grid demand. Temperature and gas use together explained 81\%. For each additional kWh of gas, grid demand was lower by 0.55\,kWh (95\% CI, 0.23--0.60). The increase in demand for each $^\circ$C was 6.9\% without gas use in the model and 1.0\% with it. In 2023, these values were 6.9\% and 0.5\%. In 2024, they were 5.3\% and 3.6\%, so gas use explained less of the relation in the second summer. When we compared only days in the same fortnight, they were 5.3\% and 1.2\%. In winter, we found no clear relation. These results agree with the explanation that CHP units generate less electricity on hot days, but they come from a single hospital.
+
+\subsection{Extreme seasons with six models and in an earlier climate}
+
+All six models gave an increase in demand on the hottest and on the coldest days, but its size was different (Supplementary Table~\ref{tab:sixmodels}). For the average site, demand on the hottest days increased by 1.8\% with TimeXer and by 7.4\% with Chronos-3 Large. On the coldest days, it increased by 5.8\% with LightGBM and by 18.7\% with linear regression. Decision trees give the same value for all temperatures beyond the last limit that they learned, so LightGBM can underestimate the reaction to temperatures that did not occur in the training data. With the mean of the six models, 21\% of the sites were resilient (95\% CI, 14--27), compared with 25\% with Chronos-3 Large alone.
+
+@@sixmodels_table@@
+
+The warming since the 1950s and 1960s, from human and natural causes together, has already moved days with high demand from winter to summer. We compared 240 simulated summers and 240 simulated winters of the years 1950 to 1969 with the same number of seasons in the present climate, from 12 climate models, and kept the hospitals as they are today. The demand that is now exceeded on 5\% of summer days would have been exceeded on only 0.7\% of summer days in the earlier climate (95\% CI, 0.3--1.3; Supplementary Fig.~\ref{fig:pastclimate}). In winter, the result was the opposite (13.2\%; 10.0--17.8). Days with high demand are about seven times as frequent in summer as in the earlier climate, and about a third as frequent in winter. With the warming that was measured in Central England, the factor for summer is about 4.5. This change was clear at acute hospitals and other inpatient sites, but not at other clinical sites.
+
+\begin{figure}[!ht]
+\centering
+\panelrow{\includegraphics{figures/art_x_past.pdf}}
+\caption{\textbf{Days with high demand in the climate of 1950 to 1969.}
+Today, 5\% of the days in each season have such a demand (dashed line). High demand was rarer in summer and more frequent in winter than today. Circles show acute hospitals, squares other inpatient sites and triangles other clinical sites. Lines show 95\% confidence intervals.}
+\label{fig:pastclimate}
+\end{figure}
+
+\subsection{Condition of the buildings and people near the sites}
+
+The building rank compares sites only within one type, because the severe backlog depends strongly on the type. Of the acute hospitals, 73\% were in the third of all sites with the most severe backlog per square metre (95\% CI, 66--78), compared with 22\% of the sites without inpatients (18--26). The differences between regions were smaller, from 24\% of the sites in the North West (18--31) to 39\% in the South West (26--51).
+
+In the return for the previous year, the results for the highest third of the building rank had the same direction, but the ratio for floods was only 1.9 (1.1--3.6). These sites also used 12\% more energy for heating (0--24). Reports of overheating were not clearly more frequent (1.1; 0.9--1.4). These reports depend strongly on the trust that makes them, so they are a weak measure of the temperature in a building. In the meter readings, the rank correlation between the building rank and the reaction to heat was $-0.15$ ($-0.40$ to 0.07).
+
+Hot days and old buildings with a severe backlog met at 11.8\% of the sites (8.9--15.2), which is about the share by chance (11.1\%). Warm nights met vulnerable people at 7.3\% of the sites (4.9--10.0). The rank correlation between hot days and vulnerable people was $-0.73$. The condition of the buildings had no relation to either of them (0.02 and 0.00).
+
+People do not always use the nearest hospital. For 573 hospital areas, we therefore also used the home areas of the visitors from the visit data. The rank correlation between hot days and the rank of these home areas (people aged 75 or over and households with the lowest incomes) was $-0.73$ ($-0.78$ to $-0.66$), and both were in the highest third at 2.3\% of the sites (1.1--3.9). With the people within 5\,km of the same hospitals, this share was 2.1\% (1.0--3.6). For warm nights, the two shares were 8.6\% (5.6--12.2) and 9.4\% (6.3--13.3).
+

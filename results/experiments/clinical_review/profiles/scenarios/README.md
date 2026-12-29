@@ -44,3 +44,9 @@ Second part (27 December 2026; plan: PROTOCOL.md, fifth addition):
 16. Draft of the article with extremes, buildings and vulnerable people (29 December 2026): `hospital_extremes/resilience.py`, `hospital_places/vulnerability.py`
     (one building rank, within four types of site), panels `figures/article_figures.py [name ...]` (`art_x_*`, `art_v_*`), text `article_draft/sections.tex` and `methods.tex`.
     `article_draft/build_article.py` copies the live article, applies the new title, abstract and sections, and writes `article_draft/article_draft.pdf`. It only reads the live folder.
+17. Shorter version of the draft and stronger baselines (29 December 2026): plan `article_short/BASELINES.md` (saved before any test score), `hospital_extremes/stronger_baselines.py`
+    (LightGBM and kernel density, settings chosen on February and March 2025 only), `six_models.py` (extreme seasons with the chosen LightGBM), `hours_of_heat.py`,
+    `hospital_places/home_areas.py`; panels `figures/short_figures.py`; text `article_short/part1.tex`, `part2.tex`, `part3.tex`, `supplement_more.tex`;
+    `article_short/build_short.py` writes `article_short.pdf` and `supplements_short.pdf`. The live article and the longer draft stay as they are.
+    Outcome: LightGBM 11.51 % (was 12.87) and kernel density 13.04 % (was 18.94) with meter readings; Chronos-3 Large (9.99 %) stays better at all 77 sites. The temperature
+    forecast now helps LightGBM (-0.18 points), but much less than Chronos-3 Large (-0.62). Built documents: `article_short/article_short.pdf` and `supplements_short.pdf`.

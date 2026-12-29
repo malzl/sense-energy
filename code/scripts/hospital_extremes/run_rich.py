@@ -3,7 +3,7 @@ settings as the comparison; no model is trained on scenario weather.
 
     python run_rich.py MODEL SCENARIO[:every] ... [--minutes 60]
 
-MODEL: lightgbm, regression, timexer, chronos2, base, large; lightgbm_trust and timexer_trust predict each site with a fit
+MODEL: lightgbm, lightgbm_chosen, regression, timexer, chronos2, base, large; lightgbm_trust and timexer_trust predict each site with a fit
 that left out its trust, lightgbm_all is the reference for lightgbm_trust (one fit, pooled errors). "every" takes each n-th daily issue; "3s" each third issue of
 June to August, "3w" of December to February, "2c" of February and March. NAME@sun takes only the irradiance from the
 scenario, NAME@-temp everything but the temperature. One file per issue, so runs can resume.
@@ -81,6 +81,22 @@ def lightgbm(model):
     def forecast(b, W):
         a["w"], a["ifs"] = dict(w, temp=W["temp"]), dict(ifs, **W)
         return fit.forecast(b, [0])[0][:, :HOURS], {}
+
+    return a, P, forecast
+
+
+def lightgbm_chosen(_):
+    """LightGBM with the settings chosen on February and March 2025 (stronger_baselines.py)."""
+    from grid import P
+    from stronger_baselines import Trees, data
+
+    a = data()
+    fit = Trees(a, "rich")
+    w, ifs = dict(a["w"]), dict(a["ifs"])
+
+    def forecast(b, W):
+        a["w"], a["ifs"] = dict(w, temp=W["temp"]), dict(ifs, **W)
+        return fit.forecast(b)[0][:, :HOURS], {}
 
     return a, P, forecast
 
@@ -208,6 +224,7 @@ def main():
         return 0
     make = dict(
         lightgbm=lightgbm,
+        lightgbm_chosen=lightgbm_chosen,
         lightgbm_all=lightgbm,
         lightgbm_trust=lightgbm,
         regression=regression,

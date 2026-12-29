@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{charter}
+\usepackage[scaled=0.93]{helvet}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,graphicx,booktabs,xcolor,array,caption,titlesec,placeins}
+\usepackage[numbers,super,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{lineno}
+\renewcommand\linenumberfont{\normalfont\sffamily\tiny\color{black!55}}
+\usepackage{refcount}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage{floatpag}
+% Each document can compile on its own. Local references still use normal LaTeX labels.
+% If you renumber a figure or table, update the display numbers in both preambles.
+\makeatletter
+\newcommand{\DisplayNumber}[2]{%
+  \expandafter\def\csname displaynumber@#1\endcsname{#2}%
+  \AtBeginDocument{%
+    \ifcsname r@#1\endcsname
+      \ifnum\getrefnumber{#1}=#2\relax\else
+        \PackageWarningNoLine{crossrefs}{Update #1 in the preambles of main.tex and supplements.tex to \getrefnumber{#1}}%
+      \fi
+    \fi
+  }%
+}
+\newcommand{\OtherDocumentRef}[1]{%
+  \ifcsname displaynumber@#1\endcsname
+    \csname displaynumber@#1\endcsname
+  \else
+    \PackageWarning{crossrefs}{Add #1 to the preambles of main.tex and supplements.tex}??%
+  \fi
+}
+\makeatother
+\ifdefined\SupplementOnly
+  \newcommand{\paperref}[1]{\OtherDocumentRef{#1}}
+  \newcommand{\suppref}[1]{\ref{#1}}
+\else
+  \newcommand{\paperref}[1]{\ref{#1}}
+  \newcommand{\suppref}[1]{\OtherDocumentRef{#1}}
+\fi
+
+% References to the article
+\DisplayNumber{fig:framework}{1}
+\DisplayNumber{fig:data}{2}
+\DisplayNumber{fig:realised}{3}
+\DisplayNumber{fig:benchmark}{4}
+\DisplayNumber{fig:sources}{5}
+\DisplayNumber{fig:additions}{6}
+\DisplayNumber{fig:extremes}{7}
+\DisplayNumber{fig:vulnerability}{8}
+\DisplayNumber{tab:benchmark}{1}
+\DisplayNumber{tab:inputs}{2}
+
+% References to the supplementary materials
+\DisplayNumber{fig:coverage}{1}
+\DisplayNumber{fig:covariates}{2}
+\DisplayNumber{fig:weather}{3}
+\DisplayNumber{fig:weatherhistory}{4}
+\DisplayNumber{fig:spatial}{5}
+\DisplayNumber{fig:trusts}{6}
+\DisplayNumber{fig:leads}{7}
+\DisplayNumber{fig:weatherprofiles}{8}
+\DisplayNumber{fig:weatherseason}{9}
+\DisplayNumber{fig:seasondistance}{10}
+\DisplayNumber{tab:profiles}{1}
+\DisplayNumber{tab:contrasts}{2}
+\DisplayNumber{tab:all}{3}
+\DisplayNumber{tab:weights}{4}
+\DisplayNumber{tab:bounds}{5}
+\DisplayNumber{tab:shap}{6}
+\DisplayNumber{tab:peak}{7}
+\DisplayNumber{tab:sharing}{8}
+\DisplayNumber{tab:direct}{9}
+\DisplayNumber{tab:peaktime}{10}
+\DisplayNumber{tab:tails}{11}
+\DisplayNumber{tab:windowchecks}{12}
+\DisplayNumber{tab:transformer}{13}
+\DisplayNumber{tab:moreinputs}{14}
+\DisplayNumber{tab:visitgroups}{15}
+\DisplayNumber{tab:visitweather}{16}
+\DisplayNumber{tab:weeklyeffects}{17}
+\DisplayNumber{tab:peakdetails}{18}
+\DisplayNumber{tab:temperaturechecks}{19}
+\DisplayNumber{tab:weatherdetails}{20}
+\DisplayNumber{tab:placedetails}{21}
+\DisplayNumber{tab:calibrated}{22}
+\DisplayNumber{tab:twotests}{23}
+\DisplayNumber{fig:moreerrors}{11}
+\DisplayNumber{fig:geography}{12}
+\DisplayNumber{fig:pastclimate}{13}
+\DisplayNumber{tab:settings}{24}
+\DisplayNumber{tab:newscores}{25}
+\DisplayNumber{tab:sixmodels}{26}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\PaperTitle}{Forecasting hospital electricity demand reveals heterogeneity in climate resilience}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={Nicolas Malz and Siddharth Arora},pdfsubject={Half-hourly grid demand and probabilistic forecasts at 77 clinical sites in 18 National Health Service trusts}}
+\ifdefined\SupplementOnly
+  \hypersetup{pdftitle={Supplementary materials for \PaperTitle}}
+\fi
+\urlstyle{same}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{3pt}
+\captionsetup{font=scriptsize,labelfont=bf,labelsep=space,justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Fig.}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1pt}
+\setlength{\bibsep}{1.25pt}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\topfraction}{.96}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.7}
+\renewcommand{\bibfont}{\linespread{1.00}\footnotesize}
+\linespread{1.02}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+% Assembly of multi-panel figures, Nature layout (figure_code/_nature.py).
+% Each panel is one PDF drawn at its print size (81 mm half width, 54 mm third, 168 mm full) and
+% included at its natural size, so that nothing is scaled and figure text prints at 6.5-7 pt.
+% \panel[ignored]{letter}{file}: 8 pt bold lower-case panel letter above the artwork. The optional
+%   width argument of the earlier layout is accepted and ignored.
+% \panelrow{...}: one row of panels across the text width (separate panels with \hfill).
+\newsavebox{\panelbox}
+\newcommand{\panel}[3][]{%
+  \IfFileExists{figures/#3.pdf}{\sbox{\panelbox}{\includegraphics{figures/#3.pdf}}}%
+    {\sbox{\panelbox}{\fbox{\parbox[c][30mm][c]{70mm}{\centering\footnotesize missing panel \detokenize{#3}}}}}%
+  \begin{minipage}[t]{\wd\panelbox}\vspace{0pt}\raggedright
+    {\sffamily\bfseries\fontsize{8}{9.6}\selectfont\strut #2}\par\vspace{0.6pt}%
+    \usebox{\panelbox}%
+  \end{minipage}}
+\newcommand{\panelrow}[1]{\noindent\makebox[\textwidth][c]{#1}\par\vspace{4pt}}
+
+\begin{document}
+
+\thispagestyle{empty}
+\pdfbookmark[1]{Title and abstract}{titleabstract}
+\vspace*{12mm}
+{\noindent\raggedright\fontsize{20}{25}\selectfont\bfseries\rightskip=0pt plus 12em\parfillskip=0pt\PaperTitle\par}
+\vspace{7mm}
+{\noindent\large Nicolas Malz\textsuperscript{1,2,*} and Siddharth Arora\textsuperscript{2,3}\par}
+\vspace{3.5mm}
+{\small\raggedright
+\noindent\textsuperscript{1}Department of Engineering Science, University of Oxford, Oxford OX1 3PJ, UK\par
+\noindent\textsuperscript{2}Sa\"id Business School, University of Oxford, Oxford OX1 1HP, UK\par
+\noindent\textsuperscript{3}Mathematical Institute, University of Oxford, Oxford OX2 6GG, UK\par}
+\vspace{15mm}
+{\noindent\Large\bfseries Abstract\par}
+\vspace{3mm}
+{\fontsize{12}{17}\selectfont\noindent The National Health Service (NHS) is the largest public sector user of energy in the United Kingdom, and its hospitals must continue to operate in extreme heat and cold. However, little is known about how the electricity demand of different hospitals reacts to such weather. Here we combine 4.4 million half-hourly electricity readings from 77 NHS sites in England with weather, visits and national data on NHS buildings. Local temperature forecasts made the predictions of the most accurate forecast model better at all 77 sites. We then gave this model the weather of an extreme summer and an extreme winter. At only 25\% of the sites, demand increased by less than 5\% in both cases. The reaction to heat was not related to the reaction to cold, and the type and location of a site explained little of the differences. Across 2,573 NHS sites, hot days, old buildings with severe defects and vulnerable people rarely occurred together. Each hospital therefore needs its own assessment for heat and for cold.\par}
+\vfill
+\noindent\rule{\linewidth}{0.4pt}\par
+\vspace{2.5mm}
+{\small\noindent\textsuperscript{*}Correspondence to Nicolas Malz
+(\href{mailto:nicolas.malz@said.oxford.edu}{nicolas.malz@said.oxford.edu})\par}
+\vspace*{4mm}
+\clearpage
+\linenumbers
+
+% A figure of 55% of a page can fill a page alone, so that it does not hold back the next ones
+\renewcommand{\floatpagefraction}{.55}
+\section{Main}
+\noindent
+The National Health Service (NHS) is the largest public sector user of energy in the United Kingdom~\cite{nhsfiveyears}. From April 2025 to March 2026, the NHS trusts in England, which are the organisations that operate hospitals and other clinical sites, used 11.2\,TWh of energy~\cite{eric25}. Electricity supplies operating theatres, diagnostic equipment, ventilation and cooling, so patient care depends on it at all hours. The electrical supply of a hospital has a fixed capacity, and some hospitals have little unused capacity. Kettering General Hospital, for example, reported that its electrical system was at its capacity limit~\cite{kettering2025}. About one in five acute hospitals in England reported an electrical fault or a power failure among the largest interruptions to patient care in this period, and these hospitals lost 366 hours of clinical time in total~\cite{eric25}.
+
+Extreme weather can increase electricity demand and the need for care at the same time. In all European scenarios that the IPCC examined, extreme heat became more frequent and more severe~\cite{ipccar6europe}, and the Met Office projects warmer summers in England even with low emissions~\cite{ukcp2022}. High temperatures already interrupt patient care. In the national survey of NHS buildings (Estates Returns Information Collection, ERIC), almost half of the acute sites reported temperatures above 26\,$^\circ$C in a ward or clinical area in use~\cite{eric25}, and hospital staff reported that some surgical procedures had to stop during a hot summer~\cite{brooks2023}. Emergency departments also recorded more visits on very hot days, and hospitals recorded more inpatient admissions on colder days~\cite{fahr2025}. A hospital must cope with such conditions and continue its care, which is the property that the IPCC calls resilience~\cite{ipccglossary}. For this, it must know at which hours it uses electricity and how its demand reacts to heat and cold.
+
+Earlier studies explain only a part of this demand, because most of them examined a small number of hospitals. Measurements in 27 departments of eight English hospitals showed that operating theatres and laboratories used much more electricity per square metre than wards~\cite{morgenstern2016,morgensterndata}. Monthly electricity use was closely related to outdoor temperature in one Australian hospital~\cite{liu2022}, but energy use increased with outpatient visits in one hospital in China~\cite{li2025}. Studies that predicted the demand of hospitals also used data from single facilities~\cite{bagnasco2015,taha2023}. Annual data, such as ERIC and the energy certificates of public buildings, cover many more sites~\cite{eric25,hong2019}, but they cannot show at which hours a site uses electricity. It is not clear if the earlier results apply to other hospitals, to smaller clinical sites or to other regions.
+
+Half-hourly meter readings give this information, and a forecast makes it available in advance. For national and local electricity demand, daily and weekly patterns~\cite{taylor2006,arora2016,haben2021}, the dates of holidays~\cite{arora2013,arora2018} and weather forecasts~\cite{taylorbuizza2003,ludwig2023} made such forecasts more accurate. Recent forecast models are also trained in advance on many time series from other fields, and for households, these pretrained models were about as accurate as models that were trained on household data~\cite{meyer2025}. A forecast model has a second use. If it receives the weather of a past extreme season, it can show how a site would react to weather that is not in the records of the site. To our knowledge, no study has examined these questions across many NHS sites.
+
+\begin{figure}[p]
+\thisfloatpagestyle{empty}\vspace*{-10mm}
+\panelrow{\panel{a}{fig1a_data}\hfill\panel{b}{fig1b_coverage}}
+\panelrow{\panel{c}{fig1c_week}}
+\panelrow{\panel{d}{fig1d_temperature}}
+\panelrow{\panel{e}{short_methods}}
+\caption{\textbf{Data and forecast framework for 77 NHS sites.}
+\newline\textbf{a}, Locations of the sites by clinical group, rounded to 10\,km~\cite{onsboundaries}. We moved symbols that overlapped.
+\newline\textbf{b}, Period of each data source. We used the estimation period to fit the models, the validation period to select their settings and the test period to measure forecast error. Ticks show weekday bank holidays.
+\newline\textbf{c}, Example of a seven-day forecast at an inpatient site. Chronos-3 Large used only the readings before the time of issue (vertical line). Blue bands show the range of possible demand and the black line shows the observed demand. The forecast was too high on the bank holiday, because meter readings alone do not show that this Monday is a holiday.
+\newline\textbf{d}, Sources of information. Meter readings and visits (here for the same weeks of 2024) end at the time of issue. The calendar and the temperature forecast also describe the next seven days. The bands of the temperature forecast become wider, because later days are less certain.
+\newline\textbf{e}, Four types of method at the same site after Easter 2026. Persistence repeats the previous week and with it the low demand on Easter Monday. Climatology gives the mean of past weeks. The fitted model (LightGBM) and the pretrained model (Chronos-3 Large) learn from longer records. We smoothed all series over 2.5 hours.}
+\label{fig:framework}
+\vspace{-14mm}
+\end{figure}
+
+Here, we examine 77 clinical sites in 18 NHS trusts in England, with 4.4 million half-hourly meter readings from December 2022 to May 2026~\cite{sense,senseaccess} (Fig.~\ref{fig:framework}). The meters measure the electricity that a site takes from the grid, which excludes the output of its own generators. We call this quantity \emph{grid demand}. First, we determine how grid demand changes with the hour, the season, the type of site and the weather. Second, we add the calendar, weather forecasts and visits one after the other to a forecast of the next seven days. All forecasts use the same sites, times and observations, so a decrease in error shows the value of the added information. Third, we give the forecast models the weather of an extreme summer and an extreme winter to measure how resilient the demand of each site is. We then compare these results with the condition of the buildings and with the heat and the population around 2,573 NHS sites. We find that these parts of climate resilience are separate and rarely occur together.
+
+\section{Results}
+
+\subsection{Daily, weekly and seasonal patterns of grid demand}
+
+NHS sites supply different clinical services, and these services can change the hours at which a site needs electricity. We divided the 77 sites into 11 acute hospitals, 26 other inpatient sites (e.g., mental health and community hospitals) and 40 other clinical sites (e.g., outpatient clinics and treatment centres). In all three groups, grid demand increased in the morning, was high during the day and decreased in the evening (Fig.~\ref{fig:data}a). However, much of the demand continued at night. The median ratio of demand from midnight to 05:00 to daytime demand was 61\% at acute hospitals, 68\% at other inpatient sites and 55\% at other clinical sites. More than half of the daytime demand is a base load, which is present at all hours. This suggests that a large part of the electricity supplies wards and building services that operate continuously (e.g., ventilation), and does not depend on scheduled clinics.
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{fig2a_profiles}}
+\panelrow{\panel{b}{fig2b_services}\hfill\panel{c}{fig2c_area}\hfill\panel{d}{fig2d_capacity}}
+\panelrow{\includegraphics{figures/fig2_key.pdf}}
+\panelrow{\panel{e}{fig2a_month}\hfill\panel{f}{fig2b_timing}}
+\caption{\textbf{Grid demand by hour, clinical group, site size and month.}
+\newline\textbf{a}, Daily pattern of grid demand on four types of day. For each site, 100 is its mean demand on ordinary weekdays, so 150 means 50\% more than this mean. Lines show the median site and bands show the middle half of the sites. Demand increases every weekday morning, but it increases much less at weekends and on bank holidays, when there is less scheduled care. Demand at night is similar on all days.
+\newline\textbf{b--d}, Mean grid demand of each site by clinical group (\textbf{b}, 77 sites), floor area (\textbf{c}, 62 sites) and agreed electrical capacity (\textbf{d}, 51 sites) on logarithmic axes. Larger sites have a higher grid demand in all three groups. Sites with combined heat and power (CHP) units (rings) can generate a part of their electricity, which is not included in grid demand.
+\newline\textbf{e}, Grid demand on ordinary weekdays in each month. Points show sites and lines show medians. Values above 100 in winter show that most sites need more electricity in cold months. This change is smallest at acute hospitals. Eight values are outside the scale.
+\newline\textbf{f}, Hour of the daily peak (i.e., the highest demand) on ordinary weekdays. The peak usually occurs in the morning. Data in \textbf{a,b,e,f} are from June 2023 to May 2025.}
+\label{fig:data}
+\end{figure}
+
+The difference between weekdays and weekends shows how much of the demand depends on scheduled care. Grid demand was lower on Saturdays at all 77 sites and on bank holidays at 75 sites. At other clinical sites, which mainly supply scheduled care, daytime demand decreased by a median of 41\% on Saturdays and 48\% on Sundays. At other inpatient sites, where patients stay at weekends, it decreased by only 16\% and 19\%. This pattern was stable, because the order of the sites was almost the same in two successive years (Spearman rank correlation, 0.97). The sites within one group were also different from each other. Six of 24 other inpatient sites, for example, reported neither single rooms nor meals for inpatients to ERIC. Their weekend demand was 58\% of their weekday demand, compared with 92\% at the other 18 sites. The meter readings of a site can thus describe its services better than its official type.
+
+The size, the season and the generators of a site determine how its demand affects the electrical supply. The 11 acute hospitals accounted for 72\% of mean grid demand. Their median grid demand was 407\,kW, compared with 17\,kW at other inpatient sites and 11\,kW at other clinical sites (Fig.~\ref{fig:data}b), and it increased with floor area (rank correlation, 0.90; 62 sites; Fig.~\ref{fig:data}c). At 70 of the 77 sites, grid demand was higher in winter than in summer, and the daily peak, which is the highest half-hourly demand of a day, usually occurred in the morning (Fig.~\ref{fig:data}e,f). Additional demand on a cold morning would occur when demand is already high, but additional demand on a hot afternoon would occur in the season of low demand. Eight of the 11 acute hospitals also have combined heat and power (CHP) units, which burn fuel to supply heat and electricity at the same time. At the seven hospitals that reported their output, the units supplied a median of 54\% of annual electricity use. A change in this output changes grid demand even if the hospital uses the same amount of electricity.
+
+\subsection{Realised weather and grid demand}
+
+Weather can change demand in a way that past meter readings do not show. We compared grid demand on ordinary weekdays with \emph{realised} weather (i.e., the weather that occurred) from the ERA5 reanalysis~\cite{era5}. A usual winter day is different in the south and the north of England, so we compared each day with the climate of its site. Here, a cold day has a temperature about two standard deviations below the local mean, and a hot day about two standard deviations above it (about 1\,$^\circ$C and 22\,$^\circ$C at the average site). On cold days, grid demand was higher at all hours and in all three clinical groups (Fig.~\ref{fig:realised}a). The difference from days near the local mean was 24.0\% of mean weekday demand (95\% confidence interval (CI), 21.7--26.7), and 13.6\% (11.9--15.5) when we compared only days in the same month and year. More than half of the difference remained. This suggests that low temperature itself increases grid demand, although most NHS sites use gas for heating.
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{weather_temperature}}
+\panelrow{\panel{b}{weather_irradiance}\hfill\panel{c}{weather_precipitation}\hfill\panel{d}{weather_wind}}
+\panelrow{\panel{e}{weather_response}}
+\caption{\textbf{Grid demand on ordinary weekdays with different realised weather.}
+\newline\textbf{a}, Mean grid demand by hour on cold (blue), usual (grey) and hot (red) days. Colours show how many standard deviations (s.d.) the realised temperature~\cite{era5} was from the mean of each site, so a cold day is cold for its location. One s.d. is about 5\,$^\circ$C. For each site, 100 is its mean demand on ordinary weekdays. On cold days, demand was higher at all hours in all clinical groups. On hot days, only acute hospitals had higher demand for most of the day, and their peak moved from the morning to the afternoon.
+\newline\textbf{b--d}, The same comparison for realised irradiance, realised precipitation and realised wind speed. The lower plots enlarge the hours from 08:30 to 16:30, because the curves are close together. Days with low irradiance had higher demand, but most of these days were also cold winter days. For precipitation and wind speed, the differences were much smaller than for temperature.
+\newline\textbf{e}, Demand at six times of day for the complete range of realised temperature. Each curve shows the half-hour that starts at the given time, in steps of half an s.d. The dashed line shows the mean temperature of each site. Demand was lowest on mild days, about one s.d. above the mean. In colder weather, it increased at all six times. In warmer weather, it increased most in the afternoon, and more at acute hospitals than at other sites. Like the curves in \textbf{a--d}, these curves include the usual differences between winter and summer.
+\newline Shaded areas in \textbf{e} show 95\% confidence intervals. Data cover June 2023 to May 2026.}
+\label{fig:realised}
+\end{figure}
+
+On hot days, only acute hospitals had a clear increase in the mean demand of the day. Compared with other days in the same month, the difference was 16.5\% of mean weekday demand at acute hospitals (95\% CI, 9.8--23.0), but only 1.6\% (0.0--3.4) at other inpatient sites and 1.1\% ($-0.5$ to 2.5) at other clinical sites. The highest mean demand of acute hospitals also moved from 10:30 to 15:00. The effect of heat depended strongly on the time of day (Fig.~\ref{fig:realised}e). At 06:00, demand was almost the same on hot days and on mild days (difference, 0.7 percentage points; $-1.2$ to 2.4). At 15:00, it was higher on hot days by 40.9 percentage points at acute hospitals (28.6--53.9), by 14.9 at other inpatient sites (8.7--21.0) and by 17.4 at other clinical sites (14.3--20.7). A probable reason is mechanical cooling, although we had no separate readings of cooling equipment. Heat can thus increase the afternoon demand of small sites even if their mean demand for the day changes little.
+
+Other weather variables gave little additional information (Fig.~\ref{fig:realised}b--d). On days with low realised irradiance, grid demand was higher by 14.3\% of mean weekday demand (95\% CI, 11.3--17.4). This difference decreased to 3.9\% (2.8--5.3) when we compared days in the same month and allowed for realised temperature, because dark days are usually also cold winter days. The differences on days with high precipitation or high wind speed were below 2\%. Temperature had the strongest relation with grid demand, so we added it to our framework before all other weather forecasts.
+
+\subsection{Forecasts of grid demand from meter readings}
+
+Before we added any other information, we determined how accurately past meter readings alone can predict grid demand. Each day at 16:30, our framework gave a probability distribution for each half-hour of the next seven days (Fig.~\ref{fig:framework}c). We compared eleven methods of four types (Fig.~\ref{fig:framework}e). Persistence repeats past readings, and climatology uses averages of past demand. Fitted models (e.g., LightGBM~\cite{lightgbm}, which combines decision trees, and the neural network TimeXer~\cite{timexer}) learn from the records of the NHS sites. Pretrained models have already learned from large collections of other time series, and we used Chronos-2 and two sizes of Chronos-3~\cite{chronos2,chronos3} without further training. Our measure of forecast error is the continuous ranked probability score (CRPS), which compares the forecast distribution with the observed demand~\cite{gneiting2007}. A lower CRPS shows a more accurate forecast. We divided it by the mean grid demand of each site, so a CRPS of 10\% at a site with a mean demand of 100\,kW corresponds to an error of 10\,kW.
+
+\begin{table}[!ht]
+\caption{\textbf{Accuracy of eleven forecast methods with meter readings alone.}
+The methods in the first group repeat or average past readings. The second group contains statistical models and models fitted to NHS records, and the third group contains pretrained models. CRPS is the continuous ranked probability score, i.e., the error of the full forecast distribution. Threshold-weighted CRPS (twCRPS) counts only errors above the 95th percentile of past demand at each site, so it shows the accuracy at high demand. MAE is the mean absolute error of the median forecast. For these measures, a lower value is better. Coverage is the percentage of readings in the central 80\% prediction interval and should be close to 80\%. At equal coverage, a smaller width is better.
+\newline Errors and widths are percentages of the mean grid demand of each site, and all 77 sites have the same weight. Day 1 is the first 24 hours after the time of issue (16:30) and day 7 is the last 24 hours. Brackets give 95\% confidence intervals (CI).}
+\label{tab:benchmark}
+\centering\footnotesize
+\setlength{\tabcolsep}{1.7pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{CRPS (\%)}&\multicolumn{5}{c}{All seven days (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-8}
+Forecast & Day 1 & Day 7 & CRPS [95\% CI] & twCRPS [95\% CI] & MAE & Coverage & Width\\
+\midrule
+Latest reading & 29.46 & 30.50 & 32.92 [31.91, 34.02] & 3.16 [2.47, 3.94] & 45.53 & 73.82 & 131.92\\
+Previous week & 15.66 & 15.70 & 15.59 [14.88, 16.54] & 1.96 [1.55, 2.45] & 19.33 & 76.59 & 55.35\\
+Weighted mean (8 weeks) & 14.71 & 14.68 & 14.60 [13.88, 15.59] & 1.53 [1.19, 1.96] & 18.70 & 72.49 & 48.85\\
+Climatology & 21.60 & 21.97 & 21.76 [20.74, 22.80] & 1.72 [1.29, 2.25] & 27.27 & 53.95 & 51.10\\
+\addlinespace[3pt]
+SARIMA & 14.70 & 15.67 & 15.44 [14.74, 16.37] & 1.95 [1.54, 2.43] & 19.17 & 76.55 & 54.92\\
+Kernel density & 11.49 & 14.06 & 13.04 [12.45, 13.84] & 1.67 [1.31, 2.12] & 17.62 & 80.47 & 58.69\\
+LightGBM & 10.08 & 12.22 & 11.51 [11.04, 12.16] & 1.33 [1.02, 1.71] & 15.56 & 76.56 & 44.78\\
+TimeXer & 10.02 & 12.43 & 11.63 [11.13, 12.34] & 1.33 [1.03, 1.71] & 15.64 & 77.80 & 45.41\\
+\addlinespace[3pt]
+Chronos-2 & 8.75 & 12.11 & 10.96 [10.46, 11.66] & 1.32 [1.02, 1.68] & 14.75 & 78.36 & 44.25\\
+Chronos-3 Base & 8.07 & 10.97 & 10.00 [9.62, 10.53] & 1.22 [0.95, 1.55] & 13.59 & 83.02 & 46.14\\
+Chronos-3 Large & 8.01 & 10.98 & 9.99 [9.59, 10.52] & 1.22 [0.95, 1.55] & 13.56 & 82.68 & 45.29\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A forecast must include the weekly pattern to be useful. In the first 24 hours, a forecast that repeated the latest reading had a CRPS of 29.5\%, but a forecast that repeated the previous week had a CRPS of only 15.7\% (Table~\ref{tab:benchmark}). The pretrained model Chronos-3 Large was the most accurate method. Its mean CRPS across the seven days was 9.99\%, compared with 11.63\% for TimeXer and 11.51\% for LightGBM. We selected the settings of these two fitted models with earlier readings of the same sites. Nevertheless, Chronos-3 Large had a lower CRPS at each of the 77 sites. The smaller model Chronos-3 Base was almost as accurate (10.00\%), which suggests that a trust does not need the largest model. This result agrees with a study of household demand, in which some pretrained models were more accurate than all models trained on household data~\cite{meyer2025}. A trust can apply such a model to its meter readings and does not have to train a model for its sites.
+
+\begin{figure}[p]
+\thisfloatpagestyle{empty}\vspace*{-9mm}
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{short_benchmark}\hfill\panel{b}{accuracy_chp}}
+\panelrow{\panel{c}{peak_lead}\hfill\panel{d}{peak_variation}}
+\panelrow{\panel{e}{accuracy_day_type}\hfill\panel{f}{short_exceedance}}
+\caption{\textbf{Forecast error by lead time, site and day of the week.}
+\newline All panels show forecasts from meter readings alone, and \textbf{b--f} show Chronos-3 Large. The error is the continuous ranked probability score (CRPS) as a percentage of the mean grid demand of each site, and a lower value shows a more accurate forecast.
+\newline\textbf{a}, Error for each day after the time of issue. The pretrained model Chronos-3 Large had the lowest error on all days, and the fitted models TimeXer and LightGBM were almost equal. These three curves increase, because recent readings give less information about later days. SARIMA is a seasonal autoregressive integrated moving average model.
+\newline\textbf{b}, Error at 11 sites with combined heat and power (CHP) units and 46 sites without them. It increased much more at sites with these units, probably because past readings do not show in advance when the output of a unit changes.
+\newline\textbf{c}, Error of the size of the daily peak. It was largest at acute hospitals with CHP units and very small at the three acute hospitals without them, so the clinical group alone does not explain it.
+\newline\textbf{d}, Error of the daily peak at each site and variation of its past weekday peaks. A variation of 10\% means that the peaks usually differed from their mean by about one tenth. Sites with irregular peaks in the past also had larger errors later, so past readings show which sites are difficult to predict.
+\newline\textbf{e}, Error on the first day by day of the week. It was low at weekends, when demand is regular, and highest on the 11 bank holidays, because meter readings do not show that a weekday is a holiday.
+\newline\textbf{f}, Percentage of observations above the forecast 99th percentile. A correct limit would be exceeded in 1\% of all cases (dashed line). The curves are below this line, so the limit was too high, mainly for later days.
+\newline Bars show 95\% confidence intervals. We moved points sideways to prevent overlap.}
+\label{fig:benchmark}
+\end{figure}
+
+The error depended on the lead time and on the generators of a site. For Chronos-3 Large, the CRPS increased from 8.01\% on day 1 to 10.98\% on day 7 (Fig.~\ref{fig:benchmark}a). At the 11 sites with CHP units, it increased from 11.1\% to 20.4\%, but at the 46 sites without units only from 6.8\% to 8.6\% (Fig.~\ref{fig:benchmark}b). A possible explanation is that the output of the units changes when they stop (e.g., for maintenance), and past readings give no warning of this change. We also scored the size of the daily peak independently of its time, because a score for single half-hours counts a correct peak at a slightly wrong time as two errors~\cite{haben2014,haben2021}. On day 1, the CRPS of the daily peak was 28.2\% at the eight acute hospitals with CHP units, but only 2.6\% at the three acute hospitals without them (Fig.~\ref{fig:benchmark}c). Sites with more variation in their past peaks had larger errors later (rank correlation, 0.77; Fig.~\ref{fig:benchmark}d). This variation explained 59\% of the variance in the order of the sites, and the clinical group and the CHP units together explained only 23\%. The past readings of a site are a better guide to the accuracy of its forecasts than its description.
+
+\subsection{Contribution of the calendar and temperature forecasts to forecast accuracy}
+
+Meter readings alone cannot show that a coming Monday is a bank holiday. We added the calendar to each model to quantify the value of this information (Table~\ref{tab:inputs}). Across all days, it changed the weekly CRPS of the pretrained models by 0.25 percentage points or less. For Chronos-3 Large, the decrease was 0.20 percentage points (95\% CI, 0.09--0.35). On the 11 bank holidays, which had the largest errors of all days (Fig.~\ref{fig:benchmark}e), the calendar decreased the CRPS of the first day from 11.88\% to 6.63\% (difference, 5.25 percentage points; 3.32--7.31). The decrease was largest at sites that use much less electricity at weekends. A mean across all days can thus hide information that is valuable on a small number of known dates. This agrees with studies of national demand in Great Britain and France, in which separate rules for special days made forecasts more accurate~\cite{arora2013,arora2018}.
+
+\begin{table}[!ht]
+\caption{\textbf{Forecast error with the calendar and the local temperature forecast.}
+We calculated the mean CRPS (i.e., the forecast error) for the seven days at 77 sites with meter readings alone, then with the calendar and then also with the temperature forecast for the location of each site. A negative change shows that the added information made the forecast more accurate. The effect of the calendar is small, because most days are not bank holidays. The Chronos models received only an indicator for bank holidays. LightGBM and TimeXer also received the time of day, the day of the week and the time of year. Their change includes the effect of all these inputs. Brackets give 95\% confidence intervals for the change, and the last number gives the sites with a lower error (of 77).}
+\label{tab:inputs}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& Readings & \multicolumn{3}{c}{With calendar} & \multicolumn{3}{c}{With calendar and temperature forecast}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Model & CRPS (\%) & CRPS (\%) & Change (points) & Sites & CRPS (\%) & Change (points) & Sites\\
+\midrule
+LightGBM & 11.51 & 11.11 & $-0.40$ $[-0.57, -0.28]$ & 71 & 10.92 & $-0.18$ $[-0.26, -0.11]$ & 64\\
+TimeXer & 11.63 & 11.40 & $-0.23$ $[-0.36, -0.12]$ & 68 & 11.49 & $+0.08$ $[-0.06, 0.27]$ & 31\\
+Chronos-2 & 10.96 & 11.21 & $+0.25$ $[0.06, 0.41]$ & 22 & 10.58 & $-0.63$ $[-0.74, -0.52]$ & 66\\
+Chronos-3 Base & 10.00 & 9.80 & $-0.20$ $[-0.36, -0.09]$ & 60 & 9.21 & $-0.60$ $[-0.73, -0.48]$ & 76\\
+Chronos-3 Large & 9.99 & 9.79 & $-0.20$ $[-0.35, -0.09]$ & 58 & 9.17 & $-0.62$ $[-0.78, -0.48]$ & 77\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The realised temperature is not known when a demand forecast is issued, so a trust can use only a temperature forecast, which also contains errors. We added the forecast of the European Centre for Medium-Range Weather Forecasts (ECMWF) for the location of each site, in the version that was available at the time of issue (Fig.~\ref{fig:sources}a). It made the demand forecasts of Chronos-3 Large more accurate at all 77 sites (Fig.~\ref{fig:sources}b). The weekly CRPS decreased from 9.79\% to 9.17\%, which is a decrease of 0.62 percentage points (95\% CI, 0.48--0.78) and about three times the effect of the calendar. On the first complete day, the decrease was larger in spells of three or more cold days (0.85; 0.58--1.27) or hot days (0.88; 0.72--1.10) than on days with a moderate forecast (0.47; 0.41--0.53). The value of the temperature forecast also depended on the demand model. It decreased the weekly CRPS of the pretrained models by about 0.6 percentage points, but the CRPS of LightGBM by only 0.18 (0.11--0.26). For TimeXer, we found no decrease. A trust should test if its demand model can use a weather forecast. An irradiance forecast in addition to the temperature forecast decreased the CRPS of Chronos-3 Large by only 0.10 percentage points (0.07--0.12).
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{forecast_places}}
+\panelrow{\panel{b}{gain_half_hours}\hfill\panel{c}{gain_peaks}\hfill\panel{d}{peak_percentile_score}}
+\panelrow{\includegraphics{figures/weather_inputs_key.pdf}}
+\caption{\textbf{Local weather forecasts and their effect on forecast error.}
+\newline\textbf{a}, Example of the weather forecasts. The map shows the temperature forecast~\cite{ecmwfopen} for noon (UTC) on 1 July 2025, issued 36 hours earlier. Dots show the 77 sites on a 10\,km grid, and lines show coasts and borders~\cite{onsboundaries,naturalearth}. The forecast is different across England, so each site needs the forecast for its own location. The four plots show forecasts of precipitation, irradiance, wind speed and temperature at the circled locations. The black line is the median of 51 forecasts, and the bands contain the central 50\% and 80\% of them. The bands become wider with time, because the weather is less certain further in the future. Dashed lines show the time of the map.
+\newline\textbf{b,c}, Error of Chronos-3 Large for half-hourly demand (\textbf{b}) and for the daily peak (\textbf{c}). The three symbols show how the error changes when we add information. We started with meter readings alone (white), then added the calendar (light blue) and then the temperature forecast (dark blue). The error decreased with each step in all clinical groups. The error is the continuous ranked probability score (CRPS) as a percentage of mean demand, and a lower value shows a more accurate forecast.
+\newline\textbf{d}, Error of the forecast 99th percentile of the daily peak, which a trust could use as an upper limit. This score increases if the peak is above the limit and also if the limit is much too high. Without the temperature forecast, the score increased with lead time. With the temperature forecast, it was almost constant. The temperature forecast thus gives a more accurate upper limit for the complete week.
+\newline Bars in \textbf{b,c} show 95\% confidence intervals.}
+\label{fig:sources}
+\end{figure}
+
+A trust needs the upper limit of a forecast to decide how much electrical capacity must be available. If the forecast 99th percentile is correct, demand should exceed it in 1\% of all cases. With meter readings alone, 0.61\% of the readings exceeded it on day 1 and only 0.04\% on day 7, so the limit was too high (Fig.~\ref{fig:benchmark}f). With the temperature forecast, 0.89\% of the daily peaks exceeded their limit on day 7, and the score of this limit decreased from 3.64\% to 2.35\% (Fig.~\ref{fig:sources}d). The CRPS of the daily peak also decreased, by 1.02 percentage points (95\% CI, 0.74--1.39; Fig.~\ref{fig:sources}c). In addition, the temperature forecast showed the time of the peak. At acute hospitals, 48.9\% of the daily peaks occurred between noon and 18:00 after a hot forecast, compared with 22.6\% after a moderate forecast. Four hours that we selected with our framework included the peak of the next day on 74.0\% of the days, compared with 67.4\% for a fixed period (difference, 6.7 percentage points; 1.2--15.5). A hospital can use this information to identify the hours in which its electrical supply has least unused capacity.
+
+\subsection{Visits, location and grid demand}
+
+The number of people at a hospital could also explain changes in grid demand. We examined this with daily visits, which are estimated from mobile phone data~\cite{oxfordpartnership}. Visits and grid demand had the same weekly pattern, but visits changed much more (Fig.~\ref{fig:additions}a). At weekends, visits decreased by a median of 45\% at 23 sites, and grid demand by only 14\%. In cold and hot weather, grid demand increased, but we found no clear change in visits at 470 NHS areas (Fig.~\ref{fig:additions}b). Between hospitals, twice as many visits corresponded to 99\% more annual electricity use (95\% CI, 92--107\%), but to only 8\% more (3--14\%) if the hospitals had the same type, floor area and CHP status (Fig.~\ref{fig:additions}c). The size of a hospital explains most of the relation. When we added the visits of earlier days to the forecasts, the weekly CRPS increased slightly, by about 0.06 percentage points for LightGBM and for Chronos-3 Large. Air pollution, pollen and hospital beds are also related to the need for care. Forecasts and data on all three together increased the CRPS of LightGBM by 0.23 percentage points (0.19--0.28). For daily operation, meter readings, the calendar and a temperature forecast were sufficient.
+
+\begin{figure}[p]
+\captionsetup{skip=3pt}
+\panelrow{\panel{a}{fig3c_visits}}
+\panelrow{\includegraphics{figures/visits_day_key.pdf}}
+\panelrow{\panel{b}{visits_temperature}\hfill\panel{c}{visits_hospitals}}
+\panelrow{\includegraphics{figures/visits_pair_key.pdf}}
+\caption{\textbf{Visits and electricity by day, realised temperature and hospital.}
+\newline\textbf{a}, Daily visits and half-hourly grid demand at 15 sites in the same two weeks of 2024. Visits are estimated from mobile phone data~\cite{oxfordpartnership} and can include staff and repeat visits. For each site, 100 is its mean on ordinary weekdays. Lines show the median site and bands show the middle half of the sites. At weekends and on the bank holiday, visits decreased much more than grid demand. A hospital thus needs a large part of its electricity even with few visits.
+\newline\textbf{b}, Difference in grid demand (77 sites) and visits (470 NHS areas) from days with 12--15\,$^\circ$C at the same place, in the same month and on the same weekday. Realised temperatures are from ERA5~\cite{era5}. Grid demand was higher on cold and hot days. The band for visits always includes zero, so we find no clear change in visits. Visits thus do not explain why grid demand increases in cold and hot weather. Bands show 95\% confidence intervals.
+\newline\textbf{c}, Annual electricity use~\cite{eric24} and weekday visits at 234 NHS areas in eight groups of 29 or 30 areas. A value of 3 means three times the average. We show the same areas twice to separate visits from the size of a hospital. With no adjustment (filled symbols), the line rises steeply, because areas with many visits are also large hospitals that use more electricity. For the adjusted values (open symbols), we compared each area with the value expected for its site type, floor area and combined heat and power (CHP) status. This line is almost flat. If two hospitals are similar in type and size, the hospital with more visits uses only slightly more electricity. Most of the steep relation is an effect of hospital size, and not of visits. Bars show 95\% confidence intervals.}
+\label{fig:additions}
+\end{figure}
+
+Results from one part of England may not apply to other parts, because the climate, the buildings and the clinical services are different. In the annual ERIC data of 1,736 NHS sites~\cite{eric24}, sites in London used 25\% more electricity per square metre than similar sites in the rest of England (95\% CI, 11--41\%). Outside London, we found no clear difference between the north and the south (1\%; $-12$ to 15\%) or between rural and urban sites ($-3$\%; $-12$ to 8\%). At the sites with meter readings, the latitude explained only about 1\% of the variation in the weekday patterns. Forecast error was also not different between the north and the south if both had the same proportions of clinical services ($-0.01$ percentage points; $-1.68$ to 1.76). The same framework is suitable for all regions, but each site needs its own readings. The mean correlation of daily grid demand was only 0.17 for sites less than 50\,km apart, so a nearby site cannot replace them.
+
+\subsection{Electricity demand in extreme heat and cold}
+
+The test period did not contain the most extreme weather of recent years, so the meter readings alone cannot show how hospitals would react to it. We used the forecast models in an experiment and gave them the realised weather of two extreme seasons (Fig.~\ref{fig:extremes}a,b). The first was the summer of 2026, which came after the end of our meter readings, and the second was the winter of 2010 to 2011. The past readings, the calendar and the model stayed the same, so a change in the forecast is an effect of the weather alone. In this section, the hottest and the coldest days are the most extreme 5\% of days at each site, with mean temperatures of 25.5\,$^\circ$C and $-5.4$\,$^\circ$C. We give the results of Chronos-3 Large, because it had the lowest forecast error.
+
+Heat and cold act on different hospitals. At the average site, demand increased by 7.4\% of mean demand on the hottest days (95\% CI, 5.2--8.6) and by 15.6\% on the coldest days (from three fortnights, which are too few for a CI). The meter readings since 2023 contain less extreme weather, but they show the same order, with 8.6\% (5.1--13.8) on the five hottest days of a summer and 12.6\% (8.0--17.9) on the five coldest days of a winter. For the sum of all sites, the order is the opposite (Fig.~\ref{fig:extremes}f). In the readings, this sum increased by 18.4\% (9.9--30.3) in heat and by only 5.8\% ($-0.8$ to 13.5) in cold. The reason is a group of eight acute hospitals with CHP units. They have 43\% of the total demand, and their grid demand increased by 31.2\% (13.6--53.8) on hot days. Cold is the main cause of additional demand at a typical clinical site, but heat at a few large hospitals has the largest effect on the total.
+
+\begin{figure}[p]
+\thisfloatpagestyle{empty}\vspace*{-14mm}
+\captionsetup{skip=2pt}
+\panelrow{\panel{a}{art_x_maps}\hfill\panel{b}{art_x_temperatures}}
+\panelrow{\panel{c}{art_x_plane}\hfill\begin{minipage}[t]{78mm}\vspace{0pt}\panel{d}{art_x_shares}\par\vspace{2pt}\panel{e}{art_x_check}\end{minipage}}
+\panelrow{\panel{f}{art_x_total}\hfill\panel{g}{art_x_quantiles}\hfill\panel{h}{art_x_hours}}
+\panelrow{\includegraphics{figures/art_x_key.pdf}}
+\caption{\textbf{Electricity demand of 77 NHS sites in extreme heat and cold.}
+We gave Chronos-3 the realised weather of an extreme summer and winter and changed nothing else, so each change is an effect of the weather.
+\newline\textbf{a}, Mean temperature on the hottest and coldest 5\% of days.
+\newline\textbf{b}, Daily temperatures at the sites. Dark areas show the hottest and coldest days, which are rare or absent in the test period.
+\newline\textbf{c}, Change in demand at each site. If the same sites reacted strongly to both, the symbols would follow a diagonal line. They do not, so one reaction does not show the other. We call the sites in the grey area resilient, because demand increases by less than 5\% in both cases. The scale is compressed for large changes.
+\newline\textbf{d}, Sites by their type of reaction. Only one in four stays below 5\% in both. If heat and cold were unrelated, the shares would be almost the same (third bar).
+\newline\textbf{e}, The same changes in the meter readings of 2023 to 2026. The order of the sites is similar, so the differences are not an artefact of the model.
+\newline\textbf{f}, Cold has the larger effect at the average site, but heat has the larger effect on the sum, because a few large acute hospitals with combined heat and power (CHP) units react strongly to it.
+\newline\textbf{g}, Change in each quantile of the daily peak. High peaks increase more than usual peaks, so extreme weather also makes demand less certain.
+\newline\textbf{h}, Change in the meter readings on the five hottest days of a summer by hour. All groups need more electricity in the afternoon, probably for cooling. Only acute hospitals with CHP units (rings) also need much more at night, possibly because these units generate less on hot nights.
+\newline Lines and shaded areas show 95\% confidence intervals. The coldest days come from only three fortnights, and only three acute hospitals have no CHP units, so we give no interval for them.}
+\label{fig:extremes}
+\end{figure}
+
+The hours of the increase suggest why these hospitals react so strongly. Cooling is necessary mainly in the afternoon, and all groups had their largest increase at this time (Fig.~\ref{fig:extremes}h). Between 01:00 and 05:00, demand at most other sites was almost the same as on other summer days. At seven acute hospitals with CHP units and complete readings, however, it was higher by 19.9\% of mean demand (95\% CI, 7.8--34.8), compared with 3.7\% at the three acute hospitals without units. A possible explanation is that CHP units generate less electricity on hot nights, when little heat is necessary, so that the grid must supply more. Only one of these hospitals had enough half-hourly gas readings to examine this (118 summer weekdays). Its grid demand increased by 6.9\% for each $^\circ$C, but by only 1.0\% when we compared days with the same gas use. One hospital does not prove the explanation. However, it shows that the reaction to heat can depend on the operation of generators, and not only on cooling equipment.
+
+The electrical supply must also be sufficient on days with a higher demand than expected. On the hottest days, the median of the daily peak from Chronos-3 Base increased by 14.9\% of mean demand (95\% CI, 10.8--17.3), but the 99th percentile increased by 34.2\% (24.3--45.1; Fig.~\ref{fig:extremes}g). On the coldest days, these increases were 17.0\% and 46.1\%. Extreme weather makes the daily peak higher and also less certain. The duration of heat has an additional effect. At the same temperature, demand in the readings was higher by 3.7\% on the third hot day than on the first (0.2--6.6), and by 4.7\% on a hot day after a warm night than after a cool night (2.5--6.3). The true increases in heat could be even larger than our estimates. On the hottest days of summer 2025, demand in the readings increased by 10.0\% (7.1--12.7), but the forecasts increased by only 5.9\% (4.9--7.0). Such days have also become more frequent. In the climate of 1950 to 1969, the demand that is now exceeded on 5\% of summer days would have been exceeded on only 0.7\% of them (0.3--1.3).
+
+\subsection{Resilience of electricity demand at each site}
+
+A mean over all sites hides the differences that are important for each hospital. Meter readings can show one part of climate resilience, which is the capacity to cope with a hazardous event and to keep the essential function~\cite{ipccglossary}. In this article, we call the demand of a site resilient if it increases by less than 5\% of mean demand on the hottest days and also on the coldest days. Only 25\% of the 77 sites were resilient (95\% CI, 17--32; Fig.~\ref{fig:extremes}c,d). Demand increased by 5\% or more only in heat at 22\% of the sites (17--31), only in cold at 29\% (20--36) and in both at 25\% (14--34). These are the shares that we would expect if the two reactions had no relation, and their rank correlation was close to zero ($-0.03$; $-0.24$ to 0.16). The limit of 5\% is a choice. With a limit of 3\%, 16\% of the sites were resilient, and with a limit of 10\%, 40\%. A test of a hospital in a hot summer gives little information about its demand in a cold winter, so each hospital needs a separate assessment for the two extremes.
+
+These differences are properties of the sites and not of the forecast model. On the hottest and coldest days since 2023, the order of the sites in the meter readings was similar to the order in the forecasts (rank correlation, 0.88 for heat and 0.71 for cold; Fig.~\ref{fig:extremes}e). In the readings, only 16\% of 68 sites were resilient (95\% CI, 8--26), so the true share is probably between one in six and one in four. If the type or the location of a hospital could predict its reaction, an assessment without meter readings would be possible. We tested this with data from other trusts only. The clinical group and the CHP units explained 2\% of the differences in the reaction to heat ($-16$ to 14), and together with the location, the ERIC data and the daily pattern, they explained 13\% ($-6$ to 27). The reaction in the past readings of the same site explained 63\% (48--78). For cold, the descriptions explained none of the differences, and the readings explained 28\% ($-18$ to 48). Two hospitals of the same type, size and region can react very differently to the same weather, and their own readings are the best basis to judge their resilience.
+
+\subsection{Heat, condition of the buildings and vulnerable people}
+
+Electricity demand shows only one part of climate resilience, because a hospital with a stable demand can still lose clinical time if its building fails. We used the ERIC data of 2,573 NHS sites~\cite{eric25} and ranked each site among sites of the same type by the age of its buildings and by its severe backlog, which is the cost to repair defects with a high or significant risk. The type of site must be the same in this comparison, because 73\% of the acute hospitals were in the worst third of all sites for severe backlog, compared with 22\% of the sites without inpatients (Fig.~\ref{fig:vulnerability}b). Old sites with a severe backlog reported 4.1 times as many floods as other sites (95\% CI, 2.0--9.5) and 2.3 times as much floor area that is not suitable for its use (1.4--3.8; Fig.~\ref{fig:vulnerability}c). Clinical incidents from a failure of the building occurred at 1.5 times as many of these sites (1.2--1.9). They did not use more electricity (ratio, 0.94; 0.87--1.03). The condition of the buildings is a separate weakness, which affects patient care but is not visible in the annual use of electricity.
+
+\begin{figure}[p]
+\thisfloatpagestyle{empty}\vspace*{-14mm}
+\captionsetup{skip=2pt}
+\panelrow{\panel{a}{art_v_maps}}
+\panelrow{\panel{b}{art_v_where}\hfill\panel{c}{art_v_ratio}}
+\panelrow{\panel{d}{art_v_response}\hfill\panel{e}{art_v_together}}
+\panelrow{\includegraphics{figures/art_v_key.pdf}}\vspace*{-2.5mm}
+\panelrow{\panel{f}{art_v_people}\hfill\panel{g}{art_v_nights}}
+\caption{\textbf{Heat, condition of the buildings and vulnerable people at NHS sites in England.}
+All panels except \textbf{d} use 2,573 NHS sites and need no meter readings.
+\newline\textbf{a}, Mean rank of the sites in each area, from low (0) to high (100). Heat is the number of days above 25\,$^\circ$C. The building rank combines age and the cost to repair severe defects (severe backlog). The rank of the people combines the shares of people aged 75 or over and in bad health within 5\,km. The three patterns are different, so each region has its own weakness. The last map shows sites with two or three high risks.
+\newline\textbf{b}, Share of the sites in the worst third of England for severe backlog (dashed line, by chance). The type of site makes a larger difference than the region, so we compare buildings only within one type.
+\newline\textbf{c}, Highest third for the building rank compared with other sites (2 means twice as much). Old sites with severe defects have more problems that affect patient care, but they do not use more electricity.
+\newline\textbf{d}, Change in demand in extreme weather at 59 sites with meter readings. If old buildings reacted more strongly, the symbols would rise to the right. They do not, so the building rank cannot replace meter readings.
+\newline\textbf{e}, Sites in the highest third for two or three risks. Black lines show the shares by chance. Hot days and vulnerable people meet much less often. This is also true for the home areas of the visitors at 573 hospital areas.
+\newline\textbf{f}, People whose nearest acute hospital is in the highest third of these hospitals for both heat and buildings. This applies to one in six people, but to fewer in the most deprived areas.
+\newline\textbf{g}, Days and nights that the heat of cities adds, for five equal groups of sites. Cities are warmer mainly at night, so weather data without this effect show too few warm nights (above 15\,$^\circ$C) in deprived areas.
+\newline Lines show 95\% confidence intervals.}
+\label{fig:vulnerability}
+\end{figure}
+
+If poor buildings let heat enter, old hospitals could also react more strongly to extreme weather. We had data on the buildings for 59 of the 77 sites with meter readings, and we found no evidence for this (Fig.~\ref{fig:vulnerability}d). In heat, demand increased even less at sites with a high building rank (rank correlation, $-0.27$; 95\% CI, $-0.51$ to $-0.01$), but this relation was not clear without the acute hospitals with CHP units ($-0.18$; $-0.47$ to 0.08). In cold, we found no clear relation (0.17; $-0.06$ to 0.42). A small increase in heat can have two opposite reasons. The building could stay cool without additional electricity, or it could have no cooling equipment, so that the temperature increases for patients and staff. ERIC does not record cooling equipment, so we cannot separate these two cases. A resilient demand is not evidence that a hospital protects its patients from heat.
+
+The consequences of extreme weather also depend on the place of a hospital and on the people who live near it. We ranked the 2,573 sites for hot days, the condition of the buildings, and the shares of older people and of people in bad health within 5\,km (Fig.~\ref{fig:vulnerability}a). Sites in London had a mean of 23 hot days in a summer, compared with eight in the North West, but London also had by far the lowest shares of older people and of people in bad health. If the risks were unrelated, hot days and vulnerable people would both be in the highest third at 11.1\% of the sites, but we found this at only 1.5\% (95\% CI, 0.8--2.4; Fig.~\ref{fig:vulnerability}e). The circle of 5\,km does not explain this result. Half of the visits to a median hospital came from more than 5\,km away, and with the home areas of these visitors, the share was similar (2.3\%; 1.1--3.9). All three risks met at 0.6\% of the sites (0.3--1.0). However, 52\% of the sites (49--56) had a high rank for exactly one risk, compared with 44\% by chance. Most hospitals have one main weakness, and this weakness is different from hospital to hospital.
+
+The number of people who depend on a hospital gives these results more meaning. For 9.5 million people in England (16.9\%; 95\% CI, 11.3--23.1), the nearest acute hospital was in the highest third for both hot days and building condition (Fig.~\ref{fig:vulnerability}f). The share was lower in the most deprived fifth of the areas (11.3\%; 6.1--17.8), because many of these areas are in cooler regions. Warm nights gave a different result, because cities stay warm at night. The heat of cities added 5.9 warm nights per summer at the sites in the most deprived fifth (4.7--7.2), but only 2.2 at the sites in the least deprived fifth (1.7--2.8; Fig.~\ref{fig:vulnerability}g), with the largest effect in the fifths between them (up to 8.8). Warm nights also increase demand on the next day, as we show above. A single ranking of hospitals by hot days would hide this difference. Together, these results show that the reaction of demand, the condition of the buildings and the vulnerability of the population are separate parts of climate resilience.
+
+\clearpage
+\section{Discussion}
+
+Annual totals do not show how a hospital reacts to extreme weather. In this study, we used half-hourly meter readings and a forecast framework to examine when and why grid demand changes at 77 NHS sites. We find three main results. First, each site has a stable weekly pattern with a high base load. A pretrained model can use this pattern without training on NHS data, and a local temperature forecast makes its predictions more accurate at every site. Second, sites were very different in their reaction to extreme weather. At only one in four sites, demand increased by less than 5\% in extreme heat and also in extreme cold, and descriptions of the sites did not predict which sites these were. Third, hot days, old buildings in a bad condition and vulnerable people rarely met at the same hospital.
+
+These results suggest that climate resilience is not one property of a hospital. The reaction of demand to heat was not related to the reaction to cold or, in a consistent way, to the condition of the buildings. This is important for any national assessment that uses only the type, the age and the location of a site, because its own meter readings predicted its reaction much better. A stable demand also has a limited meaning. It shows that the electrical supply has no large additional load in extreme weather, but a building without cooling equipment can have a stable demand and high indoor temperatures at the same time. The resilience of electricity demand is one part of climate resilience, and an assessment must also include the building and the people who use it. Hot days will become more frequent~\cite{ipccar6europe,ukcp2022}, so the differences that we found in heat will become more important.
+
+Our results also help to explain differences between earlier studies. The same temperature forecast had very different effects on our demand models. The error of the pretrained models decreased by about 6\%, the error of LightGBM by less than 2\%, and the error of TimeXer did not decrease. A similar difference exists between studies in which weather forecasts increased the accuracy of demand forecasts~\cite{taylorbuizza2003,ludwig2023} and a study of low-voltage feeders in which temperature had little effect~\cite{haben2019}. An input can contain useful information that a specific model cannot use. The results on visits are relevant for models of building energy. If electricity use were proportional to the number of people, it would decrease by about 45\% at weekends, but we observed only 14\%. This supports the conclusion of Barbour et al.\ that such models need a better relation between occupancy and energy use~\cite{barbour2019}. We also recommend that studies of local demand evaluate the size and the time of the daily peak separately~\cite{gilbert2023}, because a score for single half-hours can favour a smooth forecast over a forecast with a realistic peak~\cite{haben2014}.
+
+Our study has several limitations, which we examined with additional checks. The first limitation is the sample. We selected the 77 sites by the completeness of their meter readings (Supplementary Fig.~\suppref{fig:coverage}), and they do not represent all NHS sites. Some meters also record only a part of the demand of a site. The comparison of methods and the effect of the temperature forecast stayed the same with other weights for sites and trusts and with the largest possible effect of missing readings (Supplementary Tables~\suppref{tab:weights} and~\suppref{tab:bounds}). The results for different parts of England are in Supplementary Fig.~\suppref{fig:geography}. The second limitation is that we had no half-hourly records of CHP output, cooling equipment or heat demand. We cannot separate the effect of CHP units from the effect of clinical services, and our explanation of the demand at night needs a test at more hospitals (Supplementary Results). The data on visits cover only one year, and our forecast test with visits only two months (Supplementary Tables~\suppref{tab:moreinputs}--\suppref{tab:visitweather}).
+
+The third limitation is that the results depend on the forecast methods and their settings. When we selected the settings of LightGBM in the validation period, its weekly CRPS decreased by 1.36 percentage points. This is more than twice the effect of the temperature forecast on Chronos-3 Large, so other fitted models could also be more accurate than ours. The results for Chronos-3 Large were similar with a calibrated temperature forecast, in a separate next-day test and in the previous year (Supplementary Tables~\suppref{tab:calibrated},~\suppref{tab:twotests} and~\suppref{tab:windowchecks}). Chronos-3 became available after our observation period, but its training data end on 15 January 2025~\cite{chronos3}, which is before our validation and test periods. The fourth limitation concerns the results for extreme weather. We compared forecasts, and not measured demand, because the most extreme seasons are outside our meter records and outside most temperatures of the training data. All six models gave an increase in heat and in cold, but its size depended on the model. For the average site, it was between 1.8\% and 7.4\% in heat, and between 5.8\% and 18.7\% in cold (Supplementary Table~\suppref{tab:sixmodels}). The severe backlog comes from reports by the trusts, and about half of the sites reported none. Finally, we had no data on clinical services during extreme weather, so we cannot show if hospitals with a resilient demand also gave better care.
+
+Future studies can address these limitations. Half-hourly records of CHP output, cooling and heat demand would show why hospitals react differently, and more summers and winters would show how reliably a forecast identifies the highest peaks. Our results already have a practical use. With its meter readings, the calendar and a local temperature forecast, a trust can estimate the grid demand of each site for the next week. With the weather of a past extreme season, it can also estimate how each site would react to heat and to cold before such a season occurs.
+
+\section{Methods}
+
+\subsection{Overview}
+
+We first compared grid demand across sites and under different realised weather conditions (Figs.~\ref{fig:data} and~\ref{fig:realised}). We then used our framework in one seven-day test. Each model gave one forecast per day at 16:30, and we followed each forecast to the end of one week (Figs.~\ref{fig:benchmark} and~\ref{fig:sources}). All models had the same dates for estimation, validation and the test, and in each comparison they had the same sources of information. For hot and cold spells and for the time of the daily peak, we used the first complete day of each forecast, from midnight to midnight. Only the test of visits used other dates, because the visit estimates cover only 2024. In the last step, we gave the models the weather of extreme seasons (Fig.~\ref{fig:extremes}) and compared the results with the buildings and the population near NHS sites (Fig.~\ref{fig:vulnerability}).
+
+\subsection{Sites, meters and national data}
+
+Of 284 NHS sites in SENSE~\cite{sense}, 134 had half-hourly electricity readings, and the records identified 117 sites with a clinical use. We required a positive median grid demand and original readings for a minimum of 85\% of half-hours from 1 June 2023 to 30 March 2025. This gave 84 meters at 77 sites in 18 trusts. For each half-hour, we added the readings from all monitored meters at a site. We excluded supplier estimates, interpolated values, outliers and zero readings. The 77 sites had 4,616,304 possible totals from 7 December 2022 to 8 May 2026. We excluded dates with clock changes from profiles and forecast scores.
+
+We put the sites into the three clinical groups with the records of their services in SENSE and matched them to ERIC by site code and postcode. The returns gave floor area, agreed electrical capacity, single rooms, meals for inpatients and the annual output of CHP units~\cite{eric,eric24,eric25}. The forecast models had no inputs for the clinical group or the characteristics of the buildings. Night demand is the mean from midnight to 05:00, and daytime demand is the mean from 08:00 to 18:00. We calculated daily totals and daily peaks only for days with all 48 original readings.
+
+We matched daily visits, which are estimated from mobile phone data~\cite{oxfordpartnership}, to 23 sites in 2024. The counts can include staff and repeat visits. For the comparison with realised weather, we used 470 NHS areas with a count on every day in 2024. For the comparison between hospitals, we used the 234 areas in which every site reported electricity use and floor area~\cite{eric24}. We regressed the logarithm of electricity use on the logarithm of visits, first alone and then with the site type, the logarithm of floor area and its square, and CHP. For the comparison of places, we regressed the logarithm of annual electricity use per square metre at 1,736 sites on the location, site type, floor area, year of construction, CHP output and realised temperature, with the 2021 Rural Urban Classification~\cite{ruc21}.
+
+\subsection{Data available at issue and dates of the test}
+
+The meter records gave no delivery times, so we assumed that the reading for 16:00 to 16:30 was available at the time of issue (16:30 local time). We required a minimum of 269 original readings in the previous 336 intervals and one or more in the last 48. For gaps in the inputs of up to two intervals, we used the latest reading. For longer gaps, we used the original reading from one week before if available, or the most recent reading otherwise. We never used these replacement values as observations.
+
+The estimation period was 1 June 2023 to 30 January 2025 (Fig.~\ref{fig:framework}b). Validation was from 1 February to 30 March 2025, and the test period was 1 April 2025 to 8 May 2026. Daily issues started on 31 March 2025 and ended on 7 May 2026. We excluded four issues with a clock change in the first 24 hours, and for earlier issues we stopped the scores at the start of that date. This gave 399 issues and 9,584,082 readings, which were the same for all methods. Day 1 included intervals that ended 0.5--24 hours after issue, and day 7 intervals that ended 144.5--168 hours after issue. The analyses of hot and cold days, peaks and extreme seasons were exploratory, because we specified them after we had examined the first forecasts.
+
+\subsection{Forecast models}
+
+The two persistence forecasts used the latest reading or the reading at the same time one week earlier~\cite{taylor2006,haben2021}. We also calculated a weighted mean over eight weeks with a half-life of two weeks. Climatology used the mean for each site and half-hour of the week during estimation. A seasonal autoregressive integrated moving average (SARIMA) model used a first-order autoregression for the differences from the same half-hour one week earlier. The kernel density forecast is a weighted distribution of past readings at the same time of day~\cite{arora2016}. The weights decrease with the age of a reading. We compared 210 combinations of this decrease, the weight of other types of day, the weight of neighbouring half-hours and the width of the kernel. We selected one combination for each day after issue.
+
+We fitted LightGBM~\cite{lightgbm} across all sites. Inputs included lead time, recent readings, weekly lags up to 52 weeks, moving means and differences from the previous week. We compared two ways to predict a distribution. The first was a point forecast that minimised absolute error, to which we added the quantiles of its validation errors for each site and lead group. The second was a separate model for each of nine quantiles between 1\% and 99\%, with interpolation between them. We also compared 90, 400 and 1,000 decision trees, the site as an input and further temperature inputs. The nine quantile models had the lowest validation CRPS with each set of inputs. We used 1,000 trees with up to 127 leaves, or 400 trees with up to 63 leaves when we added only the calendar. For LightGBM and the kernel density forecast, we selected all settings with the daily issues of February and March 2025, before we calculated the test scores.
+
+TimeXer~\cite{timexer} is a transformer, which divides recent demand into sections of 12 hours and relates them to each other and to external series. We fitted it across the 77 sites to minimise mean quantile loss. We compared 24 combinations of history length, network width, learning rate and dropout with meter readings alone, selected the combination with the lowest validation CRPS and kept it for the other inputs. We averaged the forecasts of three networks with different random starting points. We used Chronos-2, Chronos-3 Base and Chronos-3 Large~\cite{chronos2,chronos3} at each site without further training, with up to 8,192 past half-hours for Chronos-2 and 32,768 for Chronos-3. We kept all 21 quantiles from Chronos-2 and all 103 from Chronos-3. The other methods in Table~\ref{tab:benchmark} used the same 103 probabilities as Chronos-3.
+
+\subsection{Calendar and weather}
+
+For demand forecasts, we used only weather forecasts that were available at the time of issue. The Chronos models received an indicator for weekday bank holidays in England and Wales. TimeXer also received the time of day, the day of the week and the time of year. LightGBM received the half-hour, weekday, month, bank holiday indicator, distance from a holiday and the holiday status of the same weekday one week before. The temperature forecast was the control forecast from the ensemble of the ECMWF Integrated Forecasting System~\cite{ecmwfopen} at the nearest $0.25^\circ$ grid point. We assumed that each 00:00 UTC run was available from 08:00 UTC. In further tests, we added the ensemble mean irradiance forecast to each model, and forecasts of air pollution and pollen and quarterly data on hospital beds to LightGBM.
+
+For Fig.~\ref{fig:realised}, we used hourly ERA5 data at the nearest $0.25^\circ$ grid point~\cite{era5}. For each variable at each site, we calculated the mean and standard deviation of the daily values from 1 June 2023 to 8 May 2026. We grouped complete ordinary weekdays by the nearest whole standard deviation, or in steps of half a standard deviation for the curves at six times of day, and gave sites equal weight.
+
+To define hot and cold days for the forecasts, we calculated local percentiles of the daily mean of the temperature forecast in the estimation period. Cold days had forecasts below the 10th percentile and hot days above the 90th percentile. A spell is three or more consecutive cold days or three or more consecutive hot days. For peak times at acute hospitals, we applied the same limits separately to forecasts for 08:00 to noon and noon to 18:00. We matched these periods with moderate periods at the same hospital and on the same weekday, month and year.
+
+\subsection{Size and time of the daily peak}
+
+The daily peak of a site is the highest of its 48 half-hourly readings~\cite{gilbert2023}. A score for individual half-hours penalises a forecast twice if the predicted peak has the correct size but occurs slightly too early or too late~\cite{haben2014}. We scored the size of the daily peak independently of its time. For its size, we used the direct forecast of the daily maximum from Chronos-3 for each complete date after issue. The past variation of the peak in Fig.~\ref{fig:benchmark}d is the standard deviation of the daily peaks on complete ordinary weekdays during estimation, divided by their mean.
+
+For the time of the peak, we needed possible profiles of a complete day. We used an empirical copula~\cite{schefzik2013}, which combines the current forecast quantiles with the ranks of the forecast errors on the last 28 complete dates. Each of these 28 profiles gave a peak time. We then compared two methods to select the four hours most likely to include the peak of the next day at each acute hospital, from 41 possible periods in half-hour steps. The fixed period included the most peaks in the estimation period. The daily selection had the highest total peak probability in our forecast.
+
+\subsection{Forecasts with the weather of extreme seasons}
+
+To estimate demand in extreme weather, we replaced the weather forecast of each issue with the realised weather of an extreme season on the same calendar dates. We used temperature, irradiance, humidity, wind speed and precipitation from ERA5~\cite{era5} at six-hour steps for the summer of 2026 (June to August) and the winter of 2010 to 2011 (December to February). We adjusted ERA5 to the mean level of the day-ahead forecasts, so that a difference between the two data sources does not appear as an effect of the weather. The models, the past readings, the past weather and the calendar were those of the seven-day test, and we used every third daily issue in these months. The change in demand is the median forecast with the weather of the extreme season minus the median forecast with the original weather forecast, divided by the mean demand of the site. We calculated its mean over all seven days of the forecast.
+
+The hottest and coldest days are the 5\% of days with the highest or lowest daily mean temperature of the extreme season at each site. For the daily peak, we used the direct forecast of Chronos-3 Base with all 103 quantiles. For the meter readings, we compared the five hottest and five coldest dates of each season from June 2023 with other days of the same month and type of day at the same site. We required a minimum of eight of these dates for heat and for cold, which gave 68 sites with both values. We used the same method for each hour of the day in Fig.~\ref{fig:extremes}h. At one hospital with CHP units, we regressed the daily grid demand on summer weekdays on the daily mean temperature, first alone and then with the daily gas use of the site.
+
+For the earlier climate, we used daily temperatures from 12 climate models of the NEX-GDDP-CMIP6 data~\cite{nexgddp}. We compared the years 1950 to 1969 with a period of 20 years in which the global warming of each model was 1.5\,$^\circ$C, and calculated demand from the relation between daily temperature and demand in the meter readings of each clinical group. The results describe the total warming, and not only the part that humans caused.
+
+\subsection{Resilience, building condition and vulnerable people}
+
+We classified the demand of a site as resilient if the change was below 5\% of mean demand on the hottest and on the coldest days. We repeated the classification with limits of 3\% and 10\%, with the meter readings, and with the mean forecast of six models (linear regression, LightGBM, TimeXer, Chronos-2, Chronos-3 Base and Chronos-3 Large). To test if descriptions of a site predict its reaction, we fitted ridge regressions to the ranks of the sites and left out one trust at a time. We give the decrease in squared error relative to the mean of the other trusts. This measure is negative if the prediction is worse than this mean.
+
+The severe backlog is the cost to remove high and significant risks in the return that ends in March 2026~\cite{eric25}. We included the 2,573 sites that reported this value, the floor area and the age of the buildings. The building rank is the mean of the ranks for severe backlog per square metre and for the mean year of construction, within four types of site (acute, mental health, community and sites without inpatients). The 48\% of the sites that reported no severe backlog share the same rank for the backlog. To compare the highest third with other sites, we divided the total of these sites by the total that we would expect from other sites of the same type and size.
+
+For hot days (maximum above 25\,$^\circ$C) and warm nights (minimum above 15\,$^\circ$C), we used hourly temperatures from June to August 2023 to 2025 from the Met Office model with a resolution of 2\,km~\cite{openmeteo}. The effect of the heat of cities is the difference from ERA5, which has a resolution of about 25\,km. We used the 2021 Census~\cite{census2021} for people aged 75 or over and people in bad or very bad health, and the Indices of Deprivation~\cite{iod2025} for deprivation. For the home areas of visitors, we matched 573 hospital areas of the visit data to the largest NHS site within 1\,km. We ranked these areas by the share of people aged 75 or over and by the share of households with the lowest incomes in the areas from which the visits came. These shares describe the home areas and not the visitors themselves. The maps are weighted means of the ranks with a Gaussian kernel (standard deviation, 20\,km) and do not show single sites.
+
+\subsection{Forecast accuracy and uncertainty}
+
+The function $F$ is the cumulative distribution function of the forecast. The observation $y$ is the grid demand in kWh. The indicator $\mathbf{1}\{y\leq z\}$ equals one if the grid demand is at or below $z$ and zero otherwise. The continuous ranked probability score~\cite{gneiting2007} is
+\[
+  \operatorname{CRPS}(F,y)=\int_{-\infty}^{\infty}
+  \left[F(z)-\mathbf{1}\{y\leq z\}\right]^2\,\mathrm{d}z .
+\]
+We used linear interpolation and exact integration between successive quantiles, and kept the quantile function constant beyond the two endpoints. For threshold-weighted CRPS, the empirical 95th percentile of demand at each site during estimation was the lower integration limit~\cite{gneiting2011}. For the 99th percentile of the daily peak (Fig.~\ref{fig:sources}d), we give twice the quantile loss at a probability of 0.99. If the peak is above this percentile, the score is 1.98 times the difference. If the peak is below it, the score is 0.02 times the absolute difference.
+
+We divided mean CRPS by mean half-hourly demand at each site during estimation, gave equal weight to the sites and give the result as a percentage. We measured coverage and width for central 80\% prediction intervals. For the seven-day test, we gave independent exponential weights to successive 14-day blocks of issue dates. All sites and methods used the same weights. The 2.5th and 97.5th percentiles of 3,999 draws give pointwise 95\% confidence intervals. We give no interval if the days came from fewer than four fortnights. For comparisons between sites (e.g., between regions or clinical groups), we gave the weights to trusts.
+
+\subsection{Robustness checks}
+
+We did a separate next-day test with later dates for estimation (until 30 March 2025) and for the test (from 1 June 2025), and with other models. We also compared forecasts at 48 sites at which the readings covered most of the electricity use in ERIC. We changed site weights, the set of trusts, the length of the date blocks, the number of quantiles, the date of meter selection and the method for the upper tail. We calculated bounds on CRPS differences for missing readings and repeated the seven-day test with the mean of four calibrated temperature forecasts. The supplementary materials describe these checks and the details of all models.
+\FloatBarrier
+
+\section{Data availability}
+Approved researchers can apply for meter records and site classifications through the \href{https://data.sdruk.ukri.org/browser/dataset/597650730879568631/4}{SENSE catalogue} under the Five Safes framework~\cite{sense,senseaccess}. \href{https://www.sdruk.ukri.org/data/smart-energy-data-service/}{SENSE} also gives information about access to the visits data~\cite{oxfordpartnership}. We cannot supply the meter records or visit estimates to other users.
+
+We used \href{https://digital.nhs.uk/data-and-information/publications/statistical/estates-returns-information-collection}{NHS estates returns}~\cite{eric,eric24,eric25} and the 2021 Rural Urban Classification~\cite{ruc21}. We used the 2021 Census~\cite{census2021}, the Indices of Deprivation 2025~\cite{iod2025} and ONS postcode centroids from \href{https://postcodes.io/}{postcodes.io} and dates of \href{https://www.gov.uk/bank-holidays}{bank holidays} from the UK government.
+
+Weather forecasts came from \href{https://confluence.ecmwf.int/spaces/TIGGE/overview}{TIGGE}~\cite{tigge}, ECMWF Open Data~\cite{ecmwfopen} and the \href{https://dynamical.org/catalog/ecmwf-ifs-ens-forecast-15-day-0-25-degree/}{Dynamical archive of ECMWF ensemble forecasts}. We used the \href{https://doi.org/10.24381/cds.adbb2d47}{ERA5} and \href{https://doi.org/10.24381/b45bba0e}{CERRA} reanalyses for realised weather, NEX-GDDP-CMIP6 for the earlier and the present climate~\cite{nexgddp} and forecasts of the Met Office model from Open-Meteo for the heat of cities~\cite{openmeteo}. Other sources were \href{https://doi.org/10.24381/a4005cee}{Copernicus Atmosphere Monitoring Service forecasts}, \href{https://www.england.nhs.uk/statistics/statistical-work-areas/bed-availability-and-occupancy/bed-data-overnight/}{NHS England overnight bed returns} and \href{https://webtris.nationalhighways.co.uk/}{National Highways WebTRIS}. Maps use boundaries from the Office for National Statistics~\cite{onsboundaries} and Natural Earth~\cite{naturalearth}. Aggregate results accompany this article as five data files. They give the contributions of the inputs, the forecast scores, the changes with more inputs, the geographical comparisons and the scores of LightGBM and the kernel density forecast with the selected settings.
+
+\section{Code availability}
+The corresponding author can supply the study code under the MIT licence. Researchers need permission from the suppliers of the meter and visit data to reproduce the study.
+\bigskip
+\phantomsection
+\pdfbookmark[1]{References}{paperrefs}
+\bibliographystyle{naturemagnourl}
+\bibliography{references}
+
+\section{Acknowledgements}
+UK Research and Innovation supplied funds through the Economic and Social Research Council. This work was part of the Smart Data Research UK programme (\href{https://eng.ox.ac.uk/edox/research/sense}{Smart Energy Data Service grant ES/Z504671/1}). The NHS trusts supplied meter records through the Smart Energy Data Service (SENSE). Energy Systems Catapult operates SENSE. TIGGE forecasts are copyright \textcopyright{} European Centre for Medium-Range Weather Forecasts (ECMWF). We used them under CC BY-NC 4.0. This work contains ECMWF open data (CC BY 4.0) and modified Copernicus Climate Change Service and Copernicus Atmosphere Monitoring Service information. Neither the European Commission nor ECMWF is responsible for any use of this information. Maps contain data from the Office for National Statistics under the Open Government Licence v3.0, Met Office data from Open-Meteo (CC BY 4.0), NEX-GDDP-CMIP6 data of NASA (CC BY-SA 4.0) and OS data \textcopyright{} Crown copyright and database right.
+
+This product contains data provided by The Oxford Partnership. Other than providing certain data sets, The Oxford Partnership has not been involved in the development of this product and accepts no responsibility whatsoever for the accuracy, completeness or reliability of this product, nor for any advice contained within it or for the use or reliance any reader may give to it.
+
+\section{Author contributions}
+N.M. and S.A. designed the study and examined the results. N.M. prepared the data, developed the software, did the formal analysis, prepared the figures and wrote the first draft. S.A. supervised the research and reviewed and edited the manuscript.
+
+\section{Competing interests}
+The authors have no competing interests.
+\end{document}

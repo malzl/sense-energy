@@ -1,0 +1,22 @@
+[
+ [
+  "We also estimated a Gaussian kernel density for each weekday and half-hour.",
+  "The initial kernel density forecast was a Gaussian kernel density for each weekday and half-hour. Supplementary Table~\\ref{tab:newscores} compares it with the forecast in the article."
+ ],
+ [
+  "We fitted one LightGBM model across sites to minimise absolute error. It had 90 trees with at most 31 leaves and a minimum of 100 observations in each leaf. The learning rate was 0.085.",
+  "We fitted one LightGBM model across sites to minimise absolute error. The initial model had 90 trees with at most 31 leaves and a minimum of 100 observations in each leaf. The learning rate was 0.085. For the article, we then selected the settings in the validation period (Supplementary Tables~\\ref{tab:settings} and~\\ref{tab:newscores}). The selected model is in Figs.~\\paperref{fig:framework}e and~\\paperref{fig:benchmark}a, Tables~\\paperref{tab:benchmark} and~\\paperref{tab:inputs}, Supplementary Fig.~\\ref{fig:moreerrors}a and Supplementary Tables~\\ref{tab:moreinputs} and~\\ref{tab:sixmodels}. All other results for LightGBM in these supplementary materials are for the initial model."
+ ],
+ [
+  "When we also gave LightGBM the spread",
+  "When we also gave the initial LightGBM model the spread"
+ ],
+ [
+  "For LightGBM, it increased from 3.09\\% to 3.89\\%",
+  "For the initial LightGBM model, it increased from 3.09\\% to 3.89\\%"
+ ],
+ [
+  "Supplementary Data~2 gives results by method and service group for each lead day and the week.",
+  "Supplementary Data~2 gives results by method and service group for each lead day and the week. For LightGBM and the kernel density forecast, it contains the initial settings, and Supplementary Data~5 contains the selected settings."
+ ]
+]
