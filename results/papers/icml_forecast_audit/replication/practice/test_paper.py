@@ -13,6 +13,7 @@ import tables as T
 ROOT = T.HERE.parents[1]
 MAIN = (ROOT / "main.tex").read_text()
 SUPP = (ROOT / "supplements.tex").read_text()
+PAPER = MAIN + " " + SUPP  # for sentences that moved from the main text to an appendix
 CURVES = {(s, m): pd.read_csv(T.DATA / f"saved_curves_{s}_{m}.csv").set_index(["arm", "metric", "at"]).sort_index()
           for s in T.SOURCES for m in ("bolt", "c2")}
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -74,7 +75,7 @@ def test_main_experiment():
     says(MAIN, rf"acquired an optimism of {share[0]:.1f}\% of the held-out loss at 16:30 and lost {share[1]:.0f}\% of it by midnight. "
          rf"The product is a bias of {s.value:.1f}\% ({interval(s)}), almost twice the held-out benefit of {hs.value:.1f}\%",
          rf"In Portugal the bias was {u.value:.1f}\% ({interval(u)}) and the benefit {hu.value:.1f}\%",
-         rf"On held-out dates the midnight update lowered its error by {hs.value:.1f}\%. On the same dates in-sample it appeared to raise the error by {-train:.1f}\%. "
+         rf"On held-out dates the midnight update lowered its error by {hs.value:.1f}\% over the next day.", rf"On the same dates in-sample, the update appeared to raise the error over the day by {-train:.1f}\%. "
          rf"Each estimate is uncertain, and the interval of the in-sample one includes zero ({interval(inside)}).",
          rf"The in-sample backtest would have favoured the update only if it had lowered the held-out error by more than {s.value:.1f}\% ({interval(s)})")
     assert 1.75 < s.value / hs.value < 2  # "almost twice"
@@ -97,7 +98,7 @@ def test_main_experiment():
     r = lambda src, arm, metric, model="bolt": v.loc[(model, src, arm, metric, 15)]["mean"]  # noqa: E731
     assert all(7.5 < r(k, "initial", "later") < 8 for k in T.SOURCES)  # "almost 8%"
     one = {m: [r(k, "incumbent", "policy", m) for k in T.SOURCES] for m in ("bolt", "c2")}
-    says(MAIN, rf"left a benefit of {one['bolt'][0]:.1f}\% in SENSE and {one['bolt'][1]:.1f}\% in Portugal")
+    says(PAPER, rf"left a benefit of {one['bolt'][0]:.1f}\% in SENSE and {one['bolt'][1]:.1f}\% in Portugal")
     free = {k: r(k, "initial", "later", "c2") for k in T.SOURCES}
     loss = {a: v.loc[("c2", "sense", a, "later_loss")]["mean"] for a in ("initial", "incumbent")}
     assert 0 < (loss["initial"][0] - loss["initial"][15]) - (loss["incumbent"][0] - loss["incumbent"][15]) < 0.2  # "the absolute benefit fell slightly"
@@ -126,7 +127,7 @@ def test_accuracy_by_origin():
     two = [c for c in cases if c[0] == "c2"]
     top = {c: d.loc[(*c, "excess_later")].value for c in cases}
     worst = [top[c].max() for c in two]
-    says(MAIN, rf"Chronos-2 fell behind by {min(worst):.1f} to {max(worst):.1f}\% in the middle of the evening")
+    says(PAPER, rf"Chronos-2 fell behind by {min(worst):.1f} to {max(worst):.1f}\% in the middle of the evening")
     assert all(1 - far[c].value / top[c].max() > 0.5 for c in two)  # "made up half or more of this toward the far end"
     better, behind = [c for c in cases if own[c].hi < 0], [c for c in cases if own[c].lo > 0]
     assert (len(better), len(behind)) == (1, 1) and all(r.value > 0 for r in rise.values()) and sum(r.lo > 0 for r in rise.values()) == 7
@@ -189,8 +190,7 @@ def test_site_choice():
     says(MAIN, f"In-sample losses chose the update at {n[0]} of the 77 sites and held-out losses at {n[1]}",
          rf"the two choices lowered the CRPS by {a.value:.1f} and {b.value:.1f}\% relative to the early forecast everywhere, a difference of {diff.value:.1f} points ({interval(diff)})",
          rf"updating at every site, which also saved {whole.value:.1f}\%",
-         rf"in-sample errors favoured the update at {n[0]} and held-out errors at {n[1]}, which lowered the error on later dates by {a.value:.1f} and {b.value:.1f}\%",
-         f"In-sample errors favoured the update at {n[0]} of 77 hospital sites and held-out errors at {n[1]}")
+         rf"in-sample errors favoured it at {n[0]} sites and held-out errors at {n[1]}")
     a, b = (d["uci"].loc[k] for k in (("in", ""), ("held", "")))
     says(SUPP, rf"The reductions were {a.value:.1f}\% ({interval(a)}) and {b.value:.1f}\% ({interval(b)})")
 
@@ -287,7 +287,8 @@ def test_matched_search():
     says(MAIN, "The search prefers them because of how it validates",
          f"Scored at every hour, the selection had hourly windows in {every} of the 60 runs, and scored at midnight and noon in {both}, as we had predicted",
          rf"the selection at every hour had a {noon.min():.0f} to {noon.max():.0f}\% lower error at noon than the selection of the library in all six combinations, and a {-night[worse].max():.0f} to {-night[worse].min():.0f}\% higher error at midnight on traffic",
-         f"chose one origin per day in {daily} of 60 runs, and hourly windows in {every} once every configuration was validated at every hour")
+         f"the search chose it in {daily} of 60 runs")
+    assert every == 59  # hourly windows once every configuration was validated at every hour
 
 
 def test_direction_is_open():
@@ -296,7 +297,7 @@ def test_direction_is_open():
     direct = 2 * g * (xs * m - xt * m)
     terms = g * ((xt - m) ** 2 - (xs - m) ** 2 + xs**2 - xt**2)
     np.testing.assert_allclose([direct, terms], -2 * g)
-    says(MAIN, r"training at $s$ gives $\Omega_i(s)-\Omega_i(t)=-2\sigma^2G$")
+    says(PAPER, r"training at $s$ gives $\Omega_i(s)-\Omega_i(t)=-2\sigma^2G$")
 
 
 def test_eight_datasets():
@@ -305,7 +306,7 @@ def test_eight_datasets():
     left = alt[clear(alt, "bias")]
     assert len(one) == len(alt) == 24 and one.bias_lo.min() > 0 and len(left) == 9 and left.bias.min() > 0
     m = one.bias.median(), alt.bias.abs().median()
-    says(MAIN, rf"biased against the update on all eight datasets, by a median of {np.floor(m[0]):.0f}\% of the held-out error after validated training",
+    says(MAIN, rf"biased against the update in all 24 cases on eight datasets, by a median of {np.floor(m[0]):.0f}\% of the held-out error after validated training",
          rf"The median was {np.floor(m[0]):.0f}\% after validated training on few targets", "it was positive in all 24 cases", "biased against the update in all 24 cases",
          rf"reduced the median absolute bias from {m[0]:.1f} to {m[1]:.1f}\%",
          rf"its median over the 24 cases was {m[0]:.1f}\%", rf"The median absolute bias fell from {m[0]:.1f} to {m[1]:.1f}\%",
@@ -370,8 +371,8 @@ def test_eight_datasets_later():
     odd = early.abs().idxmax()
     assert odd == ("t3", "cases") and early[odd] < 0
     says(MAIN, rf"lowered the CRPS of the update in {(gain > 0).sum()} of the 24 cases compared with training at the earlier origin only, by a median of {gain.median():.1f}\% and by up to {gain.max():.1f}\%",
-         rf"changed by at most {early.drop(odd).abs().max():.1f}\% in all but one case, in which it fell by {-early[odd]:.1f}\%", f"made the update more accurate in {(gain > 0).sum()} of 24 cases",
-         f"alternating improved the update in {(gain > 0).sum()} of the 24 cases and hardly changed the early forecast")
+         rf"changed by at most {early.drop(odd).abs().max():.1f}\% in all but one case, in which it fell by {-early[odd]:.1f}\%", f"improved the update in {(gain > 0).sum()} of 24 cases",
+         f"improved the update in {(gain > 0).sum()} of the 24 cases, at almost no cost to the early forecast")
     says(SUPP, rf"Alternating reduced the CRPS of the update in {(gain > 0).sum()} of 24 comparisons, by a median of {gain.median():.1f}\%. The early forecast changed by at most {early.drop(odd).abs().max():.1f}\% in all but one")
     both_better = (better["fixed", "early"] > 0) & (better["fixed", "late"] > 0)
     assert both_better[change.hi < 0].sum() == 10
@@ -483,7 +484,7 @@ def test_shares_of_optimism():
             back += [(*key, arm)] if far[-1] > low[-1] else []
     v = {s: CURVES[s, "c2"].loc[("midnight", "share")].value for s in T.SOURCES}
     assert round(v["sense"][7]) == round(v["uci"][7]) and all(v[s][7] < 50 and 78 < v[s][-1] < 85 for s in v)
-    says(MAIN, rf"falls to between {min(low):.0f} and {max(low):.0f}\% of the peak elsewhere")
+    says(PAPER, rf"falls to between {min(low):.0f} and {max(low):.0f}\% of the peak elsewhere")
     says(SUPP, rf"At the far end of the evening, the two networks (CRPS) still have {min(far):.0f} to {max(far):.0f}\% of it")
     assert len(low) == 8 and len(back) == 7 and ("uci", "bolt", "incumbent") not in back
     says(SUPP, rf"the share left falls to between {min(low):.0f} and {max(low):.0f}\% and then rises again", "The one exception is Chronos-Bolt Tiny in Portugal after training at 16:30")
@@ -502,7 +503,6 @@ def test_layout():
          rf"kept {b['sense', 'aligned']}\% in SENSE and {b['uci', 'aligned']}\% in Portugal",
          rf"in SENSE it raises the share from {b['sense', 'actual']} to {b['sense', 'mask']}\%")
     assert max(abs(d[s, m, "mask"] - d[s, m, "actual"]) for s in T.SOURCES for m in small) < 3.5  # "hardly changed"
-    says(MAIN, r"rose from at most 10\% to more than 90\% for three small models trained from scratch")
 
 
 def test_model_combinations():
@@ -620,9 +620,9 @@ def test_default_budget():
     fits = pd.read_csv(T.DATA / "fits_default.csv").query("model == 'bolt_tiny' and arm == 'early'")
     passes = 1000 * 32 / fits.n
     assert 1.5 < passes.min() < passes.max() < 2.5  # "about two passes over a year of days"
-    says(MAIN, f"though {1000 * 32 / 365:.0f} over those of a single series", rf"or with random origins, the bias stayed within {np.ceil(10 * rest) / 10:.1f}\% of zero")
+    says(MAIN, rf"or with random origins, the bias stayed within {np.ceil(10 * rest) / 10:.1f}\% of zero")
     small = [x.value for k, m in (("default", "bolt_tiny"), ("chronos2", "c2")) for x in both("bias", study=k, model=m, trained="early")]
-    says(MAIN, rf"and by {min(small):.0f} to {max(small):.0f}\% with default budgets, where random origins largely avoided it",
+    says(MAIN, rf"With default budgets the bias was {min(small):.0f} to {max(small):.0f}\%, and random origins largely avoided it",
          rf"and {min(small):.0f} to {max(small):.0f}\% with default budgets, and the bias was close to zero when training drew its origins at random",
          rf"The {min(small):.0f} to {max(small):.0f}\% thus belong to a default budget combined with a single training origin")
     says(SUPP, rf"the bias was {s.value:.1f}\% in SENSE ({interval(s)}) and in Portugal ({interval(u)})",
@@ -650,7 +650,6 @@ def test_later_dates():
     d = pd.read_csv(T.DATA / "later_default.csv").set_index(["src", "arm", "metric"]).sort_index()
     s, u = (d.loc[(k, "early", "total")] for k in T.SOURCES)
     assert s.lo < 0 < s.hi and u.hi < 0
-    says(MAIN, rf"the update was worth {s.value:.1f} and {signed(u.value)}\%")
     same = d.xs("same", level="metric").value
     assert same.loc[(slice(None), ["random", "windows"])].min() > 4
     assert min(d.loc[(k, a, "total")].lo for k in T.SOURCES for a in ("random", "windows")) > 0  # "still beat its early forecast"
@@ -853,7 +852,7 @@ def test_passes():
     assert a.max() == a[0, 0] > 2 > b.max() == b[0, 0]  # failed by the planned measure, borderline by the bias
     says(SUPP, f"16 times as many dates changed the bias by up to a factor of {b[0, 0]:.2f}, reached in SENSE after one pass, and the difference between the two percentage benefits by up to {a[0, 0]:.2f}",
          f"Failed by the planned measure ({a[0, 0]:.2f}), borderline by the bias ({b[0, 0]:.2f})")
-    says(MAIN, "including a failed prediction on the length of the archive and a measure of the bias that we adopted after the results")
+    says(MAIN, "including the failed predictions and a measure of the bias that we adopted after the results")
     diff = pd.read_csv(T.DATA / "bias_contrasts.csv").query("check == 'all days minus a sixteenth'")
     assert len(diff) == 10 and diff.lo.lt(0).all() and diff.hi.gt(0).all()  # "include zero after every number of passes"
     fits = pd.read_csv(T.DATA / "fits_passes.csv").query("arm == 'early'")
@@ -1065,7 +1064,7 @@ def test_library_grid():
     daily = (s.step_size == 24).groupby(level=[0, 1]).sum()
     assert daily.eq(p.daily_chosen).all() and p.searches.eq(10).all() and p.loc[new].fitted.tolist() == [10, 5, 10, 10, 5]
     says(MAIN, f"the search chose it in {daily.sum()} of {p.searches.sum()} runs",
-         f"chose one origin per day in {daily.sum()} of {p.searches.sum()} runs", f"It chose daily windows in {daily.sum()} of the {p.searches.sum()} runs",
+         f"the search chose it in {daily.sum()} of {p.searches.sum()} runs", f"It chose daily windows in {daily.sum()} of the {p.searches.sum()} runs",
          f"undid this protection in {daily.sum()} of {p.searches.sum()} runs")
     assert sorted(daily[new]) == [7, 9, 10, 10, 10] and daily["traffic", "NHITS"] == 7
     at = lambda spacing, metric, column="value": d.xs((spacing, metric), level=[2, 3])[column]  # noqa: E731
@@ -1081,7 +1080,7 @@ def test_library_grid():
     clear = [k for k in p.index if lower["hourly_instead", "late_out"][k] > 0]
     assert sorted(clear) == sorted([first, *traffic]) and all(at("hourly_instead", "late_out", "hi")[k] > 0 > noon[k] for k in load)
     assert len(clear) == 4 and night[first] > 0 and at("hourly_instead", "early_out", "lo")[first] > 0  # at midnight hourly windows were better for the example only
-    says(MAIN, rf"hourly windows lowered the held-out error at noon by {noon[clear].min():.0f} to {noon[clear].max():.0f}\% in four of the six combinations, "
+    says(PAPER, rf"hourly windows lowered the held-out error at noon by {noon[clear].min():.0f} to {noon[clear].max():.0f}\% in four of the six combinations, "
          "and daily windows had the lower held-out error at midnight in five",
          rf"Their bias with daily windows ranged from {bias.min():.1f} to {bias.max():.1f}\% and was clear in four of the six combinations, but not for DLinear and PatchTST on traffic. With hourly windows it lay between ${small.min():.1f}$ and {small.max():.1f}\%")
     assert sorted(k for k in p.index if lower["daily", "relative"][k] > 0) == sorted([first, *load, ("traffic", "NHITS")]) and bias.gt(0).all()
@@ -1092,7 +1091,7 @@ def test_library_grid():
     assert len(change) == 50 and (change.every_hour > 0).all() and (change.midnight < 0).all() and night[new].lt(0).all() and at("hourly_instead", "early_out", "hi")[new].lt(0).all()
     every = 100 * (1 - v.hourly / v.daily).unstack("scored")  # all six combinations, the example included
     assert len(every) == 60
-    says(MAIN, f"the chosen configurations had the lower loss with hourly windows at every hour for all {(every.every_hour > 0).sum()}, and with daily windows at midnight alone for {(every.midnight < 0).sum()}")
+    assert (every.every_hour > 0).sum() == 60 and (every.midnight < 0).sum() == 59  # the chosen configurations under both spacings
     says(SUPP, rf"hourly windows had the lower loss for all 50, by {change.every_hour.min():.0f} to {change.every_hour.max():.0f}\%. Scored at midnight alone, daily windows had the lower loss for all 50",
          rf"On traffic, hourly windows lowered the held-out error at noon by {noon[traffic].min():.0f} to {noon[traffic].max():.0f}\%. With daily windows, the noon update had {ratio.min():.1f} to {ratio.max():.1f} times",
          rf"with daily windows ({level['daily', 'late']['load', 'DLinear']:.1f}\% of the mean load) as with hourly ones ({level['hourly', 'late']['load', 'DLinear']:.1f}\%)",
@@ -1144,7 +1143,7 @@ def test_audit():
     libraries = pd.read_csv(T.HERE / "audit/libraries.csv")
     assert len(libraries) == 15 and SUPP.count(" & Yes") == libraries.scores_fitted_model_on_training_dates.str.contains("^Yes|: yes").sum() == 9
     says(MAIN, "Nine of 15 forecasting libraries permit this, and none warns that it favours the training origin", "Twelve of 15 forecasting libraries train on random or on all origins by default",
-         "For 30 of its 36 models, the search of NeuralForecast offers the forecast horizon as one of two window spacings")
+         "The search of NeuralForecast offers the forecast horizon as one of two window spacings")
     says(SUPP, "By default, twelve train on random origins, on every origin or on one row per time step", "Nine libraries can also score a fitted model on the dates it was trained on",
          "For 30 of 36 models, one of the two spacings on offer equals the forecast horizon")
 
@@ -1175,3 +1174,147 @@ def test_norm_term():
     level = pd.read_csv(T.DATA / "bias_level.csv").set_index(["sample", "model"])
     full, other = level.loc[("all dates", "all")], level.loc[("other half", "all")]
     says(SUPP, f"was {full.rank_correlation:.2f} over the 24 cases, and {other.rank_correlation:.2f} ({other.lo:.2f} to {other.hi:.2f}) when the two quantities came from separate halves of the dates")
+
+
+def test_worth_of_the_update():
+    """What the midnight update is worth by time of day, in large misses and in energy (Figure 1c and its appendix)."""
+    b = pd.read_csv(T.DATA / "worth_blocks.csv").set_index(["src", "block", "metric"]).sort_index()
+    first, rest, day = "00:00 to 06:00", ["06:00 to 12:00", "12:00 to 18:00", "18:00 to 24:00"], "whole day"
+    for s in T.SOURCES:  # the whole day is the published comparison
+        for m, k in (("in_sample", "train"), ("held_out", "held"), ("bias", "bias")):
+            ref = B.one(k, study="main", src=s, model="bolt_tiny", trained="early", setting="validated")
+            np.testing.assert_allclose(b.loc[(s, day, m)][["value", "lo", "hi"]].astype(float), ref[["value", "lo", "hi"]].astype(float), rtol=2e-4, atol=2e-4)
+    full = lambda r: rf"{r.value:.1f}\% ({signed(r.lo)} to {r.hi:.1f})"  # noqa: E731
+    h, i, late = ({s: b.loc[(s, first, m)] for s in T.SOURCES} for m in ("held_out", "in_sample", "later"))
+    assert all(22 < v.value < 28 for v in (h["sense"], late["sense"]))  # "a quarter of the error in the first six hours"
+    says(MAIN, "the update removed a quarter of the error in the first six hours of the next day",
+         rf"the error fell by {full(h['sense'])} in the first six hours of the day and not at all after 08:00",
+         rf"the in-sample backtest showed {i['sense'].value:.1f} instead of {h['sense'].value:.1f}\%",
+         rf"or {h['uci'].value:.1f}\% in the first six hours")
+    says(SUPP, rf"the update lowered the CRPS of the first six hours by {full(h['sense'])} in SENSE and by {full(h['uci'])} in Portugal, and on later dates by {full(late['sense'])} and {full(late['uci'])}")
+    for s in T.SOURCES:  # the three predictions on the time of day
+        assert h[s].value > 3 * b.loc[(s, day, "held_out")].value and b.loc[(s, rest[-1], "held_out")].value < 1
+        assert i[s].value < h[s].value and b.loc[(s, first, "bias")].lo > 0
+    bias = {s: b.xs("bias", level="metric").loc[s].drop(day) for s in T.SOURCES}
+    assert all((v.lo > 0).all() for v in bias.values()) and bias["sense"].value.min() >= 4 and bias["sense"].value.max() < 6
+    says(SUPP, rf"{bias['sense'].value.min():.1f} to {bias['sense'].value.max():.1f}\% in SENSE and {bias['uci'].value.min():.1f} to {bias['uci'].value.max():.1f}\% in Portugal, with every interval above zero")
+    loss = {s: b.xs("in_sample", level="metric").loc[s].loc[rest] for s in T.SOURCES}
+    held = pd.concat([b.xs("held_out", level="metric").loc[s].loc[rest] for s in T.SOURCES])
+    assert all((v.hi < 0).all() for v in loss.values()) and ((held.lo < 0) & (held.hi > 0)).all()
+    says(MAIN, rf"losses of {-loss['sense'].value.max():.1f} to {-loss['sense'].value.min():.1f}\% where no held-out change differed clearly from zero")
+    says(SUPP, rf"of {-loss['sense'].value.max():.1f} to {-loss['sense'].value.min():.1f}\% in SENSE and {-loss['uci'].value.max():.1f} to {-loss['uci'].value.min():.1f}\% in Portugal, with every interval below zero",
+         "In the other three quarters of the day no held-out interval excluded zero")
+    # the table and the half hours of Figure 1c
+    for s in T.SOURCES:
+        for k in (first, *rest, day):
+            says(SUPP, " & ".join(T.cell(b.loc[(s, k, m)]) for m in ("in_sample", "held_out", "bias", "later")))
+    st = pd.read_csv(T.DATA / "worth_steps.csv").query("src == 'sense'").set_index(["metric", "half_hour"]).sort_index()
+    out, ins = st.loc["held_out"], st.loc["in_sample"]
+    np.testing.assert_array_equal(out.index, np.arange(48))
+    assert 31 < out.value[0] < 37 and out.value[16:].max() < 0.1 and st.loc["later"].value[16:].max() < 0.5  # "nothing after 08:00"
+    assert (out.value - ins.value).min() > 3.5 and (out.value - ins.value).max() < 6.5  # "about five points below"
+    says(MAIN, "a third of the error in the first half hour and a quarter over the first six hours, and nothing after 08:00", "about five points below the held-out one all day")
+    says(SUPP, rf"In the first half hour the reduction was {out.value[0]:.0f}\% in SENSE, and after 08:00 no half hour had a held-out estimate above 0.1\% there")
+    # large misses and energy
+    m = pd.read_csv(T.DATA / "worth_misses.csv").set_index(["src", "measure"])
+    v = lambda k: [m.loc[(s, k)] for s in T.SOURCES]  # noqa: E731
+    both = lambda k, unit=r"\%": " and ".join(rf"{r.value:.1f}{unit} ({signed(r.lo)} to {r.hi:.1f})" for r in v(k))  # noqa: E731
+    share = v("large_miss_share_early_pct")
+    says(SUPP, rf"a large miss in {share[0].value:.1f}\% of the half hours in SENSE and in {share[1].value:.1f}\% in Portugal",
+         rf"The update removed {both('large_miss_reduction_pct')} of them, against {both('median_error_reduction_pct')} of the absolute error of the median",
+         rf"the differences of {both('reduction_misses_minus_error_points', ' points')} include zero")
+    diff = v("reduction_misses_minus_error_points")
+    assert all(r.value > 0 and r.lo < 0 for r in diff)  # the prediction held in the estimates only
+    e = {k: m.loc[("sense", k)].value for k in m.loc["sense"].index}
+    w, wu = m.loc[("sense", "abs_error_reduction_kwh_weighted_pct")], m.loc[("uci", "abs_error_reduction_kwh_weighted_pct")]
+    assert e["series"] == 77 and abs(e["abs_error_removed_mwh_a_year"] - 1000) < 50
+    says(SUPP, rf"the 77 sites drew {e['use_gwh_a_year']:.0f}\,GWh a year from the grid, and the absolute error of the median forecast of 16:30 summed to {e['abs_error_early_gwh_a_year']:.1f}\,GWh a year",
+         rf"The update removed 1.0\,GWh of it, or {w.value:.1f}\% ({w.lo:.1f} to {w.hi:.1f})",
+         rf"account for {e['share_of_removed_error_in_four_largest_contributions_pct']:.0f}\% of this amount",
+         rf"unchanged ({wu.value:.1f}\%, {signed(wu.lo)} to {wu.hi:.1f})")
+    # the cases with a clear held-out benefit
+    d = B.pick(B.ALL, study="domains", trained="early", setting="selected")
+    clear = d[d.held_lo > 0]
+    ratio = clear.train / clear.held
+    assert len(d) == 24 and len(clear) == 11 and 0.45 < ratio.median() < 0.55 and (clear.train < 0).sum() == 4
+    says(MAIN, rf"In the eleven cases in which the update clearly lowered the held-out error, by {clear.held.min():.1f} to {clear.held.max():.1f}\%, the in-sample backtest showed half of this benefit in the median and a negative estimate in four")
+    says(SUPP, rf"the update lowered the held-out error by {clear.held.min():.1f} to {clear.held.max():.1f}\%. The in-sample estimate was a median of {100 * ratio.median():.0f}\% of the held-out one in these cases and negative in four")
+
+
+def test_leaderboards():
+    """Distances between the entries of two public leaderboards on 29 December 2026 (practice/leaderboards.py)."""
+    d = pd.read_csv(T.DATA / "leaderboards_20261229.csv")
+    e = {k: np.sort(v.relative_error.to_numpy()) for k, v in d.groupby("board")}
+    f, g = e["fev-bench"], e["GIFT-Eval"]
+    tenth, step = ([100 * (v[9] / v[0] - 1) for v in (f, g)], [100 * np.median(v[1:10] / v[:9] - 1) for v in (f, g)])
+    inside = lambda limit: [int((100 * (v / v[0] - 1) <= limit).sum()) for v in (f, g)]  # noqa: E731
+    says(SUPP, f"({len(f)} and {len(g)} entries)", rf"The tenth entry had an error {tenth[0]:.1f}\% above the first on fev-bench and {tenth[1]:.1f}\% on GIFT-Eval, and neighbours among the first ten differed by a median of {step[0]:.1f} and {step[1]:.1f}\%")
+    assert inside(2.5) == [3, 4] and inside(4.6) == [8, 9] and inside(9.3) == [23, 28]
+    says(SUPP, r"Three and four entries lay within 2.5\% of the first, eight and nine within 4.6\%, and 23 and 28 within 9.3\%")
+    says(MAIN, rf"the tenth entry on the leaderboards of fev-bench and GIFT-Eval had an error {tenth[0]:.1f} and {tenth[1]:.1f}\% above the first at the end of 2026",
+         r"For scale, the first and the tenth entry of two public leaderboards differ by about 5\%")
+    assert all(4.5 < x < 5.5 for x in tenth)
+
+
+def test_mix_without_bias():
+    """The weight on the earlier origin at which the bias of an in-sample backtest is zero (appendix on the training mix)."""
+    r = pd.read_csv(T.DATA / "ridge_root.csv").set_index(["src", "w"])
+    ends = {s: (r.loc[(s, 1.0)].expected, r.loc[(s, 0.0)].expected) for s in T.SOURCES}
+    says(SUPP, f"{ends['sense'][0]:.4f} and ${ends['sense'][1]:.4f}$ times the noise variance per date in SENSE, and {ends['uci'][0]:.4f} and ${ends['uci'][1]:.4f}$ in Portugal")
+    root = {s: r.loc[s].iloc[0] for s in T.SOURCES}
+    for s in T.SOURCES:
+        v = r.loc[s].expected.to_numpy()
+        assert (np.sign(v[:-1]) != np.sign(v[1:])).sum() == 1 and abs(root[s].root_expected - root[s].line_expected) < 0.1  # the prediction
+        assert round(root[s].line_expected, 2) == 0.50 and round(root[s].root_expected, 2) == 0.50
+    says(MAIN, "$w^*$ was 0.50 in both datasets")
+    says(SUPP, f"at $w^*={root['sense'].root_expected:.3f}$ in SENSE and {root['uci'].root_expected:.3f} in Portugal, where the line through the two ends gives 0.50 in both, "
+         f"and the difference measured by cross-fitting changed sign at {root['sense'].root_measured_bias_pct:.3f} and {root['uci'].root_measured_bias_pct:.3f}")
+    pct = r.loc["sense"].measured_bias_pct
+    says(SUPP, rf"the two ends are ${pct.loc[0.0]:.1f}$ and {pct.loc[1.0]:.1f}\% in SENSE, and a line through them would put the root at {root['sense'].line_measured_bias_pct:.2f}")
+    t = pd.concat([pd.read_csv(T.DATA / f"ridge_terms_{s}.csv") for s in T.SOURCES]).query("lam == 1 and not fixed and dates == 'all'")
+    t = t.groupby(["src", "design"]).mean(numeric_only=True)
+    a, b = t.loc[("sense", "early")], t.loc[("sense", "late")]
+    says(SUPP, f"the distance term was {a.distance:.2f} after training at 16:30 and ${b.distance:.2f}$ after midnight, and the norm term ${a['size']:.2f}$ and {b['size']:.2f}")
+    for s in T.SOURCES:  # the two ends of the stored regressions, and what equal weights leave: the prediction that failed
+        early, late, both = (t.loc[(s, k)].expected_early - t.loc[(s, k)].expected_late for k in ("early", "late", "both"))
+        np.testing.assert_allclose([early, late], ends[s], rtol=1e-6)
+        assert abs(early + late) / 2 < 1e-3 and abs(both) < 1e-3 and np.sign(both) != np.sign(early + late)
+    ratio = [t.loc[(s, "late")].held_early / t.loc[(s, "early")].held_early for s in T.SOURCES]
+    assert 4 < min(ratio) < 5 and 7 < max(ratio) < 8  # "four to seven times as high"
+    # pairs of fits that differ only in the training origin
+    pairs = []
+    for study in ("main", "default", "confirm"):
+        q = B.pick(B.ALL, study=study)
+        keys = ["src", "model", "setting"] + (["passes"] if study == "confirm" else [])
+        for _, g in q[q.trained.isin(["early", "late"])].groupby(keys):
+            pairs.append((study, g.src.iloc[0], g.model.iloc[0], g[g.trained == "early"].bias.item(), g[g.trained == "late"].bias.item()))
+    tr = B.pick(B.ALL, study="trees").set_index(["src", "setting"])
+    pairs += [("trees", s, "lightgbm", tr.loc[(s, "large")].bias, tr.loc[(s, "large_midnight")].bias) for s in T.SOURCES]
+    p = pd.DataFrame(pairs, columns=["study", "src", "model", "early", "late"])
+    assert p.groupby("study").size().to_dict() == dict(main=5, default=2, confirm=12, trees=2)
+    assert len(p) == 21 and (p.early > 0).all() and (p.late < 0).all() and (p.early > -p.late).all()
+    w = -p.late / (p.early - p.late)
+    one = p[(p.study == "main") & (p.model == "bolt_tiny")].set_index("src")
+    half = (one.early + one.late) / 2
+    says(MAIN, rf"In all 21 pairs of fits that differ only in the training origin, the bias was larger after training at the earlier one ({one.early.sense:.1f} against {signed(one.late.sense)}\% in SENSE)")
+    says(SUPP, rf"for example {one.early.sense:.1f} against {signed(one.late.sense)}\% in SENSE and {one.early.uci:.1f} against {signed(one.late.uci)}\% in Portugal for Chronos-Bolt Tiny",
+         f"a weight of {w.min():.2f} to {w.max():.2f} on the earlier origin (median {w.median():.2f})", rf"{half.sense:.1f}\% in SENSE and {half.uci:.1f}\% in Portugal. We have no network fits")
+    alt = B.pick(B.ALL, study="domains", trained="both", setting="selected").set_index(["src", "model"])
+    left = [alt.loc[(s, "bolt")] for s in T.SOURCES]
+    says(SUPP, rf"Chronos-Bolt Tiny kept {left[0].bias:.1f}\% ({left[0].bias_lo:.1f} to {left[0].bias_hi:.1f}) in SENSE and {left[1].bias:.1f}\% ({signed(left[1].bias_lo)} to {left[1].bias_hi:.1f}) in Portugal")
+    clear = alt[(alt.bias_lo > 0) | (alt.bias_hi < 0)]
+    assert len(alt) == 24 and len(clear) == 9 and (clear.bias > 0).all()  # "all nine intervals that excluded zero lay on the side of the earlier origin"
+    both = [tr.loc[(s, "large_both")] for s in T.SOURCES]
+    sums = [(tr.loc[(s, "large")].bias + tr.loc[(s, "large_midnight")].bias) / 2 for s in T.SOURCES]
+    assert all(np.sign(x.bias) == np.sign(y) and abs(x.bias - y) < abs(x.bias) for x, y in zip(both, sums, strict=True))  # the prediction
+    says(SUPP, rf"kept {both[0].bias:.1f}\% ({both[0].bias_lo:.1f} to {both[0].bias_hi:.1f}) in SENSE and {both[1].bias:.1f}\% ({both[1].bias_lo:.1f} to {both[1].bias_hi:.1f}) in Portugal, near the half sums of {sums[0]:.1f} and {sums[1]:.1f}\%")
+    # the dates divided between the origins: where the bias over all dates changes sign
+    s = B.shares().query("setting == 'common' and dates == 'all' and decay == 'flat'").pivot_table(index=["src", "model"], columns="metric", values="value")
+    s = s[s.index.isin(MODELS, level="model")][[f"bias_{k}" for k in (0, 10, 30, 50, 70, 90, 100)]]
+    x, cross = np.array([0, 10, 30, 50, 70, 90, 100]) / 100, []
+    for v in s.to_numpy():
+        (k,) = np.flatnonzero(np.sign(v[:-1]) != np.sign(v[1:]))
+        cross.append(x[k] - v[k] * (x[k + 1] - x[k]) / (v[k + 1] - v[k]))
+    line = (-s.bias_0 / (s.bias_100 - s.bias_0)).median()
+    assert len(s) == 10 and (s.bias_50 > 0).all()
+    says(SUPP, f"changed sign at a share of {min(cross):.2f} to {max(cross):.2f} of the dates at 16:30 for the ten pretrained combinations with a constant rate (median {np.median(cross):.2f}, against {line:.2f} from the line), and at equal shares it was positive in all ten")

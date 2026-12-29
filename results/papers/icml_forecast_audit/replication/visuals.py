@@ -33,12 +33,13 @@ def save(fig, key):
 def design():
     """Figure 1. a: the inputs and the target of the two forecasts, to scale except for the broken history. b: the
     benefit of updating the 16:30 forecast of Chronos-Bolt Tiny, fine-tuned at 16:30, at each later half hour in SENSE,
-    with the 95% interval of each curve at midnight."""
-    fig = fs.figure(TEXT_WIDTH, 1.95)
-    a, b = fig.subplots(1, 2, width_ratios=[1.55, 1])
+    with the 95% interval of each curve at midnight. c: the benefit of the midnight update for each half hour of the
+    target day, with 95% bands (keep/worth.py)."""
+    fig = fs.figure(TEXT_WIDTH, 1.82)
+    a, b, c = fig.subplots(1, 3, width_ratios=[1.3, 1, 1])
 
     heading(a, "a", "Two forecasts of the same day")
-    start, broken, new = -21.0, -14.5, -7.5  # hours before midnight: left end, break in the history, 16:30
+    start, broken, new = -15.5, -11.5, -7.5  # hours before midnight: left end, break in the history, 16:30
     height = 0.5
     parts = {"336 readings": dict(fc=LIGHT, ec="none"), "15 new readings": dict(fc=MIDNIGHT, ec="none"),
              "48 target half hours": dict(fc="white", ec=INK, lw=0.6)}
@@ -53,12 +54,12 @@ def design():
     a.set(xlim=(start, 24.4), ylim=(-0.55, 1.95))
     a.set_yticks([1, 0], ["at 16:30", "at midnight"], fontsize=LABEL)
     a.tick_params(axis="y", length=0)
-    a.set_xticks([new, 0, 6, 12, 18, 24], ["16:30", "00:00", "06:00", "12:00", "18:00", "24:00"])
+    a.set_xticks([new, 0, 12, 24], ["16:30", "00:00", "12:00", "24:00"])
     a.spines["left"].set_visible(False)
     a.spines["bottom"].set_bounds(new, 24)
     a.set_xlabel("Time of day")
-    a.legend(handles=[Patch(label=k, **v) for k, v in parts.items()], loc="upper left", ncol=3, handlelength=1.0,
-             handleheight=0.8, columnspacing=1.2, borderaxespad=0.0)
+    a.legend(handles=[Patch(label=k, **v) for k, v in parts.items()], loc="upper left", ncol=2, handlelength=1.0,
+             handleheight=0.8, columnspacing=1.2, labelspacing=0.25, borderaxespad=0.0)
 
     # b: the headline comparison, read from the same aggregate table as the appendix figure.
     z = pd.read_csv(DATA / "issue_values.csv").set_index(["model", "src", "arm", "metric", "extra"]).sort_index()
@@ -76,11 +77,28 @@ def design():
         b.vlines(at, last["lo"], last["hi"], color=colour, lw=1.1)
         b.plot(at, last["mean"], marker="o", ms=2.6, color=colour, mec=colour, clip_on=False)
     b.set(xlim=(0, 16.7), ylim=(-7, 8), yticks=[-6, -3, 0, 3, 6])
-    b.set_xticks(fs.READING_TICKS, fs.READING_TIMES)
+    b.set_xticks([0, 5, 10, 15], ["16:30", "19:00", "21:30", "00:00"])
     b.spines["bottom"].set_bounds(0, 15)
     b.set_xlabel("Forecast origin of the update")
     b.set_ylabel("Reduction in CRPS (%)")
     b.legend(loc="upper left", handlelength=1.8, borderaxespad=0.1, labelspacing=0.25)
+
+    # c: the same three backtests for the update at midnight, by half hour of the target day.
+    w = pd.read_csv(HOME / "practice/tables/worth_steps.csv")
+    w = w[w.src == "sense"].set_index(["metric", "half_hour"]).sort_index()
+    heading(c, "c", "Update at midnight")
+    fs.zero(c, "y")
+    hours = np.arange(48) / 2 + 0.25  # centre of each half hour
+    for metric, _, colour, style in curves:
+        v = w.loc[{"train": "in_sample", "held": "held_out"}.get(metric, metric)]
+        np.testing.assert_array_equal(v.index, np.arange(48))
+        c.fill_between(hours, v["lo"], v["hi"], color=colour, alpha=0.16, lw=0)
+        c.plot(hours, v["value"], color=colour, lw=1.3, ls=style, solid_capstyle="butt")
+    c.set(xlim=(0, 24), ylim=(-22, 45), yticks=[-15, 0, 15, 30, 45])
+    c.set_xticks([0, 6, 12, 18, 24], ["00:00", "06:00", "12:00", "18:00", "24:00"])
+    c.spines["bottom"].set_bounds(0, 24)
+    c.set_xlabel("Time of the target day")
+    c.set_ylabel("Reduction in CRPS (%)")
     save(fig, "design")
 
 

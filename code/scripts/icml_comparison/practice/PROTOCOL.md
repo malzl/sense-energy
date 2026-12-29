@@ -510,3 +510,110 @@ now complete: 19 from fits repeated on the card, five from these new fits (`keep
 **Consequence for the paper.** The table of three scores covers all 24 cases and marks the five whose fits are new. The sentence on
 identical repetitions refers to the 1,080 fits on the cards. An exact repetition of the five cases on a card remains possible
 (`keep.py domains/bolt.py sense uci favorita cases admissions` after moving the processor files aside).
+
+## Q, what an update is worth in units that a reader can place (written 29 December, 11:26 UTC, before these numbers were computed)
+
+**Why.** An author found that "2.5%" in the opening example says too little about what is at stake and asked for the size of such
+error reductions to be shown. No model is fitted. Everything comes from the forecasts kept in study O (`keep/main`, model trained at
+16:30, four repetitions, the pooling of the headline numbers) and from the public results of two leaderboards.
+
+**Known when this was written, so not predicted.** The benefits of updating in the 24 cases (`tables/factors.csv`: held out from
+-2.1 to 36.5%, in-sample from -15.7 to 19.2%). The leaderboard standings saved on 17 December
+(`results/experiments/icml_scout/literature/01_tsfm_frontier_data`): an error 2.5% above the first entry is reached at rank 4 of
+fev-bench and rank 9 of GIFT-Eval, and adjacent entries among the first ten differ by a median of 0.3%.
+
+**Fixed quantities, reported whatever they show.**
+- Q1, time of the target day. Benefit of the midnight update in four blocks of six hours (00:00 to 06:00 and so on), in-sample and
+  held out on the earlier dates and on the later dates, SENSE and Portugal, with the intervals of the headline numbers.
+- Q2, large misses. A half hour is a large miss if the median forecast is off by more than 20% of the mean load of the series (the
+  scale of the paper). Share of half hours with a large miss on the later dates, early forecast and update, both datasets.
+- Q3, energy. Absolute error of the median in kWh on the later dates, summed over the 77 sites and scaled to a year, early forecast and
+  update, and the same as a share of the electricity used. For the authors; one sentence in the appendix at most.
+- Q4, leaderboards. The standings computed again from the public results of today: entries within 2.5, 4.6 and 9.3% of the first,
+  and the median distance between adjacent entries among the first ten. A check of the date, not a test.
+
+**Predictions.**
+- Q1a. Held out, the benefit in the first six hours of the target day is at least three times the benefit over the whole day, in both
+  datasets.
+- Q1b. In the first six hours the in-sample estimate lies below the held-out one in both datasets, with a bias whose interval is above zero.
+- Q1c. Held out, the benefit in the last six hours is below 1% in both datasets.
+- Q2. On the later dates the update removes a larger share of the large misses than of the mean absolute error of the median, in both
+  datasets.
+
+**Rule for the paper.** The opening may say where in the day the benefit lies only if Q1a holds in both datasets. Leaderboard distances
+serve as a scale for the reader ("for scale") and never as a statement that those leaderboards are biased. Nothing here widens the
+scope of the claims: the bias was measured after training at one origin and was close to zero with random origins, and the paper
+keeps saying so.
+
+## R, the training mix without bias (written 29 December, 11:37 UTC, before the stored ridge and tree tables were read for it)
+
+**Why.** An author proposed a corollary of Proposition 1. Its first part gives Omega_i(s) - Omega_i(t) = 2 sigma^2 (x_i(s) - x_i(t))' G m_i.
+With weight w on s and 1 - w on t for every date and G held fixed, this is linear in w: B(w) = w B_s + (1 - w) B_t, where B_s and B_t
+are the biases after training at s only and at t only. If they differ in sign, the bias is zero at w* = |B_t| / (B_s + |B_t|). The
+distance term is (B_s - B_t) / 2 and the norm term (B_s + B_t) / 2, which is what equal weights leave. G moves with w, so the line is
+an approximation; a root exists by continuity. No network is fitted for this.
+
+**Known when this was written.** The biases of the networks in the main experiment (4.6 and -2.9% in SENSE, 6.0 and -4.8% in Portugal,
+medians of the divided design 5.8 and -4.3%), from which the line gives w* = 0.39, 0.44 and 0.43 and a remainder of 0.9, 0.6 and 0.8%
+at equal weights; random origins left 1.3 and 1.4%, and alternating in the eight-dataset study, with another budget, 1.5 and 1.0%.
+Nine of 24 intervals excluded zero after alternating, all toward the earlier origin. I had not looked at the late and equal-weight
+rows of `ridge_terms_*.csv` or at the tree rows with both origins for this purpose.
+
+**Predictions.**
+- R1, ridge regressions as stored (`ridge_terms_*.csv`, lambda = 1, positions counted back from the origin): the expected difference
+  in optimism is positive after training at 16:30 and negative after midnight, and with equal weights it has the sign of their half
+  sum and lies closer to the half sum than to zero, in both datasets.
+- R2, ridge regressions fitted again with weights w = 0, 0.05, ..., 1 on 16:30 (`ridge_root.py`): the expected difference changes
+  sign once between 0 and 1 in both datasets, and the line through its two ends puts the root within 0.1 of the exact one.
+- R3, LightGBM as stored (`factors.csv`, study trees): where features of both origins were trained at the same settings as each
+  origin alone, the bias with both has the sign of the half sum and lies closer to it than to zero in most of these cases.
+
+**Rule for the paper.** The corollary is stated for ridge regression only. Numbers of networks may be put through the line as an
+illustration and are called that. If R2 fails, the paper gives the exact roots and says that the line is a poor guide.
+
+## Outcomes of Q and R (29 December, 11:47 UTC)
+
+**Q, what an update is worth** (`keep/worth.py`, tables `keep/tables/worth_*.csv`; the whole day reproduces the published 2.5, -2.3 and
+4.6% in SENSE and 1.6, -4.9 and 6.0% in Portugal).
+- Q1a held. Held out, the update lowered the CRPS of the first six hours by 24.5% (19.5 to 31.6) in SENSE and 10.3% (3.8 to 20.1) in
+  Portugal, 9.9 and 6.5 times the benefit over the day. On later dates 26.1% (22.2 to 30.6) and 6.5% (3.5 to 10.2). In the first half
+  hour 34% in SENSE. After 08:00 no half hour had a positive held-out estimate in SENSE.
+- Q1b held. In-sample 20.1 and 5.1% in the first six hours, bias 5.9% (3.8 to 9.2) and 5.6% (2.7 to 11.2). The bias is about the same
+  in every quarter of the day (4.2 to 5.9% in SENSE, 5.5 to 6.5% in Portugal, every interval above zero), so in the other three
+  quarters the in-sample backtest shows losses (-3.8 to -9.5% and -4.8 to -8.6%, every interval below zero) where no held-out interval
+  excludes zero.
+- Q1c held: -3.9 and -0.8% in the last six hours.
+- Q2 held for the estimates only. Large misses on later dates: 17.9% of half hours in SENSE and 12.1% in Portugal with the early
+  forecast. The update removed 4.5% (2.2 to 6.2) and 2.0% (-0.1 to 4.3) of them, against 3.2% (1.6 to 4.8) and 1.3% (-0.2 to 3.1) of
+  the absolute error of the median. The differences, 1.2 points (-0.4 to 2.4) and 0.7 (-0.5 to 2.1), include zero.
+- Q3. The 77 sites drew 72 GWh a year in the later period. The absolute error of the median forecast of 16:30 sums to 10.3 GWh a year,
+  that of the update to 9.2. Weighted by energy the update removes 9.6% (5.2 to 13.2), 1.0 GWh a year, against 3.2% with every target
+  weighted alike. The four sites with the largest reductions account for 88% of it. In Portugal the energy-weighted change is 0.0%
+  (-1.8 to 2.1).
+- Q4. Standings computed again from the public results on 29 December (fev at commit 31b2c14 of 28 December, 73 entries; GIFT-Eval space
+  at commit 0e12872 of 29 December, 211 entries): the tenth entry is 5.1 and 4.7% above the first, neighbours among the first ten differ
+  by a median of 0.3 and 0.2%, entries within 2.5% of the first: 3 and 4, within 4.6%: 8 and 9, within 9.3%: 23 and 28.
+- Not planned, from `factors.csv`: in the eleven of 24 cases whose held-out benefit has an interval above zero (2.8 to 36.5%), the
+  in-sample estimate is a median of 52% of the held-out one and negative in four.
+
+**R, the training mix without bias** (`practice/ridge_root.py`, table `ridge_root.csv`).
+- R1 failed as written. In the stored ridge regressions the expected difference in optimism is 0.1431 after 16:30 and -0.1435 after
+  midnight in SENSE (0.1142 and -0.1145 in Portugal, units of the noise variance). The half sum is -0.0002 in both and the value at
+  equal weights 0.0007 and 0.0001: both are zero to the third decimal, and their signs differ. The two ends are equal and opposite here.
+- R2 held. Over w = 0, 0.05, ..., 1 the expected difference changes sign once, at w = 0.497 in SENSE and 0.500 in Portugal; the line
+  through the ends gives 0.5005 and 0.5007. Measured by cross-fitting the bias crosses zero at 0.499 and 0.516. Not predicted: the line
+  fails for the bias in per cent (0.18 and 0.12), because the held-out loss at 16:30 of a regression trained at midnight alone is four to
+  seven times that of one trained at 16:30, so the two ends are in different units. The split of the two ends into a distance part
+  (half their difference) and a norm part (half their sum) holds for a fixed G only: in the fits the distance term is 0.251 after 16:30
+  and -0.241 after midnight, and the norm term -0.108 and 0.098, because G follows the training inputs.
+- R3 held in both cases. LightGBM with large trees: 15.0 and -8.4% at the single origins in SENSE, half sum 3.3, with both origins
+  4.3% (3.3 to 6.1); Portugal 16.3 and -13.1%, half sum 1.6, with both 2.1% (1.4 to 2.9).
+- Not planned. In all 21 pairs of stored fits that differ only in the training origin (five of the main experiment, two with the
+  default budget, twelve of the confirmation, two of LightGBM) the signs are opposite and the bias after the earlier origin is the
+  larger one; the line puts the root at 0.25 to 0.47 (median 0.41). In the divided design with a constant rate, the bias over all dates
+  crosses zero at a share of 0.22 to 0.49 of the dates at 16:30 for the ten pretrained combinations (median 0.39; line 0.38, at most
+  0.14 apart), and at equal shares it is positive in all ten (median 1.3%, half sum 1.1%).
+
+**Consequence for the paper.** Opening, abstract, Figure 1c and a new appendix section carry Q. The corollary is stated for ridge with
+its root at one half on these data; for networks the paper reports the asymmetry of the two ends and what the line would leave at
+equal weights, as an illustration.

@@ -1,0 +1,286 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs,array,placeins,longtable}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xurl,bookmark}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\CRPS}{\operatorname{CRPS}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\newcommand{\ragged}{\raggedright\arraybackslash}
+\icmltitlerunning{In-Sample Backtests Can Hide the Value of Forecast Updates}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\begin{document}
+\twocolumn[
+\icmltitle{In-Sample Backtests Can Hide the Value of Forecast Updates}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Country}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+\icmlkeywords{Time series foundation models, fine-tuning, forecast origin, hyperparameter search, optimism, memorisation, backtesting}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+
+\begin{abstract}
+Forecasters replay past dates to decide whether a later forecast is worth waiting for. If the model was trained on those dates, the advantage of having seen them might seem to cancel, because both forecasts share the model and the outcome. It need not. A model learns an outcome through the input it was trained on, and its in-sample error tends to be most flattering for that input. For ridge regression we derive how this optimism depends on the input. When three foundation models were fine-tuned at the earlier of two forecast origins, in-sample backtests were biased against the update in all 24 cases on eight datasets, by a median of 9\% of the held-out error after validated training. For scale, the first and the tenth entry of two public leaderboards differ by about 5\%. At 77 hospital sites the update removed a quarter of the error in the first six hours of the next day, yet in-sample errors favoured it at 21 sites and held-out errors at 45. With default budgets the bias was 1 to 2\%, and random origins largely avoided it. Alternating each target between both origins removed most of the bias and improved the update in 22 of 24 cases, at almost no cost to the early forecast.
+\end{abstract}
+
+\section{Introduction}
+
+A hospital that forecasts at 16:30 how much electricity it will draw from the grid on the next day will have 15 more half-hourly meter readings by midnight. Waiting for the later forecast leaves less time to act on it, so the hospital needs to know how much accuracy the wait would buy. The usual way to find out is a backtest, which replays both forecasts on past dates and compares their errors.
+
+The backtest is \emph{in-sample} if the model was trained on the dates it is replayed on. In-sample errors are known to be too low, and the amount by which they fall short of held-out errors is called optimism \citep{efron1986}. A comparison between two forecasts may seem immune to it. Both come from the same model and predict the same outcome, so the advantage of having seen that outcome should reach both and cancel.
+
+\begin{figure*}[t]
+\centering
+\fig{design}
+\caption{\textbf{An in-sample backtest understates the benefit of waiting for the later forecast, here until its estimate changes sign.} \textbf{a,} Two forecasts of the same day of half-hourly electricity imports. At 16:30 the model reads the previous seven days, and at midnight also the 15 half hours since then. \textbf{b,} Reduction in the continuous ranked probability score (CRPS) when the 16:30 forecast of Chronos-Bolt Tiny is updated at each later half hour, at 77 NHS sites (means over four repetitions). On the dates used for fine-tuning at 16:30, the estimated benefit of every update is negative. On the same dates scored by fits that held them out, and on dates after all training, updates made after 20:00 lower the error. Bars at the right give 95\% intervals at midnight. \textbf{c,} The same reduction for the update at midnight, by half hour of the target day, with 95\% bands. The update removes a third of the error in the first half hour and a quarter over the first six hours, and nothing after 08:00. The in-sample backtest lies about five points below the held-out one all day.}
+\label{fig:design}
+\end{figure*}
+
+The advantage does not reach both equally. A forecasting model learns from windows of past data, each made up of a history and the readings that follow it. We call the times at which these histories end its \emph{training origins}. A model trained at 16:30 has seen each training day only through a history that ends at 16:30. When it forecasts the same day at midnight, the history is longer, every reading to be predicted lies closer, and part of what the model remembers of the day is lost. Its in-sample error then tends to be most flattering at the training origin. The backtest favours the forecast that the model was trained to make, and waiting looks less useful than it is.
+
+Figure~\ref{fig:design} shows the size of the effect for one model. We fine-tuned Chronos-Bolt Tiny, a pretrained network with nine million weights \citep{bolt}, at 16:30 on electricity data from 77 sites of the National Health Service (NHS) in England. On held-out dates the midnight update lowered its error by 2.5\% over the next day. This mean hides where the gain lies: the error fell by 24.5\% (19.5 to 31.6) in the first six hours of the day and not at all after 08:00 (Figure~\ref{fig:design}c). On the same dates in-sample, the update appeared to raise the error over the day by 2.3\%. Each estimate is uncertain, and the interval of the in-sample one includes zero ($-5.4$ to 0.5). Their difference is better determined, because both backtests score the same dates. The in-sample backtest would have favoured the update only if it had lowered the held-out error by more than 4.6\% (3.1 to 6.7). We call this threshold the \emph{bias} of the backtest. It is the optimism acquired at the training origin times the share of it that is lost at the other origin (Section~\ref{sec:memory}).
+
+The bias is not limited to this model or to electricity. After three foundation models were fine-tuned at the earlier of two origins on eight datasets, it was positive in all 24 cases, and a test planned in advance confirmed it on a fourth model and two further datasets. In the eleven cases in which the update clearly lowered the held-out error, by 2.8 to 36.5\%, the in-sample backtest showed half of this benefit in the median and a negative estimate in four. The size of the bias depends on the training. The median was 9\% after validated training on few targets and 1 to 2\% with default budgets, and the bias was close to zero when training drew its origins at random. For scale, the tenth entry on the leaderboards of fev-bench and GIFT-Eval had an error 5.1 and 4.7\% above the first at the end of 2026 \citep{fev,gift}.
+
+That a model forecasts best from the origins it was trained at is known, and windows spaced by the period of the data confine training to one of them \citep{saleem2026}. This concerns the accuracy that a training schedule produces. Our subject is the comparison. When an outcome is in the training data, two forecasts of that same outcome are flattered unequally, and the backtest misjudges the update whatever its accuracy. Covering both origins does not settle this, because the bias is tied to each target (Section~\ref{sec:alike}). The loss of accuracy away from the training origin is a related consequence of the same \emph{specialisation} (Section~\ref{sec:skill}).
+
+\paragraph{Who is exposed.}
+Three practices lead to a single training origin or to scores on training dates. The first is a default search. For 30 of its 36 models, the search of NeuralForecast offers the forecast horizon as one of two window spacings, as we read from the code of this library \citep{neuralforecast}. With hourly data and a horizon of 24 hours, this leaves one origin per day, and the search chose it in 56 of 60 runs (Section~\ref{sec:search}). The second is training for a daily deadline. Models of day-ahead electricity prices, for example, commonly learn from one example per day \citep{lago2021}. The third is to retrain a model on all past data and then to replay it on the same dates. Nine of 15 forecasting libraries permit this, and none warns that it favours the training origin (Appendix~\ref{app:libraries}).
+
+Our contributions are as follows.
+\begin{itemize}
+\item \textbf{In-sample backtests of a forecast update are biased, because optimism depends on the input.} For ridge regression we derive how the optimism of a target differs between two inputs, relate it to the bias that cross-fitting measures and give the condition for a training mix without bias (Proposition~\ref{prop:terms}, Section~\ref{sec:memory}).
+\item \textbf{The bias is tied to each target, not to the origins that training covers.} Dividing the dates between two origins leaves each group biased toward its own. Alternating each target between them reduced the median absolute bias from 9.3 to 1.2\% (Section~\ref{sec:alike}).
+\item \textbf{Training at one origin has an avoidable cost.} With the same data and budget, alternating improved the update in 22 of the 24 cases and hardly changed the early forecast (Sections~\ref{sec:alike} and~\ref{sec:skill}).
+\item \textbf{The bias changes decisions, and single origins can arise unasked.} In-sample errors favoured the update at 21 of 77 hospital sites and held-out errors at 45. The default search of one library chose one origin per day in 56 of 60 runs (Sections~\ref{sec:domains} and~\ref{sec:search}).
+\end{itemize}
+
+\section{Related work}
+
+\paragraph{Optimism and memorisation.}
+The shortfall of the error of a rule on its own training data has been studied since \citet{efron1986}, and for linear rules it equals a covariance penalty \citep{efron2004}. For a single example it corresponds to counterfactual memorisation, the change in the loss on the example when it is left out of training \citep{feldman2020,zhang2023counterfactual}. The effect of such a removal at an arbitrary test point is known for ridge regression \citep{zhangzhang2022}. \citet{bombari2024} analyse interpolating models that see one label with two different inputs, and whether a language model reproduces a training text depends on the context it is given \citep{carlini}. Permutation importance, which compares the errors of one model on two inputs for the same outcomes, can make even noise features look useful on training data \citep{breiman2001,sklearnperm}. We are not aware of work on how optimism differs between two forecasts of one outcome, which is what a backtest of a forecast update compares.
+
+\paragraph{Leakage in backtests.}
+Leakage is usually studied for its effect on a single score \citep{kapoor2023}. Holding out later data avoids it, as does purging training labels that overlap with the evaluation period \citep{lopezdeprado2018}. Forecasting benchmarks record overlap with pretraining corpora \citep{fev,gift}, whose effect on scores differs between studies \citep{meyer,yang2026}. On language-model leaderboards, contamination inflates scores but rarely reorders models, because reordering requires contamination that differs between them \citep{xiaocheng}. Two forecast origins of one trained model meet that condition.
+
+\paragraph{Training windows.}
+Forecasting libraries usually draw training windows at random or use all of them (Appendix~\ref{app:libraries}). In concurrent work, \citet{saleem2026} train linear, tree-based and neural forecasters from scratch. Windows spaced by the period of the data raise the error over all phases of the period, although a model trained for one hour is usually the best at that hour. Their subject is the accuracy that the training distribution produces. Section~\ref{sec:skill} reports the same for pretrained models, which fine-tuning at one origin improves less at the others, as it does for inputs from another distribution \citep{kumar2022}. Our main subject is a different quantity. Including an outcome in training changes the comparison between two forecasts of that same outcome, because it flatters them unequally. Counting the phases that training covers does not capture this. When each date keeps one of two origins, both are covered and every date stays biased toward its own (Section~\ref{sec:alike}).
+
+\section{Models, data and measures}
+\label{sec:experiments}
+
+\paragraph{Early forecast and update.}
+In most experiments one model forecasts the same target twice. The \emph{early forecast} of the 48 half hours of a day is made at 16:30 on the previous day from 336 readings, and the \emph{update} at midnight from 351 readings. With mean loss $L(s)$ at the earlier origin $s$ and $L(t)$ at the later origin $t$, the \emph{benefit} of updating is the percentage reduction $100\,[1-L(t)/L(s)]$. With newer data, the expected squared error of an optimal forecast cannot rise \citep{patton2012}, but the error of a trained model can.
+
+\paragraph{Electricity data.}
+SENSE is a restricted archive of energy meter readings from the NHS in England \citep{sense}. We used the electricity imports, the energy drawn from the grid, of 77 clinical sites run by 18 NHS trusts and repeated the analyses on 80 customers in Portugal \citep{uci}. In the main experiment, the training dates are spaced so that no two windows of a series share a reading, which gives 1,986 targets in SENSE and 2,400 in Portugal. A later period, separated from all training targets and their histories, provides another 19,950 and 27,760 (Appendix~\ref{app:data}). All later SENSE outcomes postdate the release of the Chronos-Bolt Tiny weights \citep{boltweights}. We have this assurance for that checkpoint and period only.
+
+\paragraph{Training origins.}
+We fine-tuned all weights of Chronos-Bolt Tiny (batches of 32, initial learning rate $10^{-5}$) and of Chronos-2 with its default settings (batches of 256, $10^{-6}$) \citep{c2fit}, with the rate decaying linearly to zero over 1,000 steps. Models were trained at 16:30 only, at midnight only, at \emph{random origins} or on \emph{sampled windows}. A random origin is one of the 17 half hours from 16:00 to midnight, drawn anew each time a date is used. Sampled windows take their origin from anywhere in the record, as the AutoGluon and Chronos-2 libraries do \citep{agcode,c2fit}. Every 100 steps we scored both origins on validation dates and kept the first checkpoint with the lowest mean loss.
+
+\paragraph{Cross-fitting.}
+To observe every target both in-sample and held out, we split the targets into five groups. Each fit trains on three groups, validates on one and holds out the fifth, and rotating these roles gives each target three in-sample losses and one held-out loss. We repeated the procedure four times with new splits and seeds. Every fit starts from the same pretrained checkpoint. The comparison therefore measures what including a target in fine-tuning adds, given that checkpoint. It neither measures nor removes an effect of targets seen in pretraining.
+
+\paragraph{Budgets, datasets and plans.}
+To follow specialisation through training, we trained Chronos-Bolt Tiny for 1 to 16 passes on all days of the same year, and for the AutoGluon default of 1,000 steps (Appendix~\ref{app:regime}). We also fine-tuned Chronos-Bolt Tiny, TimesFM~3.0 \citep{tfm3} and T0~gamma \citep{t0gamma} on eight datasets: the two electricity datasets, hourly air temperatures, traffic speeds and cloud workloads every five minutes, and daily totals of retail transactions, COVID-19 cases and hospital admissions \citep{noaa,fevdata}. The two origins lie between 75 minutes and a week apart (Table~\ref{tab:windows}). Each target either kept the earlier origin throughout training or alternated between both from one pass to the next, for up to 16 passes chosen by the mean validation loss at both origins. We had seen some of these data before, so we fixed the hypotheses of a confirmation in advance and tested them with TimesFM~2.5 on two further datasets (Appendix~\ref{app:confirm}). Tables~\ref{tab:plans} and~\ref{tab:unplanned} list every experiment, whether it was planned, what we predicted and what we found, including the failed predictions and a measure of the bias that we adopted after the results.
+
+\paragraph{Scoring and uncertainty.}
+We scored forecasts with the continuous ranked probability score (CRPS) of the nine predicted deciles \citep{gneiting2007} and point forecasts with the absolute error. This CRPS is not the mean pinball loss of the deciles. We repeated the fits of two experiments with every forecast kept, and the bias was about the same under the pinball loss and under the absolute error of the median (Appendix~\ref{app:score}). Electricity scores were divided by the historical mean of the series and multiplied by 100. Intervals are the central 95\% of 3,999 draws that resample repetitions, series (trusts in SENSE) and 14-day periods (Appendix~\ref{app:uncertainty}). They reflect these dates, splits and seeds. Comparisons that share models or data are not independent, and no interval is adjusted for multiple comparisons.
+
+\section{In-sample backtests are biased toward the training origin}
+\label{sec:memory}
+
+\subsection{Optimism at two origins}
+\label{sec:trainrecords}
+
+Let $L_{\mathrm{in}}$ be the mean loss on dates used for training and $L_{\mathrm{out}}$ the mean loss on the same dates in fits that held them out. The \emph{optimism} at an origin is the difference $R(t)=L_{\mathrm{out}}(t)-L_{\mathrm{in}}(t)$. It measures how much the model has memorised of a date, as seen from this origin. For two origins,
+\begin{equation}
+ L_{\mathrm{in}}(s)-L_{\mathrm{in}}(t)=L_{\mathrm{out}}(s)-L_{\mathrm{out}}(t)-[R(s)-R(t)].
+ \label{eq:offdiag}
+\end{equation}
+Optimism that is equal at the two origins cancels. We express what remains in per cent of the held-out loss of the early forecast and call it the \emph{bias} of an in-sample backtest,
+\begin{equation}
+ B=100\,\frac{R(s)-R(t)}{L_{\mathrm{out}}(s)}
+ =\underbrace{100\,\frac{R(s)}{L_{\mathrm{out}}(s)}}_{\text{acquired}}\;\underbrace{\Big[1-\frac{R(t)}{R(s)}\Big]}_{\text{share lost}}.
+ \label{eq:bias}
+\end{equation}
+The bias acts as a threshold. The in-sample backtest favours the update only if its held-out benefit exceeds $B$. For a model trained at $s$, the two factors are the optimism acquired there and the share of it that is lost at the other origin. Changes in demand over time cannot produce the bias, because both sides use the same dates.
+
+\begin{figure*}[t]
+\centering
+\fig{updates}
+\caption{\textbf{In-sample backtests were biased against the update in every case. Alternating between the origins removed most of the bias and gave a better update at almost the same early forecast.} Top, bias of an in-sample backtest, the held-out benefit that an update must exceed to be favoured. After training at the earlier origin, every interval lies above zero. Bottom, reduction in CRPS on later dates when training alternates between the origins instead of using the earlier one only, for the early forecast and for the update. Positive values favour alternating. Validation at both origins chose the number of passes. Bars are 95\% intervals.}
+\label{fig:updates}
+\end{figure*}
+
+\subsection{Why optimism depends on the input}
+\label{sec:ridge}
+
+Ridge regression shows what the share lost depends on. Let $x_i(t)$ be the input available for date $i$ at origin $t$. We fit the coefficients with penalty $\lambda$ on inputs from one or more training origins. Date $i$ enters at origin $u$ with weight $w_i(u)$, where $\sum_uw_i(u)=1$, so $m_i=\sum_uw_i(u)\,x_i(u)$ is its mean training input. Let $G=\big(\sum_{i,u}w_i(u)\,x_i(u)\,x_i(u)^\top+\lambda I\big)^{-1}$, and let $\|v\|_G^2=v^\top Gv$ measure squared length as the fitted model weights it.
+
+\begin{proposition}
+\label{prop:terms}
+Let the inputs be fixed and the outcomes have independent noise of variance $\sigma^2$. For a fresh draw of the outcome, the expected optimism of the squared error of date $i$ at origin $t$ is $\Omega_i(t)=2\sigma^2\,x_i(t)^\top G\,m_i$. For two origins $s$ and $t$,
+\begin{multline}
+ \Omega_i(s)-\Omega_i(t)=\sigma^2\big[\|x_i(t)-m_i\|_G^2-\|x_i(s)-m_i\|_G^2\\
+ +\|x_i(s)\|_G^2-\|x_i(t)\|_G^2\big].
+ \label{eq:terms}
+\end{multline}
+\end{proposition}
+
+The first part is the covariance penalty of \citet{efron2004}, and the second follows by expanding the squares (Appendix~\ref{app:proof}). Here optimism compares the outcome of a date with a fresh draw. Equation~\eqref{eq:offdiag} compares fits with and without the date, which is what our experiments measure. The proposition is exact for the first, and the two agree to first order in a well-specified regression (Appendix~\ref{app:deletion}).
+
+We call the first line of Equation~\eqref{eq:terms} the distance term and the second the norm term. If every date is trained at $s$, the distance term is $\|x_i(s)-x_i(t)\|_G^2$, which is zero only if the two inputs coincide. The backtest then favours the training origin, unless the squared norm of the other input is larger by at least this distance (Appendix~\ref{app:layout}). The proposition thus fixes no direction. With one feature, $x_i(s)=1$ and $x_i(t)=2$, training at $s$ gives $\Omega_i(s)-\Omega_i(t)=-2\sigma^2G$, and the backtest favours the other origin. If every date is trained at both origins with equal weight, $m_i$ lies halfway between the inputs, the distances cancel exactly and only the norm term is left. If instead some dates are trained at $s$ and the others at $t$, each date keeps its full distance term, and each group of dates favours its own origin.
+
+Between the two single origins lies a mix without bias. By the first part of the proposition, $\Omega_i(s)-\Omega_i(t)=2\sigma^2\,[x_i(s)-x_i(t)]^\top G\,m_i$, which changes continuously with the weight $w$ on $s$. It is therefore zero at some $w^*$ if training at $s$ alone and at $t$ alone give biases $B_s$ and $B_t$ of opposite sign, and for a fixed $G$ at $w^*=|B_t|/(|B_s|+|B_t|)$. In the ridge regressions on the electricity data, $w^*$ was 0.50 in both datasets (Appendix~\ref{app:root}).
+
+A single new reading can set two inputs far apart. When inputs count back from the forecast origin, as in the models we study, each new reading moves all earlier ones by one position. In ridge regressions trained at 16:30 on the electricity data ($\lambda=1$), about a third of the optimism is left after half an hour and less than a tenth at midnight. The proposition puts the share lost at midnight at 95\% in SENSE and 94\% in Portugal, against 93 and 96\% measured (Appendix~\ref{app:ridgedata}).
+
+A similar argument applies to networks. A gradient step on a date at one origin lowers its loss at another by about the step size times the inner product of the two gradients \citep{pruthi2020}. This suggests that optimism peaks at the training origin and grows with the learning rate summed over the passes, but it gives no reliable size (Appendix~\ref{app:gradients}).
+
+\subsection{The bias in fine-tuned foundation models}
+\label{sec:domains}
+
+The ridge result describes when the bias favours the training origin, and in fine-tuned networks we found it there in every case. In SENSE, Chronos-Bolt Tiny acquired an optimism of 8.6\% of the held-out loss at 16:30 and lost 53\% of it by midnight. The product is a bias of 4.6\% (3.1 to 6.7), almost twice the held-out benefit of 2.5\%. In the first six hours of the target day, where the benefit lies, the in-sample backtest showed 20.1 instead of 24.5\%, and for the other 18 hours losses of 3.8 to 9.5\% where no held-out change differed clearly from zero (Figure~\ref{fig:design}c, Appendix~\ref{app:worth}). In Portugal the bias was 6.0\% (3.6 to 9.8) and the benefit 1.6\%, or 10.3\% in the first six hours. After training at midnight the bias changed sign, to $-2.9$ and $-4.8$\%, and the update looked better than it was (Table~\ref{tab:full}). Across five configurations of four pretrained models on these data, the bias was positive in all ten combinations after training at 16:30 and negative in all ten after training at midnight (Appendix~\ref{app:crossmodels}).
+
+The bias changes decisions. For each SENSE site we chose between the two forecasts by its losses on the earlier dates and kept the choice for the later period. In-sample losses chose the update at 21 of the 77 sites and held-out losses at 45. On later dates the two choices lowered the CRPS by 1.8 and 3.2\% relative to the early forecast everywhere, a difference of 1.4 points (0.2 to 2.9). Held-out selection did no better than updating at every site, which also saved 3.2\%, and in Portugal the data do not separate the three rules. We had not planned this analysis (Appendix~\ref{app:choicesites}).
+
+The bias appeared for every model and dataset (Figure~\ref{fig:updates}, top). With all weights fine-tuned at the earlier origin on non-overlapping targets and a validated number of passes, its median over the 24 cases was 9.3\%. It distorts the value of an update even where both backtests favour it. For hourly temperature, updating reduced the CRPS of T0~gamma by 10.4\% in-sample and by 20.1\% held out.
+
+A planned test confirmed the pattern on hourly traffic in Madrid and hourly load in 11 zones, with TimesFM~2.5, which we had not used before. After the eight passes fixed in advance, training at 16:00 left a bias against the midnight update of 26\% (21 to 31) for traffic and 60\% (49 to 68) for load. Validation at both origins, as in our other experiments, would have stopped after one, with a bias of 8 and 15\%. The bias turned negative after training at midnight and shrank to 1.8 and 13.2\% with random origins (Appendix~\ref{app:confirm}).
+
+\begin{figure*}[t]
+\centering
+\fig{training}
+\caption{\textbf{Every further pass at one origin widens the gap between the two forecasts and adds to the bias. With default budgets the bias is small, and near zero when the origin varies.} \textbf{a,} Held-out CRPS of Chronos-Bolt Tiny trained at 16:30 on all days of a year, relative to one pass. The forecast at 16:30 improves while the one at midnight deteriorates. \textbf{b,} Optimism at the training origin, in per cent of the held-out loss, against the learning rate summed over all passes (geometric means of both electricity datasets, training at 16:30). Lines join the passes at one initial rate from $10^{-6}$ to $10^{-4}$, constant or falling, with batches of 128. Large symbols are the defaults of two libraries, one per dataset, and stars Chronos-2 with low-rank adapters. \textbf{c,} Bias with 95\% intervals after training on all days of a year, at 16:30 only (circles), at random origins (squares, Chronos-Bolt Tiny) or at both origins (squares, LightGBM).}
+\label{fig:training}
+\end{figure*}
+
+\subsection{How large the bias is}
+\label{sec:passes}
+
+The bias grows with every pass over a target. Across the 24 cases, the median optimism at the training origin rose from 1.3\% of the held-out loss after one pass to 14.9\% after 16, and the median bias from 1.0 to 12.3\% (Appendix~\ref{app:passes}). Further passes also move the two forecasts apart. From the first to the 16th pass at 16:30 on every day of a year, the error at 16:30 fell by 5\% in SENSE and 6\% in Portugal, while the error at midnight rose by 15.0 and 10.7\% (Figure~\ref{fig:training}a). For a given batch size, what counts is mainly the learning rate summed over all passes (Figure~\ref{fig:training}b).
+
+Default budgets are small by this measure (Figure~\ref{fig:training}c). AutoGluon trains Chronos-Bolt for 1,000 steps with batches of 32. This makes about two passes over a year of days from the 80 or so series of each electricity dataset. After training at 16:30 only, the bias was then 1.4\% in both datasets. Chronos-2 passes each target 12 to 20 times at the default settings of its library, at a tenth of the learning rate, and its bias was 2.1 and 1.7\%. This is about a quarter of the held-out benefit in SENSE and half of it in Portugal. With the sampled windows that AutoGluon uses by default, or with random origins, the bias stayed within 0.3\% of zero (Table~\ref{tab:default}). The 1 to 2\% thus belong to a default budget combined with a single training origin, not to the default pipeline of either library.
+
+\subsection{Other learners and other inputs}
+\label{sec:lost}
+
+The bias needs neither gradient descent nor pretraining. LightGBM \citep{lightgbm} trained on features built at 16:30 had a bias of about 2\% at the library default and of 15.0 and 16.3\% with larger trees (Appendix~\ref{app:trees}). The default search of a library prefers training windows a day apart, which leave midnight as the only training origin (Section~\ref{sec:search}). We cross-fitted the configurations that it chose for three networks, NHITS \citep{nhits}, DLinear \citep{dlinear} and PatchTST \citep{patchtst}, on hourly load and on hourly traffic, starting from random weights. Their bias with daily windows ranged from 2.5 to 47.9\% and was clear in four of the six combinations, but not for DLinear and PatchTST on traffic. With hourly windows it lay between $-2.4$ and 3.0\%.
+
+Nor is the bias limited to forecast origins. After four passes of Chronos-Bolt Tiny with the full history of 336 readings, an in-sample comparison with the last 96 alone was biased toward the full history by 2.2\% in both datasets. Training on the last 96 readings turned the bias around, to 1.4 and 1.2\% in their favour (Appendix~\ref{app:context}).
+
+\section{Treating the origins alike}
+\label{sec:alike}
+
+\begin{figure}[t]
+\centering
+\fig{divided}
+\caption{\textbf{Dates trained at one origin stay biased toward it, whatever their share.} Bias against the share of dates trained at 16:30 instead of midnight. The two biases offset each other only in the average over all dates. Thin lines show five pretrained configurations on two electricity datasets, thick lines their medians, all with one training budget.}
+\label{fig:divided}
+\end{figure}
+
+\paragraph{Dividing the dates is not enough.}
+Training can cover two origins by using some dates at one and the rest at the other. Each group of dates then stays biased toward its own origin, as Proposition~\ref{prop:terms} predicts. With half of the dates trained at 16:30 and half at midnight, the median bias of five pretrained configurations on the two electricity datasets was 5.8\% for the first group and $-4.3$\% for the second (Figure~\ref{fig:divided}). Over all dates the two offset each other and left 1.3\%, so any selection with more dates from one origin would be biased again (Appendix~\ref{app:matched}).
+
+\paragraph{Each target at both origins.}
+Alternating the origin of every target from one pass to the next removes most of the bias. The median absolute bias fell from 9.3 to 1.2\% (Figure~\ref{fig:updates}, top). The comparison also shows what the single origin costs. On later dates, alternating lowered the CRPS of the update in 22 of the 24 cases compared with training at the earlier origin only, by a median of 2.7\% and by up to 14.0\% (Figure~\ref{fig:updates}, bottom). The early forecast hardly suffered. Its CRPS changed by at most 1.2\% in all but one case, in which it fell by 5.4\%.
+
+We use alternation as a control and do not propose it as a method. Most libraries already draw their training origins at random. In the main experiment, random origins left a bias of 1.0 to 2.2\% on the electricity datasets and sampled windows 0.4 to 0.8\%. Covering several origins can have a price where only one is needed. With the default budget, random origins raised the CRPS of Chronos-Bolt Tiny at 16:30 by 1.8 and 2.6\%.
+
+\paragraph{What is left.}
+Equal training does not make in-sample errors safe. Nine of the 24 intervals still exclude zero after alternating, all on the side of the early forecast, and COVID-19 cases kept a bias of 3.6 to 12.3\%. In ridge regression the norm term would remain, and in networks what is left also follows the level of error (Appendix~\ref{app:gradients}). Nor need the equal mix be the one without bias. In all 21 pairs of fits that differ only in the training origin, the bias was larger after training at the earlier one (4.6 against $-2.9$\% in SENSE), and finding the mix without bias for a network would take the held-out fits that it is meant to replace (Appendix~\ref{app:root}). Holding out the targets removes the reuse of training outcomes, provided that no training window shares a reading with them. It does not remove changes over time. On the eight datasets, the held-out benefit still missed the benefit on later dates by a median of 1.8 percentage points (Appendix~\ref{app:laterdomains}).
+
+\section{Accuracy fades away from the training origin}
+\label{sec:skill}
+
+Specialisation is not limited to memory. On new dates, the accuracy of a fine-tuned model fades away from its training origin in the same way as its optimism. This is the side of specialisation that \citet{saleem2026} describe for models trained from scratch.
+
+\paragraph{Through the evening.}
+We compared models trained at 16:30 only and at midnight only with the same model trained at random origins, at every half hour of the evening and under the same budget and validation rule (Appendix Figure~\ref{fig:specialise}). On later dates, each was close to this reference at its own training origin and fell behind as the origin moved away. Chronos-Bolt Tiny trained at 16:30 had a CRPS at midnight that was 4.6\% higher than the reference in SENSE and 3.4\% higher in Portugal. Trained at midnight, it was 5.6 and 4.3\% worse at 16:30. Chronos-2 fell behind by 1.6 to 2.8\% in the middle of the evening (Appendix~\ref{app:patches}). Even at their own origin, the specialised models had little advantage. Only one of the eight was clearly more accurate there than the reference (Table~\ref{tab:skill}).
+
+\paragraph{Accuracy and optimism fade together.}
+\label{sec:transfer}
+The optimism of the fine-tuned networks peaks at the training origin, whether that is 16:30 or midnight, and falls to between 38 and 47\% of the peak elsewhere. The loss of accuracy on later dates mirrors it. Over the 17 origins, the excess CRPS and the share of optimism left have a correlation between $-0.83$ and $-0.98$ in the eight cases (Table~\ref{tab:skill}). Part of what a model learns from a day is thus tied to the input through which it learned it, whether it helps on new days or only on that one.
+
+\paragraph{A smaller benefit is not yet a loss.}
+Before fine-tuning, updating Chronos-Bolt Tiny at midnight reduced CRPS on later dates by almost 8\% in both electricity datasets. Fine-tuning at 16:30 improved both forecasts, but the early one more, and left a benefit of 3.2\% in SENSE and 1.2\% in Portugal (Table~\ref{tab:policy}). A better early forecast also reduces the benefit, so a smaller one shows no loss by itself. Across the three foundation models and eight datasets, fine-tuning at the earlier origin clearly reduced the benefit of updating in ten of the 24 cases and clearly raised it in none, and in all ten both forecasts had improved (Appendix Figure~\ref{fig:benefitchange}). What was lost shows against the alternating schedule, which gave a better update at almost the same early forecast (Figure~\ref{fig:updates}, bottom). For retail transactions with Chronos-Bolt Tiny, fine-tuning at the earlier origin had improved the early forecast by 12.1\% and the update by only 2.4\%. When the origin alternated in training, the two improved by 12.3 and 13.5\%.
+
+\section{A default search settles on one origin}
+\label{sec:search}
+
+Single training origins also arise without being chosen. NeuralForecast trains on windows at every hour by default, but its automatic search also varies their spacing. We ran this search without any change for NHITS, DLinear and PatchTST on one year of hourly load from the Global Energy Forecasting Competition 2012 \citep{gefcom2012} and of hourly traffic in Madrid, with the last 28 days for validation. Each model forecasts the hours from noon to midnight, first at the preceding midnight and again at noon. In each of ten runs per combination, the search drew ten configurations, with windows either an hour or a day apart, and kept the one with the lowest validation loss. It chose daily windows in 56 of the 60 runs (Appendix~\ref{app:example}).
+
+The search prefers them because of how it validates. It scores each configuration at the spacing of its own windows, so it compares a loss at midnight alone with a loss over every hour of the day. We fitted all 600 configurations again and selected among the ten of each search by one objective. Scored at every hour, the selection had hourly windows in 59 of the 60 runs, and scored at midnight and noon in 49, as we had predicted (Table~\ref{tab:plans}). On later days, the selection at every hour had a 15 to 61\% lower error at noon than the selection of the library in all six combinations, and a 10 to 19\% higher error at midnight on traffic. The origin is not the only difference between the spacings. With a fixed number of steps, each daily window is passed about 24 times as often, and we did not test longer training with hourly windows. With the configuration held fixed, hourly windows lowered the held-out error at noon by 38 to 71\% in four of the six combinations, and daily windows had the lower held-out error at midnight in five. We had decided to call this a pattern only if three predictions each held in four of five further combinations. The choice of daily windows did; the gain at noon and the bias held in three (Table~\ref{tab:plans}).
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{One rule for training, validation and backtests.}
+All origins at which a model will be used should be treated alike. Training should cover them, or the later forecast is worth less than it could be. Validation should score every configuration at the same origins, or a search can prefer the narrowest one. A backtest should hold out the target for every forecast it compares, by cross-fitting, by purging the evaluation period or by replaying archived forecasts. A held-out backtest measures a specialised model correctly, but it cannot show what waiting would be worth after training at both origins. A model that is used at a single origin can be trained there, if nobody later judges other origins by it.
+
+\paragraph{Why the setting is easy to overlook.}
+Twelve of 15 forecasting libraries train on random or on all origins by default, but the default search of one of them undid this protection in 56 of 60 runs (Appendix~\ref{app:libraries}). An AI agent coded 30 studies and 16 tutorials for us, once and from their texts (Appendix~\ref{app:audit}), and found no statement of the training origins in 11 of the studies and 12 of the tutorials. None compares two origins for the same target, so the audit documents incomplete reporting and not how often such a backtest is run. Studies should report the spacing of their training windows and the time of day at which they start. In-sample errors give a hint at most. They dip at the training origin, but so can held-out errors (Appendix~\ref{app:checks}).
+
+\paragraph{Limitations.}
+The default searches cover one library, three networks and two datasets, and daily windows did not cost accuracy at noon in all of them. We changed the validation objective of these searches but not their step budgets. In the comparison of three scores, five of the 24 cases on eight datasets come from new fits on other hardware. The proposition is exact only for ridge regression with fixed inputs, independent noise and a fresh draw of the outcome, and it allows a bias in either direction. That the bias favoured the training origin is a finding of the experiments, and its size depends on the model, the data and the training budget. Whether series seen in pretraining bias such comparisons remains open, because our one test, a small model trained from random weights, was inconclusive (Appendix~\ref{app:context}).
+
+\section{Conclusion}
+
+Whether a later forecast looks worth waiting for depends on the times at which the model was trained to forecast. A model trained at one origin tends to remember its training dates best from there, so an in-sample backtest favours the forecast made at that origin and hides the value of the update. What such training adds to accuracy is also largest near that origin, so another schedule can give a better update at little cost to the early forecast. A search that validates each configuration where it was trained can produce such a model without warning. One rule helps against all three problems: train, validate and evaluate at every time at which the model will be used, and hold out the outcomes.
+
+\clearpage
+\hypertarget{declstart}{}\section*{Impact Statement}
+
+Comparisons of forecasts can affect decisions about when to place orders, allocate resources or request new measurements. A model that has specialised to one forecast origin can make later forecasts look less useful than they would be with other training. We forecast electricity imports at NHS sites using aggregate meter data. The health benchmarks contain aggregate counts. We used no individual patient records and report only aggregate results from the restricted SENSE dataset.
+
+\section*{AI Disclosure Statement}
+
+OpenAI Codex and Anthropic Claude were used throughout this work. Codex contributed to the research question, study design, mathematical derivations, literature search, software, analysis, figures and manuscript. Claude contributed to the analysis of accuracy and in-sample bias by training origin, the ridge regression argument, the design and analysis of the studies of training budgets, the confirmation and the library example, the literature search, the software, the figures and the manuscript. As part of the method, Claude also coded the studies, tutorials and libraries in Appendix~\ref{app:audit}, where the procedure and its limits are described.
+
+Outputs were verified as follows. Automated tests compare the numbers in the text and the tables with the stored results, reconstruct the public inputs independently, and check the separation of training and held-out data and the common training budgets. An AI agent compared each entry of the bibliography with arXiv, Crossref, OpenAlex, Open Library or the page of the publisher and opened the links to model cards, datasets and libraries. The authors reviewed the original derivations, code and experimental results. All observations come from the indicated data sources, and none were generated by AI. The authors take full responsibility for the paper.
+
+\hypertarget{refstart}{}\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{24pt}\makeatother
+\renewcommand{\floatpagefraction}{0.88}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}
+\input{supplements}
+\bookmark[dest=section.1,level=0]{1. Introduction}
+\bookmark[dest=section.2,level=0]{2. Related work}
+\bookmark[dest=section.3,level=0]{3. Models, data and measures}
+\bookmark[dest=section.4,level=0]{4. In-sample backtests are biased toward the training origin}
+\bookmark[dest=section.5,level=0]{5. Treating the origins alike}
+\bookmark[dest=section.6,level=0]{6. Accuracy fades away from the training origin}
+\bookmark[dest=section.7,level=0]{7. A default search settles on one origin}
+\bookmark[dest=section.8,level=0]{8. Discussion}
+\bookmark[dest=section.9,level=0]{9. Conclusion}
+\bookmark[dest=declstart,level=0]{Impact statement and AI disclosure}
+\bookmark[dest=refstart,level=0]{References}
+\bookmark[dest=appmap,level=0]{Appendices}
+\bookmark[dest=appendix.A,level=1]{A. Data and scoring}
+\bookmark[dest=appendix.B,level=1]{B. Experiments, plans and outcomes}
+\bookmark[dest=appendix.C,level=1]{C. Default searches on hourly data}
+\bookmark[dest=appendix.D,level=1]{D. Optimism at a second input}
+\bookmark[dest=appendix.E,level=1]{E. The main experiment on electricity}
+\bookmark[dest=appendix.F,level=1]{F. Passes, archive size and training budget}
+\bookmark[dest=appendix.G,level=1]{G. Confirmation}
+\bookmark[dest=appendix.H,level=1]{H. Comparison across models}
+\bookmark[dest=appendix.I,level=1]{I. Positions and forecast origins}
+\bookmark[dest=appendix.J,level=1]{J. Forecast updates across eight datasets}
+\bookmark[dest=appendix.K,level=1]{K. Context length}
+\bookmark[dest=appendix.L,level=1]{L. Checks without held-out dates}
+\bookmark[dest=appendix.M,level=1]{M. Audit of studies, tutorials and libraries}
+\end{document}

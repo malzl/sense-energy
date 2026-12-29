@@ -26,24 +26,24 @@ This checks the supplied results and rebuilds the manuscript and interactive com
 | Paper | Calculation | Sources |
 | --- | --- | --- |
 | Figure 1 | The two forecasts of one day, and the benefit of updating at every half hour in SENSE on training dates, on the same dates held out and on later dates | `visuals.py` (`design`), `tables/issue_values.csv` |
-| Figure 7, Table 14 | Accuracy on later dates and optimism at every forecast origin | `practice/skill_curves.py`, `practice/saved_curves.py`, `practice/tables/skill_curves_*.csv` |
-| Figures 3, 6 and 9, Tables 7, 8, 20 to 26, 37 and 38 | Passes, archive size and default budgets, Proposition 1, optimism at a second input, boosted trees, confirmation, context length, checks without held-out dates | [Practice study](practice/README.md) |
-| Figure 5, Tables 4 and 5 | Default search of an unmodified library, how it validates and what its choice costs (separate environment, no GPU) | [Practice study](practice/README.md) |
+| Figure 5, Table 14 | Accuracy on later dates and optimism at every forecast origin | `practice/skill_curves.py`, `practice/saved_curves.py`, `practice/tables/skill_curves_*.csv` |
+| Figures 7, 4 and 8, Tables 7, 8, 21 to 27, 38 and 39 | Passes, archive size and default budgets, Proposition 1, optimism at a second input, boosted trees, confirmation, context length, checks without held-out dates | [Practice study](practice/README.md) |
+| Figure 3, Tables 4 and 5 | Default search of an unmodified library, how it validates and what its choice costs (separate environment, no GPU) | [Practice study](practice/README.md) |
 | Tables 1 and 6 | The bias under three scores for fits repeated with every forecast kept, and the stored searches with one validation objective | `keep/` (the scripts as they ran in the working repository, whose paths they use), `practice/library_matched.py`, `practice/library_matched_report.py`, `practice/tables/scores_*.csv`, `practice/tables/library_matched*.csv` |
 | Tables 2 and 3 | Predictions and what became of them | [Plans](plans/README.md), `practice/PROTOCOL.md`, `practice/CONFIRM.md` |
-| Bias in every table, Table 36 | One row per comparison with both benefits, the bias and its two factors | `bias.py`, `practice/factors.py`, `practice/tables/factors.csv` |
-| Figure 10, Table 28 | Bias and difference in optimism by the share of dates trained at each origin | `practice/shares.py`, `practice/ridge_shares.py`, `practice/tables/shares_*.csv` |
-| Figure 11, Table 29 | Both factors of the bias in 40 comparisons | `bias.py` (`compared`), `practice/figures.py`, `practice/tables.py` |
-| Tables 40 and 41 | Audit of studies, tutorials and libraries | `practice/audit/` |
-| Figure 8, Tables 9 to 13 | Optimism and benefit at successive origins, pretrained weights, updating and retraining | `issue_summary.py`, `issue_tables.py`, `issue_figures.py`, `tables/issue_*.csv` |
-| Figures 2 and 14, Tables 32, 33 and 35 | Benefit of updating, bias of the backtests and accuracy on later dates for eight datasets | [Analysis and training instructions](domains/README.md), `domains/tables/`, `domains/draw.py`, `domains/paper_tables.py` |
-| Figures 4 and 13, Table 34 | Bias split by the training origin of each date or target | `practice/shares.py`, `practice/bias_parts.py`, `origin_split.py`, `practice/tables/bias_targets.csv` |
+| Bias in every table, Table 37 | One row per comparison with both benefits, the bias and its two factors | `bias.py`, `practice/factors.py`, `practice/tables/factors.csv` |
+| Figure 10, Table 29 | Bias and difference in optimism by the share of dates trained at each origin | `practice/shares.py`, `practice/ridge_shares.py`, `practice/tables/shares_*.csv` |
+| Figure 11, Table 30 | Both factors of the bias in 40 comparisons | `bias.py` (`compared`), `practice/figures.py`, `practice/tables.py` |
+| Tables 41 and 42 | Audit of studies, tutorials and libraries | `practice/audit/` |
+| Figure 6, Tables 9 to 13 | Optimism and benefit at successive origins, pretrained weights, updating and retraining | `issue_summary.py`, `issue_tables.py`, `issue_figures.py`, `tables/issue_*.csv` |
+| Figures 2 and 14, Tables 33, 34 and 36 | Benefit of updating, bias of the backtests and accuracy on later dates for eight datasets | [Analysis and training instructions](domains/README.md), `domains/tables/`, `domains/draw.py`, `domains/paper_tables.py` |
+| Figures 9 and 13, Table 35 | Bias split by the training origin of each date or target | `practice/shares.py`, `practice/bias_parts.py`, `origin_split.py`, `practice/tables/bias_targets.csv` |
 | Tables 13 and 15 to 17 | Chronos-Bolt Tiny by training method, distance from the training origin, positions, repetitions and omissions | `transfer_tables.py`, `transfer_groups.py` |
 | Table 18 | Intervals with the fitted models fixed and with whole repetitions resampled | `interval_table.py`, `practice/tables/bias_resampled.csv` |
 | Appendix E.6 | Separate choices per site or customer | `transfer_decisions.py`, `tables/transfer_decisions.csv`, `practice/tables/site_rules_*.csv` |
-| Table 19 | Hourly air temperature | `issue_weather.py`, `noaa.py`, `issue_summary.py` |
-| Table 27 | Seven model configurations with individually selected checkpoints | `grid_policy.py`, `tables/grid_*.csv`, `tables/issue_shares.csv` |
-| Figure 12, Tables 30 and 31 | Four training origins, and input and output positions | [Four forecast origins](issue_times/README.md), `practice/tables/bias_intermediate.csv`, `test_comparison_checks.py` |
+| Table 20 | Hourly air temperature | `issue_weather.py`, `noaa.py`, `issue_summary.py` |
+| Table 28 | Seven model configurations with individually selected checkpoints | `grid_policy.py`, `tables/grid_*.csv`, `tables/issue_shares.csv` |
+| Figure 12, Tables 31 and 32 | Four training origins, and input and output positions | [Four forecast origins](issue_times/README.md), `practice/tables/bias_intermediate.csv`, `test_comparison_checks.py` |
 | Appendix E.2, last paragraphs | Initial comparison on one division of the dates, and the separate experiment with low-rank adaptation | `origins.py`, `tables/origins.csv`, `issue_lora.py`, `tables/lora.csv` |
 
 In code, file names and column names, *issue time* means the forecast origin, *gain* or `R` the optimism, *withheld* or `held` the held-out dates, `gap` the held-out benefit minus the in-sample benefit in percentage points, which earlier drafts reported, and `bias` the measure of the paper.
@@ -125,7 +125,7 @@ The last two commands write `repetitions.csv`, `exposure.csv` and `exposure_halv
 
 - In `repetitions.csv`, each estimate uses the same four fitted repetitions as the main study. The conditional calculation applies one set of weights to all fits. The joint calculation also samples four repetitions with replacement. Columns ending in `fraction` report the fraction of strictly positive draws. For `reversal` this means a negative in-sample benefit and a positive held-out benefit.
 - In `exposure.csv`, `early` and `balanced` supply each target once per pass. The first schedule trains every date at 16:30 and the second trains one date of each pair at each origin. The `mix70` and `varied` rows compare the two schedules that keep the early group at 70%. The five learning rates and passes in each row apply to both schedules. Validation considers the mean of both schedules across both times within each fold and excludes initialisation. All comparisons use earlier scores.
-- The [interactive comparison](README_grid.md) separates these common choices from selecting checkpoints independently. The latter is the basis for Table 27.
+- The [interactive comparison](README_grid.md) separates these common choices from selecting checkpoints independently. The latter is the basis for Table 28.
 
 ## Additional comparisons
 
@@ -135,6 +135,6 @@ nice -n 15 python -B issue_lora.py --sources uci --out "$AUDIT_OUTPUTS/issue_lor
 nice -n 15 python -B issue_times/neither.py --source uci
 ```
 
-The first command reconstructs the initial comparison on one division of the dates. Appendix E.2 mentions it in one sentence, and none of its fits enter the results. The second runs five fits of Chronos-2 with low-rank adaptation, 70% of the dates at 16:30 and a learning rate that falls from 0.00001 to zero over 1,000 updates. They preceded the full fine-tuning of Chronos-2 and do not enter the paper. Their in-sample gaps were 0.48 points in SENSE (95% interval 0.17 to 1.07) and 0.78 in Portugal (0.25 to 1.71), as given in `tables/lora.csv`. The final command replays the balanced assignments to four origins and checks every fold mean against the supplied archive before calculating the intervals in Table 31. The [instructions for four origins](issue_times/README.md) describe all four position conventions. The tests reconstruct the position interaction from unrounded fold scores and count each later forecast once per model and origin.
+The first command reconstructs the initial comparison on one division of the dates. Appendix E.2 mentions it in one sentence, and none of its fits enter the results. The second runs five fits of Chronos-2 with low-rank adaptation, 70% of the dates at 16:30 and a learning rate that falls from 0.00001 to zero over 1,000 updates. They preceded the full fine-tuning of Chronos-2 and do not enter the paper. Their in-sample gaps were 0.48 points in SENSE (95% interval 0.17 to 1.07) and 0.78 in Portugal (0.25 to 1.71), as given in `tables/lora.csv`. The final command replays the balanced assignments to four origins and checks every fold mean against the supplied archive before calculating the intervals in Table 32. The [instructions for four origins](issue_times/README.md) describe all four position conventions. The tests reconstruct the position interaction from unrounded fold scores and count each later forecast once per model and origin.
 
 The [original Chronos-Bolt Tiny weights](https://huggingface.co/amazon/chronos-bolt-tiny/tree/6904c2c38d12fb281d38cbf589c9171bfc050066) have the same digest as the file checked by `inputs.py`. The later SENSE evaluation uses targets recorded after publication of those weights. This date comparison does not extend to other model families or Portuguese observations.

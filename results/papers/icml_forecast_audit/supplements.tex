@@ -77,7 +77,7 @@ Table~\ref{tab:plans} lists the predictions that we had written down before the 
 
 {\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
 \begin{longtable}{@{}>{\ragged}p{0.24\linewidth}>{\ragged}p{0.5\linewidth}>{\ragged}p{0.225\linewidth}@{}}
-\caption{\textbf{Of 43 written predictions, 31 held, eight held in part and four failed.} All were written before the fits that they concern, and the dates are those of the plans in December 2026. In the confirmation, the first three predictions were the primary ones. For the predictions on the scores, five of the 24 cases come from fits on a processor, which are new fits and not repetitions.}\label{tab:plans}\\
+\caption{\textbf{Of 50 written predictions, 36 held, nine held in part and five failed.} All were written before the fits that they concern, and the dates are those of the plans in December 2026. In the confirmation, the first three predictions were the primary ones. For the predictions on the scores, five of the 24 cases come from fits on a processor, which are new fits and not repetitions.}\label{tab:plans}\\
 \toprule
 Experiment & Prediction & Outcome\\
 \midrule
@@ -144,6 +144,15 @@ Default searches with one objective (App.~\ref{app:example}), 27~Dec. & By the o
  & Scored at every hour, the selection has hourly windows in at least 50 of 60 runs and in at least eight of ten in five of the six combinations & Held\\
  & Scored at midnight and noon, the selection has hourly windows in at least 40 of 60 runs & Held\\
  & On later days, the selection at every hour has a lower error at noon than the selection of the library in at least four combinations and a higher error at midnight in at least three & Held\\
+\addlinespace[2pt]
+What the update is worth (App.~\ref{app:worth}), 29~Dec. & Held out, the benefit in the first six hours of the target day is at least three times the benefit over the day in both datasets & Held\\
+ & In these six hours the in-sample estimate lies below the held-out one, with a bias whose interval is above zero & Held\\
+ & Held out, the benefit in the last six hours is below 1\% in both datasets & Held\\
+ & On later dates the update removes a larger share of the large misses than of the absolute error of the median & Held in the estimates only: the intervals of both differences include zero\\
+\addlinespace[2pt]
+Training mix without bias (App.~\ref{app:root}), 29~Dec. & In the stored ridge regressions, equal weights leave a difference with the sign of the half sum of the two single origins and closer to it than to zero & Failed: both are zero to the third decimal\\
+ & Along the weight on 16:30, the expected difference of the ridge regressions changes sign once, within 0.1 of the root of the line through its ends & Held\\
+ & LightGBM trained at both origins keeps a bias with the sign of the half sum of the two single origins and closer to it than to zero & Held\\
 \bottomrule
 \end{longtable}}
 
@@ -168,7 +177,7 @@ Audit (App.~\ref{app:audit}) & Rules before any title was read, two search strin
 \addlinespace
 Ridge regressions (App.~\ref{app:ridgedata}), input layouts (App.~\ref{app:layout}), hourly temperature (App.~\ref{app:weather}), learning rates and adapters (App.~\ref{app:size}), comparison across models (App.~\ref{app:crossmodels}), positions (App.~\ref{app:four}) & Exploratory. The focus on 16 passes in App.~\ref{app:four} was chosen after the results\\
 \addlinespace
-Accuracy by forecast origin and its correlation with optimism (App.~\ref{app:skill}), hourly against daily windows in cross-fitting for NHITS on load and all estimates with one search left out (App.~\ref{app:example}), similar load zones and the number of passes that validation would choose (App.~\ref{app:confirm}), validation at one origin and common weights (App.~\ref{app:domaingaps}), gradient estimates for TimesFM~2.5 trained at 16:00 and the remaining bias against the level of error (App.~\ref{app:gradients}), the bias under three scores in an earlier experiment and with the checkpoint chosen by each score (App.~\ref{app:score}) and the choice of origin for each series (App.~\ref{app:choicesites}) & After the results of the experiments to which they belong\\
+Accuracy by forecast origin and its correlation with optimism (App.~\ref{app:skill}), hourly against daily windows in cross-fitting for NHITS on load and all estimates with one search left out (App.~\ref{app:example}), similar load zones and the number of passes that validation would choose (App.~\ref{app:confirm}), validation at one origin and common weights (App.~\ref{app:domaingaps}), gradient estimates for TimesFM~2.5 trained at 16:00 and the remaining bias against the level of error (App.~\ref{app:gradients}), the bias under three scores in an earlier experiment and with the checkpoint chosen by each score (App.~\ref{app:score}) the choice of origin for each series (App.~\ref{app:choicesites}), the cases with a clear held-out benefit, the energy and the leaderboards (App.~\ref{app:worth}) and the pairs of single origins and the divided dates (App.~\ref{app:root}) & After the results of the experiments to which they belong\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -216,7 +225,7 @@ An hour apart & Training days & 10.1 & 7.0 & $30.6$ [$22.4$, $39.8$]\\
 \paragraph{Other networks and data.}
 To see how far this example carries, we repeated the searches, the validation and the cross-fits with a linear model, DLinear \citep{dlinear}, and a transformer, PatchTST \citep{patchtst}, and with the hourly traffic of Appendix~\ref{app:confirm}. This gives five further combinations of network and dataset, with ten searches each and the same settings. PatchTST was cross-fitted for the first five searches only, because a single fit can take hours. We had fixed four predictions for each combination (Table~\ref{tab:plans}). We had also decided to call the behaviour a pattern of this library only if the choice of daily windows, the lower error at noon with hourly ones and the bias each held in at least four of the five. The first did, but the other two held in three. Each of the five combinations misses one of the three (Table~\ref{tab:librarygrid} and Figure~\ref{fig:librarygrid}).
 
-The choice was the most regular part. Daily windows were chosen in nine or ten of ten runs in four combinations and in seven for NHITS on traffic, one short of the eight that we had predicted. A random pick among the ten configurations would reach eight with a probability of 4 to 7\%. When the chosen configurations were fitted with both spacings and scored at every hour of the validation days, hourly windows had the lower loss for all 50, by 9 to 84\%. Scored at midnight alone, daily windows had the lower loss for all 50.
+The choice was the most regular part. Daily windows were chosen in nine or ten of ten runs in four combinations and in seven for NHITS on traffic, one short of the eight that we had predicted. A random pick among the ten configurations would reach eight with a probability of 4 to 7\%. When the chosen configurations were fitted with both spacings and scored at every hour of the validation days, hourly windows had the lower loss for all 50, by 9 to 84\%. Scored at midnight alone, daily windows had the lower loss for all 50. Over all six combinations and with the configuration held fixed, hourly windows lowered the held-out error at noon by 38 to 71\% in four of the six combinations, and daily windows had the lower held-out error at midnight in five.
 
 The cost at noon depended on the data. On traffic, hourly windows lowered the held-out error at noon by 44 to 71\%. With daily windows, the noon update had 2.0 to 3.2 times the error of the midnight forecast. On load, the intervals for DLinear and PatchTST include zero. DLinear was about as accurate at noon with daily windows (9.3\% of the mean load) as with hourly ones (10.0\%). The average for PatchTST is dominated by one choice that trained badly with hourly windows, with a held-out error at noon of 46\% against 11\% with daily ones. We kept it, as planned. Without it, hourly windows changed the error at noon by little on average ($-2$\% saved, $-39$ to 30).
 
@@ -305,6 +314,8 @@ If every date is trained at one origin only, the distance term of each date has 
 
 Summed over dates, the norm term is the trace of $G\,(X_s^\top X_s-X_t^\top X_t)$, where the rows of $X_s$ and $X_t$ are the inputs at the two origins. It vanishes if the inputs at both origins have the same second moments. With several outputs, as in our regressions, $\sigma^2$ is the sum of their noise variances.
 
+The proposition fixes no direction. With one feature, $x_i(s)=1$ and $x_i(t)=2$, training at $s$ gives $\Omega_i(s)-\Omega_i(t)=-2\sigma^2G$, and the backtest favours the other origin.
+
 \subsection{Removing dates from a ridge regression}
 \label{app:deletion}
 
@@ -380,6 +391,22 @@ All 17 origins & $6$ & $-3$ & $3$ & $0$ & $5$ & $-2$ & $3$ & $1$\\
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\subsection{The training mix without bias}
+\label{app:root}
+
+By the first part of Proposition~\ref{prop:terms}, $\Omega_i(s)-\Omega_i(t)=2\sigma^2\,[x_i(s)-x_i(t)]^\top G\,m_i$. Apart from equal inputs, the difference is zero when the shift between the two inputs is orthogonal to the mean training input in the metric $G$. Let every date be trained at $s$ with weight $w$ and at $t$ with weight $1-w$, so that $m_i=w\,x_i(s)+(1-w)\,x_i(t)$, and let $D=\sum_i\|x_i(s)-x_i(t)\|_G^2$ and $N=\sum_i\big[\|x_i(s)\|_G^2-\|x_i(t)\|_G^2\big]$. Summed over dates, Equation~\eqref{eq:terms} becomes
+\begin{equation}
+ \Delta(w)=\sigma^2\big[(2w-1)\,D+N\big].
+ \label{eq:mix}
+\end{equation}
+For a fixed $G$ this is a line from $\Delta(0)=\sigma^2(N-D)$ to $\Delta(1)=\sigma^2(N+D)$. If the two ends differ in sign, its root is $w^*=\tfrac12(1-N/D)=|\Delta(0)|/(|\Delta(1)|+|\Delta(0)|)$, half the difference of the ends is the distance term and half their sum the norm term. $G$ depends on $w$, so $D$ and $N$ change along the way and the line is an approximation. Because $G$ is continuous in $w$ for $\lambda>0$, so is $\Delta$, and a root exists whenever the two ends differ in sign.
+
+In the ridge regressions of Appendix~\ref{app:ridgedata} with $\lambda=1$, the two ends were almost equal and opposite: 0.1431 and $-0.1435$ times the noise variance per date in SENSE, and 0.1142 and $-0.1145$ in Portugal. We fitted these regressions again for $w=0,0.05,\dots,1$. The expected difference changed sign once, at $w^*=0.497$ in SENSE and 0.500 in Portugal, where the line through the two ends gives 0.50 in both, and the difference measured by cross-fitting changed sign at 0.499 and 0.516. These fits add two cautions. The two ends do not show the terms of a fixed $G$. In SENSE the distance term was 0.25 after training at 16:30 and $-0.24$ after midnight, and the norm term $-0.11$ and 0.10, because $G$ shrinks the directions of the inputs on which it was fitted. And the line holds for differences in one unit. As a percentage of the held-out loss at 16:30, which was four to seven times as high for a regression trained at midnight alone, the two ends are $-4.6$ and 20.7\% in SENSE, and a line through them would put the root at 0.18.
+
+The networks and trees were not symmetric in this way. In all 21 pairs of fits that differ only in the training origin (five in the main experiment, two with the default budget, twelve in the confirmation and two of LightGBM with larger trees), the two biases had opposite signs and the one after training at the earlier origin was the larger, for example 4.6 against $-2.9$\% in SENSE and 6.0 against $-4.8$\% in Portugal for Chronos-Bolt Tiny. If the line held for them, the mix without bias would put a weight of 0.25 to 0.47 on the earlier origin (median 0.41), and equal weights would leave half the sum of the two biases, 0.8\% in SENSE and 0.6\% in Portugal. We have no network fits that train each target at both origins with the budget of these pairs, so this is an illustration and not a test. Three results agree with its direction. After alternating in the eight-dataset study, all nine intervals that excluded zero lay on the side of the earlier origin, and Chronos-Bolt Tiny kept 1.5\% (0.5 to 3.2) in SENSE and 0.9\% ($-1.2$ to 3.3) in Portugal. LightGBM trained at both origins with the settings of each single origin kept 4.3\% (3.3 to 6.1) in SENSE and 2.1\% (1.4 to 2.9) in Portugal, near the half sums of 3.3 and 1.6\% (Table~\ref{tab:trees}). And when the dates were divided between the origins at one budget (Appendix~\ref{app:matched}), the bias over all dates changed sign at a share of 0.22 to 0.49 of the dates at 16:30 for the ten pretrained combinations with a constant rate (median 0.39, against 0.38 from the line), and at equal shares it was positive in all ten. We had predicted the result for LightGBM and the root of the ridge regressions. A prediction on what equal weights leave in the ridge regressions failed, because nothing is left there (Table~\ref{tab:plans}).
+
+The root does not give a cheaper backtest. The mix has to be applied within each target, for the reason given in Section~\ref{sec:alike}, and the weight that removes the bias of a network is known only from the held-out fits that an in-sample backtest is meant to save.
 
 \subsection{Input layout}
 \label{app:layout}
@@ -591,6 +618,10 @@ The GluonTS sampler in AutoGluon 1.6.1 chooses an origin with at least 63 future
 
 Figure~\ref{fig:specialise} compares models trained at one origin with the same model trained at random origins, at every half hour from 16:00 to midnight. The reference has the same budget of at most 1,000 steps, the same dates and the same validation rule. The rule chose the number of steps for each fit, so the fits are not matched in steps. For Chronos-Bolt Tiny the median was 300 and 200 steps after training at 16:30 only and 800 at random origins (Appendix~\ref{app:training}). Table~\ref{tab:skill} gives its values at the two ends. At their own origin, the models trained at one origin were clearly better than the reference in one of eight cases and clearly worse in one. From there to the other end of the evening, the excess error rose in all eight, with an interval above zero in seven. The largest loss lay within two hours of the other end for Chronos-Bolt Tiny, and between 20:00 and 21:30 for Chronos-2.
 
+Chronos-2 fell behind by 1.6 to 2.8\% in the middle of the evening (Appendix~\ref{app:patches}). The optimism of the fine-tuned networks peaks at the training origin, whether that is 16:30 or midnight, and falls to between 38 and 47\% of the peak elsewhere. The loss of accuracy on later dates mirrors it. Part of what a model learns from a day is thus tied to the input through which it learned it, whether it helps on new days or only on that one.
+
+Before fine-tuning, updating Chronos-Bolt Tiny at midnight reduced CRPS on later dates by almost 8\% in both electricity datasets. Fine-tuning at 16:30 improved both forecasts, but the early one more, and left a benefit of 3.2\% in SENSE and 1.2\% in Portugal (Table~\ref{tab:policy}). With the default budget of AutoGluon on a full year of days and training at 16:30 only, the update was worth 0.2 and $-2.4$\% (Table~\ref{tab:default}).
+
 \begin{figure}[htbp]
 \centering
 \fig{specialise}
@@ -740,6 +771,44 @@ In SENSE, in-sample losses led us to choose midnight at 21 sites, of which 16 im
 
 In Portugal, in-sample losses led us to choose midnight for 14 customers, of whom 12 improved, and held-out losses for 30 customers, of whom 21 improved. The reductions were 1.4\% (0.4 to 3.3) and 1.8\% (0.6 to 3.6), compared with 1.2\% ($-0.3$ to 3.2) when every customer received the update. The intervals for all three differences included zero, so these data do not show which rule is best.
 
+\subsection{What the update is worth by time of day, in large misses and in energy}
+\label{app:worth}
+
+A mean over the 48 half hours of the next day says little about what the update is worth. From the forecasts kept in the repeated fits of Appendix~\ref{app:score}, we scored the model trained at 16:30 for every half hour of the target day and pooled the fits as in the main experiment. Before computing these scores we had written three predictions on the time of day and one on large misses (Table~\ref{tab:plans}).
+
+The benefit lies at the start of the day (Table~\ref{tab:worth}, Figure~\ref{fig:design}c). Held out, the update lowered the CRPS of the first six hours by 24.5\% (19.5 to 31.6) in SENSE and by 10.3\% (3.8 to 20.1) in Portugal, and on later dates by 26.1\% (22.1 to 30.6) and 6.5\% (3.5 to 10.2). In the first half hour the reduction was 34\% in SENSE, and after 08:00 no half hour had a held-out estimate above 0.1\% there. In the other three quarters of the day no held-out interval excluded zero. The bias was about the same in every quarter, 4.2 to 5.9\% in SENSE and 5.4 to 6.5\% in Portugal, with every interval above zero. The in-sample backtest therefore showed a smaller gain in the first quarter and a loss in each of the others, of 3.8 to 9.5\% in SENSE and 4.8 to 8.6\% in Portugal, with every interval below zero.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{The update removes a quarter of the error in the first six hours of the target day in SENSE and a tenth in Portugal, and the in-sample backtest is biased by about the same amount in every quarter of the day.} Reduction in CRPS from the midnight update (\%) for Chronos-Bolt Tiny trained at 16:30, on training dates, on the same dates held out and on later dates, and the bias of the in-sample backtest, with 95\% intervals.}
+\label{tab:worth}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Target half hours & In-sample & Held out & Bias & Later dates\\
+\midrule
+SENSE & 00:00 to 06:00 & $20.1$ [$15.0$, $27.1$] & $24.5$ [$19.5$, $31.6$] & $5.9$ [$3.8$, $9.2$] & $26.1$ [$22.1$, $30.6$]\\
+ & 06:00 to 12:00 & $-3.8$ [$-7.4$, $-0.6$] & $0.9$ [$-2.5$, $4.3$] & $4.3$ [$3.0$, $6.4$] & $1.4$ [$-0.4$, $3.2$]\\
+ & 12:00 to 18:00 & $-5.8$ [$-9.7$, $-2.6$] & $-1.0$ [$-4.1$, $1.9$] & $4.2$ [$2.7$, $6.2$] & $-1.2$ [$-2.7$, $0.3$]\\
+ & 18:00 to 24:00 & $-9.5$ [$-16.1$, $-5.0$] & $-3.9$ [$-8.8$, $0.0$] & $4.6$ [$1.9$, $7.8$] & $-2.4$ [$-5.9$, $0.4$]\\
+ & Whole day & $-2.3$ [$-5.4$, $0.5$] & $2.5$ [$0.0$, $5.0$] & $4.6$ [$3.1$, $6.7$] & $3.2$ [$1.5$, $5.0$]\\
+\midrule
+Portugal & 00:00 to 06:00 & $5.1$ [$0.2$, $11.7$] & $10.3$ [$3.8$, $20.1$] & $5.6$ [$2.7$, $11.2$] & $6.5$ [$3.5$, $10.2$]\\
+ & 06:00 to 12:00 & $-4.8$ [$-10.8$, $-0.1$] & $2.2$ [$-2.4$, $8.6$] & $6.5$ [$3.5$, $10.9$] & $0.2$ [$-1.5$, $2.3$]\\
+ & 12:00 to 18:00 & $-8.6$ [$-16.9$, $-4.0$] & $-1.3$ [$-7.0$, $3.9$] & $6.3$ [$3.7$, $10.1$] & $-0.4$ [$-2.0$, $1.4$]\\
+ & 18:00 to 24:00 & $-6.9$ [$-13.6$, $-2.2$] & $-0.8$ [$-6.5$, $4.5$] & $5.4$ [$3.3$, $8.6$] & $1.0$ [$-1.2$, $2.9$]\\
+ & Whole day & $-4.9$ [$-9.7$, $-1.3$] & $1.6$ [$-2.3$, $6.9$] & $6.0$ [$3.6$, $9.8$] & $1.2$ [$-0.4$, $3.2$]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Large misses fell about as much as the mean error. We call a half hour a large miss if the median forecast is off by more than 20\% of the mean load of the series. On later dates the early forecast had a large miss in 17.9\% of the half hours in SENSE and in 12.1\% in Portugal. The update removed 4.5\% (2.2 to 6.2) and 2.0\% ($-0.1$ to 4.3) of them, against 3.2\% (1.6 to 4.8) and 1.3\% ($-0.2$ to 3.1) of the absolute error of the median. We had predicted the larger reduction for the large misses. The estimates agree with this in both datasets, but the differences of 1.2 points ($-0.4$ to 2.4) and 0.7 points ($-0.5$ to 2.1) include zero.
+
+The scores of this paper weight every target alike, and weighted by energy the gain in SENSE is larger. In the later period the 77 sites drew 72\,GWh a year from the grid, and the absolute error of the median forecast of 16:30 summed to 10.3\,GWh a year. The update removed 1.0\,GWh of it, or 9.6\% (5.2 to 13.2). The four sites with the largest reductions account for 88\% of this amount, so the figure describes large sites more than the panel. In Portugal the update left the energy-weighted error unchanged (0.0\%, $-1.8$ to 2.1).
+
+Two public leaderboards give a scale for such percentages. On 29 December 2026 we computed the standings of fev-bench \citep{fev} and GIFT-Eval \citep{gift} again from their published results, as the geometric mean over tasks of the probabilistic error relative to a seasonal naive forecast (73 and 211 entries). The tenth entry had an error 5.1\% above the first on fev-bench and 4.7\% on GIFT-Eval, and neighbours among the first ten differed by a median of 0.3 and 0.2\%. Three and four entries lay within 2.5\% of the first, eight and nine within 4.6\%, and 23 and 28 within 9.3\%. These distances separate models over about 100 tasks each and are no evidence of a bias on those leaderboards. They show which differences in a probabilistic score the field counts as progress.
+
+Across the eight datasets the size of the update varied widely. In the eleven of the 24 cases whose held-out benefit had an interval above zero, the update lowered the held-out error by 2.8 to 36.5\%. The in-sample estimate was a median of 52\% of the held-out one in these cases and negative in four (Table~\ref{tab:domainbenefits}). We had not planned this count, the energy figure or the comparison with the leaderboards.
+
 \subsection{Hourly temperature forecasts}
 \label{app:weather}
 
@@ -779,6 +848,13 @@ All schedules were scored on the same random sixteenth of the days of each serie
 
 \subsection{Passes against dates}
 \label{app:passes}
+
+\begin{figure}[htbp]
+\centering
+\fig{training}
+\caption{\textbf{Every further pass at one origin widens the gap between the two forecasts and adds to the bias. With default budgets the bias is small, and near zero when the origin varies.} \textbf{a,} Held-out CRPS of Chronos-Bolt Tiny trained at 16:30 on all days of a year, relative to one pass. The forecast at 16:30 improves while the one at midnight deteriorates. \textbf{b,} Optimism at the training origin, in per cent of the held-out loss, against the learning rate summed over all passes (geometric means of both electricity datasets, training at 16:30). Lines join the passes at one initial rate from $10^{-6}$ to $10^{-4}$, constant or falling, with batches of 128. Large symbols are the defaults of two libraries, one per dataset, and stars Chronos-2 with low-rank adapters. \textbf{c,} Bias with 95\% intervals after training on all days of a year, at 16:30 only (circles), at random origins (squares, Chronos-Bolt Tiny) or at both origins (squares, LightGBM).}
+\label{fig:training}
+\end{figure}
 
 We trained Chronos-Bolt Tiny at 16:30 on all days, on a random quarter of them and on a random sixteenth, and scored it after 1, 2, 4, 8 and 16 passes (Table~\ref{tab:passes}). Optimism at 16:30 depended mainly on the number of passes. It lay between 1.3 and 2.0\% of the held-out loss after one pass and between 8.5 and 12.2\% after 16. The bias grew with it, from between 0.5 and 1.2\% to between 6.0 and 7.3\%.
 
@@ -1088,6 +1164,13 @@ For TinyTimeMixer, too, the update was less accurate than the 16:30 forecast on 
 
 \subsection{A share of the dates at each origin}
 \label{app:matched}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/divided.pdf}
+\caption{\textbf{Dates trained at one origin stay biased toward it, whatever their share.} Bias against the share of dates trained at 16:30 instead of midnight. The two biases offset each other only in the average over all dates. Thin lines show five pretrained configurations on two electricity datasets, thick lines their medians, all with one training budget.}
+\label{fig:divided}
+\end{figure}
 
 We used the schedules above that assign 10, 30, 50, 70 and 90\% of the dates to 16:30 and the two single origins. Each date kept its origin in every pass, and every date entered the loss once per pass. In each fold we chose one learning rate and one number of passes for all seven shares, by the validation loss at both origins averaged over the shares, so that the schedules differ in the share alone.
 

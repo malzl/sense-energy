@@ -1,10 +1,28 @@
 # In-Sample Backtests Can Hide the Value of Forecast Updates
 
-## ICML 2027 review draft of 28 December 2026
+## ICML 2027 review draft of 29 December 2026
 
 [Anonymised paper](main.pdf) · [Overleaf](overleaf.zip) · [Replication](replication.zip) · [Interactive comparisons](forecast_updates.html) · [Evidence](CLAIMS.md) · [Analysis plans](replication/plans/README.md)
 
-The main text ends on page eight with two lines to spare (the limit is eight pages), followed by declarations, references and thirteen appendices, 53 pages in all. The version before the missing fits were added (installed at 17:26 UTC on 28 December) is in `../icml_forecast_audit_archive/before_cpu_fits_20261228/`, and the version before the two studies (27 December, 19:13 UTC) in `../icml_forecast_audit_archive/before_studies_O_P_20261228/`.
+The main text ends on page seven (the limit is eight pages), followed by declarations, references and thirteen appendices, 55 pages in all. The version before this revision (installed at 23:56 UTC on 28 December, eight pages of main text) is in `../icml_forecast_audit_archive/before_focus_20261229/`. The draft that held the same additions on eight pages is in `../icml_forecast_audit_archive/focus_draft_20261229/draft4_eight_pages/`. Earlier versions: `before_cpu_fits_20261228/` (17:26 UTC on 28 December) and `before_studies_O_P_20261228/` (27 December, 19:13 UTC).
+
+## Revision of 29 December: the size of the update, the training mix without bias, and a main text of seven pages
+
+Three requests of an author on 29 December. No network was fitted. Plans and outcomes are in `replication/practice/PROTOCOL.md` (studies Q and R, written before the numbers were computed).
+
+| Request | What was done | In the paper |
+| --- | --- | --- |
+| Show what an error reduction of 2.5% means | From the forecasts kept on 28 December: the benefit of the midnight update for every half hour of the target day. It lies in the first six hours (24.5%, 19.5 to 31.6, in SENSE; 10.3% in Portugal; a third of the error in the first half hour) and is nil after 08:00. The bias is about the same all day, so the in-sample backtest shows losses for 18 hours in which nothing changes. Weighted by energy the update removes 9.6% (5.2 to 13.2) of the absolute error, 1.0 GWh a year at the 77 sites, 88% of it at four sites. Scale: the tenth entry of two public leaderboards lay 5.1 and 4.7% above the first on 29 December. In the eleven of 24 cases with a clear held-out benefit (2.8 to 36.5%) the in-sample backtest showed a median of 52% of it. | Abstract, introduction, Figure 1c (new panel), Section 4.3, Appendix E.7 with Table 19 |
+| A corollary of Proposition 1: the training mix without bias | The difference in optimism is continuous in the weight on the earlier origin, so a mix without bias exists when the two single origins give biases of opposite sign; for a fixed G it is the share of the later origin in the sum of the two absolute biases. In the ridge regressions it lies at 0.50. In all 21 pairs of single-origin fits the bias after the earlier origin is the larger one. **Two parts of the proposal did not survive the check:** in the fitted regressions the mix lies at one half and not at 0.39 to 0.44, and the split of the two ends into a distance part and a norm part holds for a fixed G only (the fitted terms are 0.25 and -0.11 after 16:30). For networks the line is an illustration, because no network was trained at both origins with the budget of the single-origin pairs. | Section 4.2 (one paragraph), "What is left" in Section 5, Appendix D.4 |
+| A focused main text of six to seven pages | The list of contributions went into two sentences of the introduction. Related work is two paragraphs. Sections 4.5, 6 and 7 are shorter. Figures 7 and 9 moved to the appendices that describe them. Every sentence that left the main text and was not already in an appendix is now there (Appendices D.1, E.3, C). The shorter related work no longer cites the work on look-ahead bias, benchmark overlap, forking sequences and transfer under distribution shift. | Whole main text |
+
+**Predictions.** Seven were written before the numbers: five held, one held in the estimates only (large misses), one failed (what equal weights leave in ridge). Table 2 now lists 50 predictions: 36 held, nine in part, five failed.
+
+**What the new numbers do not show.** The quarter of the error is the first six hours at 77 hospital sites for one model; over the day the benefit is 2.5%. The energy figure is carried by four large sites and is nil in Portugal. The leaderboard distances are a scale for the reader and no statement about those leaderboards. Nothing here widens the scope of the paper: the bias was measured after training at one origin and is close to zero with random origins.
+
+**Abstract.** About 200 words. It gained the scale and the hospital figure and lost the ridge sentence.
+
+**Checks.** `test_paper.py` has three new tests (`test_worth_of_the_update`, `test_leaderboards`, `test_mix_without_bias`), 53 in all. Tests of sentences that moved to an appendix now read the whole paper.
 
 ## Revision of 28 December: the two studies that the second review asked for
 
@@ -41,14 +59,14 @@ A second review (weak accept) found the central result convincing and several st
 | E. Scope of the theory | Section 4.2 says that the proposition is exact for a fresh draw and that cross-fitting measures a removal, and gives the example in which the sign turns (−2σ²G). Section 4.3 and the limitations call the direction a finding of the experiments. |
 | F. Other scores | The fits stored one CRPS per target and no forecasts, so nothing can be scored again without new fits. An earlier experiment had stored three scores: bias 7.3, 7.1 and 7.8% in SENSE and 7.7, 7.5 and 7.0% in Portugal under the CRPS, twice the mean pinball loss and the absolute error of the median (Appendix A.4, `tables/reversal_checks.csv`). |
 | The decision in the main text | Section 4.3: in-sample losses chose the update at 21 of 77 sites, held-out losses at 45, with 1.8 and 3.2% less error on later dates (difference 1.4 points, 0.2 to 2.9). Both qualifications are there: no better than updating everywhere, no difference in Portugal. Marked as not planned. |
-| Default budgets against default pipelines | Section 4.4, the caption of Figure 3 and Table 21: the 1 to 2% belong to a default budget with a single training origin, and random origins or sampled windows stay near zero. |
+| Default budgets against default pipelines | Section 4.4, the caption of Figure 7 and Table 22: the 1 to 2% belong to a default budget with a single training origin, and random origins or sampled windows stay near zero. |
 | Figure 1 | 95% intervals at midnight beside the three curves. Caption and introduction call the change of sign a matter of the estimates: the interval of the in-sample benefit includes zero (−5.4 to 0.5), that of the bias does not (3.1 to 6.7). |
 | Appendix E.3, "same number of steps" | Now: the same budget of at most 1,000 steps and the same validation rule, not matched in steps (medians of 300, 200 and 800). |
 | Conclusion | "The model is also most accurate there" became "what such training adds to accuracy is also largest near that origin". |
 | "Only a held-out target removes the bias for certain" | Now: holding out removes the reuse of training outcomes if no window shares a reading with them, and does not remove changes over time (held-out benefits missed later ones by a median of 1.8 points). |
 | Audit | Introduction and discussion say that no item compares two origins for the same target, so the audit documents incomplete reporting and not how often such backtests are run. |
 
-**Changes that the page limit forced.** The new passages added about 70 lines. To stay within eight pages, the figure on accuracy by origin (Figure 7) moved to Appendix E.3, the paragraph on longer training became two sentences in Section 4.4, and several paragraphs were shortened. This follows the review, which asks that specialisation does not compete with the bias.
+**Changes that the page limit forced.** The new passages added about 70 lines. To stay within eight pages, the figure on accuracy by origin (Figure 5) moved to Appendix E.3, the paragraph on longer training became two sentences in Section 4.4, and several paragraphs were shortened. This follows the review, which asks that specialisation does not compete with the bias.
 
 **Not done on 27 December, and why (both ran on 28 December, see above).** (1) The matched search: the stored searches keep their ten candidates and losses but no fitted models, so every candidate has to be fitted again (600 fits, about half a day on four cores, most of it PatchTST). (2) Scoring the main experiments again with the pinball loss: the forecasts were not stored, so this needs the fits again on a GPU. Both wait for a decision of the user, who had stopped GPU use and large processor jobs on 23 December.
 
@@ -61,7 +79,7 @@ A review of the version of this morning found that the further searches support 
 | Point of the review | What was done |
 | --- | --- |
 | Put the bias back in front | New order of the main text: models and measures (Section 3), the bias (Section 4: optimism at two origins, the ridge result, fine-tuned foundation models, size, other learners), the remedy (Section 5), accuracy by origin together with the former subsection on accuracy and optimism (Section 6), the default search (Section 7), discussion. Introduction, contributions, related work and conclusion follow this order. |
-| Figure 1 shows the design and the curve for SENSE | Figure 1, as before the evening of 23 December. `visuals.design` draws it again from `tables/issue_values.csv`, byte for byte the earlier file. The library panels are panels a and b of Figure 5; the third one was already there as panel d. |
+| Figure 1 shows the design and the curve for SENSE | Figure 1, as before the evening of 23 December. `visuals.design` draws it again from `tables/issue_values.csv`, byte for byte the earlier file. The library panels are panels a and b of Figure 3; the third one was already there as panel d. |
 | Abstract | The text of the review, unchanged. It has 219 words, against about 170 before. |
 | The search has one job | Section 7 has two paragraphs: the choice (56 of 60 runs) and the reason (every configuration is validated only where it was trained). The cost and the rule that failed are stated once, at its end, with Table 2. The six biases stay in Section 4.5. "Who is exposed" is kept and names the 56 of 60 runs. |
 | Figure 2 | The bias is now the upper row and the change in the benefit of updating the lower one, as in the text. Same data and limits. |
@@ -86,7 +104,7 @@ The library example rested on one network and one dataset. The user approved fur
 
 **A result against the earlier wording.** For NHITS on load, hourly windows were better at midnight too. In all five new combinations daily windows are better there, by a clear margin. A model that is used at midnight only is therefore well served by them. The paper says so in Section 7 and Appendix C.
 
-**Changed places.** Abstract, introduction, first contribution, Section 7 (last paragraph), Section 4.5, discussion, limitations, Appendix C with the new Table 5 and Figure 5, and Tables 2 and 3 (now 32 predictions: 22 held, six held in part, four failed). To stay within eight pages, a few short sentences elsewhere in the main text were cut. All of them repeated other passages, except for the comparison of window spacing with a learning rate.
+**Changed places.** Abstract, introduction, first contribution, Section 7 (last paragraph), Section 4.5, discussion, limitations, Appendix C with the new Table 5 and Figure 3, and Tables 2 and 3 (now 32 predictions: 22 held, six held in part, four failed). To stay within eight pages, a few short sentences elsewhere in the main text were cut. All of them repeated other passages, except for the comparison of window spacing with a learning rate.
 
 ## Revision of 23 December, evening: models specialise to their training origin
 
@@ -94,17 +112,17 @@ Two sets of notes asked for a new line of argument and for fewer caveats in the 
 
 ### What the paper argued in that version (the order changed again on 25 December, see the top)
 
-1. **Selection** (Section 7, then Figure 1, now Figure 5a,b,d). A default search chose one training origin per day in 56 of 60 runs, because it scores every configuration only where it was trained. In four of six combinations of network and dataset, training at every hour lowered the error at noon by 38 to 71%.
-2. **Accuracy** (Section 6, Figures 7 and 2, now the lower row). Models fine-tuned at one origin fall behind elsewhere, so a later update is worth less. Ten of 24 intervals lie below zero and none above.
-3. **Memory** (Section 4, Figures 2, now the upper row, and 3). Optimism has its peak at the same origin, so an in-sample backtest hides more of the benefit.
-4. **What helps** (Section 5, Figure 4). Treat every origin at which the model will be used alike in training, validation and backtests, and hold out the outcomes.
+1. **Selection** (Section 7, then Figure 1, now Figure 3a,b,d). A default search chose one training origin per day in 56 of 60 runs, because it scores every configuration only where it was trained. In four of six combinations of network and dataset, training at every hour lowered the error at noon by 38 to 71%.
+2. **Accuracy** (Section 6, Figures 5 and 2, now the lower row). Models fine-tuned at one origin fall behind elsewhere, so a later update is worth less. Ten of 24 intervals lie below zero and none above.
+3. **Memory** (Section 4, Figures 2, now the upper row, and 7). Optimism has its peak at the same origin, so an in-sample backtest hides more of the benefit.
+4. **What helps** (Section 5, Figure 9). Treat every origin at which the model will be used alike in training, validation and backtests, and hold out the outcomes.
 
 ### First set of notes
 
 | Point | What was done |
 | --- | --- |
 | New thesis and new order of the argument | Abstract, introduction, contributions, conclusion and the order of Sections 7 to 5 |
-| The default search belongs in the main text and in Figure 1 | Section 7 and the figure that was then Figure 1 (now Figure 5a,b,d), which shows the two spacings, the validation at two sets of origins, and the errors at midnight and noon |
+| The default search belongs in the main text and in Figure 1 | Section 7 and the figure that was then Figure 1 (now Figure 3a,b,d), which shows the two spacings, the validation at two sets of origins, and the errors at midnight and noon |
 | "Who is exposed", and what is not claimed | A paragraph in the introduction with three cases: a default search, training for a daily deadline, and replaying a model on its own training dates. It ends with the sentence that the experiments show existence under defaults and size under controlled training, and not how common this is. |
 | Audit off page 1 | The introduction keeps one number (nine of 15 libraries can score training dates). The discussion uses the audit for one finding: 11 of 30 studies and 12 of 16 tutorials do not state their training origins. |
 | One line on the defaults | Section 8: 12 of 15 libraries protect by default, and the default search of one of them undoes this. |
@@ -135,7 +153,7 @@ Two sets of notes asked for a new line of argument and for fewer caveats in the 
 
 ### New in this version
 
-- **Accuracy at every origin** (Figure 7, Table 14, `replication/practice/skill_curves.py`). Over 17 origins, the excess error on later dates and the share of optimism left have a correlation of −0.83 to −0.98. This was not planned. It uses the stored losses of the main experiment and agrees with the separately stored summaries.
+- **Accuracy at every origin** (Figure 5, Table 14, `replication/practice/skill_curves.py`). Over 17 origins, the excess error on later dates and the share of optimism left have a correlation of −0.83 to −0.98. This was not planned. It uses the stored losses of the main experiment and agrees with the separately stored summaries.
 - **A failed expectation that earlier versions did not report.** The plan for Chronos-2 expected that accuracy gained on later dates would carry over to midnight better than optimism. This held in SENSE and failed in Portugal (Table 2).
 - **Concurrent work.** [Saleem et al.](https://www.mdpi.com/2571-9394/8/6/124) (3 December 2026) show for models trained from scratch that windows spaced by the period of the data raise the error over all phases. They cover neither fine-tuned foundation models nor optimism, backtests or a library search. The related work says what each paper adds. By the rules of ICML, papers public for less than two months before the deadline count as concurrent.
 - **Six further references** on training windows, memorisation and fine-tuning, and one that was in the bibliography without being cited (Patton and Timmermann, 2012).
