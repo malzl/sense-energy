@@ -243,3 +243,15 @@ For the metered sites: rise of demand per deg C in heat and cold by condition an
 hospitals are in the worst third of all sites. Added after the first results: a test of different ways of reporting (sites of the same trust; trusts that report backlog at most or at few sites),
 the risk map with buildings ranked within their kind, and the share of people whose nearest acute hospital is hot, old and in bad condition with the local temperature.
 The forecasts of part B were not finished when this was written. `score_paths.py` applies rule C.
+
+**29 December 2026, 07:50 UTC: outcome of rule C.** All nine paths are complete for Chronos-3 Base; for Large, five are complete (the three issued paths, `era5_6h`, `city_1h`) and four perfect-weather paths were
+stopped in the morning, because the GPU permission was for the night (`era5_1h` after 138 of 399 issues; finished issues are kept). The four tests of the rule are complete.
+Both conditions hold for Base (city correction -0.006 points [-0.011, -0.002]; perfect hourly UKV against perfect six-hourly ERA5 -0.116 [-0.137, -0.098]) and none for Large (+0.002 [-0.004, 0.009];
+-0.084 [-0.110, -0.062]). The rule therefore asks for the full comparison, although the gain of the issued forecast is only 0.07% and most of the second difference comes from hourly values (-0.083), not from city heat (-0.033).
+The same input run twice differs by 0.0001 points, so -0.006 is not noise of the computation.
+
+Full comparison with the city temperature: `city_models.py`, on the CPU. Regression and LightGBM: temperature alone and five weather variables, each fitted with the issued and with the corrected temperature.
+The fits with the issued temperature reproduce the stored forecasts exactly. TimeXer: three seeds, both temperatures fitted again on the CPU. Added after the first LightGBM result (-0.038 with temperature alone,
++0.006 with five variables): the same pairs with five other training samples, because the interval over fortnights does not contain the difference between fits.
+Not run yet, because they need a GPU: Chronos-2 with temperature, and Chronos-2, Base and Large with five weather variables.
+Result of the six samples (07:58 UTC): LightGBM with temperature -0.013 points (standard error 0.006), with five variables -0.003 (0.004). The first value of -0.038 was mostly the luck of one sample.
