@@ -56,6 +56,10 @@ CPU only. Nothing enters the manuscript.
 - **D1**: not supported. The first model (without the exact floor area) gave the opposite sign; the relation disappears with the exact floor area.
 - **D2**: found for old sites in bad condition (all, within trusts, three of four years), not for heat, people or deprivation. The checks in `intervention_checks.py`
   were chosen after the first result. 18 relations were tested. With a stricter check of the reported values the interval includes zero.
+- **D2, correction (2026-12-29, 13:00 UTC)**: the first ranking pooled all types of site, so the old group held more acute hospitals. Ranked within four types of site
+  (`hospital_places/vulnerability.py`, `places/vulnerability_room.csv`), 25.5 % of the old sites in bad condition and 23.2 % of the others are above 95 % of their connection
+  after +20 % (difference 2.3 points [-3.4, 7.9]; before 27 and 21 %). Slope for ten ranks 0.85 points [0.19, 1.52], strict data check 0.43 [-0.19, 1.02]. The statement
+  "old sites have less free capacity" is not used in the article.
 - **E1**: the model predicts overheating reports not better than kind, size and year (AUC 0.807 against 0.802), so its SHAP values are not interpreted.
   The same holds for the reaction of the 77 sites to heat and cold (R2 -0.02 and -0.04). **E2**: SHAP gives +0.32 % per ten points of LED share, real installations
   0.06 % [-0.33, 0.46].
