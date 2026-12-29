@@ -2,14 +2,14 @@
 
 ## Rebuild the results in the paper
 
-Figures 2 and 14 and Tables 33, 34 and 36 use the supplied aggregate results. Table 35 gives the bias after each number of passes. Figure 13 and Table 35 use the same fits, split by the origin at which each target was trained first. From this directory run the following in the environment in the parent README. Both commands work without any private data, model downloads or training.
+Figures 2 and 14 and Tables 34, 35 and 37 use the supplied aggregate results. Table 36 gives the bias after each number of passes. Figure 13 and Table 36 use the same fits, split by the origin at which each target was trained first. From this directory run the following in the environment in the parent README. Both commands work without any private data, model downloads or training.
 
 ```bash
 nice -n 10 python -B paper_tables.py
 nice -n 10 python -B draw.py
 ```
 
-The first command compares Tables 33, 34 and 36 with the manuscript and checks the principal numerical statements. The second rebuilds Figures 2 and 14 and checks comparisons.csv against estimates.csv. In the parent directory, `python -B origin_split.py` rebuilds Figures 9 and 13 and, with `--tables`, prints Table 35, and `python -B practice/figures.py training` rebuilds Figure 7. The default destination for figures is the figures directory alongside main.tex. Set AUDIT_FIGURES to specify another directory.
+The first command compares Tables 34, 35 and 37 with the manuscript and checks the principal numerical statements. The second rebuilds Figures 2 and 14 and checks comparisons.csv against estimates.csv. In the parent directory, `python -B origin_split.py` rebuilds Figures 9 and 13 and, with `--tables`, prints Table 36, and `python -B practice/figures.py training` rebuilds Figure 7. The default destination for figures is the figures directory alongside main.tex. Set AUDIT_FIGURES to specify another directory.
 
 ## Interpret the results
 
@@ -23,7 +23,7 @@ The eight datasets use a common full fine-tuning procedure for Chronos-Bolt Tiny
 
 ## Reproduce the seven public datasets
 
-Use the parent environment with timesfm 3.0.1 and tfc-t0 0.6.1 (torch extra) for the additional models. Run the following from this directory. The installation and download commands require network access. The fev command requests the five specific files needed for the custom forecast windows in Table 33. Use the default Hugging Face cache or set HF_HUB_CACHE before downloading. The [TimesFM](https://huggingface.co/google/timesfm-3.0-pytorch) and [T0 gamma](https://huggingface.co/theforecastingcompany/t0-gamma) revisions below match backends.py.
+Use the parent environment with timesfm 3.0.1 and tfc-t0 0.6.1 (torch extra) for the additional models. Run the following from this directory. The installation and download commands require network access. The fev command requests the five specific files needed for the custom forecast windows in Table 34. Use the default Hugging Face cache or set HF_HUB_CACHE before downloading. The [TimesFM](https://huggingface.co/google/timesfm-3.0-pytorch) and [T0 gamma](https://huggingface.co/theforecastingcompany/t0-gamma) revisions below match backends.py.
 
 ```bash
 python -m pip install 'timesfm==3.0.1' 'tfc-t0[torch]==0.6.1'
@@ -58,6 +58,6 @@ nice -n 10 python -B checks.py all
 
 The output under UPDATE_RUNS/aggregates/tables contains public estimates only. Compare these with the corresponding rows in tables after excluding source sense. The command checks.py all independently calculates 2,940 point estimates for the seven datasets from saved fold scores. It checks these against the local recomputation, which can vary across hardware.
 
-The public data sources are listed in Table 33 and Appendix J. We used custom windows and excluded incomplete records. The fev snapshot supplies the field target for Seattle, Redset and admissions, transactions for Favorita and new_cases for the UK series. We treat the admissions data as a benchmark of uncertain provenance. The reporting delays and later revisions in public counts are unknown.
+The public data sources are listed in Table 34 and Appendix J. We used custom windows and excluded incomplete records. The fev snapshot supplies the field target for Seattle, Redset and admissions, transactions for Favorita and new_cases for the UK series. We treat the admissions data as a benchmark of uncertain provenance. The reporting delays and later revisions in public counts are unknown.
 
 The model code differentiates the public predictions. For TimesFM the derivative at zero standard deviation is set to zero with a safe denominator for empty patches. For T0 gamma the context boundary is supplied to the patcher. The training code checks the forward values against the public interfaces. test_methods.py also checks the gradient convention and the equivalence of the CRPS calculation to its direct weighted form. All scripts save losses and fold assignments locally. The package contains only aggregate SENSE results.

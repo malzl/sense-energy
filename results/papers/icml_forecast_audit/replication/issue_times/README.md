@@ -44,4 +44,4 @@ The public sample contains 480 groups of four dates from 80 customers. Within a 
 
 The public fits write fold averages under `outputs/issue_times/bolt/` or `outputs/issue_times/early/`. The public summaries go in `outputs/issue_times/public/` and leave the supplied tables unchanged. `collect.py` is only for assembling aggregate tables from complete runs in **both** panels. Processing the English panel requires separate authorisation under the [SENSE access terms](https://www.sdr-sense.org.uk/faqs).
 
-The comparison of the 16:30 and midnight forecasts for targets trained at 17:00 or 20:00 appears in Table 32. See the [reproduction instructions](../README.md) for the calculation of the intervals.
+The comparison of the 16:30 and midnight forecasts for targets trained at 17:00 or 20:00 appears in Table 33. See the [reproduction instructions](../README.md) for the calculation of the intervals.

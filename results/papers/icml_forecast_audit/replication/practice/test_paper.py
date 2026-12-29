@@ -323,7 +323,19 @@ def test_eight_datasets():
     says(SUPP, f"had opposite signs in {n['selected', 'early']} of the 24 cases", "After alternating, the signs agreed in all 24", "they differed in 15 cases and in one")
     cases = alt.xs("cases", level="src").bias
     assert cases.min() > alt.drop("cases", level="src").bias.abs().max()
-    says(MAIN, rf"COVID-19 cases kept a bias of {cases.min():.1f} to {cases.max():.1f}\%")
+    # the gap between the two percentage benefits after alternating (appendix on the two measures)
+    clear_bias, clear_gap = alt[(alt.bias_lo > 0) | (alt.bias_hi < 0)], alt[(alt.gap_lo > 0) | (alt.gap_hi < 0)]
+    assert len(alt) == 24 and len(clear_bias) == 9 and len(clear_gap) == 2 and set(clear_gap.index.get_level_values("src")) == {"cases"}
+    g = clear_gap.droplevel("src").loc[["t0", "t3"]]
+    says(MAIN, rf"fell from a median of {one.gap.median():.1f} points to {alt.gap.median():.1f}", rf"only for COVID-19 cases with two of the three models ({g.gap.t0:.1f} and {g.gap.t3:.1f} points)")
+    says(SUPP, rf"both for COVID-19 cases ({g.gap.t0:.1f} points, {g.gap_lo.t0:.1f} to {g.gap_hi.t0:.1f}, with T0~gamma and {g.gap.t3:.1f} points, {g.gap_lo.t3:.1f} to {g.gap_hi.t3:.1f}, with TimesFM~3.0)",
+         rf"The median gap fell from {one.gap.median():.1f} points after training at the earlier origin to {alt.gap.median():.1f} after alternating")
+    part = (clear_bias.acquired * clear_bias.held / 100) / clear_bias.bias
+    says(SUPP, rf"this product made up {100 * part.min():.0f} to {100 * part.max():.0f}\% of the bias (median {100 * part.median():.0f}\%)")
+    good, first = alt[alt.held_lo > 0], one[one.held_lo > 0]
+    share, before = 100 * good.train / good.held, 100 * first.train / first.held
+    assert len(good) == 19 and len(first) == 11
+    says(SUPP, rf"the in-sample benefit was a median of {share.median():.0f}\% of the held-out one ({share.min():.0f} to {share.max():.0f}\%), against {before.median():.0f}\% in the eleven such cases")
     mean = lambda q: ((q.acquired + q.acquired_late) / 2).median()  # noqa: E731  # optimism over both origins, each relative to its own loss
     level = [mean(d.loc[("16", a)]) for a in ("early", "both")]
     says(SUPP, rf"mean optimism over the two origins was {level[0]:.1f}\% of the held-out loss after training at the earlier origin only and {level[1]:.1f}\% when the origin alternated")
@@ -1266,7 +1278,6 @@ def test_mix_without_bias():
         v = r.loc[s].expected.to_numpy()
         assert (np.sign(v[:-1]) != np.sign(v[1:])).sum() == 1 and abs(root[s].root_expected - root[s].line_expected) < 0.1  # the prediction
         assert round(root[s].line_expected, 2) == 0.50 and round(root[s].root_expected, 2) == 0.50
-    says(MAIN, "$w^*$ was 0.50 in both datasets")
     says(SUPP, f"at $w^*={root['sense'].root_expected:.3f}$ in SENSE and {root['uci'].root_expected:.3f} in Portugal, where the line through the two ends gives 0.50 in both, "
          f"and the difference measured by cross-fitting changed sign at {root['sense'].root_measured_bias_pct:.3f} and {root['uci'].root_measured_bias_pct:.3f}")
     pct = r.loc["sense"].measured_bias_pct
@@ -1296,7 +1307,6 @@ def test_mix_without_bias():
     w = -p.late / (p.early - p.late)
     one = p[(p.study == "main") & (p.model == "bolt_tiny")].set_index("src")
     half = (one.early + one.late) / 2
-    says(MAIN, rf"In all 21 pairs of fits that differ only in the training origin, the bias was larger after training at the earlier one ({one.early.sense:.1f} against {signed(one.late.sense)}\% in SENSE)")
     says(SUPP, rf"for example {one.early.sense:.1f} against {signed(one.late.sense)}\% in SENSE and {one.early.uci:.1f} against {signed(one.late.uci)}\% in Portugal for Chronos-Bolt Tiny",
          f"a weight of {w.min():.2f} to {w.max():.2f} on the earlier origin (median {w.median():.2f})", rf"{half.sense:.1f}\% in SENSE and {half.uci:.1f}\% in Portugal. We have no network fits")
     alt = B.pick(B.ALL, study="domains", trained="both", setting="selected").set_index(["src", "model"])
@@ -1318,3 +1328,36 @@ def test_mix_without_bias():
     line = (-s.bias_0 / (s.bias_100 - s.bias_0)).median()
     assert len(s) == 10 and (s.bias_50 > 0).all()
     says(SUPP, f"changed sign at a share of {min(cross):.2f} to {max(cross):.2f} of the dates at 16:30 for the ten pretrained combinations with a constant rate (median {np.median(cross):.2f}, against {line:.2f} from the line), and at equal shares it was positive in all ten")
+
+
+def test_removal_mix():
+    """The mix without bias when single dates are removed (second proposition, appendix on the training mix)."""
+    r = pd.read_csv(T.DATA / "ridge_mix_roots.csv").set_index(["src", "leads"])
+    day, first, rest = "whole day", "first six hours", "other 18 hours"
+    for s in T.SOURCES:  # the table
+        for k in (day, first, rest):
+            q = r.loc[(s, k)]
+            says(SUPP, f"{k.capitalize()} & ${T.num(q.gain_at_half)}$ & ${T.num(q.bias_at_half)}$ & ${q.root_measured:.2f}$ & ${q.root_removal:.2f}$ & ${q.root_first_order:.2f}$")
+    sd, sf, ud, uf = (r.loc[k] for k in (("sense", day), ("sense", first), ("uci", day), ("uci", first)))
+    says(MAIN, f"$w^*$ was {sd.root_measured:.2f} and {ud.root_measured:.2f} over the day",
+         rf"it was {sf.root_measured:.2f} in SENSE, where the update lowered the held-out error by {sf.gain_at_half:.0f}\%, and {uf.root_measured:.2f} in Portugal, where it raised it by {-uf.gain_at_half:.0f}\%")
+    says(SUPP, f"changes sign at {sd.root_measured:.2f} in SENSE and {ud.root_measured:.2f} in Portugal",
+         rf"the update lowers the held-out error by {sf.gain_at_half:.1f}\% in SENSE and raises it by {-uf.gain_at_half:.1f}\% in Portugal",
+         rf"The mix without bias is then {sf.root_measured:.2f} in SENSE and {uf.root_measured:.2f} in Portugal, and equal weights leave a bias of {sf.bias_at_half:.1f} and {signed(uf.bias_at_half)}\%")
+    far = [(r[k] - r.root_measured).abs().max() for k in ("root_removal", "root_first_order")]
+    says(SUPP, f"puts the mix within {np.ceil(1000 * far[0]) / 1000:.3f} of the cross-fitted one in all six rows, and its first-order form within {np.ceil(1000 * far[1]) / 1000:.3f}")
+    assert (np.sign(r.left_at_half) == np.sign(r.bias_at_half)).all()  # what equal weights leave has the sign of the first-order remainder
+    old = pd.read_csv(T.DATA / "ridge_root.csv").groupby("src").root_expected.first()
+    says(SUPP, f"gives one mix for every part of the day, {old.sense:.3f} and {old.uci:.3f}")
+    # the other penalties: three predictions
+    q = pd.read_csv(T.DATA / "ridge_mix_penalties_roots.csv").set_index(["src", "lam", "leads"])
+    f = q.xs(first, level="leads").root_measured
+    says(SUPP, f"the mix without bias was {f.sense[0.1]:.2f} and {f.sense[10.0]:.2f} in SENSE and {f.uci[0.1]:.2f} and {f.uci[10.0]:.2f} in Portugal")
+    assert f.sense[0.1] < 0.45 < f.sense[10.0] < 0.5 and (f.uci > 0.52).all()  # held in three of four
+    both = pd.concat([r.reset_index(), q.reset_index()])
+    gap = (both.root_removal - both.root_measured).abs()
+    assert len(both) == 18 and (gap <= 0.03).all()
+    says(SUPP, f"the removal of single dates lay within {np.ceil(1000 * gap.max()) / 1000:.3f} of cross-fitting")
+    six = both[both.leads == first]
+    assert len(six) == 6 and (np.sign(six.bias_at_half) == np.sign(six.left_at_half)).all()
+

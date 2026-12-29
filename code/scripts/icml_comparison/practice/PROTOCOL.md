@@ -617,3 +617,53 @@ illustration and are called that. If R2 fails, the paper gives the exact roots a
 **Consequence for the paper.** Opening, abstract, Figure 1c and a new appendix section carry Q. The corollary is stated for ridge with
 its root at one half on these data; for networks the paper reports the asymmetry of the two ends and what the line would leave at
 equal weights, as an illustration.
+
+## S, the mix without bias when dates are removed (written 29 December, 12:54 UTC, before `ridge_mix.py` was run)
+
+**Why.** An outside review of the paper proposed a removal version of Proposition 1 with weights. For a date trained at s with weight w
+and at t with weight 1 - w, the errors e of the fit without the date follow exactly from its in-sample residuals, and to first order
+in the leverages h the difference in optimism is 2 w h_ss e_s^2 - 2 (1 - w) h_tt e_t^2 + 2 (1 - 2w) h_st e_s e_t. At equal weights
+this leaves h_ss e_s^2 - h_tt e_t^2, the difference between the held-out errors of the two forecasts weighted by their leverages, so
+the mix without bias is one half only if these are equal. Proposition 1 itself, which draws the outcome afresh, gives the same mix
+for every part of the day. No network is fitted.
+
+**Known when this was written.** The review gave roots for the first six hours of 0.34 in SENSE and 0.56 in Portugal. I had computed
+them again with lambda = 1 by cross-fitting (0.350 and 0.570; whole day 0.499 and 0.516; other 18 hours 0.519 and 0.509) and a
+first-order version with leverages taken from the fit without the date (roots 0.393 and 0.546; it overstated the single-origin ends by
+about a third, as leverages of a fit without the date must). Held-out gain of the update at equal weights: 32% and -9% in the first six
+hours. The script of this study uses leverages of the fit with the date and the exact removal, which I have not run. Nothing is known
+for other penalties.
+
+**Predictions.**
+- S1. With lambda = 0.1 and lambda = 10, the cross-fitted mix without bias for the first six hours lies below 0.45 in SENSE and above
+  0.52 in Portugal.
+- S2. Over the three penalties, two datasets and three parts of the day (18 combinations), the root of the exact removal of single
+  dates lies within 0.03 of the cross-fitted root in at least 15.
+- S3. In the first six hours and at equal weights, the cross-fitted bias has the sign of the first-order remainder
+  h_ss e_s^2 - h_tt e_t^2 in all six combinations of penalty and dataset.
+
+**Rule for the paper.** The removal version enters Appendix D.4 as a second proposition for ridge regression, with the exact single-date
+form and the first-order expression. If S2 fails, the paper says how far the removal of single dates is from five-fold cross-fitting.
+For networks nothing is claimed beyond what the paper already reports on the level of error.
+
+## Outcomes of S (29 December, 13:01 UTC)
+
+`ridge_mix.py` ran for lambda = 1, 0.1 and 10 on one core (tables `ridge_mix*.csv`).
+- With lambda = 1 the cross-fitted mix without bias is 0.499 (SENSE) and 0.516 (Portugal) over the day, 0.350 and 0.570 for the first
+  six hours, 0.519 and 0.509 for the other 18 hours. The removal of single dates gives 0.494 and 0.520, 0.357 and 0.558, 0.514 and 0.514
+  (at most 0.012 away), its first-order form at most 0.021 away. At equal weights the update gains 32.1% and loses 9.0% in the first
+  six hours and the bias is 3.6 and -1.5%.
+- S1, in part. First six hours, cross-fitted: SENSE 0.241 (lambda = 0.1) and 0.461 (lambda = 10), predicted below 0.45, so the second
+  fails by 0.011; Portugal 0.534 and 0.602, predicted above 0.52, both hold. The direction holds in all four.
+- S2 held. The exact removal of single dates lies within 0.03 of the cross-fitted root in 18 of 18 combinations (largest distance
+  0.019). The first-order form is up to 0.041 away.
+- S3 held. In the first six hours the cross-fitted bias at equal weights has the sign of h_ss e_s^2 - h_tt e_t^2 in six of six
+  combinations (in 17 of all 18; the exception is a bias of -0.06%).
+- Not planned, from `factors.csv`: after alternating, the interval of the gap between the two percentage benefits excludes zero in
+  two of 24 cases (COVID-19 cases with T0 gamma and TimesFM 3.0, 7.2 and 5.9 points), where that of the bias excludes zero in nine;
+  median gap 0.2 points against 9.0 after training at the earlier origin; in the 19 cases with a clear held-out benefit the in-sample
+  benefit is a median of 96% of it (78 to 115%), against 52% in the eleven clear cases before. In the nine cases the product of optimism
+  and benefit is 41 to 85% of the bias (median 55%).
+
+**Consequence for the paper.** Proposition 2 and Table of the mix by part of the day in Appendix D.4; Section 4.2 says that the mix is
+one half only at equal weighted held-out errors; "What is left" in Section 5 reports the gap beside the bias.

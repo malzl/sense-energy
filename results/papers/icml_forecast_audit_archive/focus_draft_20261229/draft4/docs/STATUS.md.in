@@ -24,6 +24,22 @@ Three requests of an author on 29 December. No network was fitted. Plans and out
 
 **Checks.** `test_paper.py` has three new tests (`test_worth_of_the_update`, `test_leaderboards`, `test_mix_without_bias`), 53 in all. Tests of sentences that moved to an appendix now read the whole paper.
 
+## Later on 29 December: three changes after an outside review
+
+An outside review of the paper proposed a theorem, a method with adapters conditioned on the time of day, a rule for removing the bias without held-out fits, a new title and a new frame. We checked it against its own tables and our stored results (`../icml_forecast_audit_archive/review_20261229/`). The method, the rule and the reframing did not hold up and are not in the paper. Three points did, and an author asked for them.
+
+| Change | What the paper now says | Where |
+| --- | --- | --- |
+| A removal version of Proposition 1 | For a date trained at both origins with weights, the errors of the fit without the date follow exactly from its in-sample errors, and to first order the difference in optimism has three terms. At equal weights it leaves the difference between the held-out errors of the two forecasts, weighted by their leverages. In the ridge regressions the mix without bias is 0.50 and 0.52 over the day, but 0.35 in SENSE and 0.57 in Portugal for the first six hours, where the update gains 32% and loses 9%. Proposition 1 gives one mix for every part of the day. | Proposition 2 and Table {tab:mix} in Appendix {app:root} |
+| Section {sec:ridge} corrected | The sentence that the mix was 0.50 in both datasets now says that it is one half only at equal weighted held-out errors, with the values for the first six hours. | Section {sec:ridge} |
+| "What is left" says how much is distortion | After alternating, the interval of the bias excludes zero in nine of 24 cases, that of the gap between the two percentage benefits in two (COVID-19 cases, 7.2 and 5.9 points). The median gap fell from 9.0 points to 0.2. In the 19 cases with a clear held-out benefit the in-sample backtest shows a median of 96% of it. The relation between bias and gap was already Equation {eq:percent}. | Section {sec:alike}, Appendix {app:gap}; the sentence left open in Appendix {app:gradients} is answered for ridge regression |
+
+**Predictions (study S of the protocol).** Three were written before the removal of single dates and the other penalties were computed: the removal lies within 0.03 of cross-fitting in 18 of 18 combinations (held), the bias at equal weights has the sign of the first-order remainder in six of six (held), and the mix for the first six hours lies below 0.45 in SENSE and above 0.52 in Portugal at two further penalties (three of four: 0.46 in SENSE with a penalty of 10). The cross-fitted values with a penalty of 1 were known from the review. Table {tab:plans} now lists 53 predictions: 38 held, ten in part, five failed.
+
+**What this does not show.** The removal version is for ridge regression. For networks the paper still reports only that what is left follows the level of error. No network was fitted.
+
+**Length.** The main text grew by about four lines and still ends on page seven. `test_paper.py` has 54 tests.
+
 ## Revision of 28 December: the two studies that the second review asked for
 
 The second review had two requests that needed new fits: the searches with one validation objective (its point B) and the bias under other scores (its point F). Both ran in the night to 28 December, with predictions written before the fits (`replication/practice/PROTOCOL.md`, studies O and P). One part did not run that night and was fitted on the processor in the evening of 28 December, see the last row.

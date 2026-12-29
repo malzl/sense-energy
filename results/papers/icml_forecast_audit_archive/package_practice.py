@@ -261,7 +261,7 @@ OUT = DEST / "practice/tables"
     "test_design.py": [], "test_report.py": [], "test_ridge.py": [], "test_trees.py": [],
     "test_confirm.py": [], "test_confirm_report.py": [], "test_crossed.py": [], "test_gradient_report.py": [],
     "test_turns.py": [], "test_ridge_terms.py": [], "test_library_example.py": [], "test_skill_curves.py": [],
-    "ridge_root.py": [], "leaderboards.py": [],
+    "ridge_root.py": [], "ridge_mix.py": [], "leaderboards.py": [],
     "PROTOCOL.md": [], "CONFIRM.md": [],
 }
 

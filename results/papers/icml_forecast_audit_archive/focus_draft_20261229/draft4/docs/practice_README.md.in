@@ -23,6 +23,7 @@ nice -n 10 python -B practice/figures.py           # figures {fig:librarygrid}, 
 | Figure {fig:transfer}, Table {tab:layout}, Appendix {app:ridge} | `ridge.py`, `saved_curves.py` | `ridge_*.csv`, `saved_curves_*.csv`, `positions.csv` |
 | Proposition 1, Table {tab:terms} | `ridge_terms.py` | `ridge_terms_*.csv` |
 | Appendix {app:root}, the training mix without bias | `ridge_root.py` (the ridge regressions fitted again for 21 weights on 16:30, a few minutes on four cores) | `ridge_root.csv` |
+| Proposition 2, Table {tab:mix} | `ridge_mix.py` (the same regressions by part of the target day: cross-fitting, removal of single dates and its first-order form; `python ridge_mix.py` for the table, `python ridge_mix.py 0.1 10` for the other penalties, four minutes each on one core) | `ridge_mix.csv`, `ridge_mix_roots.csv`, `ridge_mix_penalties.csv`, `ridge_mix_penalties_roots.csv` |
 | Figure {fig:design}c, Table {tab:worth}, Appendix {app:worth} | `../keep/worth.py` (reads the kept forecasts, which stay local), `leaderboards.py` (reads the public results of fev-bench and GIFT-Eval) | `worth_blocks.csv`, `worth_steps.csv`, `worth_misses.csv`, `leaderboards_20261229.csv` |
 | Bias in all tables, Figure {fig:factors}, Table {tab:reversals} | `factors.py`, `bias_parts.py` | `factors.csv`, `factors_grid.csv.gz`, `bias_*.csv` |
 | Figure {fig:shares}, Table {tab:shares} | `shares.py`, `ridge_shares.py` | `shares_*.csv`, `ridge_shares_*.csv` |

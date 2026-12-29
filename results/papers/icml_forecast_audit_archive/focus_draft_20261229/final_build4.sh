@@ -3,7 +3,7 @@
 # final_build4.sh install    The same, then install the result, fill the guides and pack the two archives.
 set -euo pipefail
 S=/tmp/claude-1018/s/717772030210/scratchpad/audit; P=/home/malzn/sense-energy/results/papers/icml_forecast_audit; A=${P}_archive
-PY=/home/malzn/sense-energy/.venv/bin/python; F=$S/final4; B=$A/before_focus_20261229
+PY=/home/malzn/sense-energy/.venv/bin/python; F=$S/final4; B=$A/before_removal_20261229
 export PYTHONDONTWRITEBYTECODE=1; mkdir -p $F
 PACKAGE_DIR=$S/draft4/replication/practice $PY -B $A/package_practice.py
 bash $S/stage4.sh
