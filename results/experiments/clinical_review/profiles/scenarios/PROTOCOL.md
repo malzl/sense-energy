@@ -255,3 +255,8 @@ The fits with the issued temperature reproduce the stored forecasts exactly. Tim
 +0.006 with five variables): the same pairs with five other training samples, because the interval over fortnights does not contain the difference between fits.
 Not run yet, because they need a GPU: Chronos-2 with temperature, and Chronos-2, Base and Large with five weather variables.
 Result of the six samples (07:58 UTC): LightGBM with temperature -0.013 points (standard error 0.006), with five variables -0.003 (0.004). The first value of -0.038 was mostly the luck of one sample.
+
+**29 December 2026, 09:21 UTC: TimeXer.** The user moved TimeXer to the GPU (08:52 UTC); the CPU fits were stopped before any had finished, and nothing of them is used. Settings, seeds and half precision are those of the
+comparison; the reference fits give the stored forecasts (mean difference 0.0001 points). Change with the city temperature, seeds of the comparison and the next three seeds: temperature alone +0.057 [0.008, 0.094] and +0.047 points;
+five variables +0.032 [0.008, 0.058] and -0.118. No model has a gain that is clear and repeated; the largest repeated gain is that of LightGBM with temperature alone (0.1%).
+Open under rule C: Chronos-2 with temperature, and Chronos-2, Base and Large with five variables. The comparison of the article stays as it is until the user decides.

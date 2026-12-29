@@ -2,14 +2,15 @@
 """Trained models fitted again with the issued temperature corrected towards the 2 km model at each site (city heat), against the
 same fit with the issued temperature. Rule C of the protocol (28 December 2026, 22:50 UTC). Periods, settings, samples and seeds are those of the comparison.
 
-    python city_models.py fit lightgbm|regression|timexer temperature|rich issued|city [--seed I]     one fit; TimeXer: first each seed (0 to 2), then without --seed the forecasts
+    python city_models.py fit lightgbm|regression|timexer temperature|rich issued|city [--draw K]     fit, forecasts and scores; TimeXer: TIMEXER_DEVICE=cuda
     python city_models.py compare     writes city_model_scores.csv
-    python city_models.py draws       LightGBM with other training samples (fit ... --draw K): writes city_model_draws.csv
+    python city_models.py draws       other training samples or seeds (fit ... --draw K): writes city_model_draws.csv
 
 "rich" has the four other weather variables unchanged. The correction was learned on the estimation period only (temperature_paths.py).
-TimeXer runs on the CPU in single precision here, so its reference is fitted again in the same way.
+TimeXer takes the settings and seeds of the comparison; its reference is fitted again in the same way.
 """
 
+import itertools
 import os
 import sys
 import time
@@ -73,66 +74,69 @@ def trees(model, inputs, source, draw=0):
     return a, P, lambda b: fit.forecast(b, [0])[0][:, :HOURS]
 
 
-def timexer(inputs, source, seeds=None, trial=False):
-    """Three seeds. With seeds, only these are fitted and nothing is returned."""
+def timexer(inputs, source, draw=0, trial=False):
+    """Three seeds as in the comparison; draw 1 takes the next three seeds. Mean of the three networks."""
     import fit
     import frozen
     import torch
     from grid import P
 
+    device = os.environ.get("TIMEXER_DEVICE", "cpu")
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 2)))
+    torch.set_float32_matmul_precision("high")
     if inputs == "rich":
         from fitted_nodes import panel as rich_panel
 
-        p, _ = rich_panel(False, "cpu")
+        p, _ = rich_panel(False, device)
     else:
         from data import Panel
 
-        p = Panel("cpu")
+        p = Panel(device)
     T = temperature(source)
     past = frozen.values(
         dict(p.a, cov=dict(temp=T)), "temp", np.arange(len(p.a["hist"])), p.a["runs"]
     )
-    new = [torch.as_tensor((np.nan_to_num(v, nan=10) - 10) / 6).float() for v in (past, T)]
+    new = [
+        torch.as_tensor((np.nan_to_num(v, nan=10) - 10) / 6, device=device).float()
+        for v in (past, T)
+    ]
     if source == "issued":
         torch.testing.assert_close(new[0], p.past["temp"], atol=1e-3, rtol=0)
         torch.testing.assert_close(new[1], p.wx["temp"], atol=1e-3, rtol=0)
+    else:
+        assert (new[1] - p.wx["temp"]).abs().max() > 0.01
     p.past["temp"], p.wx["temp"] = new
+    if device == "cpu":  # without the half precision of the GPU, which is slow here
 
-    def predict(
-        net, panel, inputs, lookback, u, j
-    ):  # as fit.predict, without the half precision of the GPU
-        return net(panel.window(u, j, lookback), panel.external(u, j, lookback, inputs))
+        def predict(net, panel, inputs, lookback, u, j):
+            return net(panel.window(u, j, lookback), panel.external(u, j, lookback, inputs))
 
-    fit.predict = predict
+        fit.predict = predict
     c = fit.chosen()
-    folder = NETS / ("trial" if trial else source)
+    folder = NETS / device / ("trial" if trial else source)
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if seeds is not None:
-        for seed in seeds:
-            fit.train(
-                p,
-                inputs,
-                dict(c, seed=seed, **(dict(steps=2, batch=8) if trial else {})),
-                folder,
-                rounds=1 if trial else fit.ROUNDS,
-            )
-        return None
     nets = []
-    for seed in fit.SEEDS:
-        net = fit.build(inputs, c, len(p.levels))
-        net.load_state_dict(
-            torch.load(folder / f"{fit.label(inputs, dict(c, seed=seed))}.pt", weights_only=True)
+    for seed in fit.SEEDS[: 1 if trial else 3]:
+        s = dict(c, seed=seed + 3 * draw)
+        fit.train(
+            p,
+            inputs,
+            dict(s, steps=2, batch=8) if trial else s,
+            folder,
+            rounds=1 if trial else fit.ROUNDS,
         )
-        nets.append(net.eval())
+        net = fit.build(inputs, c, len(p.levels))
+        net.load_state_dict(torch.load(folder / f"{fit.label(inputs, s)}.pt", weights_only=True))
+        nets.append(net.to(device).eval())
 
     @torch.no_grad()
     def forecast(b):
-        u, j = torch.full((77,), b), torch.arange(77)
+        u, j = torch.full((77,), b, device=device), torch.arange(77, device=device)
         q = [
-            predict(n, p, inputs, c["weeks"] * 336, u, j).sort(-1).values.clamp(min=0) for n in nets
+            fit.predict(n, p, inputs, c["weeks"] * 336, u, j).sort(-1).values.clamp(min=0)
+            for n in nets
         ]
-        return torch.stack(q).mean(0).float().numpy()
+        return torch.stack(q).mean(0).float().cpu().numpy()
 
     return p.a, P, forecast
 
@@ -207,24 +211,24 @@ def compare():
 
 
 def draws():
-    """Is the change of LightGBM larger than the differences between training samples?"""
+    """Is the change larger than the differences between fits (LightGBM: training samples, TimeXer: groups of three seeds)?"""
     n = len(panel()["anchors"])
     rows = []
-    for inputs in ("temperature", "rich"):
+    for model, inputs in itertools.product(("lightgbm", "timexer"), ("temperature", "rich")):
         for d in range(20):
             f = [
-                OUT / (f"lightgbm_{inputs}_{s}" + f"_d{d}" * (d > 0) + ".npz")
+                OUT / (f"{model}_{inputs}_{s}" + f"_d{d}" * (d > 0) + ".npz")
                 for s in ("issued", "city")
             ]
             if all(p.exists() for p in f):
                 old, new = (
                     np.nanmean(np.load(p)["crps"].reshape(n, 77, -1), axis=(0, 2)).mean() for p in f
                 )
-                rows.append((inputs, d, old, new, new - old))
-    t = pd.DataFrame(rows, columns=["inputs", "sample", "issued", "city", "change"])
+                rows.append((model, inputs, d, old, new, new - old))
+    t = pd.DataFrame(rows, columns=["model", "inputs", "sample", "issued", "city", "change"])
     t.to_csv(HOME / "city_model_draws.csv", index=False)
     print(t.round(4).to_string(index=False))
-    g = t.groupby("inputs").change
+    g = t.groupby(["model", "inputs"]).change
     print(
         pd.DataFrame(
             dict(mean=g.mean(), standard_error=g.std() / np.sqrt(g.size()), samples=g.size())
@@ -232,7 +236,7 @@ def draws():
     )
     print(
         "spread of the reference between samples:",
-        t.groupby("inputs").issued.std().round(4).to_dict(),
+        t.groupby(["model", "inputs"]).issued.std().round(4).to_dict(),
     )
 
 
@@ -241,18 +245,11 @@ def main():
     if sys.argv[1] in ("compare", "draws"):
         return globals()[sys.argv[1]]()
     model, inputs, source = sys.argv[2:5]
-    if model == "timexer":
-        from fit import SEEDS
-
-        if sys.argv[5:6] == ["--seed"]:
-            return timexer(inputs, source, [SEEDS[int(sys.argv[6])]])
-        if sys.argv[5:6] == ["--check"]:
-            return timexer(inputs, source, SEEDS[:1], trial=True)
-        return write(f"timexer_{inputs}_{source}", *timexer(inputs, source))
     draw = int(sys.argv[6]) if sys.argv[5:6] == ["--draw"] else 0
-    return write(
-        f"{model}_{inputs}_{source}" + f"_d{draw}" * (draw > 0), *trees(model, inputs, source, draw)
-    )
+    name = f"{model}_{inputs}_{source}" + f"_d{draw}" * (draw > 0)
+    if model == "timexer":
+        return write(name, *timexer(inputs, source, draw))
+    return write(name, *trees(model, inputs, source, draw))
 
 
 if __name__ == "__main__":

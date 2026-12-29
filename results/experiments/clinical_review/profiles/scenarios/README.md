@@ -39,4 +39,4 @@ Second part (27 December 2026; plan: PROTOCOL.md, fifth addition):
 13. Attribution and people at risk (28 December 2026): `past_climate.py`, `fetch_nex_early.py [winter]`, `attribution_forecast.py`, `likelihood.py [winter]`, `hospital_places/risk_map.py`; panels `a_*` and `r_*` in `figures/report_figures.py`.
 14. City heat, old sites in bad condition, temperature within the day (28 December 2026, night): `hospital_places/urban_heat_fetch.py` (2 km air temperature, needs
     `OPENMETEO_API_KEY`; 1 km surface temperature) and `city_heat.py`; `estates/bad_condition.py`; `hospital_extremes/local_heat.py`, `temperature_paths.py`, `run_paths.py`
-    (`SCRIPT=run_paths.py gpu_tasks.sh CARD ...`), `score_paths.py`; panels `figures/city_figures.py`; text `report/city_text.tex`, `building_text.tex`.
+    (`SCRIPT=run_paths.py gpu_tasks.sh CARD ...`), `score_paths.py`, `city_models.py` (trained models fitted again with city temperature); panels `figures/city_figures.py`; text `report/city_text.tex`, `building_text.tex`.
