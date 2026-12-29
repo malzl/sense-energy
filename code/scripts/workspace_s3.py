@@ -317,6 +317,7 @@ def save(groups):
     private()
     assert KEY.stat().st_mode & 0o077 == 0 and len(KEY.read_text().strip()) >= 64
     WORK.mkdir(exist_ok=True, mode=0o700)
+    adopt()
     have, todo, total = newest(journal()), {}, [0, 0]
     for group, n, p, size, mtime in sources():
         if (not groups or group in groups) and (
@@ -363,7 +364,7 @@ def save(groups):
                 + (f"; vanished: {gone}" if gone else ""),
                 flush=True,
             )
-    manifest(now)
+    manifest()
     print("FAILED PACKS: " + ", ".join(failed) if failed else "all packs are in S3", flush=True)
     sys.exit(bool(failed))
 
@@ -400,9 +401,30 @@ def one(now, k, group, items, size):
         tmp.unlink(missing_ok=True)
 
 
-def manifest(now):
-    """List of all files, encrypted because names of files can identify hospitals."""
-    packs = journal()
+def adopt():
+    """Add packs to the journal that another machine or another run has sent."""
+    r = aws("s3api", "list-objects-v2", "--bucket", bucket(), "--prefix", PREFIX + "manifest/")
+    if not isinstance(r, dict) or not r.get("Contents"):
+        return
+    known = {p["pack"] for p in journal()}
+    rows, packs = remote_manifest()
+    files = {p["pack"]: [] for p in packs if p["pack"] not in known}
+    for r in rows:
+        if r["pack"] in files:
+            files[r["pack"]].append(
+                [r["path"], int(r["size"]), int(r["mtime_ns"]), r["sha256"], r["link"]]
+            )
+    for p in packs:
+        if p["pack"] in files:
+            t = os.path.basename(p["pack"]).split(".")[0]
+            (STATE / f"{t}.json").write_text(json.dumps(dict(p, time=t, files=files[p["pack"]])))
+    if files:
+        print(f"{len(files)} packs from another run added to the journal", flush=True)
+
+
+def manifest():
+    """List of all files, encrypted because names of files can identify hospitals. Named by the time of writing: the last one counts."""
+    now, packs = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), journal()
     text = io.StringIO()
     w = csv.writer(text)
     w.writerow(["path", "size", "mtime_ns", "sha256", "link", "pack"])

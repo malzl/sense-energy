@@ -46,7 +46,9 @@ python3 code/scripts/workspace_s3.py restore                      everything (59
 | Forecast updates (ICML draft) | `results/papers/icml_forecast_audit/` (`STATUS.md`, `main.tex`), code in `code/scripts/icml_comparison`, earlier versions in `results/papers/icml_forecast_audit_archive` |
 | Other ICML drafts and scouting | `results/papers/icml_*`, code in `code/scripts/icml_*` |
 
-To bring the copy up to date from the old machine: `python3 code/scripts/workspace_s3.py save`. It sends only new and changed files. `verify 5` compares every pack with S3 and downloads five of them for a full check.
+All conversation records of the account (all projects, complete) are also in the research bucket of the company account in Frankfurt, below `home/conversations_20261229/`, with an encrypted copy of `.env` and the other key files. They are encrypted with the same key; `README.txt` there has the commands.
+
+To bring the copy up to date, from any machine: `python3 code/scripts/workspace_s3.py save`. It sends only new and changed files. `verify 5` compares every pack with S3 and downloads five of them for a full check.
 
 ## Current manuscript · 22 December 2026, 17:13 UTC
 
