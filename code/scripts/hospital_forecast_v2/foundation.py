@@ -13,6 +13,8 @@ series in place of every value; inputs/temperature_clim_{set}_dXX.npz from weath
 
 Every Chronos-3 arm uses one inference setting: cross_learning, symmetric averaging, trend
 differencing and context upsampling all off (the setting text conditioning forces), bfloat16.
+Without an NVIDIA GPU the script uses an Apple GPU and float32 (apple_gpu.py). Values then differ
+slightly from the archived bfloat16 runs: keep the two apart.
 History starts at the later of (issue - context) and the site's first original reading.
 Case sets: ``test`` = eligible test cases at the lead; ``events`` = the holiday study cases
 (inputs/events.parquet, built by special_days.py); ``confirm`` = the H6 confirmation year Y2,
@@ -55,20 +57,30 @@ def snapshot(family):
     return snaps[0]
 
 
-def load(family):
+def device_and_type():
+    """NVIDIA GPU with bfloat16 as in all archived runs; otherwise an Apple GPU with float32."""
     import torch
 
+    if not torch.cuda.is_available() and torch.backends.mps.is_available():
+        return "mps", torch.float32
+    return "cuda", torch.bfloat16
+
+
+def load(family):
+    device, dtype = device_and_type()
     if family == "chronos2":
         from chronos import Chronos2Pipeline
 
         return Chronos2Pipeline.from_pretrained(
-            str(snapshot(family)), device_map="cuda", dtype=torch.bfloat16
+            str(snapshot(family)), device_map=device, dtype=dtype
         )
     from chronos import Chronos3Pipeline
 
-    return Chronos3Pipeline.from_pretrained(
-        str(snapshot(family)), device_map="cuda", dtype=torch.bfloat16
-    )
+    if device == "mps":
+        import apple_gpu
+
+        apple_gpu.enable()
+    return Chronos3Pipeline.from_pretrained(str(snapshot(family)), device_map=device, dtype=dtype)
 
 
 def case_frame(case_set, lead):
