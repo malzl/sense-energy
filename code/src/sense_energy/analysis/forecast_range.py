@@ -120,11 +120,10 @@ def score_scale(score: np.ndarray, days: int = SCALE_DAYS) -> np.ndarray:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         daily = np.nanpercentile(np.abs(score), 95, axis=2)
-    b = pd.DataFrame(daily).rolling(days, min_periods=1).mean().shift(1)
-    # Strictly causal forward fill; leading day-0 NaN uses pre-warmup median
-    b = b.ffill()
-    early_med = b.iloc[:WARM_UP].stack().median() if b.iloc[:WARM_UP].notna().any().any() else 1.0
-    return b.fillna(early_med).to_numpy()
+    b = pd.DataFrame(daily).rolling(days, min_periods=1).mean().shift(1).ffill()
+    # The first observed day of a site has no day before it and takes its own scale (the value
+    # of the next row). It is known when the scores of that day come in, so nothing looks ahead.
+    return b.bfill().fillna(1.0).to_numpy()
 
 
 def _delayed(early: np.ndarray, late: np.ndarray) -> np.ndarray:

@@ -84,6 +84,24 @@ def test_tracking_uses_only_scores_known_at_the_issue():
     assert not np.array_equal(out[22][:, rg.LATE_SLOT :], base[22][:, rg.LATE_SLOT :])
 
 
+def test_a_site_that_starts_late_uses_no_later_score():
+    s = _scores(days=60)
+    s[:5, 0] = np.nan  # the first site has no scores before day 5
+    daily = np.nanpercentile(np.abs(s[[0, 5]]), 95, axis=2)
+    scale = rg.score_scale(s)
+    assert np.allclose(scale[0, 1:], daily[0, 1:])  # the first day takes its own scale
+    assert np.allclose(scale[5, 0], daily[1, 0])
+    base = rg.track(s)
+    for day in (6, 10, 40):
+        changed = s.copy()
+        changed[day] += 5.0
+        for integrator in (False, True):
+            was = rg.track(s, integrator=True) if integrator else base
+            assert np.array_equal(
+                rg.track(changed, integrator=integrator)[: day + 1], was[: day + 1]
+            )
+
+
 def test_a_missing_score_gives_no_update():
     s = _scores(days=30)
     s[10] = np.nan
