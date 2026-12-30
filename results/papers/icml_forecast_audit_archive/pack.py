@@ -1,7 +1,7 @@
 """Assemble overleaf.zip and replication.zip from the paper folder, same file selection as before."""
 import os, re, zipfile
 from pathlib import Path
-os.chdir("/home/malzn/sense-energy/results/papers/icml_forecast_audit")
+os.chdir(Path(__file__).resolve().parents[1] / "icml_forecast_audit")
 text = open("main.tex").read() + open("supplements.tex").read()
 figs = sorted({a or b for a, b in re.findall(r"\\fig\{(\w+)\}|figures/(\w+)\.pdf", text)})
 def names(z): 

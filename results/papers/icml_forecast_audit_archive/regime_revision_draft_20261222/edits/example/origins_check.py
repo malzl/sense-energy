@@ -1,8 +1,9 @@
 """Which origins does each spacing train and validate at? The series carries its own hour of day as its value."""
 import logging, sys, warnings
+from pathlib import Path
 warnings.filterwarnings("ignore")
 for n in ("pytorch_lightning", "lightning", "lightning.pytorch"): logging.getLogger(n).setLevel(logging.ERROR)
-sys.path.insert(0, "/home/malzn/sense-energy/code/scripts/icml_comparison/practice")
+sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "code/scripts/icml_comparison/practice"))
 import numpy as np, pandas as pd, torch
 torch.set_num_threads(2)
 import library_example as e

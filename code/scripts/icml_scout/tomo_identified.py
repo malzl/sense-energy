@@ -1,7 +1,7 @@
 # ruff: noqa: PD011
 """How far do the model's answers pin down a functional it was never asked about?
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_identified.py
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_identified.py
 
 For a sample of site-days and for several path functionals g, two intervals for the forecast mean E[g(Y)]:
 

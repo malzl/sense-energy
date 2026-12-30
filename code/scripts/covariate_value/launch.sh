@@ -9,6 +9,6 @@ if [ "$seconds" -le 15 ]; then exit 1; fi
 umask 077
 export PYTHONPATH="$HOME/.cache/uv/archive-v0/-fKtwjxqn24etNfC"
 interp=.venv/bin/python
-if [[ "$1" == c3* ]]; then interp=/home/malzn/fm-envs/chronos3/bin/python; unset PYTHONPATH; fi
+if [[ "$1" == c3* ]]; then interp=$HOME/fm-envs/chronos3/bin/python; unset PYTHONPATH; fi
 job=$1;shift
 exec nice -n 15 timeout -k 6s "${seconds}s" "$interp" -u "code/scripts/covariate_value/$job.py" "$@"

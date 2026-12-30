@@ -1,7 +1,7 @@
 """Summers 1950 to 1969 of the 12 climate models for the England box, from the public Amazon copy of NEX-GDDP-CMIP6.
 
 The files hold one global chunk per day. The chunks of June to August are read with a few range requests and only
-the box is kept. Needs h5py: /home/malzn/fm-envs/timesfm3/bin/python fetch_nex_early.py [YEAR | winter]
+the box is kept. Needs h5py: ~/fm-envs/timesfm3/bin/python fetch_nex_early.py [YEAR | winter]
 "winter" keeps January, February and December of each year instead (folder nex_early_winter).
 """
 

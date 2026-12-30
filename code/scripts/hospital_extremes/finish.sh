@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # All tables and figures of part three from the finished runs. CPU only. Steps without shared input run together.
 set -eu
-cd /home/malzn/sense-energy
+cd "$(dirname "$0")/../../.."
 export PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 LOG=$(mktemp -d)
 together() {

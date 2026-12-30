@@ -1,7 +1,7 @@
 # ruff: noqa: B023, B905
 """Coherent site-and-trust scenarios: cross-site dependence read from the forecast of the trust total.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_trust.py
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_trust.py
 
 A trust is a group of 2 to 16 sites. The model forecasts each site, and separately the trust total (the sum of the
 sites' histories as one series), each with per-step quantiles and aggregate (sum, max, min) quantiles.

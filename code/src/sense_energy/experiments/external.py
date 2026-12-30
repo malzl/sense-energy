@@ -36,8 +36,10 @@ WORKER = PROJECT_ROOT / "code" / "scripts" / "external" / "fm_worker.py"
 
 
 def interpreter(spec: dict) -> str:
+    """The model's interpreter; a relative path in the config starts at the repository."""
     override = spec.get("python_env")
-    return os.environ.get(override, spec["python"]) if override else spec["python"]
+    path = os.environ.get(override, spec["python"]) if override else spec["python"]
+    return os.path.normpath(PROJECT_ROOT / path)
 
 
 def to_grid(q: np.ndarray, levels: np.ndarray, grid: list[float]) -> np.ndarray:

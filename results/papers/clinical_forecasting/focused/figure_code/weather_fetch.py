@@ -1,7 +1,6 @@
 """Gridded TIGGE fields for the ensemble maps of the weather figure (one-off download).
 
-    cd results/papers/clinical_forecasting/focused/figure_code
-    nice -n 19 /home/malzn/sense-energy/.venv/bin/python weather_fetch.py
+    nice -n 19 .venv/bin/python results/papers/clinical_forecasting/focused/figure_code/weather_fetch.py
 
 ECMWF IFS ensemble from the TIGGE archive (ECDS, credentials in the repository's .env via
 ``sense_energy.data.tigge.make_client``): 2-m temperature of the 00 UTC run of the issue day, steps

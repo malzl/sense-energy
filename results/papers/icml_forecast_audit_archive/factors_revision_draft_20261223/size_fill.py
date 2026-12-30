@@ -1,7 +1,8 @@
 """Every number that the text needs from study L and from the level of error. Prints them, changes nothing."""
+from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.stats import spearmanr
-E = "/home/malzn/sense-energy/results/experiments/icml_comparison/practice/tables/"
+E = str(Path(__file__).resolve().parents[4] / "results/experiments/icml_comparison/practice/tables") + "/"
 NAME = {"bolt": "Chronos-Bolt Tiny", "t3": "TimesFM 3.0", "t0": "T0 gamma", "tfm25": "TimesFM 2.5"}
 d = pd.read_csv(E + "size_terms.csv")
 q = d[(d.trained != "early") & (d.passes == d.groupby(["model", "src", "trained"]).passes.transform("max"))].set_index(["model", "src"])

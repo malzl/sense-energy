@@ -1,7 +1,7 @@
 # ruff: noqa: PD011
 """Path forecasts on public fev-bench tasks from one frozen model, scored with the six fps-bench losses.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/pub_paths.py
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/pub_paths.py
 
 Stage 2 of the public pilot (stage 1: pub_data.py). For every item and window the model is called twice: on the
 context (per-step quantiles plus the quantiles of the sum, max and min over a family of step masks, one forward

@@ -1,6 +1,6 @@
 """Per-step quantiles and aggregate (sum, max, min) quantiles over many windows, one forward pass.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_infer.py \
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_infer.py \
         --family base --context 8192 --set test
 
 Reads the v2 hospital panel and its lead-1 cases (target = the 48 half-hours of the next local day,

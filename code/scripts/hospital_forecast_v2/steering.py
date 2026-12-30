@@ -1,10 +1,10 @@
 """Event prior and steering of Chronos-3 Large on bank holidays (protocol H5, exploratory).
 
     .venv/bin/python code/scripts/hospital_forecast_v2/steering.py prior     # prior table and arm C (CPU)
-    CUDA_VISIBLE_DEVICES=1 HF_HUB_OFFLINE=1 nice -n 19 /home/malzn/fm-envs/chronos3/bin/python \
+    CUDA_VISIBLE_DEVICES=1 HF_HUB_OFFLINE=1 nice -n 19 ~/fm-envs/chronos3/bin/python \
         code/scripts/hospital_forecast_v2/steering.py gpu                    # arms D, E, F, E-text, B replay
     .venv/bin/python code/scripts/hospital_forecast_v2/steering.py score     # contrasts and summary (CPU)
-    /home/malzn/fm-envs/chronos3/bin/python code/scripts/hospital_forecast_v2/steering.py test  # unit checks
+    ~/fm-envs/chronos3/bin/python code/scripts/hospital_forecast_v2/steering.py test  # unit checks
 
 Cases are the lead-1 event cases of inputs/events.parquet (holiday, after and placebo site-days). Arm A is
 ``large_c32768_none`` (history only) and arm B ``large_c32768_flag`` (history plus the bank-holiday flag as past and

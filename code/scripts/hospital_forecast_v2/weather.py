@@ -7,7 +7,7 @@
     .venv/bin/python $W build --set confirm --lead 1
     .venv/bin/python $W clim --set confirm --lead 1
     .venv/bin/python $W trees                          # inputs/temperature_cases_d01.npz
-    CUDA_VISIBLE_DEVICES=1 /home/malzn/fm-envs/chronos3/bin/python $F --set test --lead 1 \
+    CUDA_VISIBLE_DEVICES=1 ~/fm-envs/chronos3/bin/python $F --set test --lead 1 \
         --arm large:32768:temp large:32768:tempclim    # likewise --set confirm, plus the flag arm
     .venv/bin/python $W score      # temp - flag, test        -> weather/paired_temp_vs_flag.*
     .venv/bin/python $W placebo    # temp - tempclim, test    -> weather/paired_tempclim.*

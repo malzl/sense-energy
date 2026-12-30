@@ -1,8 +1,9 @@
 """Smoke test of library_example.py on made-up series (no load data)."""
 import logging, sys, time, warnings
+from pathlib import Path
 warnings.filterwarnings("ignore")
 for name in ("pytorch_lightning", "lightning", "lightning.pytorch", "ray"): logging.getLogger(name).setLevel(logging.ERROR)
-sys.path.insert(0, "/home/malzn/sense-energy/code/scripts/icml_comparison/practice")
+sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "code/scripts/icml_comparison/practice"))
 import numpy as np, pandas as pd, torch
 torch.set_num_threads(2)
 import library_example as e

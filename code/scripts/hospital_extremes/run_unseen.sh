@@ -5,7 +5,8 @@
 # 12 minutes on the shared lane; it gives way to other users. Finished files are skipped, so it can be started again.
 # To cancel, before or after the start: bash run_unseen.sh --cancel
 set -u
-cd /home/malzn/sense-energy
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
+ROOT=$PWD
 HERE=code/scripts/hospital_extremes
 RAM=${RAM:-/dev/shm/sense-extremes-1018}
 LOGS=$RAM/unseen/logs
@@ -20,8 +21,8 @@ turns() {  # turns NAME COMMAND: exit code 75 of the command means that work rem
   local left code
   for _ in $(seq 200); do
     left=$(mktemp)
-    CUDA_VISIBLE_DEVICES=0 flock "$LANE" bash /home/malzn/site-agent/scripts/gpu_guarded.sh "$1" \
-      "echo \$\$ > $RAM/unseen/gpu.pid; cd /home/malzn/sense-energy && $2; echo \$? > $left; rm -f $RAM/unseen/gpu.pid"
+    CUDA_VISIBLE_DEVICES=0 flock "$LANE" bash "$ROOT/../site-agent/scripts/gpu_guarded.sh" "$1" \
+      "echo \$\$ > $RAM/unseen/gpu.pid; cd '$ROOT' && $2; echo \$? > $left; rm -f $RAM/unseen/gpu.pid"
     code=$(cat "$left"); rm -f "$left"
     [ "$code" = 75 ] || break
     sleep 5

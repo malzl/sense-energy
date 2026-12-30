@@ -1,6 +1,7 @@
 #!/bin/bash
 # Same steps as `make paper`, with independent parts side by side: tests in four groups, figure scripts, table checks.
-cd "${SRC:-/home/malzn/sense-energy/results/papers/icml_forecast_audit}" && source /home/malzn/sense-energy/.venv/bin/activate
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+cd "${SRC:-$ROOT/results/papers/icml_forecast_audit}" && source "$ROOT/.venv/bin/activate"
 export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
 S=${BUILD_DIR:-/tmp}
 work=$(mktemp -d $S/build.XXXXXX); export AUDIT_OUTPUTS="$work/outputs"; unset AUDIT_TABLES AUDIT_FIGURES

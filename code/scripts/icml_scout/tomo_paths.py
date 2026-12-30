@@ -1,6 +1,6 @@
 """Build path ensembles from the same margins by several couplings, and score functionals of the paths.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_paths.py \
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_paths.py \
         --name base_c8192_test
 
 Every method reorders the SAME stratified draws of each step's forecast margin, so all methods share the

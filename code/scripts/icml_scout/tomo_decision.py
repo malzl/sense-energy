@@ -1,6 +1,6 @@
 """A decision made from the paths: the day-ahead import ceiling of a peak-shaving battery.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_decision.py --limit 6000
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_decision.py --limit 6000
 
 Battery: power 20% of the site's mean half-hourly import, energy for two hours at that power, full at midnight, no
 recharge during the day. The operator fixes one import ceiling c for the next day at 16:30. During the day the

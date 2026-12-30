@@ -6,7 +6,7 @@ Two places together hold everything. This repository is public and has all code,
 
 **Set up**
 
-1. Clone the branch `feature/nhs-data-cleaning`, if possible to `/home/malzn/sense-energy`. 137 scripts contain this path. Elsewhere, make a link with this name or replace the path.
+1. Clone the branch `feature/nhs-data-cleaning` to any folder. The scripts find the repository from their own location. Put `energy-pfn`, `site-agent` and `fm-playground` beside it and the model environments in `~/fm-envs`. The old path `/home/malzn/sense-energy` remains in 99 one-off scripts of `results/papers/icml_forecast_audit_archive`, which also need a deleted temporary folder and are kept as a record.
 2. Install the AWS command line, `gpg`, `zstd` and Python 3.11 or newer. The restore program needs no Python packages.
 3. Put the key into `~/.config/sense-energy/workspace_key` (`chmod 600`) and `.env` into the repository folder (`.env.example` lists the names). `README.txt` in the bucket explains how to recover the key with the SSH key that opened the old machine.
 4. Log in with `aws login --profile NAME`, then `export SENSE_AWS_PROFILE=NAME SENSE_BUCKET=BUCKET`. The bucket name stays out of this public file. It is the only bucket of the account in London whose name starts with `research-`.

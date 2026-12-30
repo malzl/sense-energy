@@ -9,10 +9,11 @@ Uses the other study's loaders and cached forecasts unchanged. Hindsight rows us
 """
 
 import sys
+from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, "/home/malzn/sense-energy/code/scripts/icml_routes")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "icml_routes"))
 mode = sys.argv[1]
 sys.argv = [sys.argv[0]] + (
     {"fev": ["--fev"], "power": [], "sense": ["--sense"], "weather": ["--weather"]}[mode]

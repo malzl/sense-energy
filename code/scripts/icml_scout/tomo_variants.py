@@ -1,6 +1,6 @@
 """Should the per-step margins be kept fixed, or reconciled with the aggregate forecasts as well?
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_variants.py --limit 3000
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_variants.py --limit 3000
 
 The per-step intervals of the model over-cover (84% for a nominal 80%), while its aggregate forecasts are calibrated
 at every window size. Reordering fixed margins therefore cannot reproduce the aggregate forecasts exactly. Variants:

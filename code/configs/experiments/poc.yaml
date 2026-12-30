@@ -113,22 +113,22 @@ tnp:                         # transformer neural processes (vendored gridded-tn
   min_noise: 0.001
   seed: 0
 
-external_models:             # zero-shot models that run in isolated Python environments
+external_models:             # zero-shot models that run in isolated Python environments; paths are relative to the repository
   timestral:
-    python: /home/malzn/energy-pfn/.venv_tsfm/bin/python
+    python: ../energy-pfn/.venv_tsfm/bin/python
     python_env: SENSE_TSFM_PYTHON
     batch_size: 16
   t0gamma:
-    python: /home/malzn/energy-pfn/.venv_tsfm/bin/python
+    python: ../energy-pfn/.venv_tsfm/bin/python
     python_env: SENSE_TSFM_PYTHON
     batch_size: 16
   tirex2:
-    python: /home/malzn/fm-playground/code/envs/tirex2/bin/python
+    python: ../fm-playground/code/envs/tirex2/bin/python
     batch_size: 256             # ~20 contexts/s on an A100; bf16 brings nothing for the sLSTM kernel
     path_prepend: [/usr/local/cuda-12.5/bin]   # nvcc for the FlashRNN kernel (built once, cached)
     env: {CUDA_HOME: /usr/local/cuda-12.5}
   t0beta:
-    python: /home/malzn/site-agent/.venv-t0/bin/python
+    python: ../site-agent/.venv-t0/bin/python
     batch_size: 64              # 14 covariates x 2,078 steps: 256 needs 28 GB; the worker halves on OOM
     bf16: true                  # ~15 % faster, median change 0.06 % of demand
 

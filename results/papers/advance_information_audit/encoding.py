@@ -1,6 +1,6 @@
 """Exploratory paired Chronos-3 Large test on 16 events with zero past flag slots.
 
-Run with /home/malzn/fm-envs/chronos3/bin/python results/papers/advance_information_audit/encoding.py.
+Run with ~/fm-envs/chronos3/bin/python results/papers/advance_information_audit/encoding.py.
 All data and model weights stay local. Save anonymous date averages only.
 """
 

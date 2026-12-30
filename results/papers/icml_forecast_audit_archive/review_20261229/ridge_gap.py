@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/home/malzn/sense-energy")
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "code/scripts/icml_comparison/practice"))
 from ridge import ORIGINS, folds, inputs, rows  # noqa: E402
 from ridge_terms import EARLY, LATE, fit  # noqa: E402

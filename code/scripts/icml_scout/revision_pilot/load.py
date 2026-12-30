@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path("/home/malzn/sense-energy/results/experiments/clinical_review/profiles/rolling/private")
+REPO = Path(__file__).resolve().parents[4]
+ROOT = REPO / "results/experiments/clinical_review/profiles/rolling/private"
 # Site-level errors are private: the cache stays outside the repository.
 CACHE = Path(os.environ.get("REVISION_CACHE", f"/tmp/sense-revision-pilot-{os.getuid()}"))
 CACHE.mkdir(mode=0o700, exist_ok=True)

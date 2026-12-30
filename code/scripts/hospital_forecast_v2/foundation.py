@@ -1,6 +1,6 @@
 """Frozen foundation-model forecasts on the v2 cases (run in the Chronos 3.0.0 environment).
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python \
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python \
         code/scripts/hospital_forecast_v2/foundation.py --set test --lead 1 \
         --arm large:32768:none large:32768:flag
 

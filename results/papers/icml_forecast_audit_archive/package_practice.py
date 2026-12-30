@@ -6,7 +6,7 @@ Run again after any edit of code/scripts/icml_comparison/practice.
 import os
 from pathlib import Path
 
-ROOT = Path("/home/malzn/sense-energy")
+ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / "code/scripts/icml_comparison/practice"
 DST = Path(os.getenv("PACKAGE_DIR", ROOT / "results/papers/icml_forecast_audit/replication/practice"))  # a staging copy, if set
 HEAD = '''HERE = Path(__file__).resolve().parent

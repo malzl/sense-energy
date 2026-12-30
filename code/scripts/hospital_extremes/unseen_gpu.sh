@@ -3,7 +3,8 @@
 #   bash unseen_gpu.sh CARD INPUTS        INPUTS: temperature or rich. Two processes per card share the 54 fits; then the forecasts.
 # Waits for the lane of the card and gives way to other users. Finished files are skipped, so it can be started again.
 set -u
-cd /home/malzn/sense-energy
+cd "$(dirname "$0")/../../.."
+ROOT=$PWD
 CARD=$1 INPUTS=$2
 RAM=/dev/shm/sense-extremes-1018
 HERE=code/scripts/hospital_extremes
@@ -15,7 +16,7 @@ if [ "$INPUTS" = rich ]; then
 else
   FORECAST="$PY $HERE/run_scenarios.py timexer_trust temperature issued realised s2026 w2010"
 fi
-flock /tmp/card$CARD.lane bash /home/malzn/site-agent/scripts/gpu_guarded.sh sense_unseen_$INPUTS "cd /home/malzn/sense-energy
+flock /tmp/card$CARD.lane bash "$ROOT/../site-agent/scripts/gpu_guarded.sh" sense_unseen_$INPUTS "cd '$ROOT'
   for i in 0 1; do $PY $HERE/unseen_fit.py --inputs $INPUTS --part \$i 2 >> $LOG.fit\$i.log 2>&1 & done; wait
   $PY $HERE/unseen_fit.py --inputs $INPUTS >> $LOG.fit.log 2>&1 && $FORECAST >> $LOG.forecast.log 2>&1; echo ended with \$?"
 echo "UNSEEN TIMEXER $INPUTS FINISHED $(date -u +%FT%TZ)"

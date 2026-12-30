@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path("/home/malzn/sense-energy/results/experiments/clinical_review/profiles/rolling/private")
+REPO = Path(__file__).resolve().parents[4]
+ROOT = REPO / "results/experiments/clinical_review/profiles/rolling/private"
 z = np.load(ROOT / "main_weather.npz")
 ctrl, mean = z["temp"].astype("f8"), z["temp_mean"].astype("f8")  # [run, site, step(6 h)]
 R, S, K = ctrl.shape

@@ -1,7 +1,8 @@
 """Numbers for the default Chronos-2 passage, from the report's table and the fits."""
 import sys
+from pathlib import Path
 import pandas as pd
-T = "/home/malzn/sense-energy/results/experiments/icml_comparison/practice/tables/"
+T = str(Path(__file__).resolve().parents[5] / "results/experiments/icml_comparison/practice/tables") + "/"
 d = pd.read_csv(T + "studies_chronos2.csv")
 print(d.groupby(["src", "model", "arm", "share", "stage"]).size())
 q = d[(d.arm == "early") & (d.stage == d.stage.max())].set_index(["src", "metric"])[["value", "lo", "hi", "min_run", "max_run"]]

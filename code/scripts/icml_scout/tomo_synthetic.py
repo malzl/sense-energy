@@ -1,7 +1,7 @@
 # ruff: noqa: B023, E731
 """Can paths be recovered from the laws of window sums, maxima and minima alone? A synthetic check.
 
-    CUDA_VISIBLE_DEVICES=0 /home/malzn/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_synthetic.py
+    CUDA_VISIBLE_DEVICES=0 ~/fm-envs/chronos3/bin/python code/scripts/icml_scout/tomo_synthetic.py
 
 A known joint law is sampled (60,000 paths). Its per-step quantiles and the exact quantiles of the sum, max and
 min over the query masks stand in for a perfectly coherent forecaster. The reconstruction sees only those

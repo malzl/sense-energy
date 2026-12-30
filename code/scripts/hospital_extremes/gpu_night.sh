@@ -4,9 +4,10 @@
 # can be added while the queue runs.
 #   CARD=1 STOP="2026-12-28 01:50" bash gpu_night.sh TASKFILE
 set -u
-cd /home/malzn/sense-energy
+cd "$(dirname "$0")/../../.."
+ROOT=$PWD
 export CUDA_VISIBLE_DEVICES=$CARD PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
-export PY=/home/malzn/fm-envs/chronos3/bin/python
+export PY=$HOME/fm-envs/chronos3/bin/python
 END=$(date -u -d "$STOP" +%s)
 exec 8>/tmp/card$CARD.lane3; flock 8
 i=1
@@ -16,8 +17,8 @@ while [ "$(date +%s)" -lt "$END" ]; do
   [ "$task" = END ] && break
   left=$(( (END - $(date +%s)) / 60 ))
   echo "$(date -u +%H:%M:%S) START $task"
-  MINUTES=$left timeout $((left * 60 + 120)) bash /home/malzn/site-agent/scripts/gpu_guarded.sh sense_night$CARD \
-    "cd /home/malzn/sense-energy && export MINUTES=$left && nice -n 5 $task" 8>&-
+  MINUTES=$left timeout $((left * 60 + 120)) bash "$ROOT/../site-agent/scripts/gpu_guarded.sh" sense_night$CARD \
+    "cd '$ROOT' && export MINUTES=$left && nice -n 5 $task" 8>&-
   echo "$(date -u +%H:%M:%S) DONE $task"
   i=$((i + 1))
 done
